@@ -1,6 +1,6 @@
 # marklongden.com
 
-Personal writing site. SvelteKit, fully prerendered, served as static assets by Cloudflare Workers at `marklongden.com`.
+Personal site. SvelteKit, fully prerendered, served as static assets by Cloudflare Workers at `marklongden.com`.
 
 ## Commands
 
@@ -32,8 +32,6 @@ Domain terms are in the [glossary](GLOSSARY.md); decisions are in [docs/adr](doc
 - `src/lib/seo.ts` builds titles, descriptions, canonicals, social images and indexability; `src/lib/schema.ts` builds the JSON-LD graphs; `SeoHead.svelte` renders them.
 - `/sitemap.xml` lists the indexable entries, and `static/robots.txt` allows crawling and points to it.
 - `pnpm test:seo` builds the site and checks the output. Conventions: [ADR 0007](docs/adr/0007-content-and-seo-schema-conventions.md).
-
-The `www` to apex redirect is a zone-level Cloudflare Single Redirect (`https://www.marklongden.com/*` to `https://marklongden.com/${1}`, 301, query string preserved) on a proxied `www` CNAME, with Always Use HTTPS on. It does not live in `wrangler.jsonc`.
 
 ## Colour system
 
