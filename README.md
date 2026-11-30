@@ -21,8 +21,7 @@ pnpm deploy    # build, then wrangler deploy
 | `/` | Home: Skills, Writing, Experiments, Links and a footer index. |
 | `/blog/programmers-of-the-universe` | The Programmers of the Universe essay. |
 | `/game-of-life` | Conway's Game of Life. |
-| `/singularity` | ASCII galaxy and Conway soup. |
-| `/svg-animation` | Recursive drawing demo, not indexed. |
+| `/singularity` | ASCII galaxy and Conway Experiment. |
 | `/blog/programmers-of-the-universe.md` | Markdown edition of the essay. |
 | `/rss.xml`, `/llms.txt`, `/sitemap.xml` | Feed and discovery outputs. |
 
@@ -47,9 +46,3 @@ Never style `body` or `html` from a route component, even through `:global`. Hov
 ## Hero
 
 `src/lib/attachments/dither.svelte.ts` renders NGC 1300 in three.js: the image is sampled through an fbm displacement field, then quantised to the five `--dither-0..4` stops with an 8x8 Bayer dither. The stops are read from computed style and re-read on theme change. three.js loads dynamically, and an `IntersectionObserver` pauses rendering offscreen. Adapted from the [svelte-bits](https://github.com/DavidHDev/svelte-bits) `Dither` component.
-
-Hero image: barred spiral galaxy NGC 1300. NASA, ESA, and The Hubble Heritage Team (STScI/AURA).
-
-## Known gaps
-
-- No `prefers-reduced-motion` handling anywhere, by decision. Do not add guards.
