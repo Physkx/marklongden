@@ -1,0 +1,22 @@
+# Hero galaxy shader and renderer
+
+`src/lib/attachments/dither.svelte.ts` renders NGC 1300 (`static/galaxy-ngc1300.webp`; NASA, ESA and The Hubble Heritage Team, STScI/AURA) in two fullscreen passes. Pass 1 warps the image with a 4-octave Perlin fbm field and stores the raw field in the render target's alpha. Pass 2 quantises to the five-stop ramp through the shared ordered dither and uses that alpha as the reveal mask, so the reveal costs one texture read and no second target. The structure comes from the MIT-licensed `svelte-bits` `Dither` component, which dithered a procedural wave; Stefan Gustavson's `webgl-noise` Perlin functions are ported term for term to TSL.
+
+## Considered options
+
+- Passing a reactive options object to the attachment: rejected. Svelte re-runs an attachment when state read during setup changes, which would rebuild the renderer on every prop change. `DitherGalaxy.svelte` takes only `scrollProgress` and `class`; `ditherGalaxy` takes a `() => scrollProgress` getter and reads it each frame, outside any tracking scope because the renderer mounts after the dynamic import. The shader tuning (wave, warp, noise, exposure, cell size and reveal values) is fixed in `dither.svelte.ts`.
+
+## Details
+
+- `coverUv` applies `object-fit: cover` in UV space, because the plate is 16:9 and the hero can be portrait. Displaced UVs are clamped so warped samples never mirror the far edge back in.
+- Luminance is modulated by `1.0 + (f - 0.5) * noiseMix`, centred on 1, so flat regions brighten as readily as they darken.
+- Headroom: pass 1 writes RGB and the alpha field multiplied by `STORE_SCALE` (0.5) into the 8-bit target, and pass 2 divides it back out before applying `exposure` to luminance. Modulation can push white to 1.5 and the alpha octaves reach about 1.45, which an 8-bit target would clip. One TypeScript constant feeds both node graphs.
+- The field pass is created with `NoBlending`, because alpha carries the mask, not opacity.
+- Pass 2 reads the target with `textureLoad` at the integer corner texel of its dither cell, with the row flipped to the target's top-left origin. The GLSL version sampled exactly on texel edges, where the texel picked depended on float rounding in the driver; the integer read is the same on WebGPU and the WebGL 2 fallback.
+- In the light theme pass 2 reveals `paletteRamp(lum)`, a continuous walk across the five stops, instead of the photograph's RGB, which would punch a near-black hole in paper.
+- Fallback: `DitherGalaxy.svelte` shows `GALAXY_SRC` as a CSS background at `opacity: 0.45`. The canvas stays at `opacity: 0` until `onReadyChange(true)` fires after the texture loads and the first frame renders; then both fade to 1 over 600ms. On device or context loss the stage stops its loop, reports `false`, disposes itself and is rebuilt the next time the hero intersects the viewport. If neither WebGPU nor WebGL 2 is available, if the texture fails, or while the stage is lost, the hero shows the dimmed photograph.
+- Renderer: `createShaderSurface` in `src/lib/shaders/surface.ts`, shared with `plateFilm`. It builds a `WebGPURenderer` on the shared `'high-performance'` device from `src/lib/gpu-device.ts`, or with `forceWebGL` when there is no device. No antialiasing, because every fragment snaps to a hard grid; `setPixelRatio(1)`, so DPR 2 does not halve the cells; `LinearSRGBColorSpace` output with `NoColorSpace` textures, so authored hex reaches the screen unchanged. Each pass is a `NodeMaterial` with a `fragmentNode` on a `PlaneGeometry(2, 2)` mesh under an orthographic camera.
+- `resize()` redraws both passes synchronously, because resizing a drawing buffer clears it and `ResizeObserver` fires before paint; waiting a frame flashes the CSS fallback.
+- A `Timer` drives the loop through `setAnimationLoop`. `elapsed` accumulates from `dt = Math.min(timer.getDelta(), 0.1)`, so offscreen pauses and background tabs resume without a jump. An `IntersectionObserver` stops the loop when the hero is out of view.
+- The surface's teardown disposes its materials and quad, awaits `renderer.dispose()` and then releases its device lease. On the fallback, three's WebGL backend loses its own context in `dispose()`, so contexts are returned at teardown instead of at GC and navigations stay under the browser's context cap.
+- There is no `prefers-reduced-motion` guard. Field drift and the reveal tide both read `elapsed`, so freezing it would stop both; the pointer tear is separate.

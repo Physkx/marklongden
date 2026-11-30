@@ -1,0 +1,42 @@
+# Live state
+
+Agent workflow posture: **BUILD**
+
+Update facts in place in the same commit. Git holds history, the owning ADR holds the rationale, and [the repo router](../../AGENTS.md) holds task checks and Git workflow.
+
+## What this repo is
+
+marklongden.com publishes Mark's essays, illustrations and interactive experiments, and nothing else. SvelteKit 3, Svelte 5 runes and pnpm, served by Cloudflare Workers through `@sveltejs/adapter-cloudflare`.
+
+## Operations
+
+- The production Worker is `mark-longden`. Keep `name` in `wrangler.jsonc` matching it so deploys update the existing Worker and keep the `marklongden.com` route.
+- `pnpm check` does not prerender. Prove anything that reads `page.url` or query strings with `pnpm build` or `pnpm verify`.
+- `/llms.txt`, `/rss.xml` and `/blog/programmers-of-the-universe.md` are prerendered from the content and `src/lib/seo.ts`; never hand-edit them. The root `_headers` sets the markdown mirror's type and canonical `Link`, the feed's type and the immutable `/fonts` cache.
+- The essay record in `src/lib/content/essays.ts` owns publication and revision dates and the outline. Revision dates and other pages' `lastModified` are set by hand for substantive revisions.
+
+## Art pipeline
+
+- `art/raw/` and `art/frames/` are gitignored and exist only on the host that made them. The committed artefacts are the stills in `art/src/` and their bakes.
+- `pnpm plates` deterministically bakes the active plates and slides from `art/src/`. An unexpected diff means a changed source or bake setting.
+- Use `pnpm films <name>`. An unscoped run fails without every raw clip, and where it runs it rewrites every MP4 with unequal bytes, because x264 is not bit-reproducible.
+- A film's framing is its plate still's framing. Recropping one means recropping both, then `pnpm plates` and `pnpm films <name>`.
+
+## Tests
+
+- Never pass a large typed or pixel array to `assert.deepEqual`. A mismatch diffs both sides in full and can exhaust host memory. Count mismatches and fail with one line, as `assertSameSequence` in `tests/hypergraph.test.mjs` does.
+- Run a suspect test capped first: `systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0 timeout 60 node --test <file>`.
+
+## Product rules
+
+- No `prefers-reduced-motion` guards anywhere. Mark removed them on purpose; do not reinstate them.
+- Keep unused stills in `art/src/` (STOP rule). Retired films stay out of `film-meta.ts` and `scripts/encode-films.mjs`.
+- The gallery holds static `<Plate>` entries only: 26 in `src/lib/content/plates.ts` (XXVI). Films stay outside it and toggle playback on a click or tap anywhere on the figure; their titles live in `film-titles.ts`.
+- Four essay images are undithered `<img class="fig-image">`: `/fig-web-and-mind.webp`, `/fig-extreme-deep-field.webp`, `/fig-black-hole.webp` and `/fig-invention.webp`. Never move them into `art/src/`.
+
+## Essay copy
+
+- Remaining section ids (`#s1` to `#s17`, excluding retired `#s12`) are frozen for inbound links. When a section is inserted, renumber the displayed Roman numerals only.
+- No Tool lyric echoes.
+- Figure captions and alt text describe visible forms only.
+- The 2018 cosmic Bell test sentence says the quasar light travelled at least 7.8 billion years. It never claims the loophole is closed.

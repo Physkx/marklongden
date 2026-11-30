@@ -1,0 +1,9 @@
+/fonts/*
+  Cache-Control: public, immutable, max-age=31536000
+
+/blog/programmers-of-the-universe.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://marklongden.com/blog/programmers-of-the-universe>; rel="canonical"
+
+/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8

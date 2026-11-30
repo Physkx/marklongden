@@ -1,0 +1,17 @@
+node_modules/
+.svelte-kit/
+build/
+.wrangler/
+.dev.vars
+.DS_Store
+.playwright-mcp/
+
+.firecrawl/
+art/raw/
+art/frames/
+
+test-results/
+playwright-report/
+
+CLAUDE.md
+.claude/
