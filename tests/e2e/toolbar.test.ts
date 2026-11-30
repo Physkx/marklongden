@@ -17,9 +17,6 @@ test('inner pages show Back at the bottom left', async ({ page }) => {
 	expect(box!.x).toBeLessThan(40);
 	expect(box!.y).toBeGreaterThan(500);
 
-	await page.goto('/svg-animation');
-	await expect(back(page)).toBeVisible();
-
 	await page.goto('/singularity');
 	await expect(back(page)).toBeVisible();
 

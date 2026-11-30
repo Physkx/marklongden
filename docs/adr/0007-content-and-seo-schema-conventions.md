@@ -18,7 +18,6 @@ Each essay record supplies its identity, dates, artwork and ordered outline to b
 - `BlogPosting.headline` and `alternativeHeadline` use the essay's visible title and subtitle. The longer SEO `<title>` lives in `SeoEntry.title` and the `WebPage` name.
 - `BlogPosting.hasPart` lists one `WebPageElement` per essay section. Existing anchor IDs (`#s1` to `#s17`, excluding `#s12`) are part of the public URL; `#geometry-of-loops` and `#convergence` were retired with their sections and `#s12` was merged into `#s13` on 2026-12-01. Keep each ID when renaming, moving or renumbering its section. `pnpm test:seo` checks that every published fragment resolves to a section.
 - `Person.worksFor` names ITarchitects as the employer. `sameAs` and `rel="me"` are reserved for profiles that are Mark himself (GitHub, LinkedIn), so the ITarchitects link on `/` never carries `rel="me"`.
-- `/svg-animation` is a working demo, not writing. It renders `noindex,follow` through `SeoHead`, keeps a self-canonical, and stays out of the sitemap.
 
 ## Social cards and machine-readable outputs
 

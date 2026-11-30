@@ -174,13 +174,6 @@ test('the game of life page is about Conway\'s Game of Life', () => {
 	assert.equal(webPage.about?.sameAs, 'https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life');
 });
 
-test('svg-animation is noindex and stays out of the sitemap', () => {
-	const html = readBuiltFile('svg-animation.html');
-	assert.ok(html.includes('<meta name="robots" content="noindex,follow"'), 'noindex,follow');
-	assert.ok(html.includes(`<link rel="canonical" href="${siteUrl}/svg-animation"`), 'canonical');
-	assert.equal(readBuiltFile('sitemap.xml').includes('/svg-animation'), false, 'absent from sitemap');
-});
-
 test('essay and singularity pages expose landmarks', () => {
 	const essay = readBuiltFile(essayHtml);
 	assert.ok(/<main\b/.test(essay), 'essay main');

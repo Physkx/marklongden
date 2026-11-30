@@ -221,17 +221,6 @@ export const gameOfLifeSeo = definePage({
 	about: [{ name: "Conway's Game of Life", sameAs: wikipedia('Conway%27s_Game_of_Life') }]
 });
 
-export const svgAnimationSeo = definePage({
-	path: '/svg-animation',
-	label: 'Recursive drawing animation',
-	title: 'Recursive drawing animation | Mark Longden',
-	description:
-		'An SVG study in which two hands complete and shade the forearms that bring each other into being.',
-	robots: 'noindex,follow',
-	image: programmersOfTheUniverseSeo.image,
-	lastModified: '2026-11-30'
-});
-
 export const seoEntries: SeoEntry[] = [
 	homeSeo,
 	programmersOfTheUniverseSeo,
