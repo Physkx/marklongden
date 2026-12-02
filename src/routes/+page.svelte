@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { createGrid, renderLayers } from '#lib/ascii.js';
 	import { scrollHero, scrollStage } from '#lib/attachments/scroll-choreography.svelte.js';
 	import DitherGalaxy from '#lib/components/DitherGalaxy.svelte';
@@ -11,6 +12,9 @@
 	import { homeSeo, site } from '#lib/seo.js';
 
 	let heroProgress = $state(0);
+	const nativeReveals = globalThis.CSS?.supports(
+		'(animation-timeline: view(block 62% 4%)) and (animation-range-end: exit-crossing 0%)'
+	);
 
 	const singularityPreview = renderLayers(createGrid(64, 28, '', 2), 0);
 
@@ -110,7 +114,7 @@
 	</a>
 </header>
 
-<main {@attach scrollStage()}>
+<main {@attach nativeReveals || prefersReducedMotion.current ? undefined : scrollStage()}>
 	<section id="skills">
 		<div class="wrap">
 			<h2 class="label">Skills</h2>
@@ -568,10 +572,30 @@
 		}
 	}
 
-	[data-reveal] {
-		opacity: calc(0.72 + 0.28 * var(--reveal, 1));
-		transform: translate3d(0, calc((1 - var(--reveal, 1)) * 22px), 0);
-		will-change: transform, opacity;
+	@media screen and (prefers-reduced-motion: no-preference) {
+		[data-reveal] {
+			opacity: calc(0.72 + 0.28 * var(--reveal, 1));
+			transform: translateY(calc((1 - var(--reveal, 1)) * 22px));
+		}
+
+		@supports (animation-timeline: view(block 62% 4%)) and (animation-range-end: exit-crossing 0%) {
+			[data-reveal] {
+				animation: reveal auto cubic-bezier(0.3333, 1, 0.6667, 1) both;
+				animation-timeline: view(block 62% 4%);
+				animation-range: cover 0% exit-crossing 0%;
+			}
+		}
+	}
+
+	@keyframes reveal {
+		from {
+			opacity: 0.72;
+			transform: translateY(22px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
 	}
 
 	.wrap {
