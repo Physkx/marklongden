@@ -82,4 +82,4 @@ await trimmedFramed(
 	560
 );
 await framed('static/plates/fig-conway-dark.png', join(OUT_DIR, 'game-of-life.png'), 560, 560);
-await framed('static/plates/fig-bench-automaton-dark.png', join(OUT_DIR, 'agent-browsers.png'), 560, 560);
+await framed('static/plates/fig-bench-automaton-wide-dark.png', join(OUT_DIR, 'agent-browsers.png'), 760, 560);

@@ -27,7 +27,7 @@ const FIELD_RADIUS = {
 	gallery: 0.467
 };
 
-const PAGE_PLATES = ['fig-bench-automaton'];
+const PAGE_PLATES = ['fig-bench-automaton-wide'];
 
 const ESSAY_SURFACE_FIELD = (name) => name.startsWith('fig-');
 

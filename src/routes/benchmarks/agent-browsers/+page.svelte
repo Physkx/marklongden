@@ -32,7 +32,7 @@
 				<p class="hero-verdict">{copy.hero.verdict}</p>
 			</div>
 			<div class="hero-art">
-				<Plate name="fig-bench-automaton" interactive={false} />
+				<Plate name="fig-bench-automaton-wide" interactive={false} />
 			</div>
 		</div>
 	</header>

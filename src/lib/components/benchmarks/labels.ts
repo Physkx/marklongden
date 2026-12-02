@@ -1,5 +1,5 @@
 export const labels = {
-	ogImageAlt: 'An engraved automaton seated at a desk, reaching towards three tall glass panels',
+	ogImageAlt: 'An engraved automaton seated at a desk, reaching towards five tall chart panels',
 	nav: {
 		label: 'Sections',
 		verdict: 'Short answer',
