@@ -11,6 +11,7 @@ marklongden.com publishes Mark's essays, illustrations, interactive experiments 
 ## Operations
 
 - The production Worker is `mark-longden`. Keep `name` in `wrangler.jsonc` matching it so deploys update the existing Worker and keep the `marklongden.com` route.
+- A push to `main` is a production deploy. Cloudflare Workers Builds is connected to `Physkx/marklongden`: about a minute after each push it builds and deploys `mark-longden` and reports a `Workers Builds: mark-longden` check on the commit. `wrangler deployments list` shows the versions; `wrangler rollback <version-id>` restores one.
 - `pnpm check` does not prerender. Prove anything that reads `page.url` or query strings with `pnpm build` or `pnpm verify`.
 - `/llms.txt`, `/rss.xml` and `/blog/programmers-of-the-universe.md` are prerendered from the content and `src/lib/seo.ts`; never hand-edit them. The root `_headers` sets the markdown mirror's type and canonical `Link`, the feed's type and the immutable `/fonts` cache.
 - The essay record in `src/lib/content/essays.ts` owns publication and revision dates and the outline. Revision dates and other pages' `lastModified` are set by hand for substantive revisions.
