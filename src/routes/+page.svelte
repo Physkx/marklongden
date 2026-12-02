@@ -2,7 +2,6 @@
 	import { resolve } from '$app/paths';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { createGrid, renderLayers } from '#lib/ascii.js';
-	import { scrollHero, scrollStage } from '#lib/attachments/scroll-choreography.svelte.js';
 	import DitherGalaxy from '#lib/components/DitherGalaxy.svelte';
 	import GlitchPortrait from '#lib/components/GlitchPortrait.svelte';
 	import Plate from '#lib/components/Plate.svelte';
@@ -15,6 +14,51 @@
 	const nativeReveals = globalThis.CSS?.supports(
 		'(animation-timeline: view(block 62% 4%)) and (animation-range-end: exit-crossing 0%)'
 	);
+
+	let hero: HTMLElement;
+	let main: HTMLElement;
+
+	$effect(() => {
+		const targets = nativeReveals || prefersReducedMotion.current
+			? []
+			: Array.from(main.querySelectorAll<HTMLElement>('[data-reveal]'));
+		const previous = new Map<HTMLElement, number>();
+		let lastProgress = -1;
+		let frame = 0;
+
+		function update() {
+			frame = 0;
+			const progress = Math.max(0, Math.min(1, window.scrollY / Math.max(1, hero.offsetHeight)));
+			if (Math.abs(progress - lastProgress) >= 0.001) {
+				lastProgress = progress;
+				heroProgress = progress;
+			}
+			if (!targets.length) return;
+			const vh = Math.max(1, window.innerHeight);
+			for (const element of targets) {
+				const t = Math.max(0, Math.min(1, (vh * 0.96 - element.getBoundingClientRect().top) / Math.max(1, vh * 0.34)));
+				const reveal = 1 - (1 - t) ** 3;
+				const last = previous.get(element);
+				if (last !== undefined && Math.abs(last - reveal) < 0.004) continue;
+				element.style.setProperty('--reveal', reveal.toFixed(4));
+				previous.set(element, reveal);
+			}
+		}
+
+		function schedule() {
+			if (!frame) frame = requestAnimationFrame(update);
+		}
+
+		window.addEventListener('scroll', schedule, { passive: true });
+		window.addEventListener('resize', schedule);
+		schedule();
+		return () => {
+			window.removeEventListener('scroll', schedule);
+			window.removeEventListener('resize', schedule);
+			cancelAnimationFrame(frame);
+			for (const element of targets) element.style.removeProperty('--reveal');
+		};
+	});
 
 	const singularityPreview = renderLayers(createGrid(64, 28, '', 2), 0);
 
@@ -81,7 +125,7 @@
 
 <SeoHead seo={homeSeo} />
 
-<header class="hero" id="top" {@attach scrollHero((p) => (heroProgress = p))}>
+<header class="hero" id="top" bind:this={hero} style:--hero-p={heroProgress.toFixed(4)}>
 	<DitherGalaxy scrollProgress={heroProgress} />
 
 	<div class="hero-split">
@@ -114,7 +158,7 @@
 	</a>
 </header>
 
-<main {@attach nativeReveals || prefersReducedMotion.current ? undefined : scrollStage()}>
+<main bind:this={main}>
 	<section id="skills">
 		<div class="wrap">
 			<h2 class="label">Skills</h2>

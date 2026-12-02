@@ -1,6 +1,6 @@
 # Liquid heightfield overlay
 
-`GoldLiquid.svelte` mounts a fixed, pointer-transparent canvas behind the essay. The attachment drives `src/lib/shaders/liquid.ts`. The authored WGSL and GLSL shaders simulate one scalar height per cell in a pair of alternating textures and shade that height into a premultiplied transparent finish. The stage leases the shared high-performance WebGPU device and falls back to WebGL2. `?webgl` forces WebGL2. WebGPU uses R16F. WebGL2 uses R16F or RGBA16F when renderable and a normalised R8 field on devices without float render targets.
+`GoldLiquid.svelte` mounts a fixed, pointer-transparent canvas behind the essay. The component drives `src/lib/shaders/liquid.ts`, reads the current intensity and trail during interaction, and requests a fresh component-owned canvas for each backend attempt. The authored WGSL and GLSL shaders simulate one scalar height per cell in a pair of alternating textures and shade that height into a premultiplied transparent finish. The stage leases the shared high-performance WebGPU device and falls back to WebGL2. `?webgl` forces WebGL2. WebGPU uses R16F. WebGL2 uses R16F or RGBA16F when renderable and a normalised R8 field on devices without float render targets.
 
 The pointer leaves a stroke that blooms and lingers for about a second, then evaporates, faster while the page scrolls.
 

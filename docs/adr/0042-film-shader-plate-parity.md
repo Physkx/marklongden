@@ -1,6 +1,6 @@
 # Film shader, hold-film wrap and device recovery
 
-`plateFilm` in `src/lib/attachments/plate-film.svelte.ts` quantises undithered H.264 footage live through the same 8x8 Bayer order and five-stop ramp as the plate bake, so a moving figure is the same material as the engraving it replaces. The GPU canvas is progressive enhancement over the baked plate.
+The plate lifecycle in `src/lib/components/Film.svelte` quantises undithered H.264 footage live through the same 8x8 Bayer order and five-stop ramp as the plate bake, so a moving figure is the same material as the engraving it replaces. The GPU canvas is progressive enhancement over the baked plate. `RendererCanvas.svelte` supplies a fresh canvas for each backend attempt, and Film releases it on failure, loss or unmount.
 
 ## Considered options
 
