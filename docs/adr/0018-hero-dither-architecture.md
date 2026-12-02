@@ -10,7 +10,7 @@ The Home hero shows NGC 1300 (NASA, ESA and The Hubble Heritage Team, STScI/AURA
 
 ## Startup and ownership
 
-- `DitherGalaxy.svelte` renders `GALAXY_SRC` as a CSS background at 0.45 opacity. Its attachment takes a getter for scroll progress and a ready callback. Reading progress inside the frame keeps a scroll update from remounting the renderer.
-- When the hero is visible, its attachment decodes the photograph and imports `src/lib/shaders/hero.ts`. The WebGPU stage leases the shared high-performance device, builds the mip chain and validates the first draw. WebGL2 uses a fresh canvas if WebGPU initialization fails. The canvas fades in over 600 ms after a successful frame. An image or renderer failure leaves the photograph visible.
+- `DitherGalaxy.svelte` renders `GALAXY_SRC` as a CSS background at 0.45 opacity. The component reads scroll progress inside the frame and owns readiness and cleanup for one mount.
+- When the hero is visible, the component decodes the photograph and imports `src/lib/shaders/hero.ts`. The WebGPU stage leases the shared high-performance device, builds the mip chain and validates the first draw. The component keys a fresh canvas for WebGL2 if WebGPU initialization fails. The canvas fades in over 600 ms after a successful frame. An image or renderer failure leaves the photograph visible.
 - `observeActive` stops the frame loop offscreen and in hidden tabs. Frame deltas are capped at 0.1 seconds and restart at zero. A resize redraws the visible canvas before paint. Theme changes refresh the computed palette even while the renderer is paused.
 - A loss drops readiness, removes the old canvas and frees its resources. The first loss during a visible interval gets one immediate WebGL2 recovery. A further loss leaves the photograph in place until a new visible interval permits another attempt. Navigation releases the device lease or the owned WebGL2 context, cancels the frame and removes the observers and pointer handlers.

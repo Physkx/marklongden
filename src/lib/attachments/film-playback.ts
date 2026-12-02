@@ -14,7 +14,7 @@ export type FilmControls = {
 
 export type PlaybackOptions = {
 	loop: boolean;
-	visible?: boolean;
+	video?: HTMLVideoElement;
 	run?: () => void;
 	halt?: () => void;
 };
@@ -36,20 +36,13 @@ export function filmPlayback(
 	hooks: FilmHooks,
 	options: PlaybackOptions
 ): FilmPlayback {
-	const video = document.createElement('video');
+	const video = options.video ?? document.createElement('video');
 	video.muted = true;
 	video.playsInline = true;
 	video.setAttribute('playsinline', '');
 	video.loop = options.loop;
 	video.preload = 'none';
-	if (options.visible) {
-		video.setAttribute('disableremoteplayback', '');
-		video.disablePictureInPicture = true;
-		video.tabIndex = -1;
-		video.setAttribute('aria-hidden', 'true');
-	}
 	video.src = `/films/${name}.mp4`;
-	if (options.visible) container.appendChild(video);
 
 	let disposed = false;
 	let running = false;
@@ -126,7 +119,6 @@ export function filmPlayback(
 			gate.dispose();
 			video.removeAttribute('src');
 			video.load();
-			video.remove();
 		}
 	};
 }

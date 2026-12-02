@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { colourFilm } from '#lib/attachments/colour-film.svelte.js';
-	import type { FilmControls, FilmHooks } from '#lib/attachments/film-playback.js';
+	import { untrack } from 'svelte';
+	import { filmPlayback, type FilmControls, type FilmHooks } from '#lib/attachments/film-playback.js';
 	import { plateFilm } from '#lib/attachments/plate-film.svelte.js';
 	import { films } from '#lib/content/film-meta.js';
 	import { filmTitles } from '#lib/content/film-titles.js';
@@ -35,11 +35,31 @@
 	let controls = $state.raw<FilmControls | undefined>();
 	let fade: Animation | undefined;
 
-	const hooks: FilmHooks = $derived({
-		autoplay,
+	const hooks: FilmHooks = {
+		get autoplay() {
+			return untrack(() => autoplay);
+		},
 		onReadyChange: (next) => (ready = next),
 		onPlayingChange: (next) => (playing = next),
 		onControls: (next) => (controls = next)
+	};
+
+	function colourFilm(video: HTMLVideoElement) {
+		const playback = filmPlayback(video, name, hooks, { loop: true, video });
+		video.addEventListener('timeupdate', playback.checkReady);
+		return () => {
+			video.removeEventListener('timeupdate', playback.checkReady);
+			playback.dispose();
+			controls = undefined;
+			ready = false;
+		};
+	}
+
+	$effect(() => {
+		const play = autoplay;
+		const current = untrack(() => controls);
+		if (play) current?.play();
+		else current?.pause();
 	});
 
 	function toggle(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
@@ -75,8 +95,12 @@
 			class={['still', { ready }]}
 			style:--poster="url('/films/{name}-poster.webp')"
 			style:aspect-ratio="{floor.width} / {floor.height}"
-			{@attach colourFilm(name, hooks)}
-		></div>
+		>
+			<video
+				muted playsinline preload="none" disablepictureinpicture disableremoteplayback
+				tabindex="-1" aria-hidden="true" {@attach colourFilm}
+			></video>
+		</div>
 	{:else}
 		<div
 			class={['plate', { ready }]}
@@ -142,7 +166,7 @@
 		overflow: hidden;
 	}
 
-	.still :global(video) {
+	.still video {
 		position: absolute;
 		inset: 0;
 		display: block;
@@ -154,7 +178,7 @@
 		pointer-events: none;
 	}
 
-	.still.ready :global(video) {
+	.still.ready video {
 		opacity: 1;
 	}
 

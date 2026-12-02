@@ -7,18 +7,9 @@ declare const GPUBufferUsage: Record<'UNIFORM' | 'COPY_DST', GPUBufferUsageFlags
 declare const GPUTextureUsage: Record<'RENDER_ATTACHMENT' | 'TEXTURE_BINDING' | 'COPY_DST', GPUTextureUsageFlags>;
 
 export interface HeroStage {
-	canvas: HTMLCanvasElement;
 	lost: AbortSignal;
 	draw: (params: Float32Array<ArrayBuffer>) => void;
 	dispose: () => void;
-}
-
-function fullScreenCanvas(params: Float32Array) {
-	const canvas = document.createElement('canvas');
-	canvas.width = params[0];
-	canvas.height = params[1];
-	Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', display: 'block' });
-	return canvas;
 }
 
 function deviceLoss(device: GPUDevice) {
@@ -94,7 +85,7 @@ function gpuStage(
 	let ditherGroup: GPUBindGroup;
 	onDispose.push(() => target?.destroy());
 	return {
-		canvas, lost: deviceLoss(device),
+		lost: deviceLoss(device),
 		dispose: () => onDispose.splice(0).reverse().forEach(dispose => dispose()),
 		draw(params) {
 			if (!target || target.width !== params[0] || target.height !== params[1]) {
@@ -204,7 +195,7 @@ function glStage(canvas: HTMLCanvasElement, image: HTMLImageElement, params: Flo
 		};
 		draw(params);
 		if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw new Error('WebGL first draw failed');
-		return { canvas, lost: lost.signal, draw, dispose };
+		return { lost: lost.signal, draw, dispose };
 	} catch (error) {
 		dispose();
 		throw error;
@@ -212,7 +203,8 @@ function glStage(canvas: HTMLCanvasElement, image: HTMLImageElement, params: Flo
 }
 
 export async function createHero(
-	image: HTMLImageElement, params: Float32Array<ArrayBuffer>, glOnly: boolean, signal: AbortSignal
+	image: HTMLImageElement, params: Float32Array<ArrayBuffer>, glOnly: boolean, signal: AbortSignal,
+	nextCanvas: () => Promise<HTMLCanvasElement>
 ): Promise<HeroStage> {
 	if (!glOnly) {
 		const lease = await acquireDevice('high-performance');
@@ -221,11 +213,12 @@ export async function createHero(
 		try {
 			signal.throwIfAborted();
 			if (device) {
+				const canvas = await nextCanvas();
 				device.pushErrorScope('validation');
 				let validation: GPUError | null;
 				let stage: HeroStage;
 				try {
-					stage = gpuStage(device, fullScreenCanvas(params), image, params.byteLength, cleanup);
+					stage = gpuStage(device, canvas, image, params.byteLength, cleanup);
 					stage.draw(params);
 				} finally {
 					validation = await device.popErrorScope();
@@ -242,5 +235,5 @@ export async function createHero(
 		cleanup.splice(0).reverse().forEach(dispose => dispose());
 	}
 	signal.throwIfAborted();
-	return glStage(fullScreenCanvas(params), image, params);
+	return glStage(await nextCanvas(), image, params);
 }

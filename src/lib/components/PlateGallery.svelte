@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
-	import { snapTrack } from '#lib/attachments/snap-track.svelte.js';
 	import { plateNumeral, plateTotal, plates } from '#lib/content/plates.js';
 	import { dissolve, type Dissolve } from '#lib/dissolve.js';
 	import { getGallery } from '#lib/gallery.svelte.js';
@@ -64,9 +63,13 @@
 		html.style.overflow = 'hidden';
 		if (scrollbar > 0) html.style.paddingRight = `${scrollbar}px`;
 
-		untrack(enter);
+		untrack(() => enter(element));
 
 		return () => {
+			weave?.cancel();
+			flight?.cancel();
+			weave = null;
+			flight = null;
 			html.style.overflow = overflow;
 			html.style.paddingRight = padding;
 			if (element.open) element.close();
@@ -74,11 +77,12 @@
 		};
 	}
 
-	async function enter() {
+	async function enter(element: HTMLDialogElement) {
 		phase = 'entering';
 		dismissing = false;
 
 		await tick();
+		if (dialog !== element || dismissing) return;
 
 		openedOn = gallery.index;
 
@@ -89,11 +93,12 @@
 
 		await Promise.all([weave?.finished, mount && page ? travel(mount, page, false) : null]);
 
-		if (!dismissing) phase = 'open';
+		if (dialog === element && !dismissing) phase = 'open';
 	}
 
 	async function dismiss() {
-		if (dismissing) return;
+		const element = dialog;
+		if (!element || dismissing) return;
 		dismissing = true;
 
 		const mount = centred();
@@ -103,12 +108,13 @@
 
 		phase = 'leaving';
 		await tick();
+		if (dialog !== element) return;
 
 		weave = field ? dissolve(field, { duration: RETURN.duration, out: true, from: coverage }) : null;
 
 		await Promise.all([weave?.finished, mount && page ? travel(mount, page, true) : null]);
 
-		gallery.close();
+		if (dialog === element) gallery.close();
 	}
 
 	function scrollToSlide(index: number) {
@@ -139,9 +145,48 @@
 		}
 	}
 
-	function keepTrack(element: HTMLElement) {
+	function snapTrack(element: HTMLElement) {
 		track = element;
+		const start = untrack(() => gallery.index);
+		const opening = element.querySelector<HTMLElement>(`[data-index="${start}"]`);
+		if (opening) {
+			element.scrollLeft = opening.offsetLeft - (element.clientWidth - opening.offsetWidth) / 2;
+		}
+
+		let landing = -1;
+		let quiet: ReturnType<typeof setTimeout> | undefined;
+
+		const commit = () => {
+			if (landing >= 0) gallery.settle(landing);
+		};
+
+		const rest = () => {
+			clearTimeout(quiet);
+			quiet = setTimeout(commit, 120);
+		};
+
+		element.addEventListener('scroll', rest, { passive: true });
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (track !== element) return;
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+
+					const index = Number((entry.target as HTMLElement).dataset.index);
+					if (Number.isInteger(index)) landing = index;
+				}
+				rest();
+			},
+			{ root: element, rootMargin: '0px -45% 0px -45%', threshold: 0 }
+		);
+
+		for (const slide of element.querySelectorAll('[data-index]')) observer.observe(slide);
+
 		return () => {
+			clearTimeout(quiet);
+			element.removeEventListener('scroll', rest);
+			observer.disconnect();
 			track = null;
 		};
 	}
@@ -194,7 +239,7 @@
 			</svg>
 		</button>
 
-		<div class="track" tabindex="-1" {@attach keepTrack} {@attach snapTrack(gallery)}>
+		<div class="track" tabindex="-1" {@attach snapTrack}>
 			{#each plates as plate, i (plate.name)}
 				<div class={['slide', i === gallery.index && 'is-current']} data-index={i}>
 					<div class="mount" style:--w={plate.sw} style:--h={plate.sh}>

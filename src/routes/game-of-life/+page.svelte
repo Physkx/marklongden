@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { lifeGarden, type GardenController, type GardenStats } from '#lib/attachments/life-garden.svelte.js';
+	import LifeGarden, { type GardenController, type GardenStats } from '#lib/components/LifeGarden.svelte';
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import { PACKETS, type PacketName } from '#lib/life.js';
 	import { gameOfLifeSeo } from '#lib/seo.js';
@@ -107,17 +107,7 @@
 <SeoHead seo={gameOfLifeSeo} />
 
 <main class={['life-page', idle && 'idle']}>
-	<div
-		class="bed"
-		aria-hidden="true"
-		onpointerdown={dismissHint}
-		onwheel={dismissHint}
-		{@attach lifeGarden({
-			seed: { packet: 'acorn' },
-			onStats,
-			bind: (next) => (controller = next)
-		})}
-	></div>
+	<LifeGarden seed={{ packet: 'acorn' }} {onStats} onController={(next) => (controller = next)} onInteract={dismissHint} />
 	<header class="strip" onfocusin={onChromeFocusIn} onfocusout={onChromeFocusOut}>
 		<div class="lead">
 			<h1>Game of Life</h1>
@@ -182,7 +172,7 @@
 		</div>
 	</header>
 	<p class={['hint', !hintVisible && 'is-hidden']}>
-		{coarsePointer ? 'Tap or drag to draw' : 'Drag to draw · Scroll to zoom · Space to pause'}
+		{coarsePointer ? 'Tap or drag to draw' : 'Drag to draw Â· Scroll to zoom Â· Space to pause'}
 	</p>
 </main>
 
@@ -195,13 +185,6 @@
 		color: var(--fg);
 	}
 
-	.bed {
-		position: absolute;
-		inset: 0;
-		overflow: hidden;
-		cursor: crosshair;
-		touch-action: none;
-	}
 
 	.strip {
 		position: absolute;

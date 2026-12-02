@@ -1,6 +1,6 @@
 # Game of Life engine: pure module, rules and render maths
 
-`src/lib/life.ts` is pure: no DOM and no alias imports, so Node loads it for `tests/life.test.mjs` through native type stripping. Its one import is `./dither.ts`. It owns the Conway primitives shared with `src/lib/soup.ts`, the board, the camera maths and the two field renderers. `src/lib/attachments/life-garden.svelte.ts` is the only consumer that draws.
+`src/lib/life.ts` is pure: no DOM and no alias imports, so Node loads it for `tests/life.test.mjs` through native type stripping. Its one import is `./dither.ts`. It owns the Conway primitives shared with `src/lib/soup.ts`, the board, the camera maths and the two field renderers. `src/lib/components/LifeGarden.svelte` is the only consumer that draws.
 
 ## Considered options
 

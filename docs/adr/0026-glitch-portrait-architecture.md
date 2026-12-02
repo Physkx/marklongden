@@ -1,6 +1,6 @@
 # Glitch portrait hero
 
-`src/lib/components/GlitchPortrait.svelte` keeps `/mark-longden-hero.webp` in the DOM as the LCP element and the static floor. `glitchPortrait` in `src/lib/attachments/glitch-portrait.svelte.ts` draws a 2D signal-loss canvas (`out`) over it that fades in over 600ms only after a real frame is presented. Without JavaScript, after a failed decode, or without a 2D context, the photograph stays.
+`src/lib/components/GlitchPortrait.svelte` keeps `/mark-longden-hero.webp` in the DOM as the LCP element and the static floor. The mounted component draws a 2D signal-loss canvas (`out`) over it that fades in over 600ms only after a real frame is presented. Without JavaScript, after a failed decode, or without a 2D context, the photograph stays.
 
 ## Details
 
@@ -10,6 +10,6 @@
 - At rest the envelope sits at `REST` (0.03): sub-pixel channel drift and faint scanlines, rendered at half rate. Noise bars, the inversion band and the full-frame flash need `burst > 0`, because firing at rest read as a broken image. A burst fires every 3 to 8s and decays in about a second. `pointerenter` (with a 1.5s cooldown) and a theme flip fire it at full strength.
 - Buffers use CSS size times `min(devicePixelRatio, 3)`, the longer side capped at `MAX_SIDE` (1024).
 - `observeActive` pauses the loop when the band is offscreen or the tab is hidden.
-- `onReadyChange` fires `true` once, after the first presented frame. The attachment finds the `<img>` itself and takes no options getter, because nothing in the loop reads component props.
+- The component binds its image and output canvas and sets `ready` after the first painted frame. Its mount cleanup stops the loop and releases the six canvas buffers even if image decoding is still pending.
 - The `<img>` keeps `alt=""`: the heading after it names Mark.
 - There is no `prefers-reduced-motion` guard. Restoring one means stopping this loop and nothing else.

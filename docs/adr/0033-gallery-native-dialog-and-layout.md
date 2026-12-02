@@ -8,7 +8,7 @@
 - One gallery per page: rejected for one layout instance.
 - Letting `<dialog>` close on Escape natively: rejected. It would remove the dialog mid-animation and leave `?plate=` over a closed gallery.
 - Per-frame scroll arithmetic for the active slide: rejected for an `IntersectionObserver` with a centre-band root (`rootMargin: '0px -45% 0px -45%'`), accurate at any slide width.
-- Passing an inline callback to `snapTrack()`: rejected. A fresh arrow each render would rebuild the observer.
+- Recreating the track attachment for each slide: rejected. A fresh arrow each render would rebuild the observer.
 - Settling history straight from the observer: rejected. `replaceState` makes Chromium cancel an in-flight smooth scroll, and mandatory snap pulls narrow viewports back a slide.
 - Smooth scrolling for every jump: rejected. Mandatory snap abandons long smooth scrolls part way (`End` from plate I stopped nine plates in).
 - A local open boolean beside history, or a module-level singleton: rejected. History already holds the state, and module state is shared across prerendered requests, so the instance goes through `createContext`.
@@ -20,12 +20,12 @@
 - `oncancel` calls `event.preventDefault(); dismiss()`. Escape, both close buttons and mat clicks all go through `dismiss()` and `GalleryState.close()`.
 - `modal()` focuses `.track` after `showModal()`, which would otherwise focus the corner close glyph and show a Chrome focus ring. `.track:focus-visible` drops its `box-shadow` because the focus is programmatic.
 - `modal` is a stable function, not an inline arrow, and calls `enter` inside `untrack`. Reading `gallery.index` or `gallery.origin` reactively would re-enter the dialog on every settle and on close, flying settled plates in again.
-- `track`, `field` and `dialog` are plain `let` references set by attachments (`keepTrack`, `keepField`, `modal`); no template reads them.
+- `track`, `field` and `dialog` are plain `let` references set by attachments (`snapTrack`, `keepField`, `modal`); no template reads them.
 - `enter()` resets `phase = 'entering'` and `dismissing = false` each open, because the component outlives each visit. `enter()` and `dismiss()` await `tick()` after setting `phase`, so the conditional `<canvas class="field">` exists before `dissolve` runs.
 
 ## Snap track
 
-- `snapTrack()` reads `gallery.index` in `untrack` to set the opening `scrollLeft` once.
+- The component-local `snapTrack` owns the observer, scroll listener and settle timer for one opening. It reads `gallery.index` in `untrack` to set the opening `scrollLeft` once.
 - It records the centred slide and resets a 120ms timer on scroll and observer events, calling `gallery.settle()` only once scrolling rests.
 - `scrollToSlide()` scrolls smoothly for adjacent slides and instantly for longer jumps such as `Home` and `End`.
 - `.track` has `padding-inline: 50vw` so end slides can centre, and `scroll-behavior: auto` so the opening jump does not animate.

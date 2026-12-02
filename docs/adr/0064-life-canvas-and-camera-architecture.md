@@ -1,6 +1,6 @@
 # Game of Life canvas and camera
 
-`src/lib/attachments/life-garden.svelte.ts` draws Life on a 2D canvas, sharing the five-stop palette with the baked plates through `readRamp` and `observeTheme`. It pauses through `observeActive` and re-measures through a `ResizeObserver`. A coarse pointer (`(pointer: coarse) and (hover: none)`) runs a viewport-sized torus with wrapping splats. A fine pointer runs a fixed `WORLD_COLS` x `WORLD_ROWS` (1280x720) world with clipping splats and a zoom camera. Pointer, pinch and wheel input live in `attachCameraInput` (`src/lib/attachments/life-camera-input.ts`).
+`src/lib/components/LifeGarden.svelte` draws Life on a 2D canvas, sharing the five-stop palette with the baked plates through `readRamp` and `observeTheme`. It pauses through `observeActive` and re-measures through a `ResizeObserver`. A coarse pointer (`(pointer: coarse) and (hover: none)`) runs a viewport-sized torus with wrapping splats. A fine pointer runs a fixed `WORLD_COLS` x `WORLD_ROWS` (1280x720) world with clipping splats and a zoom camera. Pointer, pinch and wheel input live in `attachCameraInput` (`src/lib/attachments/life-camera-input.ts`).
 
 ## Considered options
 

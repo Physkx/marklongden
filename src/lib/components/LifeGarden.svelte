@@ -1,88 +1,88 @@
-import type { Attachment } from 'svelte/attachments';
+<script module lang="ts">
+	import type { PacketName } from '#lib/life.js';
 
-import { readRamp } from '#lib/shaders/palette.js';
-import { CELL, LEVELS } from '#lib/dither.js';
-import { observeTheme } from '#lib/theme.js';
-import { observeActive } from '#lib/viewport-gate.js';
-import {
-	DISSOLVE_TIME,
-	WORLD_COLS,
-	WORLD_ROWS,
-	anchorCamera,
-	bloomKernel,
-	clampCamera,
-	createBoard,
-	easeBoard,
-	fitScale,
-	plant,
-	quantise,
-	renderBloomField,
-	renderDensityField,
-	resizeBoard,
-	scatter,
-	seedBoard,
-	seedFrom,
-	seedGarden,
-	snapEnteredTone,
-	sow,
-	stepBoard,
-	toggle,
-	zoomAbout,
-	type Board,
-	type CellWindow,
-	type DensityBins,
-	type GardenSeed,
-	type Kernel,
-	type PacketName,
-	type Surface
-} from '#lib/life.js';
-import { attachCameraInput, type LifeCell } from './life-camera-input.js';
+	export type GardenStats = {
+		generation: number;
+		population: number;
+		running: boolean;
+		zoom?: number;
+	};
+	export type GardenController = {
+		toggle(): void;
+		reset(): void;
+		sow(packet: PacketName): void;
+		setTempo(gps: number): void;
+		zoomBy(factor: number): void;
+	};
+</script>
 
-const DRAW_FPS = 30;
-const DRAW_INTERVAL = 1 / DRAW_FPS;
-const ZOOM_ANIM_TAU = 0.12;
-const KERNEL_EPS = 1e-4;
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { readRamp } from '#lib/shaders/palette.js';
+	import { CELL, LEVELS } from '#lib/dither.js';
+	import { observeTheme } from '#lib/theme.js';
+	import { observeActive } from '#lib/viewport-gate.js';
+	import {
+		DISSOLVE_TIME,
+		WORLD_COLS,
+		WORLD_ROWS,
+		anchorCamera,
+		bloomKernel,
+		clampCamera,
+		createBoard,
+		easeBoard,
+		fitScale,
+		plant,
+		quantise,
+		renderBloomField,
+		renderDensityField,
+		resizeBoard,
+		scatter,
+		seedBoard,
+		seedFrom,
+		seedGarden,
+		snapEnteredTone,
+		sow,
+		stepBoard,
+		toggle,
+		zoomAbout,
+		type Board,
+		type CellWindow,
+		type DensityBins,
+		type GardenSeed,
+		type Kernel,
+		type Surface
+	} from '#lib/life.js';
+	import { attachCameraInput, type LifeCell } from '#lib/attachments/life-camera-input.js';
 
-export type GardenStats = {
-	generation: number;
-	population: number;
-	running: boolean;
-	zoom?: number;
-};
-export type GardenController = {
-	toggle(): void;
-	reset(): void;
-	sow(packet: PacketName): void;
-	setTempo(gps: number): void;
-	zoomBy(factor: number): void;
-};
-type GardenOptions = {
-	seed?: GardenSeed;
-	onStats?: (stats: GardenStats) => void;
-	bind?: (controller: GardenController) => void;
-};
+	const DRAW_FPS = 30;
+	const DRAW_INTERVAL = 1 / DRAW_FPS;
+	const ZOOM_ANIM_TAU = 0.12;
+	const KERNEL_EPS = 1e-4;
 
-function spanFor(width: number): number {
-	if (width >= 1200) return 6;
-	if (width >= 600) return 4;
-	return 3;
-}
+	function spanFor(width: number): number {
+		if (width >= 1200) return 6;
+		if (width >= 600) return 4;
+		return 3;
+	}
+	let { seed, onStats, onController, onInteract }: {
+		seed: GardenSeed;
+		onStats: (stats: GardenStats) => void;
+		onController: (controller: GardenController | null) => void;
+		onInteract: () => void;
+	} = $props();
+	let container: HTMLElement;
+	let canvas: HTMLCanvasElement;
 
-export function lifeGarden(options: GardenOptions): Attachment<HTMLElement> {
-	return (container) => {
+	onMount(() => {
 		const coarse = matchMedia('(pointer: coarse) and (hover: none)').matches;
 		const cameraEnabled = !coarse;
-		const seed: GardenSeed = options.seed ?? 'soup';
-		let activePacket: PacketName = seed === 'soup' ? 'acorn' : seed.packet;
+		const initialSeed = seed;
+		let activePacket: PacketName = initialSeed === 'soup' ? 'acorn' : initialSeed.packet;
 		let gps = 8;
 
-		const canvas = document.createElement('canvas');
 		const ctx = canvas.getContext('2d');
 		if (!ctx) return;
-
-		canvas.style.display = 'block';
-		canvas.style.imageRendering = 'pixelated';
-		container.append(canvas);
 
 		let board: Board | null = null;
 		let gridW = 0;
@@ -120,7 +120,7 @@ export function lifeGarden(options: GardenOptions): Attachment<HTMLElement> {
 
 		const report = () => {
 			if (!board) return;
-			options.onStats?.({
+			onStats({
 				generation: board.generations,
 				population: board.population,
 				running,
@@ -216,8 +216,8 @@ export function lifeGarden(options: GardenOptions): Attachment<HTMLElement> {
 			const rows = Math.ceil(Math.ceil(H / CELL) / span);
 
 			if (!board) {
-				board = createBoard(cols, rows, { seed: seed === 'soup' });
-				if (seed !== 'soup') seedFrom(board, seed);
+				board = createBoard(cols, rows, { seed: initialSeed === 'soup' });
+				if (initialSeed !== 'soup') seedFrom(board, initialSeed);
 				report();
 			} else if (board.cols !== cols || board.rows !== rows) {
 				resizeBoard(board, cols, rows);
@@ -234,7 +234,7 @@ export function lifeGarden(options: GardenOptions): Attachment<HTMLElement> {
 		const measureCamera = (W: number, H: number) => {
 			if (!board) {
 				board = createBoard(WORLD_COLS, WORLD_ROWS, { seed: false });
-				seedGarden(board, activePacket, seed === 'soup' ? undefined : seed.at);
+				seedGarden(board, activePacket, initialSeed === 'soup' ? undefined : initialSeed.at);
 				report();
 			}
 
@@ -460,7 +460,7 @@ export function lifeGarden(options: GardenOptions): Attachment<HTMLElement> {
 				dissolveElapsed += dt;
 				if (dissolveElapsed >= DISSOLVE_TIME) {
 					if (cameraEnabled) seedBoard(board);
-					else seedFrom(board, seed);
+					else seedFrom(board, initialSeed);
 					dissolveElapsed = 0;
 					report();
 				}
@@ -559,7 +559,7 @@ export function lifeGarden(options: GardenOptions): Attachment<HTMLElement> {
 			}
 		};
 
-		options.bind?.(controller);
+		onController(controller);
 
 		const resize = new ResizeObserver(measure);
 		resize.observe(container);
@@ -577,7 +577,26 @@ export function lifeGarden(options: GardenOptions): Attachment<HTMLElement> {
 			resize.disconnect();
 			stopTheme();
 			listeners.abort();
-			canvas.remove();
+			onController(null);
 		};
-	};
-}
+	});
+</script>
+
+<div class="bed" aria-hidden="true" bind:this={container} onpointerdown={onInteract} onwheel={onInteract}>
+	<canvas bind:this={canvas}></canvas>
+</div>
+
+<style>
+	.bed {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		cursor: crosshair;
+		touch-action: none;
+	}
+
+	canvas {
+		display: block;
+		image-rendering: pixelated;
+	}
+</style>
