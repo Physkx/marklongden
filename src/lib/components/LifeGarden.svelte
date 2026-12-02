@@ -18,6 +18,7 @@
 
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { createLifeBoard } from '#lib/life-browser.js';
 	import { readRamp } from '#lib/shaders/palette.js';
 	import { CELL, LEVELS } from '#lib/dither.js';
 	import { observeTheme } from '#lib/theme.js';
@@ -233,7 +234,7 @@
 
 		const measureCamera = (W: number, H: number) => {
 			if (!board) {
-				board = createBoard(WORLD_COLS, WORLD_ROWS, { seed: false });
+				board = createLifeBoard(WORLD_COLS, WORLD_ROWS, { seed: false });
 				seedGarden(board, activePacket, initialSeed === 'soup' ? undefined : initialSeed.at);
 				report();
 			}

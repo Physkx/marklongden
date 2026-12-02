@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { enableLifeWasm } from '../src/lib/life-wasm.ts';
 
 import {
 	HISTORY,
@@ -41,6 +43,27 @@ function setCell(board, col, row, live) {
 function emptyBoard(cols, rows) {
 	return createBoard(cols, rows, { seed: false });
 }
+
+test('the browser kernel preserves a running board across activation and resize', async () => {
+	const bytes = await readFile(new URL('../src/lib/life.wasm', import.meta.url));
+	const module = await WebAssembly.compile(bytes);
+	const board = createBoard(17, 3);
+	const reference = createBoard(17, 3);
+	stepBoard(board);
+	stepBoard(reference);
+	enableLifeWasm(board, module);
+	for (const [cols, rows] of [[17, 3], [197, 117], [2, 1]]) {
+		for (const current of [board, reference]) resizeBoard(current, cols, rows);
+		for (let generation = 0; generation < 45; generation++) {
+			assert.equal(stepBoard(board), stepBoard(reference));
+			assert.ok(board.cells.buffer === board.age.buffer);
+			for (const key of ['cells', 'age', 'history']) {
+				assert.ok(board[key].every((value, i) => value === reference[key][i]), key);
+			}
+			assert.equal(board.population, reference.population);
+		}
+	}
+});
 
 function surface(gridW, gridH) {
 	return { field: new Float32Array(gridW * gridH), gridW, gridH };

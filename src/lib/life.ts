@@ -36,6 +36,7 @@ const DENSITY_GAIN =
 	1 + (4 * (BLOOM_GLOW * (BLOOM_REACH - 1))) / (BLOOM_REACH - BLOOM_BODY);
 
 export type Board = {
+	advance?: () => number | undefined;
 	cols: number;
 	rows: number;
 	cells: Uint8Array;
@@ -125,23 +126,20 @@ export function hashCells(cells: Uint8Array): number {
 
 export function stepConway(cells: Uint8Array, next: Uint8Array, cols: number, rows: number): void {
 	for (let y = 0; y < rows; y++) {
-		const up = ((y + rows - 1) % rows) * cols;
+		const up = (y === 0 ? rows - 1 : y - 1) * cols;
 		const mid = y * cols;
-		const down = ((y + 1) % rows) * cols;
+		const down = (y + 1 === rows ? 0 : y + 1) * cols;
+		let leftSum = cells[up + cols - 1] + cells[mid + cols - 1] + cells[down + cols - 1];
+		let centerSum = cells[up] + cells[mid] + cells[down];
 		for (let x = 0; x < cols; x++) {
-			const left = (x + cols - 1) % cols;
-			const right = (x + 1) % cols;
-			const neighbours =
-				cells[up + left] +
-				cells[up + x] +
-				cells[up + right] +
-				cells[mid + left] +
-				cells[mid + right] +
-				cells[down + left] +
-				cells[down + x] +
-				cells[down + right];
+			const right = x + 1 === cols ? 0 : x + 1;
+			const rightSum = cells[up + right] + cells[mid + right] + cells[down + right];
 			const i = mid + x;
-			next[i] = neighbours === 3 || (neighbours === 2 && cells[i] !== 0) ? 1 : 0;
+			const neighbours = leftSum + centerSum + rightSum - cells[i];
+			const survivesWithTwo = Number(neighbours === 2) & Number(cells[i] !== 0);
+			next[i] = Number(neighbours === 3) | survivesWithTwo;
+			leftSum = centerSum;
+			centerSum = rightSum;
 		}
 	}
 }
@@ -443,27 +441,29 @@ export function resizeBoard(board: Board, cols: number, rows: number): void {
 	recount(board);
 }
 
-export function stepBoard(board: Board): boolean {
+function advanceCells(board: Board): number {
 	const { cols, rows, cells, next, age } = board;
 	stepConway(cells, next, cols, rows);
 
 	let population = 0;
 	for (let i = 0; i < next.length; i++) {
-		if (next[i]) {
-			age[i] = cells[i] ? Math.min(age[i] + 1, MAX_AGE) : 1;
-			population++;
-		} else {
-			age[i] = 0;
-		}
+		const live = next[i];
+		age[i] = live * Math.min(Number(cells[i] !== 0) * age[i] + 1, MAX_AGE);
+		population += live;
 	}
-
-	board.cells = next;
-	board.next = cells;
 	board.population = population;
+	return board.touched ? 0 : hashCells(next);
+}
+
+export function stepBoard(board: Board): boolean {
+	const hash = board.advance?.() ?? advanceCells(board);
+	const cells = board.cells;
+	board.cells = board.next;
+	board.next = cells;
 	board.generations++;
 	board.dirty = true;
 
-	if (!board.touched) trackStasis(board, hashCells(board.cells));
+	if (!board.touched) trackStasis(board, hash);
 
 	return !board.touched && (board.cycling >= STASIS_GENERATIONS || board.generations >= MAX_RUN);
 }

@@ -11,7 +11,7 @@
 
 ## Rules and seeding
 
-- `stepConway` wraps both axes, so every cell has eight neighbours. `stepBoard` runs it, then updates `age` and `population`.
+- `stepConway` wraps both axes and reuses adjacent column sums. The TypeScript and Zig generation steps both update cells, age, population and the hash for stasis. `stepBoard` swaps the cell buffers and owns the generation counter and stasis history.
 - Runs seed `mulberry32` from `board.chain`, which `advanceChain` steps with a 32-bit LCG from `ROOT_SEED`. Every session sees the same runs and none repeats within one.
 - `hashCells` (32-bit FNV-1a) feeds a `HISTORY`-deep ring in `trackStasis`. A collision only reseeds early.
 - `brush` and `scatter` drop a rough circular patch, because a lone cell dies next generation, using `Math.random()` and leaving `touched` false so hover disturbs a run without halting the autonomous sequence.
@@ -19,6 +19,20 @@
 - `stampPacket` places the top-left at `cx - Math.floor(w / 2)`, so odd packets align predictably: the 36x9 gun at `(20, 8)` sits at column 2, row 4.
 - `seedGarden` centres an elliptical glade on the world. A non-centred `at` can land the packet in soup; the camera branch always stamps at world centre.
 - `population` is updated incrementally by `plant`, `toggle`, `scatter` and packet stamps, and recounted by `stepBoard` and seeding.
+
+## Browser simulation
+
+The 1280 x 720 camera board starts synchronously in TypeScript. `createLifeBoard` requests the Zig module in the background. Once it compiles, the next generation copies cells and ages into board-owned Wasm memory. JavaScript and Zig then use the same two cell buffers and age plane, with one call per generation. Resizing replaces the views before the next step. The TypeScript path also handles an unavailable module or a failed allocation.
+
+The opening desktop view took 4.4 ms with tuned TypeScript and 1.5 ms with Zig at the 95th percentile of generation-bearing callbacks on mark-pc. The small coarse-pointer board showed no repeatable gain and uses TypeScript throughout.
+
+Workers Builds packages the checked-in `src/lib/life.wasm` as a versioned Vite asset. Rebuild it from the repository root with Zig 0.17.1:
+
+```sh
+mise exec zig@0.17.1 -- zig build-exe zig/life.zig -target wasm32-freestanding -mcpu=baseline+simd128 -O ReleaseFast -fstrip -fno-entry --stack 16384 --export=step --export=__heap_base --export-memory -femit-bin=src/lib/life.wasm
+```
+
+Run `pnpm test:unit` against the rebuilt binary.
 
 ## Tone and render
 
