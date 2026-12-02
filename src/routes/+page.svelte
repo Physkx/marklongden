@@ -55,7 +55,7 @@
 				'Docker',
 				'FaaS',
 				'Hardware',
-				'Linux/WSL',
+				'Linux',
 				'Networking',
 				'Secrets management',
 				'Tailscale/VPN'

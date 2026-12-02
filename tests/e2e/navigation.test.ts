@@ -126,6 +126,8 @@ test('the dock opens the site index and navigates from it', async ({ page }) => 
 		await page.keyboard.press(shortcut);
 		await expect(page.locator('dialog[open]')).toHaveCount(0);
 	}
+	await expect(page.locator('#skills')).toContainText('Linux');
+	await expect(page.locator('#skills')).not.toContainText('Linux/WSL');
 	await indexToggle(page).click();
 	await expect(indexToggle(page)).toHaveAttribute('aria-expanded', 'true');
 	await expect(dock(page)).not.toContainText('Benchmarks');
@@ -133,7 +135,12 @@ test('the dock opens the site index and navigates from it', async ({ page }) => 
 	await expect(dock(page)).not.toContainText('2026');
 	await expect(dock(page)).not.toContainText('plates');
 	await expect(dock(page)).not.toContainText('Open the gallery');
+	await expect(dock(page)).not.toContainText('Elsewhere');
 	await expect(dock(page).getByRole('button', { name: 'Gallery', exact: true })).toBeVisible();
+	for (const social of ['GitHub', 'LinkedIn', 'ITarchitects']) {
+		await expect(dock(page).getByRole('link', { name: social, exact: true }).locator('svg')).toBeVisible();
+	}
+	await expect(dock(page).locator('.ita-badge rect')).toHaveCSS('fill', 'rgb(20, 20, 20)');
 	const link = dock(page).getByRole('link', { name: 'The Programmers of the Universe', exact: true });
 	await expect(link).toBeVisible();
 	await link.click();
@@ -141,6 +148,7 @@ test('the dock opens the site index and navigates from it', async ({ page }) => 
 	await expect(indexToggle(page)).toHaveAttribute('aria-expanded', 'false');
 	await indexToggle(page).click();
 	await expect(link).toHaveAttribute('aria-current', 'page');
+	await expect(dock(page).locator('.ita-badge rect')).toHaveCSS('fill', 'rgb(239, 237, 233)');
 });
 
 test('unpublished benchmark routes return 404 in production builds', async ({ request }) => {
