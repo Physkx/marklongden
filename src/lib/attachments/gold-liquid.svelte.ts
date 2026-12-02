@@ -1,39 +1,18 @@
 import { untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 
-import { acquireDevice } from '#lib/gpu-device.js';
-import { liquidSurface } from '#lib/shaders/liquid-metal.js';
-import { createLiquidField, STEP_SECONDS, type LiquidDrive } from '#lib/shaders/liquid-solver.js';
+import { STEP_SECONDS, type LiquidDrive } from '#lib/shaders/liquid-solver.js';
+import type { createLiquidStage, LiquidLook } from '#lib/shaders/liquid.js';
 import { currentTheme, observeTheme } from '#lib/theme.js';
 import { observeActive } from '#lib/viewport-gate.js';
-
-type ThreeGpu = typeof import('#lib/three-gpu.js');
-type Renderer = InstanceType<ThreeGpu['WebGPURenderer']>;
 
 export type GoldLiquidOptions = {
 	intensity: number;
 	trail: number;
 };
 
-type Look = {
-	intensity: number;
-	themeMix: number;
-	clock: number;
-};
-
-type Stage = {
-	backend: 'webgpu' | 'webgl2';
-	resize: (width: number, height: number) => void;
-	step: (drive: LiquidDrive) => void;
-	draw: (look: Look) => void;
-	clear: () => void;
-	run: (loop: ((time: number) => void) | null) => void;
-	dispose: () => void;
-};
-
 const STILL_SELECTOR = '[data-liquid-still]';
 
-const MAX_DPR = 2;
 const MAX_DELTA = 0.1;
 const MAX_STEPS = 4;
 const IDLE_MS = 2400;
@@ -62,10 +41,10 @@ export function goldLiquid(
 		let disposed = false;
 		let teardown: (() => void) | undefined;
 
-		import('#lib/three-gpu.js')
-			.then((GPU) => {
+		import('#lib/shaders/liquid.js')
+			.then(({ createLiquidStage }) => {
 				if (disposed) return;
-				teardown = mount(GPU, container, initial, getOptions, onReady);
+				teardown = mount(createLiquidStage, container, initial, getOptions, onReady);
 			})
 			.catch(reportFailure);
 
@@ -76,115 +55,8 @@ export function goldLiquid(
 	};
 }
 
-async function createStage(
-	GPU: ThreeGpu,
-	container: HTMLElement,
-	forceWebGL: boolean,
-	onLost: (stage: Stage) => void
-): Promise<Stage> {
-	const lease = forceWebGL ? null : await acquireDevice('high-performance');
-	const device = lease?.device ?? null;
-	const release = () => lease?.release();
-
-	let renderer: Renderer;
-	try {
-		renderer = new GPU.WebGPURenderer(
-			device
-				? { antialias: false, alpha: true, device }
-				: { antialias: false, alpha: true, forceWebGL: true, powerPreference: 'high-performance' }
-		);
-	} catch (error) {
-		release();
-		throw error;
-	}
-	const disposeRenderer = () => {
-		renderer.dispose().catch(reportFailure).finally(release);
-	};
-
-	let stage: Stage | undefined;
-	let lostEarly = false;
-	renderer.onDeviceLost = () => {
-		if (stage) onLost(stage);
-		else lostEarly = true;
-	};
-
-	const pixelRatio = () => Math.min(window.devicePixelRatio || 1, MAX_DPR);
-	renderer.setPixelRatio(pixelRatio());
-	renderer.setClearColor(0x000000, 0);
-	renderer.outputColorSpace = GPU.LinearSRGBColorSpace;
-	try {
-		await renderer.init();
-	} catch (error) {
-		release();
-		throw error;
-	}
-	if (lostEarly) {
-		disposeRenderer();
-		throw new Error('gold-liquid: device lost during init');
-	}
-
-	const webgpu = 'isWebGPUBackend' in renderer.backend && renderer.backend.isWebGPUBackend === true;
-	const field = createLiquidField(GPU, renderer);
-
-	const themeMix = GPU.uniform(0);
-	const intensity = GPU.uniform(1);
-	const clock = GPU.uniform(0);
-
-	const material = new GPU.NodeMaterial();
-	material.blending = GPU.NoBlending;
-	material.depthTest = false;
-	material.depthWrite = false;
-	material.fragmentNode = liquidSurface(GPU, {
-		height: field.heightNode,
-		texel: field.texel,
-		themeMix,
-		intensity,
-		clock
-	});
-	const quad = new GPU.QuadMesh(material);
-
-	const canvas = renderer.domElement;
-	canvas.style.position = 'absolute';
-	canvas.style.inset = '0';
-	canvas.style.width = '100%';
-	canvas.style.height = '100%';
-	canvas.style.display = 'block';
-	container.appendChild(canvas);
-
-	stage = {
-		backend: webgpu ? 'webgpu' : 'webgl2',
-		resize: (width, height) => {
-			renderer.setPixelRatio(pixelRatio());
-			renderer.setSize(width, height, false);
-			field.resize(width, height, pixelRatio());
-		},
-		step: (drive) => field.step(drive),
-		draw: (look) => {
-			themeMix.value = look.themeMix;
-			intensity.value = look.intensity;
-			clock.value = look.clock;
-			renderer.setRenderTarget(null);
-			quad.render(renderer);
-		},
-		clear: () => {
-			renderer.setRenderTarget(null);
-			renderer.clear();
-		},
-		run: (loop) => {
-			renderer.setAnimationLoop(loop).catch(reportFailure);
-		},
-		dispose: () => {
-			field.dispose();
-			material.dispose();
-			disposeRenderer();
-			canvas.remove();
-		}
-	};
-	return stage;
-}
-
 function mount(
-	GPU: ThreeGpu,
+	createStage: typeof createLiquidStage,
 	container: HTMLElement,
 	initial: GoldLiquidOptions,
 	getOptions: () => GoldLiquidOptions,
@@ -192,12 +64,15 @@ function mount(
 ): () => void {
 	const forceWebGL = new URLSearchParams(window.location.search).has('webgl');
 
+	type Stage = Awaited<ReturnType<typeof createLiquidStage>>;
 	let destroyed = false;
 	let stage: Stage | undefined;
 	let building = false;
 	let rebuildArmed = false;
 	let announced = false;
 	let running = false;
+	let frame = 0;
+	const lifetime = new AbortController();
 
 	const view = { width: 1, height: 1, left: 0, top: 0 };
 
@@ -207,7 +82,14 @@ function mount(
 		view.height = Math.max(1, rect.height);
 		view.left = rect.left;
 		view.top = rect.top;
-		stage?.resize(view.width, view.height);
+		if (stage) {
+			try {
+				stage.resize(view.width, view.height);
+			} catch (error) {
+				loseStage(stage);
+				reportFailure(error);
+			}
+		}
 	};
 
 	let live = initial;
@@ -240,7 +122,7 @@ function mount(
 		themeGoal = themeTarget();
 	});
 
-	const look: Look = {
+	const look: LiquidLook = {
 		intensity: initial.intensity,
 		themeMix: themeGoal,
 		clock: 0
@@ -317,26 +199,24 @@ function mount(
 		look.intensity = live.intensity;
 		look.clock = elapsed;
 		current.draw(look);
+		frame = requestAnimationFrame(tick);
 	};
 
 	function start() {
 		if (destroyed || running) return;
-		if (!stage) {
-			build();
-			return;
-		}
+		if (!stage) return;
 		lastFrame = performance.now();
 		lastScrollY = window.scrollY;
 		pendingShift = 0;
 		owed = 0;
 		running = true;
-		stage.run(tick);
+		frame = requestAnimationFrame(tick);
 	}
 
 	function stop() {
 		if (!running) return;
 		running = false;
-		stage?.run(null);
+		cancelAnimationFrame(frame);
 	}
 
 	function wake(now: number) {
@@ -350,6 +230,7 @@ function mount(
 		if (stage !== lost) return;
 		stop();
 		stage = undefined;
+		lost.canvas.remove();
 		lost.dispose();
 		delete container.dataset.ready;
 		rebuildArmed = true;
@@ -359,15 +240,22 @@ function mount(
 		if (destroyed || stage || building) return;
 		building = true;
 		rebuildArmed = false;
-		createStage(GPU, container, forceWebGL, loseStage)
+		createStage(forceWebGL, view, lifetime.signal)
 			.then((built) => {
 				building = false;
 				if (destroyed) {
 					built.dispose();
 					return;
 				}
+				if (built.lost.aborted) {
+					built.dispose();
+					rebuildArmed = true;
+					return;
+				}
+				built.lost.addEventListener('abort', () => loseStage(built), { once: true, signal: lifetime.signal });
 				stage = built;
 				built.resize(view.width, view.height);
+				container.appendChild(built.canvas);
 				container.dataset.backend = built.backend;
 				container.dataset.ready = 'true';
 				if (!announced) {
@@ -379,7 +267,8 @@ function mount(
 			})
 			.catch((error) => {
 				building = false;
-				reportFailure(error);
+				if (stage) loseStage(stage);
+				if (!destroyed) reportFailure(error);
 			});
 	}
 
@@ -395,12 +284,14 @@ function mount(
 
 	return () => {
 		destroyed = true;
+		lifetime.abort();
 		stop();
 		gate.dispose();
 		stopTheme();
 		resizeObserver.disconnect();
 		window.removeEventListener('pointermove', onPointerMove);
 
+		stage?.canvas.remove();
 		stage?.dispose();
 		stage = undefined;
 		delete container.dataset.ready;

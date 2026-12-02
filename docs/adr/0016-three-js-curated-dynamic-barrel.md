@@ -1,18 +1,7 @@
-# three.js loads through a curated, dynamically imported barrel
+# Three.js barrel retirement
 
-`src/lib/three-gpu.ts` is the only module that imports from `three`. It re-exports the named classes, constants, TSL functions and types the site uses from `three/webgpu` and `three/tsl`, and renderers load it with `import('#lib/three-gpu.js')` at runtime. The chunk is 817 kB raw and 221 kB gzipped, too much to put ahead of first paint for a background effect.
+The site previously loaded `three/webgpu` and `three/tsl` through a curated dynamic barrel. That kept the renderer off the first-paint path, but each consumer still fetched both backends and the node system. The Home pilot measured the shared chunk at 817,012 bytes raw and 219,232 bytes compressed on its original production route.
 
-## Considered options
+Home now imports its native hero renderer. The essay imports the liquid renderer on mount and the film renderer when visible decoded footage needs a surface. Each effect has authored WGSL and GLSL ES 3.00 sources. Removing the barrel and its dependencies followed the migration of the final film and liquid consumers. [Hero](0018-hero-dither-architecture.md) | [Films](0042-film-shader-plate-parity.md) | [Liquid](0079-liquid-heightfield-overlay.md)
 
-- `import * as THREE from 'three'` or `import('three')`: rejected. A whole namespace object gives the bundler no static knowledge of which exports are read, so the entire library ships.
-- Staying on `WebGLRenderer` with GLSL strings: replaced on 2026-11-30 on Mark's instruction to move every three surface to `WebGPURenderer` and TSL. The WebGL build's three payload was about 140 kB gzipped; the WebGPU build carries both backends and the node library.
-- A second barrel for the WebGL path: removed with `src/lib/three.ts` once nothing imported it, so the films and the liquid share one chunk.
-
-## Consequences
-
-- Named re-exports give the dynamic import a small static surface the bundler can shake.
-- Shaking stays imperfect: `WebGPURenderer` bundles the WebGPU backend, the WebGL 2 fallback backend and the node system whichever one runs.
-- A newly needed symbol is added to `src/lib/three-gpu.ts`, never imported from `three` directly.
-- The Home hero now imports its own native renderer. The essay still loads this barrel for dithered films and the liquid backdrop. [Hero renderer](0018-hero-dither-architecture.md)
-- Type-only imports (`import type { Texture }`, `typeof import('#lib/three-gpu.js')`) point at the barrel, so compile-time types match what ships.
-- `src/lib/gpu-device.ts` leases one `GPUDevice` per power preference to every renderer on the page and destroys it when the last lease is released. `acquireDevice` returns `device: null` when WebGPU is unavailable, and the surface then builds the renderer with `forceWebGL`.
+`src/lib/gpu-device.ts` leases a device per power preference. Films share the low-power device. The hero and liquid request high performance. Releasing the last lease destroys its device. WebGL2 fallback uses a fresh canvas because a canvas that has acquired a WebGPU context cannot acquire a different context type.
