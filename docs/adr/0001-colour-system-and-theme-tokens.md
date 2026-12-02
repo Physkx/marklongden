@@ -14,7 +14,7 @@
 - `syncRouteTheme`, called from a root layout `$effect`, re-applies the route default after client-side navigation when nothing is stored. `$effect` never runs on the server, so no browser guard is needed.
 - `currentTheme` reads the stamped attribute. `observeTheme` wraps the `MutationObserver` on `data-theme` that 2D renderers use to re-read the ramp.
 - `.invert` joins the opposite theme's selector list, so an inverted section takes the whole alternate palette, ramp included. Its stop 0 matches its `--bg`, so plates inside it sit edgeless.
-- `[data-force-dark]` shares the dark selector list. `/singularity`, its home-page preview and the Back pill on that route use it, because the character field is unreadable in the light ramp. Custom properties resolve from the nearest declaring ancestor, so it overrides `:root[data-theme='light']`.
+- `[data-force-dark]` shares the dark selector list. `/singularity`, its home-page preview and the site dock on that route use it, because the character field is unreadable in the light ramp. Custom properties resolve from the nearest declaring ancestor, so it overrides `:root[data-theme='light']`.
 - `--dither-0` is empty space and matches `--bg`; `--dither-4` is the brightest ink. The light ramp inverts polarity: paper `#f4f3f1` at stop 0, dark red `#5c1f1f` at stop 4.
 - In the light theme the ITarchitects pair adapts for paper: `--ita-strong` goes from white to `#141414` and `--ita-muted` from `#858585` to `#6f6f6f`.
 - Never style `body` or `html` from a route component, even through `:global`. `data-sveltekit-preload-data="hover"` loads a route's stylesheet on link hover without mounting it, so the rule repaints whichever page the reader is on.

@@ -14,9 +14,9 @@
 
 - `GlitchPortrait` is the LCP element with `fetchpriority="high"` and `alt=""`; the `<h1>` right after it names Mark.
 - `scrollHero` and `scrollStage` (`src/lib/attachments/scroll-choreography.svelte.ts`) publish `--hero-p` and per-element `--reveal` from one shared scroll subscription.
-- `--hero-gutter` aligns portrait, copy and stacked scroll cue on one left edge. `--hero-stack-scrim` runs downward because stacked copy sits at the foot of the hero.
+- `--hero-gutter` aligns portrait, copy and scroll cue on one left edge. `--hero-stack-scrim` runs downward because stacked copy sits at the foot of the hero.
 - Desktop `.portrait-band` is `flex: 0 1 auto`, so short viewports shrink the portrait before pushing the title out. `.hero-title` is `min(17cqw, 100px)` (`88px` stacked): `LONGDEN` measures about 4.7 times its font size at weight 300.
-- Below 1024px, `.hero-portrait-column` uses `justify-content: flex-end` so spare height collects above as one band of galaxy. Stacked `.portrait-band` uses `aspect-ratio: 4 / 5` with `max-height: 42svh`, so `cover` crops width only and keeps the head. Stacked `.hero-content` reserves 92px at the bottom for the scroll cue, which aligns left because the right corner belongs to the toolbar.
+- Below 1024px, `.hero-portrait-column` uses `justify-content: flex-end` so spare height collects above as one band of galaxy. Stacked `.portrait-band` uses `aspect-ratio: 4 / 5` with `max-height: 42svh`, so `cover` crops width only and keeps the head. Stacked `.hero-content` reserves 92px at the bottom, which also keeps the copy clear of the site dock. The scroll cue aligns left at every width because the dock owns the bottom centre ([ADR 0080](0080-site-dock-and-command-palette.md)), and hides at 700px and below, where the dock spans most of the width.
 - Up to 700px the band narrows to half the measure, pinned left, so the galaxy shows beside it. From 701px to 1023px it caps at `calc(48svh * 4 / 5)` wide and `48svh` high so tablets do not crop to a face.
 - Landscape phones (below 1024px wide and 600px high) return to two columns with `height: 38svh`, because stacked `.hero` is `height: auto` and gives percentage heights no definite base.
 
@@ -29,6 +29,6 @@
 ## Footer
 
 - `.footer-links` uses `gap: 0` and `margin-block: -0.45rem`, and each link `padding-block: 0.45rem`, so the space between links is clickable and a 0.7rem line box is no longer a 20px target.
-- `.wordmark` is `calc((100cqw - var(--gutter) * 2) / 8)` because "MARK LONGDEN" is about eight times its font size wide. Wide screens set `--gutter: 0px` so it runs full measure, and `data-toolbar-clear` stows the toolbar while it is visible.
+- `.wordmark` is `calc((100cqw - var(--gutter) * 2) / 8)` because "MARK LONGDEN" is about eight times its font size wide. Wide screens set `--gutter: 0px` so it runs full measure, and `data-dock-clear` stows the site dock while it is visible.
 - `.wordmark` is `pointer-events: none`: at `line-height: 0.8` its hit box still reaches about 50px above the glyphs and, past 1840px, covers the last footer link. It is decorative (`aria-hidden`, `user-select: none`).
 - `margin-bottom: -0.067em`, from Cormorant Garamond's metrics, sits the glyphs flush with the page edge.

@@ -74,10 +74,10 @@
 		position: absolute;
 		left: 50%;
 		transform: translateX(-50%);
-		--back-clearance: 4.5rem;
+		--dock-clearance: 6.75rem;
 		top: min(
 			calc(50% + var(--galaxy-fit) * min(50vw, 50svh) + 1.25rem),
-			calc(100% - var(--back-clearance))
+			calc(100% - var(--dock-clearance))
 		);
 		font-family: var(--mono);
 		font-size: clamp(11px, 1vw, 15px);

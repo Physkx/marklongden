@@ -10,6 +10,6 @@
 
 ## Details
 
-- Users: the `PageChrome` `.pill` stow (240ms), `Film` `.control` opacity and scale, the gallery `.bar` fade (ADR 0036), and the `/game-of-life` `.strip` and seed `.drawer`.
-- Web Animations calls cannot read CSS custom properties, so `PlateGallery.svelte` repeats the `--ease-out` curve literally in `RETURN`.
-- Exits and responses are faster than entrances. The `/game-of-life` `.strip` returns over 160ms when the reader moves but fades over 600ms when going idle. The seed `.drawer` opens over 200ms from `scale(0.96) translateY(-4px)` with `transform-origin: top right` and closes over 140ms.
+- Users: the `SiteDock` stow (240ms) and panel morph (ADR 0080), the `CommandPalette` entrance and exit, the `ReadingSpine` unfurl and the plate morph (ADR 0081), `Film` `.control` opacity and scale, the gallery `.bar` fade (ADR 0036), and the `/game-of-life` `.strip` and seed `.drawer`.
+- Web Animations calls cannot read CSS custom properties, so `PlateGallery.svelte` repeats the `--ease-out` curve literally in `RETURN` and `SiteDock.svelte` in `EASE_OUT`.
+- Exits and responses are faster than entrances. The `/game-of-life` `.strip` returns over 160ms when the reader moves but fades over 600ms when going idle. The seed `.drawer` opens over 200ms from `scale(0.96) translateY(-4px)` with `transform-origin: top right` and closes over 140ms. The dock panel opens over 420ms and closes over 280ms; the palette enters over 200ms and leaves over 120ms. The plate morph answers a click, so it is a response and runs on `--ease-out` too.

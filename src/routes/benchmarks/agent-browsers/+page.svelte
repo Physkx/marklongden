@@ -1,6 +1,7 @@
 <script lang="ts">
 	import 'layerchart/core.css';
 	import Plate from '#lib/components/Plate.svelte';
+	import ReadingSpine from '#lib/components/ReadingSpine.svelte';
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import Candidates from '#lib/components/benchmarks/Candidates.svelte';
 	import Method from '#lib/components/benchmarks/Method.svelte';
@@ -14,25 +15,13 @@
 	import Stage3 from '#lib/components/benchmarks/Stage3.svelte';
 	import { labels } from '#lib/components/benchmarks/labels.js';
 	import { agentBrowsersCopy as copy } from '#lib/content/benchmarks/agent-browsers-copy.js';
+	import { benchmarkSections, benchmarkSpine } from '#lib/content/site-index.js';
 	import { agentBrowsersSeo } from '#lib/seo.js';
-
-	const sections = [
-		['verdict', labels.nav.verdict],
-		['stage-2b', labels.nav.stage2b],
-		['stage-0', labels.nav.stage0],
-		['stage-1', labels.nav.stage1],
-		['stage-1b', labels.nav.stage1b],
-		['stage-1c', labels.nav.stage1c],
-		['security', labels.nav.security],
-		['stage-2a', labels.nav.stage2a],
-		['stage-3', labels.nav.stage3],
-		['candidates', labels.nav.candidates],
-		['method', labels.nav.method],
-		['next', labels.nav.next]
-	] as const;
 </script>
 
 <SeoHead seo={agentBrowsersSeo} />
+
+<ReadingSpine entries={benchmarkSpine} label="Reading progress" />
 
 <main class="bench">
 	<header class="hero">
@@ -51,7 +40,7 @@
 	<div class="body">
 		<nav class="section-nav" aria-label={labels.nav.label}>
 			<ul>
-				{#each sections as [id, label] (id)}
+				{#each benchmarkSections as { id, label } (id)}
 					<li><a href="#{id}">{label}</a></li>
 				{/each}
 			</ul>
@@ -77,7 +66,7 @@
 		<Candidates />
 		<Method />
 
-		<section class="closing" id="next" aria-labelledby="next-heading" data-toolbar-clear>
+		<section class="closing" id="next" aria-labelledby="next-heading" data-dock-clear>
 			<h2 id="next-heading">{copy.next.heading}</h2>
 			<p>{copy.next.body}</p>
 		</section>

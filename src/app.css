@@ -204,3 +204,24 @@ body {
 :root[data-theme='light'] .invert .plate {
 	background-image: var(--plate-dark);
 }
+
+::view-transition-group(*) {
+	animation-duration: 460ms;
+	animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(*.plate),
+::view-transition-new(*.plate) {
+	height: 100%;
+	object-fit: cover;
+	image-rendering: pixelated;
+}
+
+::view-transition-group(site-dock),
+::view-transition-new(site-dock) {
+	animation: none;
+}
+
+::view-transition-old(site-dock) {
+	display: none;
+}

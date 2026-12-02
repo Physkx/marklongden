@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import EssayNavigator from '#lib/components/EssayNavigator.svelte';
 	import Film from '#lib/components/Film.svelte';
 	import EssayBackdrop from '#lib/components/EssayBackdrop.svelte';
 	import Plate from '#lib/components/Plate.svelte';
+	import ReadingSpine from '#lib/components/ReadingSpine.svelte';
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import type { Snippet } from 'svelte';
 	import {
@@ -12,9 +12,12 @@
 		sectionBodyName,
 		type EssaySectionBodyName
 	} from '#lib/content/essays.js';
+	import { essaySlug, essaySpine } from '#lib/content/site-index.js';
 	import { programmersOfTheUniverseSeo } from '#lib/seo.js';
 
 	let article = $state.raw<HTMLElement | null>(null);
+
+	const slug = essaySlug(essay.href);
 
 	const bodies: Record<EssaySectionBodyName<typeof essay>, Snippet> = {
 		s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s13, s14, s15, s16, s17
@@ -24,13 +27,13 @@
 <SeoHead seo={programmersOfTheUniverseSeo} />
 
 <EssayBackdrop avoid={article} />
-<EssayNavigator {article} />
+<ReadingSpine entries={essaySpine(essay)} label="Reading progress" />
 
 <main>
 <article class="page essay" data-liquid-still bind:this={article}>
 
 <header class="cover">
-  <h1>{#each essay.titleLines as line, index (index)}{#if index}<br>{/if}{line}{/each}</h1>
+  <h1 data-morph="title-{slug}">{#each essay.titleLines as line, index (index)}{#if index}<br>{/if}{line}{/each}</h1>
   <div class="subtitle">{essay.subtitle}</div>
   <hr class="cover-rule">
   <div class="edition">
@@ -39,7 +42,7 @@
       Published <time datetime={essay.published}>{formatFullDate(essay.published)}</time>
     </div>
   </div>
-  <figure class="cover-figure" aria-label="Ouroboros infinity">
+  <figure class="cover-figure" aria-label="Ouroboros infinity" data-morph="plate-{slug}">
     <Plate name="fig-cover" class="fig-plate" />
   </figure>
   <div class="epigraph">&ldquo;God became man so that man might become God.&rdquo;<span class="epigraph-source">- St. Athanasius, On the Incarnation of Christ</span></div>
@@ -490,6 +493,8 @@
     letter-spacing: 0.045em;
     color: var(--fg-strong);
     font-variant: small-caps;
+    width: fit-content;
+    margin-inline: auto;
   }
   .subtitle {
     font-family: var(--display);

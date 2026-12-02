@@ -349,7 +349,7 @@
 	.hint {
 		position: fixed;
 		left: 50%;
-		bottom: 20px;
+		bottom: 76px;
 		z-index: 2;
 		transform: translateX(-50%);
 		margin: 0;

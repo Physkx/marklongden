@@ -7,6 +7,7 @@
 	import Plate from '#lib/components/Plate.svelte';
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import { essays, formatDate } from '#lib/content/essays.js';
+	import { essaySlug } from '#lib/content/site-index.js';
 	import { homeSeo, site } from '#lib/seo.js';
 
 	let heroProgress = $state(0);
@@ -140,10 +141,12 @@
 				{#each essays as essay (essay.href)}
 					<li data-reveal>
 						<a href={resolve(essay.href)}>
-							<Plate name={essay.thumbnail} class="post-plate" />
+							<div data-morph="plate-{essaySlug(essay.href)}">
+								<Plate name={essay.thumbnail} class="post-plate" />
+							</div>
 							<div class="post-body">
 								<time datetime={essay.published}>{formatDate(essay.published)}</time>
-								<h3>{essay.title}</h3>
+								<h3 data-morph="title-{essaySlug(essay.href)}">{essay.title}</h3>
 								<p class="subtitle">{essay.subtitle}</p>
 								<p class="blurb">{essay.blurb}</p>
 								<span class="more">Read more</span>
@@ -253,7 +256,7 @@
 			</div>
 		</nav>
 	</div>
-	<div class="wordmark" aria-hidden="true" data-toolbar-clear>Mark Longden</div>
+	<div class="wordmark" aria-hidden="true" data-dock-clear>Mark Longden</div>
 </footer>
 
 <style>
@@ -490,15 +493,14 @@
 	.scroll-cue {
 		position: absolute;
 		z-index: 2;
-		left: 50%;
+		left: var(--hero-gutter);
 		bottom: 1.75rem;
-		transform: translateX(-50%);
 		display: inline-flex;
 		flex-direction: column;
-		align-items: center;
+		align-items: flex-start;
 		gap: 0.55rem;
 		min-width: 44px;
-		padding: 0.45rem 0.9rem 0.25rem;
+		padding: 0.45rem 0 0.25rem;
 		text-decoration: none;
 		color: var(--hero-gold);
 		opacity: calc(1 - min(1, var(--hero-p, 0) * 5));
@@ -796,6 +798,7 @@
 		text-transform: uppercase;
 		color: var(--fg-strong);
 		margin-top: 0.7rem;
+		width: fit-content;
 	}
 
 	.subtitle {
@@ -1043,13 +1046,6 @@
 			font-size: min(17cqw, 88px);
 		}
 
-		.scroll-cue {
-			left: var(--hero-gutter);
-			transform: none;
-			align-items: flex-start;
-			padding-inline: 0;
-		}
-
 		.hero-rule {
 			margin: 34px 0 22px;
 		}
@@ -1101,7 +1097,7 @@
 		}
 
 		.scroll-cue {
-			bottom: 1.5rem;
+			display: none;
 		}
 
 		section {
