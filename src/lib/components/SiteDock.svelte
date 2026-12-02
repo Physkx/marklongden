@@ -4,7 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { plates } from '#lib/content/plates.js';
-	import { elsewhere, homeLink, indexSections, sectionLabel } from '#lib/content/site-index.js';
+	import { elsewhere, homeLink, indexSections } from '#lib/content/site-index.js';
 	import { getGallery } from '#lib/gallery.svelte.js';
 	import { toggleTheme } from '#lib/theme.js';
 
@@ -13,11 +13,8 @@
 		items: Map<Element, DOMRect>;
 	};
 
-	let { onfind }: { onfind: () => void } = $props();
-
 	const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
-	const REACH = 64;
-	const PANEL_RADIUS = 20;
+	const FULL_FRAME = 'inset(-4px -4px -4px -4px)';
 
 	const gallery = getGallery();
 
@@ -25,7 +22,6 @@
 	const showBack = $derived(pathname !== homeLink.href);
 	const showTheme = $derived(pathname !== '/singularity');
 	const forceDark = $derived(pathname === '/singularity');
-	const where = $derived(sectionLabel(pathname));
 
 	let topShown = $state(false);
 	let scrollStowed = $state(false);
@@ -33,25 +29,19 @@
 	let open = $state(false);
 	let panelShown = $state(false);
 
-	const stowed = $derived(!open && (scrollStowed || clearStowed));
+	const stowed = $derived(!panelShown && (scrollStowed || clearStowed));
 
 	let dock: HTMLElement;
-	let shape: HTMLElement;
-	let fill: HTMLElement;
+	let frame: HTMLElement;
 	let panel: HTMLElement;
-	let pill: HTMLElement;
+	let bar: HTMLElement;
 	let toggle: HTMLButtonElement;
 
 	let closing = false;
 	let lastScrollY = 0;
 	let pendingHash: string | null = null;
 	let navigationSnapshot: BarSnapshot | null = null;
-
-	const inset = (inner: DOMRect, outer: DOMRect, radius: number, pad = 0): string =>
-		`inset(${inner.top - outer.top + pad}px ${outer.right - inner.right + REACH + pad}px ${outer.bottom - inner.bottom + pad}px ${inner.left - outer.left + REACH + pad}px round ${radius - pad}px)`;
-
-	const fullPanel = (pad = 0): string =>
-		`inset(${pad}px ${REACH + pad}px ${pad}px ${REACH + pad}px round ${PANEL_RADIUS - pad}px)`;
+	let closedBox = { width: 0, height: 0, shift: 0 };
 
 	onNavigate(() => {
 		navigationSnapshot = panelShown ? null : measureBar();
@@ -80,33 +70,41 @@
 	}
 
 	function measureBar(): BarSnapshot | null {
-		if (!pill) return null;
+		if (!bar) return null;
 		return {
-			box: pill.getBoundingClientRect(),
-			items: new Map(Array.from(pill.children, (child) => [child, child.getBoundingClientRect()]))
+			box: frame.getBoundingClientRect(),
+			items: new Map(Array.from(bar.children, (child) => [child, child.getBoundingClientRect()]))
 		};
 	}
 
 	function settle(before: BarSnapshot) {
-		if (panelShown || !pill) return;
-		const box = pill.getBoundingClientRect();
-		const frame = dock.getBoundingClientRect();
-		const timing = { duration: 220, easing: EASE_OUT };
-		if (Math.abs(before.box.left - box.left) > 0.5 || Math.abs(before.box.width - box.width) > 0.5) {
-			shape.animate([{ clipPath: inset(before.box, frame, 999) }, { clipPath: inset(box, frame, 999) }], timing);
-			fill.animate(
-				[{ clipPath: inset(before.box, frame, 999, 1) }, { clipPath: inset(box, frame, 999, 1) }],
-				timing
-			);
-		}
-		for (const child of pill.children) {
+		if (panelShown || !bar) return;
+		stopMotion();
+		const box = frame.getBoundingClientRect();
+		const offset = before.box.left - box.left;
+		const timing = { duration: 200, easing: EASE_OUT };
+		for (const child of bar.children) {
 			const old = before.items.get(child);
 			const now = child.getBoundingClientRect();
 			if (!old) {
 				child.animate([{ opacity: 0, transform: 'scale(0.8)' }, { opacity: 1, transform: 'none' }], timing);
-			} else if (Math.abs(old.left - now.left) > 0.5) {
-				child.animate([{ transform: `translateX(${old.left - now.left}px)` }, { transform: 'none' }], timing);
+			} else if (Math.abs(old.left - now.left - offset) > 0.5) {
+				child.animate(
+					[{ transform: `translateX(${old.left - now.left - offset}px)` }, { transform: 'none' }],
+					timing
+				);
 			}
+		}
+		if (Math.abs(offset) > 0.5 || Math.abs(before.box.width - box.width) > 0.5) {
+			const width = `${box.width}px`;
+			dock.animate([{ width }, { width }], timing);
+			frame.animate(
+				[
+					{ width: `${before.box.width}px`, transform: `translateX(${offset}px)` },
+					{ width, transform: 'none' }
+				],
+				timing
+			);
 		}
 	}
 
@@ -181,52 +179,65 @@
 	}
 
 	function stopMotion() {
-		for (const element of [shape, fill, ...panel.children]) {
-			for (const animation of element.getAnimations()) animation.cancel();
+		for (const animation of dock.getAnimations({ subtree: true })) {
+			if (!(animation instanceof CSSTransition)) animation.cancel();
 		}
+	}
+
+	function rectInset(inner: DOMRect, outer: DOMRect) {
+		return `inset(${Math.max(0, inner.top - outer.top)}px ${Math.max(0, outer.right - inner.right)}px ${Math.max(0, outer.bottom - inner.bottom)}px ${Math.max(0, inner.left - outer.left)}px)`;
+	}
+
+	function closedInset() {
+		const outer = frame.getBoundingClientRect();
+		if (!closedBox.width) return rectInset(bar.getBoundingClientRect(), outer);
+		const centre = outer.left + outer.width / 2 + closedBox.shift;
+		const left = Math.max(0, centre - closedBox.width / 2 - outer.left);
+		const right = Math.max(0, outer.right - (centre + closedBox.width / 2));
+		const top = Math.max(0, outer.height - closedBox.height);
+		return `inset(${top}px ${right}px 0px ${left}px)`;
 	}
 
 	async function show(viaKeyboard: boolean) {
 		if (open || closing) return;
-		const first = pill.getBoundingClientRect();
+		stopMotion();
+		const first = frame.getBoundingClientRect();
 		open = true;
 		panelShown = true;
 		await tick();
-		const last = dock.getBoundingClientRect();
-		const radius = first.height / 2;
-		const timing = { duration: 420, easing: EASE_OUT };
-		shape.animate([{ clipPath: inset(first, last, radius) }, { clipPath: fullPanel() }], timing);
-		fill.animate([{ clipPath: inset(first, last, radius, 1) }, { clipPath: fullPanel(1) }], timing);
-		Array.from(panel.children).forEach((group, index) =>
-			group.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], {
-				duration: 280,
-				delay: 110 + index * 35,
+		const last = frame.getBoundingClientRect();
+		closedBox = {
+			width: first.width,
+			height: first.height,
+			shift: first.left + first.width / 2 - (last.left + last.width / 2)
+		};
+		frame.animate([{ clipPath: rectInset(first, last) }, { clipPath: FULL_FRAME }], {
+			duration: 340,
+			easing: EASE_OUT
+		});
+		panel.querySelectorAll('.dock-head, .dock-cell, .dock-foot').forEach((group, index) =>
+			group.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], {
+				duration: 240,
+				delay: 70 + index * 25,
 				easing: EASE_OUT,
 				fill: 'backwards'
 			})
 		);
-		if (viaKeyboard) panel.querySelector<HTMLElement>('a, button')?.focus();
+		if (viaKeyboard) panel.querySelector<HTMLElement>('a')?.focus();
 	}
 
-	async function hide(restoreFocus: boolean) {
+	function hide(restoreFocus: boolean) {
 		if (!open || closing) return;
 		closing = true;
 		open = false;
-		const from = dock.getBoundingClientRect();
-		const to = pill.getBoundingClientRect();
-		const radius = to.height / 2;
-		const timing = { duration: 280, easing: EASE_OUT, fill: 'forwards' as const };
-		for (const group of panel.children) {
-			group.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, easing: EASE_OUT, fill: 'forwards' });
-		}
-		const wipe = shape.animate([{ clipPath: fullPanel() }, { clipPath: inset(to, from, radius) }], timing);
-		fill.animate([{ clipPath: fullPanel(1) }, { clipPath: inset(to, from, radius, 1) }], timing);
-		if (restoreFocus) toggle.focus();
-		await wipe.finished.catch(() => {});
-		panelShown = false;
-		await tick();
+		const current = getComputedStyle(frame).clipPath;
 		stopMotion();
-		closing = false;
+		const wipe = frame.animate(
+			[{ clipPath: current === 'none' ? FULL_FRAME : current }, { clipPath: closedInset() }],
+			{ duration: 220, easing: EASE_OUT }
+		);
+		if (restoreFocus) toggle.focus();
+		void wipe.finished.then(collapse, collapse);
 	}
 
 	function collapse() {
@@ -238,33 +249,28 @@
 	}
 
 	function onToggle(event: MouseEvent) {
-		if (open) void hide(false);
+		if (open) hide(false);
 		else void show(event.detail === 0);
 	}
 
-	function find() {
-		void hide(false);
-		onfind();
-	}
-
 	function openGallery() {
-		void hide(false);
+		hide(false);
 		gallery.open(plates[0].name, null);
 	}
 
 	function onKeydown(event: KeyboardEvent) {
 		if (event.key !== 'Escape' || !open) return;
 		event.preventDefault();
-		void hide(dock.contains(document.activeElement));
+		hide(true);
 	}
 
 	function onPointerdown(event: PointerEvent) {
-		if (open && event.target instanceof Node && !dock.contains(event.target)) void hide(false);
+		if (open && event.target instanceof Node && !dock.contains(event.target)) hide(false);
 	}
 
 	function onFocusout(event: FocusEvent) {
 		const next = event.relatedTarget;
-		if (open && next instanceof Node && !dock.contains(next)) void hide(false);
+		if (open && next instanceof Node && !dock.contains(next)) hide(false);
 	}
 
 	function clearance() {
@@ -303,9 +309,9 @@
 		viewBox="0 0 24 24"
 		fill="none"
 		stroke="currentColor"
-		stroke-width="2"
-		stroke-linecap="round"
-		stroke-linejoin="round"
+		stroke-width="1.5"
+		stroke-linecap="square"
+		stroke-linejoin="miter"
 		aria-hidden="true"
 	>
 		<path {d} />
@@ -321,165 +327,131 @@
 	onfocusout={onFocusout}
 	{@attach clearance}
 >
-	<div class="dock-shape" aria-hidden="true" bind:this={shape}></div>
-	<div class="dock-fill" aria-hidden="true" bind:this={fill}></div>
-	<div class="dock-panel" id="dock-panel" hidden={!panelShown} bind:this={panel}>
-		<a
-			class="dock-home"
-			href={resolve(homeLink.href)}
-			aria-current={pathname === homeLink.href ? 'page' : undefined}>{homeLink.title}</a
-		>
-		{#each indexSections as section (section.label)}
-			<div class="dock-group">
-				<p class="dock-label" id="dock-{section.label.toLowerCase()}">{section.label}</p>
-				<ul aria-labelledby="dock-{section.label.toLowerCase()}">
-					{#each section.links as link (link.href)}
+	<div class="dock-frame" bind:this={frame}>
+		<div class="dock-panel" id="dock-panel" hidden={!panelShown} inert={!open} bind:this={panel}>
+			<div class="dock-head">
+				<a
+					class="dock-home"
+					href={resolve(homeLink.href)}
+					aria-current={pathname === homeLink.href ? 'page' : undefined}
+				>{homeLink.title}</a>
+				<span class="dither-ramp" aria-hidden="true">
+					{#each [1, 2, 3, 4] as step (step)}
+						<i style:background={`var(--dither-${step})`}></i>
+					{/each}
+				</span>
+			</div>
+			<div class="dock-grid">
+				{#each indexSections as section (section.label)}
+					<div class="dock-cell">
+						<p class="dock-label" id="dock-{section.label.toLowerCase()}">{section.label}</p>
+						<ul aria-labelledby="dock-{section.label.toLowerCase()}">
+							{#each section.links as link (link.href)}
+								<li>
+									<a
+										class="dock-link"
+										href={resolve(link.href)}
+										aria-current={pathname === link.href ? 'page' : undefined}
+									>
+										<span class="dock-text">{link.title}</span>
+										{#if link.meta}<span class="dock-meta">{link.meta}</span>{/if}
+									</a>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				{/each}
+				<div class="dock-cell">
+					<p class="dock-label" id="dock-gallery">Gallery</p>
+					<ul aria-labelledby="dock-gallery">
 						<li>
-							<a
-								class="dock-link"
-								href={resolve(link.href)}
-								aria-current={pathname === link.href ? 'page' : undefined}
-							>
-								<span class="dock-text">{link.title}</span>
-								{#if link.meta}<span class="dock-meta">{link.meta}</span>{/if}
-							</a>
+							<button class="dock-link" type="button" onclick={openGallery}>
+								<span class="dock-text">Open the gallery</span>
+								<span class="dock-meta">{plates.length} plates</span>
+							</button>
 						</li>
+					</ul>
+				</div>
+			</div>
+			<div class="dock-foot">
+				<p class="dock-foot-label" id="dock-elsewhere">Elsewhere</p>
+				<ul class="dock-elsewhere" aria-labelledby="dock-elsewhere">
+					{#each elsewhere as link (link.href)}
+						<li><a href={link.href} target="_blank" rel="noopener noreferrer">{link.title}</a></li>
 					{/each}
 				</ul>
 			</div>
-		{/each}
-		<div class="dock-group">
-			<p class="dock-label" id="dock-gallery">Gallery</p>
-			<ul aria-labelledby="dock-gallery">
-				<li>
-					<button class="dock-link" type="button" onclick={openGallery}>
-						<span class="dock-text">Open the gallery</span>
-						<span class="dock-meta">{plates.length} plates</span>
-					</button>
-				</li>
-			</ul>
 		</div>
-		<div class="dock-group dock-group-wide">
-			<p class="dock-label" id="dock-elsewhere">Elsewhere</p>
-			<ul aria-labelledby="dock-elsewhere">
-				{#each elsewhere as link (link.href)}
-					<li>
-						<a class="dock-link" href={link.href} target="_blank" rel="noopener noreferrer">
-							<span class="dock-text">{link.title}</span>
-						</a>
-					</li>
-				{/each}
-			</ul>
-		</div>
-	</div>
-	<div class="dock-bar">
-		<div class="dock-pill" bind:this={pill}>
-			{#if showBack}
-				<a class="pill-btn pill-icon" href={resolve('/')} aria-label="Back" onclick={onBack}>
-					{@render icon('M19 12H5M12 19l-7-7 7-7')}
-				</a>
-			{/if}
-			<button
-				class="pill-btn dock-toggle"
-				type="button"
-				aria-expanded={open}
-				aria-controls="dock-panel"
-				bind:this={toggle}
-				onclick={onToggle}
-			>
-				<span class="sr-only">Site index: </span>
-				<span class="dock-where">{where}</span>
-				<svg
-					class="chev"
-					viewBox="0 0 16 16"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.6"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					aria-hidden="true"
-				>
-					<path d="M4 10l4-4 4 4" />
-				</svg>
-			</button>
-			<button
-				class="pill-btn dock-find"
-				type="button"
-				aria-label="Find"
-				aria-haspopup="dialog"
-				aria-keyshortcuts="/ Control+K Meta+K"
-				onclick={find}
-			>
-				{@render icon('M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35')}
-				<span class="find-label" aria-hidden="true">Find</span>
-				<kbd aria-hidden="true">/</kbd>
-			</button>
-			{#if showTheme}
+		<div class="dock-bar-wrap">
+			<div class="dock-bar" bind:this={bar}>
+				{#if showBack}
+					<a class="bar-btn bar-icon" href={resolve('/')} aria-label="Back" onclick={onBack}>
+						{@render icon('M19 12H6M11 7l-5 5 5 5')}
+					</a>
+				{/if}
 				<button
-					class="pill-btn pill-icon"
+					class="bar-btn dock-toggle"
 					type="button"
-					aria-label="Toggle colour theme"
-					onclick={toggleTheme}
+					aria-expanded={open}
+					aria-controls="dock-panel"
+					bind:this={toggle}
+					onclick={onToggle}
 				>
-					{@render icon(
-						'M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41',
-						'icon-sun'
-					)}
-					{@render icon('M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z', 'icon-moon')}
+					<svg
+						class="burger"
+						viewBox="0 0 16 16"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.5"
+						stroke-linecap="square"
+						aria-hidden="true"
+					>
+						<path d="M2 3.5h12" />
+						<path d="M2 8h12" />
+						<path d="M2 12.5h12" />
+					</svg>
+					<span class="menu-label">Menu</span>
 				</button>
-			{/if}
-			{#if topShown}
-				<button class="pill-btn pill-icon" type="button" aria-label="Back to top" onclick={toTop}>
-					{@render icon('M12 19V5M5 12l7-7 7 7')}
-				</button>
-			{/if}
+				{#if showTheme}
+					<button
+						class="bar-btn bar-icon"
+						type="button"
+						aria-label="Toggle colour theme"
+						onclick={toggleTheme}
+					>
+						{@render icon(
+							'M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41',
+							'icon-sun'
+						)}
+						{@render icon('M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z', 'icon-moon')}
+					</button>
+				{/if}
+				{#if topShown}
+					<button class="bar-btn bar-icon" type="button" aria-label="Back to top" onclick={toTop}>
+						{@render icon('M12 19V6M7 11l5-5 5 5')}
+					</button>
+				{/if}
+			</div>
 		</div>
 	</div>
 </nav>
 
 <style>
 	.dock {
-		--dock-r: 999px;
-		--hover: color-mix(in oklab, var(--fg) 9%, var(--surface));
-		--pill-size: 36px;
-		--pill-gap: 4px;
+		--cell-size: 38px;
 		--shift: 0px;
-
 		position: fixed;
 		inset-inline: 0;
 		bottom: 16px;
 		z-index: 90;
-		display: flex;
-		flex-direction: column;
 		width: max-content;
 		max-width: calc(100% - 24px);
 		margin-inline: auto;
 		translate: var(--shift) 0;
 		color: var(--fg);
 		font-family: var(--serif);
-		filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.25));
 		view-transition-name: site-dock;
-		transition:
-			opacity 240ms var(--ease-out),
-			transform 240ms var(--ease-out),
-			visibility 240ms;
-	}
-
-	.dock[data-open='true'] {
-		--dock-r: 20px;
-
-		width: min(560px, calc(100% - 24px));
-		translate: none;
-	}
-
-	.dock[data-open='true'] .dock-pill {
-		translate: var(--shift) 0;
-	}
-
-	@media (min-width: 360px) {
-		.dock.has-top {
-			--shift: calc((var(--pill-size) + var(--pill-gap)) / 2);
-		}
+		transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out), visibility 240ms;
 	}
 
 	.dock.is-stowed:not(:focus-within) {
@@ -489,77 +461,138 @@
 		pointer-events: none;
 	}
 
-	.dock-shape,
-	.dock-fill {
-		position: absolute;
-		inset: 0 -64px;
-		pointer-events: none;
+	@media (min-width: 360px) {
+		.dock.has-top {
+			--shift: calc((var(--cell-size) + 1px) / 2);
+		}
 	}
 
-	.dock-shape {
-		background: var(--border-strong);
-		clip-path: inset(0 64px round var(--dock-r));
+	.dock[data-open='true'] {
+		width: min(568px, calc(100% - 24px));
+		translate: none;
 	}
 
-	.dock-fill {
+	.dock-frame {
+		position: relative;
+		border: 1px solid var(--border-strong);
 		background: var(--surface);
-		clip-path: inset(1px 65px round calc(var(--dock-r) - 1px));
+		padding: 4px;
+		display: grid;
+		gap: 4px;
+	}
+
+	.dock-frame::before,
+	.dock-frame::after {
+		content: '';
+		position: absolute;
+		width: 5px;
+		height: 5px;
+		background: var(--accent);
+		pointer-events: none;
+		z-index: 3;
+	}
+
+	.dock-frame::before {
+		top: -3px;
+		left: -3px;
+	}
+
+	.dock-frame::after {
+		bottom: -3px;
+		right: -3px;
 	}
 
 	.dock-panel {
-		position: relative;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 16px 24px;
-		max-height: calc(100dvh - 120px);
-		padding: 24px 24px 8px;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		scrollbar-width: thin;
+		display: none;
+		border: 1px solid var(--border);
+		background: var(--border);
+		gap: 1px;
 	}
 
 	.dock-panel:not([hidden]) {
 		display: grid;
+		max-height: calc(100dvh - 120px);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+		scrollbar-color: var(--border-strong) var(--surface);
+	}
+
+	.dock-head {
+		background: var(--surface);
+		padding: 16px 20px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
 	}
 
 	.dock-home {
-		grid-column: 1 / -1;
-		justify-self: start;
 		font-family: var(--display);
-		font-size: 1.75rem;
-		font-weight: 500;
-		line-height: 1.1;
+		font-weight: 300;
+		font-size: 1.65rem;
+		line-height: 1;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
 		color: var(--fg-strong);
 		text-decoration: none;
-		transition: color 200ms ease;
+		transition: color 180ms ease;
 	}
 
-	.dock-home:hover,
-	.dock-home[aria-current='page'] {
+	.dock-home:hover {
 		color: var(--accent-strong);
 	}
 
-	.dock-label {
-		margin-bottom: 4px;
-		font-family: var(--mono);
-		font-size: 0.75rem;
-		line-height: 1.5;
-		color: var(--fg-muted);
+	.dock-home[aria-current='page'] {
+		color: var(--accent);
 	}
 
-	.dock-group ul {
-		display: grid;
+	.dither-ramp {
+		display: inline-grid;
+		grid-auto-flow: column;
 		gap: 2px;
+	}
+
+	.dither-ramp i {
+		display: block;
+		width: 7px;
+		height: 7px;
+	}
+
+	.dock-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1px;
+		background: var(--border);
+	}
+
+	@media (max-width: 500px) {
+		.dock-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	.dock-cell {
+		background: var(--surface);
+		padding: 15px 20px 17px;
+		display: grid;
+		align-content: start;
+		gap: 8px;
+	}
+
+	.dock-label {
+		font-family: var(--mono);
+		font-weight: 400;
+		font-size: 0.72rem;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+
+	.dock-cell ul {
 		list-style: none;
-	}
-
-	.dock-group-wide {
-		grid-column: 1 / -1;
-	}
-
-	.dock-group-wide ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 20px;
+		display: grid;
+		gap: 4px;
 	}
 
 	.dock-link {
@@ -567,30 +600,21 @@
 		align-items: baseline;
 		justify-content: space-between;
 		gap: 12px;
-		margin-inline: -12px;
-		padding: 4px 12px;
-		border-radius: 10px;
-		font-size: 1.0625rem;
-		line-height: 1.3;
-		color: var(--fg-strong);
-		text-decoration: none;
-		transition:
-			background-color 200ms ease,
-			color 200ms ease;
-	}
-
-	button.dock-link {
-		width: calc(100% + 24px);
+		padding: 4px 0;
+		width: 100%;
 		border: 0;
 		background: transparent;
-		font: inherit;
-		font-size: 1.0625rem;
+		font-family: var(--serif);
+		font-size: 1.04rem;
+		line-height: 1.32;
+		color: var(--fg-strong);
 		text-align: left;
+		text-decoration: none;
 		cursor: pointer;
+		transition: color 160ms ease;
 	}
 
 	.dock-link:hover {
-		background: var(--hover);
 		color: var(--accent-strong);
 	}
 
@@ -598,148 +622,175 @@
 		color: var(--accent);
 	}
 
-	.dock-link[aria-current='page'] .dock-text {
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 5px;
+	.dock-text {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.dock-link[aria-current='page'] .dock-text::before {
+		content: '';
+		flex: none;
+		width: 5px;
+		height: 5px;
+		background: var(--accent);
 	}
 
 	.dock-meta {
 		flex: none;
 		font-family: var(--mono);
-		font-size: 0.6875rem;
+		font-size: 0.72rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--fg-muted);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.dock-foot {
+		background: var(--surface-2);
+		padding: 11px 20px;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px 18px;
+	}
+
+	.dock-foot-label {
+		font-family: var(--mono);
+		font-weight: 400;
+		font-size: 0.72rem;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
 		color: var(--fg-muted);
 	}
 
-	.dock-bar {
-		position: relative;
+	.dock-elsewhere {
+		list-style: none;
 		display: flex;
-		justify-content: center;
+		flex-wrap: wrap;
+		gap: 6px 16px;
 	}
 
-	.dock-pill {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--pill-gap);
-		padding: 4px;
-	}
-
-	.pill-btn {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 8px;
-		min-width: var(--pill-size);
-		height: var(--pill-size);
-		padding-inline: 12px;
-		border: 1px solid transparent;
-		border-radius: 999px;
-		background: transparent;
+	.dock-elsewhere a {
+		font-family: var(--mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
 		color: var(--fg);
-		font: inherit;
-		font-size: 0.9375rem;
-		line-height: 1;
-		white-space: nowrap;
 		text-decoration: none;
-		cursor: pointer;
-		transition:
-			border-color 200ms ease,
-			color 200ms ease,
-			transform 120ms var(--ease-out);
+		transition: color 160ms ease;
 	}
 
-	.pill-icon {
-		width: var(--pill-size);
-		padding-inline: 0;
-	}
-
-	.pill-btn:hover {
-		border-color: var(--border-strong);
+	.dock-elsewhere a:hover {
 		color: var(--accent-strong);
 	}
 
-	.pill-btn:active {
-		transform: translateY(1px);
+	.dock-bar-wrap {
+		display: flex;
 	}
 
-	.pill-btn svg {
-		flex: none;
-		width: 15px;
-		height: 15px;
-	}
-
-	.dock-where {
-		color: var(--fg-strong);
-	}
-
-	.dock-toggle .chev {
-		width: 12px;
-		height: 12px;
-		transition: transform 220ms var(--ease-out);
-	}
-
-	.dock[data-open='true'] .dock-toggle .chev {
-		transform: rotate(180deg);
-	}
-
-	.dock kbd {
-		padding: 3px 6px;
+	.dock-bar {
+		display: inline-grid;
+		grid-auto-flow: column;
+		gap: 1px;
 		border: 1px solid var(--border);
-		border-radius: 6px;
+		background: var(--border);
+	}
+
+	.dock[data-open='true'] .dock-bar {
+		display: flex;
+		width: 100%;
+		translate: none;
+	}
+
+	.dock[data-open='true'] .dock-toggle {
+		flex: 1;
+	}
+
+	.bar-btn {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		height: var(--cell-size);
+		min-width: var(--cell-size);
+		padding-inline: 14px;
+		border: 0;
+		border-radius: 0;
+		background: var(--surface);
+		color: var(--fg-strong);
+		text-decoration: none;
+		white-space: nowrap;
+		cursor: pointer;
+		transition: background-color 160ms ease, color 160ms ease;
+	}
+
+	.bar-icon {
+		width: var(--cell-size);
+		padding-inline: 0;
+		color: var(--fg);
+	}
+
+	.bar-btn:hover {
+		background: var(--surface-2);
+		color: var(--accent-strong);
+	}
+
+	.bar-btn:active {
+		background: color-mix(in oklab, var(--accent) 12%, var(--surface));
+	}
+
+	.bar-btn svg {
+		width: 14px;
+		height: 14px;
+		flex: none;
+	}
+
+	.menu-label {
 		font-family: var(--mono);
-		font-size: 0.6875rem;
-		line-height: 1;
-		color: var(--fg-muted);
+		font-size: 0.75rem;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+	}
+
+	.burger {
+		color: var(--accent);
+	}
+
+	.burger path {
+		transform-box: fill-box;
+		transform-origin: center;
+		transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out);
+	}
+
+	.dock-toggle[aria-expanded='true'] .burger path:first-child {
+		transform: translateY(4.5px) rotate(45deg);
+	}
+
+	.dock-toggle[aria-expanded='true'] .burger path:nth-child(2) {
+		opacity: 0;
+	}
+
+	.dock-toggle[aria-expanded='true'] .burger path:last-child {
+		transform: translateY(-4.5px) rotate(-45deg);
 	}
 
 	.icon-moon {
 		display: none;
 	}
 
-	:global(:root[data-theme='light']) .icon-sun {
+	:global(:root[data-theme='light']) .dock:not([data-force-dark]) .icon-sun {
 		display: none;
 	}
 
-	:global(:root[data-theme='light']) .icon-moon {
+	:global(:root[data-theme='light']) .dock:not([data-force-dark]) .icon-moon {
 		display: inline;
 	}
 
-	.sr-only {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: -1px;
-		padding: 0;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-		border: 0;
-	}
-
-	@media (max-width: 480px) {
-		.dock-panel {
-			grid-template-columns: minmax(0, 1fr);
-		}
-	}
-
-	@media (max-width: 420px) {
-		.find-label {
-			display: none;
-		}
-
-		.dock-find {
-			width: var(--pill-size);
-			padding-inline: 0;
-		}
-	}
-
 	@media (pointer: coarse) {
-		.dock kbd {
-			display: none;
-		}
-
-		.pill-btn::after {
+		.bar-btn::after {
 			content: '';
 			position: absolute;
 			inset: -4px;

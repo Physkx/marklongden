@@ -4,10 +4,9 @@ const essay = '/blog/programmers-of-the-universe';
 
 const back = (page: Page) => page.getByRole('link', { name: 'Back', exact: true });
 const dock = (page: Page) => page.getByRole('navigation', { name: 'Site' });
-const indexToggle = (page: Page) => page.getByRole('button', { name: /^Site index/ });
+const indexToggle = (page: Page) => page.getByRole('button', { name: 'Menu', exact: true });
 const contents = (page: Page, hash: string) =>
 	page.getByRole('navigation', { name: 'Contents' }).locator(`a[href="#${hash}"]`);
-const palette = (page: Page) => page.getByRole('dialog', { name: 'Go to' });
 
 test('home has no Back control', async ({ page }) => {
 	await page.goto('/');
@@ -24,6 +23,11 @@ test('inner pages show Back in the dock at the bottom centre', async ({ page }) 
 	expect(box.y).toBeGreaterThan(viewport.height - 80);
 	const dockBox = (await dock(page).boundingBox())!;
 	expect(Math.abs(dockBox.x + dockBox.width / 2 - viewport.width / 2)).toBeLessThan(2);
+
+	await page.evaluate(() => window.scrollTo({ top: window.innerHeight + 1, behavior: 'instant' }));
+	await expect(page.getByRole('button', { name: 'Back to top' })).toBeVisible();
+	const scrolledBox = (await back(page).boundingBox())!;
+	expect(Math.abs(scrolledBox.x - box.x)).toBeLessThanOrEqual(1);
 
 	await page.goto('/singularity');
 	await expect(back(page)).toBeVisible();
@@ -118,7 +122,10 @@ test('Back after returning to a direct entry still falls back to home', async ({
 
 test('the dock opens the site index and navigates from it', async ({ page }) => {
 	await page.goto('/');
-	await expect(indexToggle(page)).toHaveAccessibleName('Site index: Home');
+	for (const shortcut of ['/', 'Control+k']) {
+		await page.keyboard.press(shortcut);
+		await expect(page.locator('dialog[open]')).toHaveCount(0);
+	}
 	await indexToggle(page).click();
 	await expect(indexToggle(page)).toHaveAttribute('aria-expanded', 'true');
 	const link = dock(page).getByRole('link', { name: /The Programmers of the Universe/ });
@@ -126,7 +133,8 @@ test('the dock opens the site index and navigates from it', async ({ page }) => 
 	await link.click();
 	await expect(page).toHaveURL(essay);
 	await expect(indexToggle(page)).toHaveAttribute('aria-expanded', 'false');
-	await expect(indexToggle(page)).toHaveAccessibleName('Site index: Writing');
+	await indexToggle(page).click();
+	await expect(link).toHaveAttribute('aria-current', 'page');
 });
 
 test('Escape closes the site index and returns focus to its toggle', async ({ page }) => {
@@ -138,34 +146,6 @@ test('Escape closes the site index and returns focus to its toggle', async ({ pa
 	await page.keyboard.press('Escape');
 	await expect(indexToggle(page)).toHaveAttribute('aria-expanded', 'false');
 	await expect(indexToggle(page)).toBeFocused();
-});
-
-test('the palette opens from the keyboard and goes to a page', async ({ page }) => {
-	await page.goto('/');
-	await page.keyboard.press('/');
-	await expect(palette(page)).toBeVisible();
-	const input = page.getByRole('combobox', { name: 'Go to' });
-	await expect(input).toBeFocused();
-	await input.fill('game life');
-	await expect(page.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
-	await expect(page.getByRole('option').first()).toContainText('The Game of Life');
-	await page.keyboard.press('Enter');
-	await expect(page).toHaveURL('/game-of-life');
-	await expect(palette(page)).toBeHidden();
-});
-
-test('the palette jumps to an essay section and closes with Escape', async ({ page }) => {
-	await page.goto('/');
-	await page.getByRole('button', { name: 'Find' }).click();
-	await expect(palette(page)).toBeVisible();
-	await page.keyboard.press('Escape');
-	await expect(palette(page)).toBeHidden();
-
-	await page.keyboard.press('Control+k');
-	await expect(palette(page)).toBeVisible();
-	await page.getByRole('combobox', { name: 'Go to' }).fill('expression of code');
-	await page.keyboard.press('Enter');
-	await expect(page).toHaveURL(`${essay}#s4`);
 });
 
 test('the reading spine marks the section in view', async ({ page }) => {

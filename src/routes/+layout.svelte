@@ -2,7 +2,6 @@
 	import { page } from '$app/state';
 	import { onNavigate } from '$app/navigation';
 	import '../app.css';
-	import CommandPalette from '#lib/components/CommandPalette.svelte';
 	import PlateGallery from '#lib/components/PlateGallery.svelte';
 	import SiteDock from '#lib/components/SiteDock.svelte';
 	import { GalleryState, setGallery } from '#lib/gallery.svelte.js';
@@ -10,8 +9,6 @@
 	import { syncRouteTheme } from '#lib/theme.js';
 
 	let { children } = $props();
-
-	let palette: ReturnType<typeof CommandPalette>;
 
 	onNavigate(({ type }) => {
 		if (type !== 'popstate') return;
@@ -36,8 +33,6 @@
 
 {@render children()}
 
-<SiteDock onfind={() => palette.open()} />
-
-<CommandPalette bind:this={palette} />
+<SiteDock />
 
 <PlateGallery />
