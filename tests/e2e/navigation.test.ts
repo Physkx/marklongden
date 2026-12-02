@@ -128,13 +128,26 @@ test('the dock opens the site index and navigates from it', async ({ page }) => 
 	}
 	await indexToggle(page).click();
 	await expect(indexToggle(page)).toHaveAttribute('aria-expanded', 'true');
-	const link = dock(page).getByRole('link', { name: /The Programmers of the Universe/ });
+	await expect(dock(page)).not.toContainText('Benchmarks');
+	await expect(dock(page)).not.toContainText('Stop giving AI agents Chrome');
+	await expect(dock(page)).not.toContainText('2026');
+	await expect(dock(page)).not.toContainText('plates');
+	await expect(dock(page)).not.toContainText('Open the gallery');
+	await expect(dock(page).getByRole('button', { name: 'Gallery', exact: true })).toBeVisible();
+	const link = dock(page).getByRole('link', { name: 'The Programmers of the Universe', exact: true });
 	await expect(link).toBeVisible();
 	await link.click();
 	await expect(page).toHaveURL(essay);
 	await expect(indexToggle(page)).toHaveAttribute('aria-expanded', 'false');
 	await indexToggle(page).click();
 	await expect(link).toHaveAttribute('aria-current', 'page');
+});
+
+test('unpublished benchmark routes return 404 in production builds', async ({ request }) => {
+	for (const path of ['/benchmarks', '/benchmarks/', '/benchmarks/agent-browsers', '/benchmarks/agent-browsers/']) {
+		const response = await request.get(path);
+		expect(response.status(), path).toBe(404);
+	}
 });
 
 test('Escape closes the site index and returns focus to its toggle', async ({ page }) => {

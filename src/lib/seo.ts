@@ -239,6 +239,5 @@ export const seoEntries: SeoEntry[] = [
 	homeSeo,
 	programmersOfTheUniverseSeo,
 	singularitySeo,
-	gameOfLifeSeo,
-	agentBrowsersSeo
+	gameOfLifeSeo
 ];

@@ -38,14 +38,6 @@ const pages = [
 		title: "Conway's Game of Life | Emergence &amp; Complexity Sandbox",
 		og: 'game-of-life',
 		schemaTypes: ['Person', 'WebSite', 'WebPage']
-	},
-	{
-		route: '/benchmarks/agent-browsers',
-		file: 'benchmarks/agent-browsers.html',
-		url: `${siteUrl}/benchmarks/agent-browsers`,
-		title: 'Which Browser Should You Give an AI Agent? | Mark Longden',
-		og: 'agent-browsers',
-		schemaTypes: ['Person', 'WebSite', 'WebPage']
 	}
 ];
 
@@ -314,4 +306,7 @@ test('sitemap and robots expose only canonical indexable pages', () => {
 	assert.match(robots, /^User-agent: \*$/m);
 	assert.match(robots, /^Allow: \/$/m);
 	assert.match(robots, /^Sitemap: https:\/\/marklongden\.com\/sitemap\.xml$/m);
+	assert.equal(existsSync(join(outputRoot, 'benchmarks/agent-browsers.html')), false, 'unpublished benchmark HTML is omitted');
+	assert.equal(sitemap.includes('/benchmarks'), false, 'unpublished benchmark omitted from sitemap');
+	assert.equal(readBuiltFile('llms.txt').includes('/benchmarks'), false, 'unpublished benchmark omitted from llms.txt');
 });

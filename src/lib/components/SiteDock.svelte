@@ -215,7 +215,7 @@
 			duration: 340,
 			easing: EASE_OUT
 		});
-		panel.querySelectorAll('.dock-head, .dock-cell, .dock-foot').forEach((group, index) =>
+		panel.querySelectorAll('.dock-head, .dock-cell, .dock-gallery, .dock-foot').forEach((group, index) =>
 			group.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], {
 				duration: 240,
 				delay: 70 + index * 25,
@@ -354,25 +354,17 @@
 										aria-current={pathname === link.href ? 'page' : undefined}
 									>
 										<span class="dock-text">{link.title}</span>
-										{#if link.meta}<span class="dock-meta">{link.meta}</span>{/if}
 									</a>
 								</li>
 							{/each}
 						</ul>
 					</div>
 				{/each}
-				<div class="dock-cell">
-					<p class="dock-label" id="dock-gallery">Gallery</p>
-					<ul aria-labelledby="dock-gallery">
-						<li>
-							<button class="dock-link" type="button" onclick={openGallery}>
-								<span class="dock-text">Open the gallery</span>
-								<span class="dock-meta">{plates.length} plates</span>
-							</button>
-						</li>
-					</ul>
-				</div>
 			</div>
+			<button class="dock-gallery" type="button" onclick={openGallery}>
+				<span class="dock-label">Gallery</span>
+				{@render icon('M5 12h14M13 6l6 6-6 6', 'gallery-arrow')}
+			</button>
 			<div class="dock-foot">
 				<p class="dock-foot-label" id="dock-elsewhere">Elsewhere</p>
 				<ul class="dock-elsewhere" aria-labelledby="dock-elsewhere">
@@ -636,14 +628,39 @@
 		background: var(--accent);
 	}
 
-	.dock-meta {
+	.dock-gallery {
+		width: 100%;
+		border: 0;
+		border-radius: 0;
+		background: var(--surface);
+		padding: 13px 20px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		color: var(--fg);
+		cursor: pointer;
+		transition: background-color 160ms ease, color 160ms ease;
+	}
+
+	.dock-gallery:hover {
+		background: var(--surface-2);
+		color: var(--accent-strong);
+	}
+
+	.dock-gallery:hover .dock-label {
+		color: var(--accent-strong);
+	}
+
+	.dock-gallery :global(.gallery-arrow) {
+		width: 15px;
+		height: 15px;
 		flex: none;
-		font-family: var(--mono);
-		font-size: 0.72rem;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--fg-muted);
-		font-variant-numeric: tabular-nums;
+		transition: transform 180ms var(--ease-out);
+	}
+
+	.dock-gallery:hover :global(.gallery-arrow) {
+		transform: translateX(3px);
 	}
 
 	.dock-foot {

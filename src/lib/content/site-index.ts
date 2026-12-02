@@ -2,12 +2,11 @@ import type { RouteId } from '$app/types';
 import { labels as benchmarkLabels } from '#lib/components/benchmarks/labels.js';
 import { agentBrowsersCopy as benchmarkCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 import { essays } from '#lib/content/essays.js';
-import { agentBrowsersSeo, site } from '#lib/seo.js';
+import { site } from '#lib/seo.js';
 
 export type IndexLink = {
 	title: string;
 	href: RouteId;
-	meta?: string;
 };
 
 export type IndexSection = {
@@ -20,13 +19,6 @@ export type SpineEntry = {
 	marker: string;
 	title: string;
 };
-
-const monthYear = (iso: string): string =>
-	new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-NZ', {
-		month: 'short',
-		year: 'numeric',
-		timeZone: 'UTC'
-	});
 
 const withoutAside = (heading: string): string => heading.replace(/\s*\([^)]*\)$/, '');
 
@@ -42,19 +34,8 @@ export const indexSections: readonly IndexSection[] = [
 		label: 'Writing',
 		links: essays.map((essay) => ({
 			title: essay.title,
-			href: essay.href,
-			meta: monthYear(essay.published)
+			href: essay.href
 		}))
-	},
-	{
-		label: 'Benchmarks',
-		links: [
-			{
-				title: benchmarkCopy.hero.title,
-				href: '/benchmarks/agent-browsers',
-				meta: monthYear(agentBrowsersSeo.lastModified)
-			}
-		]
 	},
 	{
 		label: 'Experiments',
