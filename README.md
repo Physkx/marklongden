@@ -44,3 +44,9 @@ Never style `body` or `html` from a route component, even through `:global`. Hov
 ## Hero
 
 `src/lib/attachments/dither.svelte.ts` renders NGC 1300 in three.js: the image is sampled through an fbm displacement field, then quantised to the five `--dither-0..4` stops with an 8x8 Bayer dither. The stops are read from computed style and re-read on theme change. three.js loads dynamically, and an `IntersectionObserver` pauses rendering offscreen. Adapted from the [svelte-bits](https://github.com/DavidHDev/svelte-bits) `Dither` component.
+
+## License
+
+- **Code** (`src/`, `scripts/`, `tests/` and configuration): [MIT](LICENSE).
+- **Writing and original artwork** (essays, articles, `art/`, `static/plates/` and `static/films/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Excluded and third-party assets**: Personal portraits (`static/mark-longden.jpg`, `static/mark-longden-hero.webp`) and the IT Architects mark (`static/itarchitects-mark.png`) are all rights reserved. Bundled fonts in `static/fonts/` (Cormorant Garamond, EB Garamond and JetBrains Mono) remain under SIL OFL 1.1, and `static/galaxy-ngc1300.webp` is credited to NASA, ESA and The Hubble Heritage Team (STScI/AURA).
