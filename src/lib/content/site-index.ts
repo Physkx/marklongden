@@ -44,9 +44,9 @@ export const indexSections: readonly IndexSection[] = [
 ];
 
 export const elsewhere = [
-	{ title: 'GitHub', href: site.author.profiles.github },
-	{ title: 'LinkedIn', href: site.author.profiles.linkedin },
-	{ title: site.author.worksFor.name, href: site.author.worksFor.url }
+	{ id: 'github', title: 'GitHub', href: site.author.profiles.github },
+	{ id: 'linkedin', title: 'LinkedIn', href: site.author.profiles.linkedin },
+	{ id: 'itarchitects', title: site.author.worksFor.name, href: site.author.worksFor.url }
 ] as const;
 
 const nav = benchmarkLabels.nav;

@@ -4,7 +4,7 @@ The root layout mounts `SiteDock.svelte` on every route. Its bottom-centred ledg
 
 ## Layout
 
-- The header holds the home link and four squares from the dither ramp. Writing and Experiments share a two-column row (one column at 500px and narrower), with no dates on links. Below them, Gallery spans a full-width button row with only the Gallery label and a right-pointing arrow icon (no Open the gallery or plate-count text); Benchmarks stays out of the menu while unpublished. The Elsewhere links occupy the foot strip.
+- The header holds the home link and four squares from the dither ramp. Writing and Experiments share a two-column row (one column at 500px and narrower), with no dates on links. Below them, Gallery spans a full-width button row with only the Gallery label and a right-pointing arrow icon (no Open the gallery or plate-count text); Benchmarks stays out of the menu while unpublished. The social links (GitHub, LinkedIn and ITarchitects) occupy the foot strip with theme-adapted icons and no Elsewhere label.
 - `site-index.ts` supplies the page and profile links, and the section data used by the reading spines. The current page link carries `aria-current="page"`, with a brass square beside its title in the grid.
 - The open ledger spans the width of the frame. Its Menu button takes the remaining space, and the hamburger becomes a cross. Keyboard activation focuses the home link. Escape returns focus to Menu. An outside pointer press, focus leaving the dock or navigation closes the panel.
 - The header alternative would have covered the full-bleed art and essay cover. Keeping the ledger at the bottom preserves those openings.

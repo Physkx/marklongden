@@ -366,10 +366,41 @@
 				{@render icon('M5 12h14M13 6l6 6-6 6', 'gallery-arrow')}
 			</button>
 			<div class="dock-foot">
-				<p class="dock-foot-label" id="dock-elsewhere">Elsewhere</p>
-				<ul class="dock-elsewhere" aria-labelledby="dock-elsewhere">
+				<ul class="dock-elsewhere" aria-label="Links">
 					{#each elsewhere as link (link.href)}
-						<li><a href={link.href} target="_blank" rel="noopener noreferrer">{link.title}</a></li>
+						<li>
+							<a href={link.href} target="_blank" rel="noopener noreferrer">
+								{#if link.id === 'github'}
+									<svg class="social-icon" viewBox="0 0 16 16" aria-hidden="true">
+										<path
+											fill="currentColor"
+											d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+										/>
+									</svg>
+								{:else if link.id === 'linkedin'}
+									<svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
+										<path
+											fill="currentColor"
+											d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"
+										/>
+									</svg>
+								{:else}
+									<svg class="social-icon ita-badge" viewBox="0 0 192 192" aria-hidden="true">
+										<rect width="192" height="192" fill="var(--ita-chip)" />
+										<path
+											class="ita-badge-strong"
+											d="M13.5 56.5H27.1V137.1H13.5ZM50.4 56.5H111.4V67.8H87.3V137.1H74.1V67.8H50.4Z"
+										/>
+										<path
+											class="ita-badge-muted"
+											fill-rule="evenodd"
+											d="M153.1 74.9L142.6 76.7L133.6 80.2L137.5 89.3L138.0 89.4L144.1 87.0L149.7 85.4L156.1 84.9L160.3 85.7L162.9 87.3L164.9 90.0L166.0 93.8L166.2 99.4L165.2 99.8L154.2 100.0L144.8 101.2L138.4 103.1L132.8 106.4L129.3 110.7L127.4 116.7L127.8 125.0L129.2 129.2L131.3 132.3L134.3 135.0L138.8 137.2L144.8 138.2L151.6 138.0L156.5 136.8L160.3 134.9L167.0 128.6L169.7 136.8L178.7 137.1L179.1 136.7L179.1 94.2L178.5 89.3L177.4 85.9L174.3 81.0L169.3 77.5L161.4 75.2ZM165.2 108.0L150.8 109.1L147.1 110.3L144.4 111.7L142.0 114.5L140.9 118.2L141.4 123.1L143.7 126.3L146.7 127.8L152.3 128.2L157.2 127.1L161.3 124.6L164.2 121.3L165.6 117.5L166.0 108.5Z"
+										/>
+									</svg>
+								{/if}
+								<span>{link.title}</span>
+							</a>
+						</li>
 					{/each}
 				</ul>
 			</div>
@@ -432,6 +463,7 @@
 	.dock {
 		--cell-size: 38px;
 		--shift: 0px;
+		--ita-chip: #141414;
 		position: fixed;
 		inset-inline: 0;
 		bottom: 16px;
@@ -666,41 +698,100 @@
 	.dock-foot {
 		background: var(--surface-2);
 		padding: 11px 20px;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 8px 18px;
-	}
-
-	.dock-foot-label {
-		font-family: var(--mono);
-		font-weight: 400;
-		font-size: 0.72rem;
-		letter-spacing: 0.22em;
-		text-transform: uppercase;
-		color: var(--fg-muted);
 	}
 
 	.dock-elsewhere {
 		list-style: none;
+		width: 100%;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px 16px;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px 16px;
 	}
 
 	.dock-elsewhere a {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
 		font-family: var(--mono);
 		font-size: 0.72rem;
 		letter-spacing: 0.18em;
 		text-transform: uppercase;
 		color: var(--fg);
 		text-decoration: none;
+		white-space: nowrap;
 		transition: color 160ms ease;
 	}
 
-	.dock-elsewhere a:hover {
+	.dock-elsewhere a:hover,
+	.dock-elsewhere a:focus-visible {
 		color: var(--accent-strong);
+	}
+
+	.social-icon {
+		display: block;
+		width: 15px;
+		height: 15px;
+		flex: none;
+	}
+
+	.ita-badge {
+		width: 16px;
+		height: 16px;
+		border-radius: 1.5px;
+		border: 1px solid var(--border);
+		transition: border-color 160ms ease;
+	}
+
+	.ita-badge-strong {
+		fill: var(--ita-strong);
+		transition: fill 160ms ease;
+	}
+
+	.ita-badge-muted {
+		fill: var(--ita-muted);
+		transition: fill 160ms ease;
+	}
+
+	.dock-elsewhere a:hover .ita-badge,
+	.dock-elsewhere a:focus-visible .ita-badge {
+		border-color: var(--accent);
+	}
+
+	.dock-elsewhere a:hover .ita-badge-strong,
+	.dock-elsewhere a:focus-visible .ita-badge-strong {
+		fill: var(--ita-muted);
+	}
+
+	.dock-elsewhere a:hover .ita-badge-muted,
+	.dock-elsewhere a:focus-visible .ita-badge-muted {
+		fill: var(--ita-strong);
+	}
+
+	@media (max-width: 500px) {
+		.dock-foot {
+			padding-inline: 16px;
+		}
+
+		.dock-elsewhere {
+			gap: 8px;
+		}
+
+		.dock-elsewhere a {
+			gap: 6px;
+			letter-spacing: 0.1em;
+		}
+
+		.social-icon {
+			width: 14px;
+			height: 14px;
+		}
+
+		.ita-badge {
+			width: 15px;
+			height: 15px;
+		}
 	}
 
 	.dock-bar-wrap {
@@ -796,6 +887,10 @@
 
 	.icon-moon {
 		display: none;
+	}
+
+	:global(:root[data-theme='light']) .dock:not([data-force-dark]) {
+		--ita-chip: #efede9;
 	}
 
 	:global(:root[data-theme='light']) .dock:not([data-force-dark]) .icon-sun {
