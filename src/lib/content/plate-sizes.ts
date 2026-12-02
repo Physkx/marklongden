@@ -1,5 +1,6 @@
 export const plateSizes: Record<string, [number, number]> = {
 	'fig-aeons': [1200, 513],
+	'fig-bench-automaton': [1200, 1320],
 	'fig-block': [1200, 1200],
 	'fig-breath': [1200, 1638],
 	'fig-chain': [1200, 360],

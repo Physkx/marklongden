@@ -6,7 +6,7 @@ Update facts in place in the same commit. Git holds history, the owning ADR hold
 
 ## What this repo is
 
-marklongden.com publishes Mark's essays, illustrations and interactive experiments, and nothing else. SvelteKit 3, Svelte 5 runes and pnpm, served by Cloudflare Workers through `@sveltejs/adapter-cloudflare`.
+marklongden.com publishes Mark's essays, illustrations, interactive experiments and benchmark reports, and nothing else. SvelteKit 3, Svelte 5 runes and pnpm, served by Cloudflare Workers through `@sveltejs/adapter-cloudflare`.
 
 ## Operations
 
@@ -32,6 +32,7 @@ marklongden.com publishes Mark's essays, illustrations and interactive experimen
 - No `prefers-reduced-motion` guards anywhere. Mark removed them on purpose; do not reinstate them.
 - Keep unused stills in `art/src/` (STOP rule). Retired films stay out of `film-meta.ts` and `scripts/encode-films.mjs`.
 - The gallery holds static `<Plate>` entries only: 26 in `src/lib/content/plates.ts` (XXVI). Films stay outside it and toggle playback on a click or tap anywhere on the figure; their titles live in `film-titles.ts`.
+- Benchmark reports live under `/benchmarks/`. Each page renders figures from a typed data module and all prose from a separate copy module in `src/lib/content/benchmarks/`; chart and table labels live in `src/lib/components/benchmarks/labels.ts`. Charts use LayerChart with the `--chart-*` tokens in `src/app.css`; only the hero and images are dithered.
 - Four essay images are undithered `<img class="fig-image">`: `/fig-web-and-mind.webp`, `/fig-extreme-deep-field.webp`, `/fig-black-hole.webp` and `/fig-invention.webp`. Never move them into `art/src/`.
 
 ## Essay copy

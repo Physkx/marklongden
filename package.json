@@ -36,6 +36,7 @@
     "wrangler": "^4.169.0"
   },
   "dependencies": {
+    "layerchart": "^2.14.0",
     "three": "^0.187.0"
   },
   "packageManager": "pnpm@12.21.0",

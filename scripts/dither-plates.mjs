@@ -27,6 +27,8 @@ const FIELD_RADIUS = {
 	gallery: 0.467
 };
 
+const PAGE_PLATES = ['fig-bench-automaton'];
+
 const ESSAY_SURFACE_FIELD = (name) => name.startsWith('fig-');
 
 async function pad(src, amounts) {
@@ -125,6 +127,7 @@ const plateNames = [
 	...new Set([
 		...galleryNames,
 		'ouroboros',
+		...PAGE_PLATES,
 		...Object.keys(films).filter((name) => !films[name].colour)
 	])
 ];

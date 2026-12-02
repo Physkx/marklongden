@@ -1,3 +1,5 @@
+import { labels as agentBrowsersLabels } from '#lib/components/benchmarks/labels.js';
+import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 import { programmersOfTheUniverse } from '#lib/content/essays.js';
 
 const authorProfiles = {
@@ -221,9 +223,22 @@ export const gameOfLifeSeo = definePage({
 	about: [{ name: "Conway's Game of Life", sameAs: wikipedia('Conway%27s_Game_of_Life') }]
 });
 
+export const agentBrowsersSeo = definePage({
+	path: '/benchmarks/agent-browsers',
+	label: agentBrowsersCopy.hero.title,
+	title: agentBrowsersCopy.seo.title,
+	description: agentBrowsersCopy.seo.description,
+	image: {
+		path: '/og/agent-browsers.png',
+		alt: agentBrowsersLabels.ogImageAlt
+	},
+	lastModified: '2026-12-02'
+});
+
 export const seoEntries: SeoEntry[] = [
 	homeSeo,
 	programmersOfTheUniverseSeo,
 	singularitySeo,
-	gameOfLifeSeo
+	gameOfLifeSeo,
+	agentBrowsersSeo
 ];

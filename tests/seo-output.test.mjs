@@ -38,6 +38,14 @@ const pages = [
 		title: "Conway's Game of Life | Emergence &amp; Complexity Sandbox",
 		og: 'game-of-life',
 		schemaTypes: ['Person', 'WebSite', 'WebPage']
+	},
+	{
+		route: '/benchmarks/agent-browsers',
+		file: 'benchmarks/agent-browsers.html',
+		url: `${siteUrl}/benchmarks/agent-browsers`,
+		title: 'Which Browser Should You Give an AI Agent? | Mark Longden',
+		og: 'agent-browsers',
+		schemaTypes: ['Person', 'WebSite', 'WebPage']
 	}
 ];
 
