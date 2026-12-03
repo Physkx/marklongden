@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T16:10:14+00:00",
+  "generatedAt": "2026-12-03T16:32:25+00:00",
   "title": "Design System: marklongden.com",
   "extensions": {
     "colorMeta": {
@@ -579,7 +579,7 @@
       "refersTo": "tab",
       "description": "Garamond tab row; selected tab turns strong with a brass underline.",
       "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Summary</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Machines</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Security</button></div>",
-      "css": ".ds-tabs{display:flex;gap:1.75rem;border-bottom:1px solid var(--border)}.ds-tab{position:relative;padding:1rem 0 0.95rem;border:0;background:none;font-family:var(--serif);font-size:0.95rem;color:var(--fg-muted);cursor:pointer;transition:color 160ms ease}.ds-tab:hover,.ds-tab[aria-selected='true']{color:var(--fg-strong)}.ds-tab[aria-selected='true']::after{content:'';position:absolute;inset:auto 0 -1px;border-bottom:2px solid var(--accent)}.ds-tab:focus-visible{outline:none;box-shadow:var(--focus-ring)}"
+      "css": ".ds-tabs{display:flex;gap:1.75rem;border-bottom:1px solid var(--border)}.ds-tab{position:relative;padding:1rem 0 0.95rem;border:0;background:none;font-family:var(--serif);font-size:1.16rem;color:var(--fg-muted);cursor:pointer;transition:color 160ms ease}.ds-tab:hover,.ds-tab[aria-selected='true']{color:var(--fg-strong)}.ds-tab[aria-selected='true']::after{content:'';position:absolute;inset:auto 0 -1px;border-bottom:2px solid var(--accent)}.ds-tab:focus-visible{outline:none;box-shadow:var(--focus-ring)}"
     },
     {
       "name": "Data Table",
