@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { labels } from './labels.js';
 
 	type Props = {
 		caption: string;
@@ -17,10 +18,16 @@
 		observer.observe(node);
 		return () => observer.disconnect();
 	};
+
+	const markMissing = (node: HTMLTableElement) => {
+		for (const cell of node.querySelectorAll('td')) {
+			cell.classList.toggle('missing', cell.textContent?.trim() === labels.values.notAvailable);
+		}
+	};
 </script>
 
 <div class="table-scroll" role="region" aria-label={caption} {@attach focusWhenScrollable}>
-	<table>
+	<table {@attach markMissing}>
 		<caption>{caption}</caption>
 		{@render children()}
 	</table>

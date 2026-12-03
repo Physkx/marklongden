@@ -521,6 +521,10 @@
 		color: var(--row, var(--accent-strong));
 	}
 
+	.bench :global(table td.missing) {
+		color: var(--fg-muted);
+	}
+
 	.bench :global(tr[style*='--row'] > th[scope='row']::before) {
 		content: '';
 		display: inline-block;
