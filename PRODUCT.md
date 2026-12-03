@@ -1,22 +1,61 @@
 # Product
 
+<!-- impeccable:product-schema 1 -->
+
 ## Platform
 
 web
 
-## Audience and Purpose
+## Users
 
-Personal site for Mark Longden, an IT Architect in New Zealand. It introduces his background, links to GitHub, LinkedIn, and ITarchitects, and publishes long-form essays and visual experiments (`/singularity` and `/game-of-life`).
+- **Agent and infrastructure builders:** engineers choosing browsers, models and drivers for AI agents, who come for the benchmark reports and the technical essays and need findings they can act on.
+- **Peers checking Mark:** people arriving from LinkedIn, GitHub or ITarchitects who want to see how Mark thinks and works.
+- **Curious general readers:** people drawn in by the essays, the dithered artwork and the interactive experiments.
 
-It is not a commercial site: there are no service packages, pricing, testimonials, case studies, or conversion funnels, and none should be added without Mark's direction.
+## Product Purpose
 
-## Stack and Scope
+Personal site for Mark Longden, an IT Architect in New Zealand. It introduces his background, links to GitHub, LinkedIn and ITarchitects, and publishes long-form essays, original artwork, interactive experiments (`/singularity` and `/game-of-life`) and benchmark reports.
 
-- Fully prerendered SvelteKit site deployed as static assets on Cloudflare Workers (`marklongden.com`).
-- Current topics: agent engineering, full-stack development, infrastructure, 3D and graphics, systems thinking, emergence, and recursion.
-- Public assets include Mark's portrait, original dithered artwork, interactive canvas/WebGL/ASCII pieces, "The Programmers of the Universe", SEO/JSON-LD metadata, RSS, `llms.txt`, and `sitemap.xml`.
+Success means two things: agent builders cite or reuse the benchmark findings and data to make decisions, and visitors leave with an accurate, strong picture of Mark as an IT architect.
 
-## Editorial Guardrails
+It is not a commercial site: there are no service packages, pricing, testimonials, case studies or conversion funnels, and none should be added without Mark's direction.
 
-- Keep Mark's factual identity (`Mark Longden`, `IT Architect`, `New Zealand`) and his portrait, writing, and profile links intact.
-- Keep the tone personal and technically grounded; treat speculative ideas as speculation rather than established fact, and make only specific, accurate claims.
+## Positioning
+
+First-hand and on the record. Mark runs the tests and builds the work himself, and publishes the results in full, including failed runs, held combinations and awkward findings.
+
+## Operating Context
+
+- Fully prerendered SvelteKit site served as static assets by Cloudflare Workers (`marklongden.com`). A push to `main` deploys production.
+- Readers arrive on desktop and phone. Benchmark reports are dense: tabbed sections, charts with data tables, and wide comparison tables.
+- Content is also read by agents and feed readers through `llms.txt`, the essay's markdown mirror, `rss.xml` and `sitemap.xml`.
+- Current topics: agent engineering, full-stack development, infrastructure, 3D and graphics, systems thinking, emergence and recursion.
+
+## Capabilities and Constraints
+
+- Benchmark reports live under `/benchmarks/` and return 404 in production until each is ready to publish. Figures come from a typed data module, prose from a separate copy module, and chart and table labels from `src/lib/components/benchmarks/labels.ts`.
+- Charts and tables use the site's own tokens; only the hero and images are dithered.
+- No `prefers-reduced-motion` guards. Mark removed them on purpose.
+- Operational rules and frozen content facts live in `docs/agents/state.md`; architectural decisions live in `docs/adr/`.
+
+## Brand Commitments
+
+- Keep Mark's factual identity (`Mark Longden`, `IT Architect`, `New Zealand`) and his portrait, writing and profile links intact.
+- Keep the tone personal and technically grounded. Treat speculative ideas as speculation rather than established fact, and make only specific, accurate claims.
+
+## Evidence on Hand
+
+- Essay: "The Programmers of the Universe" at `/blog/programmers-of-the-universe`.
+- Original dithered stills in `art/src/`, baked to `static/plates/`; 26 gallery plates in `src/lib/content/plates.ts`; figure films in `static/films/`.
+- Interactive pieces: `/singularity` and `/game-of-life`.
+- Agent browser benchmark data and copy in `src/lib/content/benchmarks/` (unpublished).
+- Mark's portrait and profile links.
+- There are no testimonials, client logos, case studies or pricing. Never fabricate them.
+
+## Product Principles
+
+1. Publish what was actually run, failures included, and claim nothing the data does not show.
+2. Keep every figure inspectable: each chart has its table, and numbers trace back to the data module.
+3. Personal, not commercial: no sales copy, services or funnels.
+4. Label speculation as speculation.
+5. Readable by both people and agents.
