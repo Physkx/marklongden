@@ -202,42 +202,8 @@
 </main>
 
 <style>
-	@font-face {
-		font-family: 'DM Sans';
-		font-style: normal;
-		font-weight: 100 1000;
-		font-display: swap;
-		src: url('/fonts/dm-sans-latin.woff2') format('woff2');
-	}
-
-	:global(:root:has(main.bench)) {
-		--serif: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
-		--display: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
-	}
-
 	:global(:root:not([data-theme='light']):has(main.bench)) {
 		color-scheme: dark;
-		--bg: #000000;
-		--surface: #000000;
-		--surface-2: #0d0c0b;
-		--border: #1f1c1a;
-		--border-strong: #3a3430;
-		--fg-strong: #ffffff;
-		--fg: #ebe9e6;
-		--fg-muted: #a39d97;
-		--accent: #d4af37;
-		--accent-strong: #f2cf63;
-		--accent-soft: #8a6f22;
-		--fig-page: #000000;
-		--dither-0: #000000;
-		--dither-1: #4a3a12;
-		--dither-2: #8a6f22;
-		--dither-3: #d4af37;
-		--dither-4: #f6e3a1;
-		--chart-series: #d4af37;
-		--chart-muted: #5b5650;
-		--chart-grid: #1f1c1a;
-		--chart-axis: #3a3430;
 		--browser-ardia: #f2edd6;
 		--browser-brave: #ff6a3d;
 		--browser-chrome: #3dbe60;
@@ -261,22 +227,6 @@
 
 	:global(:root[data-theme='light']:has(main.bench)) {
 		color-scheme: light;
-		--bg: #f4f3f1;
-		--surface: #ffffff;
-		--surface-2: #faf9f8;
-		--border: #e2dfda;
-		--border-strong: #c9c4bc;
-		--fg-strong: #111113;
-		--fg: #2a2a2f;
-		--fg-muted: #6d6862;
-		--accent: #9b2c2c;
-		--accent-strong: #7d2e2e;
-		--accent-soft: #c98a86;
-		--fig-page: #ffffff;
-		--chart-series: #9b3d3d;
-		--chart-muted: #b3ada5;
-		--chart-grid: #eeebe6;
-		--chart-axis: #c9c4bc;
 		--browser-ardia: #a87a12;
 		--browser-brave: #e2471a;
 		--browser-chrome: #1e8e3e;
@@ -298,17 +248,8 @@
 		--driver-bsk-cli: oklch(0.45 0.1 55);
 	}
 
-	:global(:root:not([data-theme='light']):has(main.bench)) .hero-art :global(.plate) {
-		filter: contrast(1.35);
-	}
-
 	:global(html:has(main.bench)) {
 		scroll-padding-top: 3.75rem;
-	}
-
-	:global(body:has(main.bench)) {
-		font-size: 1rem;
-		line-height: 1.7;
 	}
 
 	.bench {
