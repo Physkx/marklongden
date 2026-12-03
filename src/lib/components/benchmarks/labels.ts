@@ -303,7 +303,8 @@ export const labels = {
 	stage4: {
 		scoredTable: 'Scored pairs',
 		coldStartTable: 'Local start-up (three fresh starts per browser, clean profile)',
-		diagnosticsTable: 'Visible-window bot checks (unscored, one run per pair)',
+		botChecksTable: 'Visible-window bot detection (unscored, one run per pair)',
+		trackingChecksTable: 'Visible-window tracking and privacy (unscored, one run per pair)',
 		headers: {
 			browser: 'Browser',
 			driver: 'Driver',

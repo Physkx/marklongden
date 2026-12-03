@@ -106,7 +106,7 @@
 	</div>
 
 	<div class="card">
-		<DataTable caption={l.diagnosticsTable}>
+		<DataTable caption={l.botChecksTable}>
 			<thead>
 				<tr>
 					<th scope="col">{h.browser}</th>
@@ -117,10 +117,6 @@
 					<th scope="col" class="num">{h.creepLikeHeadless}</th>
 					<th scope="col" class="num">{h.creepHeadless}</th>
 					<th scope="col" class="num">{h.creepStealth}</th>
-					<th scope="col">{h.webrtcPublic}</th>
-					<th scope="col" class="num">{h.adBlock}</th>
-					<th scope="col">{h.effSummary}</th>
-					<th scope="col">{h.effFingerprint}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -134,6 +130,29 @@
 						<td class="num">{row.creepLikeHeadlessPct}</td>
 						<td class="num">{row.creepHeadlessPct}</td>
 						<td class="num">{row.creepStealthPct}</td>
+					</tr>
+				{/each}
+			</tbody>
+		</DataTable>
+	</div>
+
+	<div class="card">
+		<DataTable caption={l.trackingChecksTable}>
+			<thead>
+				<tr>
+					<th scope="col">{h.browser}</th>
+					<th scope="col">{h.driver}</th>
+					<th scope="col">{h.webrtcPublic}</th>
+					<th scope="col" class="num">{h.adBlock}</th>
+					<th scope="col">{h.effSummary}</th>
+					<th scope="col">{h.effFingerprint}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each stage4.diagnostics as row (`${row.browser}-${row.driver}`)}
+					<tr style:--row={browserFill(row.browser)}>
+						<th scope="row">{browserName(row.browser)}</th>
+						<td class="driver">{driverName(row.driver)}</td>
 						<td>{row.webrtcPublicExposed ? v.yes : v.no}</td>
 						<td class="num">{row.adBlock === 'not-found' ? v.notFound : `${row.adBlock.blocked}/${row.adBlock.total}`}</td>
 						<td>{row.eff === 'not-found' ? v.notFound : effText[row.eff.summary]}</td>

@@ -98,6 +98,7 @@
 
 	table :global(thead th.num) {
 		text-align: right;
+		white-space: normal;
 	}
 
 	table :global(.wide) {
