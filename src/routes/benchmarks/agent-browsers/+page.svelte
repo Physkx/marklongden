@@ -277,7 +277,7 @@
 
 	.eyebrow {
 		font-family: var(--mono);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		letter-spacing: 0.2em;
 		text-transform: uppercase;
 		color: var(--accent);
@@ -287,7 +287,7 @@
 		margin-top: 1rem;
 		font-family: var(--display);
 		font-weight: 600;
-		font-size: clamp(2.4rem, 6vw, 4rem);
+		font-size: clamp(2.05rem, 6vw, 3rem);
 		line-height: 1.04;
 		letter-spacing: -0.03em;
 		color: var(--fg-strong);
@@ -297,7 +297,7 @@
 	.hero-summary {
 		margin-top: 1.5rem;
 		max-width: 38rem;
-		font-size: 1.12rem;
+		font-size: 1.16rem;
 		line-height: 1.65;
 		color: var(--fg);
 	}
@@ -384,7 +384,7 @@
 		border: 0;
 		background: none;
 		font: inherit;
-		font-size: 0.9rem;
+		font-size: 1.16rem;
 		color: var(--fg-muted);
 		cursor: pointer;
 		transition: color 160ms ease;
@@ -416,7 +416,7 @@
 	.bench :global(.panel-body h2) {
 		font-family: var(--display);
 		font-weight: 600;
-		font-size: clamp(1.5rem, 3.4vw, 2rem);
+		font-size: 2.05rem;
 		line-height: 1.15;
 		letter-spacing: -0.02em;
 		color: var(--fg-strong);
@@ -450,7 +450,7 @@
 		border: 1px solid var(--border);
 		border-radius: 6px;
 		font-family: var(--mono);
-		font-size: 0.8rem;
+		font-size: 0.78rem;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
 		color: var(--fg-muted);
@@ -463,7 +463,7 @@
 	}
 
 	.machine-status {
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		letter-spacing: 0.04em;
 		text-transform: none;
 		color: var(--fg-muted);
@@ -472,7 +472,7 @@
 	.bench :global(.stage .stage-question) {
 		font-family: var(--display);
 		font-style: normal;
-		font-size: 1.12rem;
+		font-size: 1.16rem;
 		font-weight: 450;
 		color: var(--fg-muted);
 	}
@@ -483,10 +483,6 @@
 
 	.bench :global(.stage li::marker) {
 		color: var(--accent);
-	}
-
-	.bench :global(.stage .stage-caveats li) {
-		font-size: 0.95rem;
 	}
 
 	.bench :global(.chart-figure) {
