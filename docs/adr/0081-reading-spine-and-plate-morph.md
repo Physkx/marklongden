@@ -1,17 +1,18 @@
 # Reading spine and plate morph
 
-`src/lib/components/ReadingSpine.svelte` gives the essay and the agent-browser benchmark a fixed column of ticks at the right edge, one per section. Each tick fills as the reader passes through its section, and the active one lengthens. Hover, keyboard focus or a first tap unfurls the section titles. `src/lib/plate-morph.ts` runs a view transition between the home writing card and its essay, so the card plate becomes the cover figure and the card title becomes the heading. Together they replaced `EssayNavigator.svelte`, its top progress rail and its chapter pill.
+`src/lib/components/ReadingSpine.svelte` gives the essay a fixed column of ticks at the right edge, one per section. Each tick fills as the reader passes through its section, and the active one lengthens. Hover, keyboard focus or a first tap unfurls the section titles. `src/lib/plate-morph.ts` runs a view transition between the home writing card and its essay, so the card plate becomes the cover figure and the card title becomes the heading. Together they replaced `EssayNavigator.svelte`, its top progress rail and its chapter pill.
 
 ## Considered options
 
 - Keeping the progress rail and chapter pill: replaced. The pill competed with the site dock ([ADR 0080](0080-site-dock-and-command-palette.md)) for the bottom of the screen, and the rail repeated what the spine shows.
 - Scroll-driven fills with no fallback: rejected. Browsers without `animation-timeline` get a `requestAnimationFrame` fallback that writes `--p`.
 - Cross-document view transitions (`@view-transition`): not applicable. SvelteKit navigates client-side, so `document.startViewTransition` inside `onNavigate` is the hook.
+- A spine on the agent-browser benchmark: removed. Its sections sit in tabs, so only one section shows at a time.
 - Naming every writing card: rejected. Only the plate and title of the essay being opened or left are named, and only when in the viewport, so nothing flies in from off screen.
 
 ## Details
 
-- Entries come from `site-index.ts` (`essaySpine`, `benchmarkSpine`). Links are plain `#id` anchors, so SvelteKit's hash history and Back keep working ([ADR 0005](0005-sveltekit-history-and-navigation-quirks.md)).
+- Entries come from `site-index.ts` (`essaySpine`). Links are plain `#id` anchors, so SvelteKit's hash history and Back keep working ([ADR 0005](0005-sveltekit-history-and-navigation-quirks.md)).
 - Where `animation-timeline: view()` is supported, the attachment sets `view-timeline: --spine-N block` and `view-timeline-inset: 40% 59%` on each section and `timeline-scope` on `html`. Each fill declares `animation-timeline: var(--tl)` after the `animation` shorthand, which resets it, with `animation-range: cover 0% cover 100%`. The fallback computes `(line - top) / height` with the line at 40% of the viewport.
 - The active section is the last one whose top is at or above that line, mirrored to `aria-current="location"`.
 - Titles unfurl on hover inside `@media (hover: hover)`, on `:has(:focus-visible)` and on `.is-open`. `:focus-within` would hold the panel open after a mouse click leaves focus on a link. On touch the first tap opens 44px rows and centres the active one, and the second tap follows the link; Escape or a pointerdown outside closes. The open spine stops 76px above the bottom to clear the dock.

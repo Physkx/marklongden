@@ -1,7 +1,7 @@
 <script lang="ts">
 	import 'layerchart/core.css';
+	import { tick, type Snippet } from 'svelte';
 	import Plate from '#lib/components/Plate.svelte';
-	import ReadingSpine from '#lib/components/ReadingSpine.svelte';
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import Candidates from '#lib/components/benchmarks/Candidates.svelte';
 	import Method from '#lib/components/benchmarks/Method.svelte';
@@ -16,13 +16,144 @@
 	import Stage4 from '#lib/components/benchmarks/Stage4.svelte';
 	import { labels } from '#lib/components/benchmarks/labels.js';
 	import { agentBrowsersCopy as copy } from '#lib/content/benchmarks/agent-browsers-copy.js';
-	import { benchmarkSections, benchmarkSpine } from '#lib/content/site-index.js';
 	import { agentBrowsersSeo } from '#lib/seo.js';
+
+	const tabs = [
+		{ id: 'summary', label: labels.tabs.summary },
+		{ id: 'models', label: labels.tabs.models },
+		{ id: 'scripted', label: labels.tabs.scripted },
+		{ id: 'drivers', label: labels.tabs.drivers },
+		{ id: 'same-machine', label: labels.tabs.sameMachine },
+		{ id: 'detection', label: labels.tabs.detection },
+		{ id: 'browsers', label: labels.tabs.browsers },
+		{ id: 'method', label: labels.tabs.method }
+	] as const;
+
+	type TabId = (typeof tabs)[number]['id'];
+
+	const isTabId = (value: string): value is TabId => tabs.some((tab) => tab.id === value);
+
+	let selected = $state<TabId>('summary');
+	let panels = $state<HTMLElement>();
+
+	const scrollTabIntoView: ScrollIntoViewOptions & { container?: 'nearest' } = {
+		block: 'nearest',
+		inline: 'nearest',
+		container: 'nearest'
+	};
+
+	async function select(id: TabId, focus = false) {
+		selected = id;
+		await tick();
+		const tab = document.getElementById(`tab-${id}`);
+		if (focus) tab?.focus();
+		tab?.scrollIntoView(scrollTabIntoView);
+		if (panels && panels.getBoundingClientRect().top < 0) panels.scrollIntoView({ block: 'start' });
+	}
+
+	function onTabKeydown(event: KeyboardEvent) {
+		const index = tabs.findIndex((tab) => tab.id === selected);
+		const next = {
+			ArrowRight: (index + 1) % tabs.length,
+			ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+			Home: 0,
+			End: tabs.length - 1
+		}[event.key];
+		if (next === undefined) return;
+		event.preventDefault();
+		void select(tabs[next].id, true);
+	}
+
+	function panelIdOf(element: Element | null): TabId | undefined {
+		const id = element?.closest('[role="tabpanel"]')?.id.replace(/^panel-/, '');
+		return id && isTabId(id) ? id : undefined;
+	}
+
+	async function revealHashTarget() {
+		const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+		const id = panelIdOf(target);
+		if (!target || !id) return;
+		selected = id;
+		await tick();
+		target.scrollIntoView();
+	}
+
+	function syncTabs(node: HTMLElement) {
+		const onBeforeMatch = (event: Event) => {
+			const id = panelIdOf(event.target as Element);
+			if (id) selected = id;
+		};
+		node.addEventListener('beforematch', onBeforeMatch);
+		window.addEventListener('hashchange', revealHashTarget);
+		void revealHashTarget();
+		return () => {
+			node.removeEventListener('beforematch', onBeforeMatch);
+			window.removeEventListener('hashchange', revealHashTarget);
+		};
+	}
 </script>
 
 <SeoHead seo={agentBrowsersSeo} />
 
-<ReadingSpine entries={benchmarkSpine} label="Reading progress" />
+{#snippet panel(id: TabId, content: Snippet)}
+	<div
+		class="panel"
+		role="tabpanel"
+		id="panel-{id}"
+		aria-labelledby="tab-{id}"
+		hidden={selected === id ? undefined : 'until-found'}
+		tabindex={selected === id ? 0 : undefined}
+	>
+		<div class="panel-body">{@render content()}</div>
+	</div>
+{/snippet}
+
+{#snippet summary()}
+	<section class="verdict" id="verdict" aria-labelledby="verdict-heading">
+		<h2 id="verdict-heading">{copy.verdict.heading}</h2>
+		<ol>
+			{#each copy.verdict.points as point (point)}
+				<li>{point}</li>
+			{/each}
+		</ol>
+	</section>
+{/snippet}
+
+{#snippet models()}
+	<Stage2b />
+	<Stage2a />
+{/snippet}
+
+{#snippet scripted()}
+	<Stage0 />
+	<Stage1 />
+	<Stage1b />
+{/snippet}
+
+{#snippet drivers()}
+	<Stage3 />
+{/snippet}
+
+{#snippet sameMachine()}
+	<Stage4 />
+{/snippet}
+
+{#snippet detection()}
+	<Stage1c />
+	<Security />
+{/snippet}
+
+{#snippet browsers()}
+	<Candidates />
+{/snippet}
+
+{#snippet method()}
+	<Method />
+	<section class="closing" id="next" aria-labelledby="next-heading" data-dock-clear>
+		<h2 id="next-heading">{copy.next.heading}</h2>
+		<p>{copy.next.body}</p>
+	</section>
+{/snippet}
 
 <main class="bench">
 	<header class="hero">
@@ -30,7 +161,7 @@
 			<div class="hero-text">
 				<p class="eyebrow">{copy.hero.eyebrow}</p>
 				<h1>{copy.hero.title}</h1>
-				<p class="hero-verdict">{copy.hero.verdict}</p>
+				<p class="hero-summary">{copy.hero.summary}</p>
 			</div>
 			<div class="hero-art">
 				<Plate name="fig-bench-automaton-wide" interactive={false} />
@@ -38,40 +169,30 @@
 		</div>
 	</header>
 
-	<div class="body">
-		<nav class="section-nav" aria-label={labels.nav.label}>
-			<ul>
-				{#each benchmarkSections as { id, label } (id)}
-					<li><a href="#{id}">{label}</a></li>
-				{/each}
-			</ul>
-		</nav>
+	<div class="tabbar">
+		<div class="tablist" role="tablist" aria-label={labels.tabs.label} tabindex="-1" onkeydown={onTabKeydown}>
+			{#each tabs as tab (tab.id)}
+				<button
+					type="button"
+					role="tab"
+					id="tab-{tab.id}"
+					aria-selected={selected === tab.id}
+					tabindex={selected === tab.id ? 0 : -1}
+					onclick={() => select(tab.id)}>{tab.label}</button
+				>
+			{/each}
+		</div>
+	</div>
 
-		<section class="verdict" id="verdict" aria-labelledby="verdict-heading">
-			<h2 id="verdict-heading">{copy.verdict.heading}</h2>
-			<ol>
-				{#each copy.verdict.points as point (point)}
-					<li>{point}</li>
-				{/each}
-			</ol>
-		</section>
-
-		<Stage2b />
-		<Stage0 />
-		<Stage1 />
-		<Stage1b />
-		<Stage1c />
-		<Security />
-		<Stage2a />
-		<Stage3 />
-		<Stage4 />
-		<Candidates />
-		<Method />
-
-		<section class="closing" id="next" aria-labelledby="next-heading" data-dock-clear>
-			<h2 id="next-heading">{copy.next.heading}</h2>
-			<p>{copy.next.body}</p>
-		</section>
+	<div class="body" bind:this={panels} {@attach syncTabs}>
+		{@render panel('summary', summary)}
+		{@render panel('models', models)}
+		{@render panel('scripted', scripted)}
+		{@render panel('drivers', drivers)}
+		{@render panel('same-machine', sameMachine)}
+		{@render panel('detection', detection)}
+		{@render panel('browsers', browsers)}
+		{@render panel('method', method)}
 	</div>
 </main>
 
@@ -116,6 +237,10 @@
 
 	:global(:root[data-theme='light']:has(main.bench) .plate) {
 		background-image: var(--plate-dark);
+	}
+
+	:global(html:has(main.bench)) {
+		scroll-padding-top: 3.75rem;
 	}
 
 	:global(body:has(main.bench)) {
@@ -169,7 +294,7 @@
 		text-wrap: balance;
 	}
 
-	.hero-verdict {
+	.hero-summary {
 		margin-top: 1.5rem;
 		max-width: 38rem;
 		font-size: 1.12rem;
@@ -194,34 +319,94 @@
 	.body {
 		max-width: 76rem;
 		margin: 0 auto;
-		padding: 1.5rem clamp(1.25rem, 4vw, 3rem) 7rem;
+		padding: 0 clamp(1.25rem, 4vw, 3rem) 7rem;
 	}
 
-	.section-nav ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1.4rem;
-		padding-bottom: 0.9rem;
+	@property --fade-start {
+		syntax: '<length>';
+		inherits: false;
+		initial-value: 0px;
+	}
+
+	@property --fade-end {
+		syntax: '<length>';
+		inherits: false;
+		initial-value: 0px;
+	}
+
+	.tabbar {
+		position: sticky;
+		top: 0;
+		z-index: 5;
+		background: var(--bg);
 		border-bottom: 1px solid var(--border);
-		list-style: none;
 	}
 
-	.section-nav a {
-		display: inline-block;
-		padding: 0.2rem 0;
-		border-bottom: 1px solid transparent;
-		font-size: 0.84rem;
+	.tablist {
+		--fade-size: 3rem;
+		display: flex;
+		gap: 1.75rem;
+		max-width: 76rem;
+		margin: 0 auto;
+		padding: 0 clamp(1.25rem, 4vw, 3rem);
+		overflow-x: auto;
+		scrollbar-width: none;
+		scroll-padding-inline: var(--fade-size);
+		mask:
+			linear-gradient(black, black) no-clip subtract,
+			linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+			linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+		animation:
+			reveal-fade-start linear both,
+			hide-fade-end linear both;
+		animation-timeline: scroll(self inline);
+		animation-range:
+			0 var(--fade-size),
+			calc(100% - var(--fade-size)) 100%;
+	}
+
+	@keyframes reveal-fade-start {
+		to {
+			--fade-start: var(--fade-size);
+		}
+	}
+
+	@keyframes hide-fade-end {
+		from {
+			--fade-end: var(--fade-size);
+		}
+	}
+
+	[role='tab'] {
+		position: relative;
+		flex: none;
+		padding: 1rem 0 0.95rem;
+		border: 0;
+		background: none;
+		font: inherit;
+		font-size: 0.9rem;
 		color: var(--fg-muted);
-		text-decoration: none;
-		transition:
-			border-color 200ms ease,
-			color 200ms ease;
+		cursor: pointer;
+		transition: color 160ms ease;
 	}
 
-	.section-nav a:hover,
-	.section-nav a:focus-visible {
-		border-bottom-color: var(--accent);
+	[role='tab']:hover {
 		color: var(--fg-strong);
+	}
+
+	[role='tab'][aria-selected='true'] {
+		color: var(--fg-strong);
+	}
+
+	[role='tab'][aria-selected='true']::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 -1px;
+		border-bottom: 2px solid var(--accent);
+	}
+
+	.panel-body > :global(:first-child) {
+		padding-top: 2.5rem;
 	}
 
 	.verdict,
@@ -230,11 +415,7 @@
 		scroll-margin-top: 1rem;
 	}
 
-	.verdict h2,
-	.closing h2,
-	.bench :global(.stage h2) {
-		padding-bottom: 0;
-		border-bottom: 0;
+	.bench :global(.panel-body h2) {
 		font-family: var(--display);
 		font-weight: 600;
 		font-size: clamp(1.5rem, 3.4vw, 2rem);

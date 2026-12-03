@@ -1,20 +1,15 @@
 export const labels = {
 	ogImageAlt: 'An engraved automaton seated at a desk, reaching towards five tall chart panels',
-	nav: {
-		label: 'Sections',
-		verdict: 'Short answer',
-		stage2b: 'Stage 2b',
-		stage0: 'Stage 0',
-		stage1: 'Stage 1',
-		stage1b: 'Stage 1b',
-		stage1c: 'Stage 1c',
-		security: 'Security',
-		stage2a: 'Stage 2a',
-		stage3: 'Stage 3',
-		stage4: 'Stage 4',
-		candidates: 'Candidates',
-		method: 'Method',
-		next: 'Next'
+	tabs: {
+		label: 'Benchmark results',
+		summary: 'Summary',
+		models: 'Models',
+		scripted: 'Scripted',
+		drivers: 'Drivers',
+		sameMachine: 'Same machine',
+		detection: 'Detection',
+		browsers: 'Browsers',
+		method: 'Method'
 	},
 	status: {
 		complete: 'Complete',
