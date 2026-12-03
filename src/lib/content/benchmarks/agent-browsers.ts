@@ -631,7 +631,7 @@ export const method: Method = {
 		{ id: 'C06', name: 'Drag', description: 'Drag column A onto column B and confirm they swap.', scored: true },
 		{ id: 'C07', name: 'Keys', description: 'Press Enter and read the key the page received.', scored: true },
 		{ id: 'C08', name: 'Upload', description: 'Upload a 37-byte file through a file input and confirm the server lists it.', scored: true },
-		{ id: 'C09', name: 'Download', description: 'Download a linked file to the driver PC.', scored: true },
+		{ id: 'C09', name: 'Download', description: 'Download a linked file and confirm the agent can read it.', scored: true },
 		{ id: 'C10', name: 'Infinite scroll', description: 'Scroll until 10 extra blocks load within 30 s.', scored: true },
 		{ id: 'C11', name: 'Permission', description: 'Trigger a location request and record whether a permission prompt blocks it.', scored: true },
 		{ id: 'C12', name: 'PDF', description: 'Open a PDF and try to read its text using every page-reading mode.', scored: true },

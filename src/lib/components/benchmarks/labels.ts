@@ -103,7 +103,7 @@ export const labels = {
 		someMissed: 'Under 100% first-try',
 		allScoredPassed: 'All scored tasks passed',
 		someScoredMissed: 'At least one task failed',
-		advanced: 'Moved on to Stage 2b',
+		advanced: 'Moved on to confirmation runs',
 		screenedOut: 'Screened out'
 	},
 	stage2b: {

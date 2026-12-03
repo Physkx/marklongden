@@ -12,7 +12,7 @@ export const agentBrowsersCopy = {
 	},
 	stages: {
 		stage0: {
-			heading: 'Stage 0: Setup, install size, and idle memory',
+			heading: 'Setup, install size, and idle memory',
 			question: 'How heavy is each browser before an agent even loads a page?',
 			findings: [
 				'All nine browsers paired with BrowserSkill passed 27/27 fresh starts (3 each). Every browser connected cleanly, sat idle for 60 seconds, and closed without leaving background processes behind.',
@@ -20,12 +20,12 @@ export const agentBrowsersCopy = {
 				'Opera (2,557 MiB across 16 processes) and Comet (2,579 MiB across 19 processes) used more than double the idle memory of the rest before opening a single test page.'
 			],
 			caveats: [
-				'Start-up times were checked every 0.5 s, so the recorded times (953 ms to 980 ms) are upper limits. Because that 27 ms gap is smaller than the 0.5 s check interval, Stage 0 cannot rank launch speed.',
+				'Start-up times were checked every 0.5 s, so the recorded times (953 ms to 980 ms) are upper limits. Because that 27 ms gap is smaller than the 0.5 s check interval, these tests cannot rank launch speed.',
 				'Memory totals add up each browser process separately and can count shared memory more than once. Another Ego Lite window was already open during testing, so its fresh starts may have used already-cached files in macOS.'
 			]
 		},
 		stage1: {
-			heading: 'Stage 1: Scripted core tasks (T0 to T5)',
+			heading: 'Scripted core tasks (T0 to T5)',
 			question:
 				'Without an AI model involved, which browsers finish core web tasks and fresh Cloudflare checks reliably?',
 			findings: [
@@ -35,12 +35,12 @@ export const agentBrowsersCopy = {
 				'Estimated output tokens barely changed across browsers (87,251 on Chrome to 94,945 on Opera). Peak memory varied widely, from 2,298 MB on Brave to 7,825 MB on Ardia.'
 			],
 			caveats: [
-				'Stage 1 token totals are estimates made by dividing raw character counts by four. The T4 token column was left out under our test rules because every browser landed within 5% of the others.',
+				'Scripted token totals are estimates made by dividing raw character counts by four. The T4 token column was left out under our test rules because every browser landed within 5% of the others.',
 				'Five repeats per task on live public sites show clear gaps in reliability and memory use, but they are too small a sample for fine speed rankings.'
 			]
 		},
 		stage1b: {
-			heading: 'Stage 1b: Edge cases and browser features',
+			heading: 'Edge cases and browser features',
 			question:
 				'What breaks when an agent moves past simple forms to popups, nested frames, shadow DOM elements, browser dialogs, drag-and-drop, files, and ad-heavy pages?',
 			findings: [
@@ -56,7 +56,7 @@ export const agentBrowsersCopy = {
 			]
 		},
 		stage1c: {
-			heading: 'Stage 1c: Bot detection and tracking checks',
+			heading: 'Bot detection and tracking checks',
 			question: 'Do these browsers look like bots or leak tracking signals under BrowserSkill defaults?',
 			findings: [
 				'Under BrowserSkill defaults, every browser except Opera looked like a normal desktop browser across 189 checks. Each scored 0.9 on the reCAPTCHA v3 demo, had zero Sannysoft failures, got a Normal verdict from BrowserScan, and showed 0% headless and stealth flags on CreepJS.',
@@ -64,7 +64,7 @@ export const agentBrowsersCopy = {
 				'All 27 WebRTC checks exposed a public IP address without leaking a local IP address. Opera accounted for all 11 incomplete readings in the set.'
 			],
 			caveats: [
-				'Every Stage 1c check is unscored and recorded for information only. Google demo reCAPTCHA scores depend on session context, and AdBlockTest scores mix browser blockers with shared DNS and network behaviour.',
+				'Every bot and tracking check is unscored and recorded for information only. Google demo reCAPTCHA scores depend on session context, and AdBlockTest scores mix browser blockers with shared DNS and network behaviour.',
 				"Results reflect one macOS machine on one network using each browser's default settings."
 			]
 		},
@@ -74,7 +74,7 @@ export const agentBrowsersCopy = {
 				'Which browsers stay up to date on security patches, keep built-in AI off your tabs by default, and minimise data collection?',
 			findings: [
 				'This is a working 100-point checklist across nine categories, and many checks are still unfinished. Sandbox and site-isolation checks (10 points), business policy controls, and update checks are still open across the board. The chart shows confirmed minimum scores and possible maximums rather than a final ranking.',
-				'Confirmed minimum scores currently top out with Helium (62-100) and sit lowest at 12-69 for the Chromium development snapshot, which has no automatic stable update channel. Chrome scored 39-81 because its initial test version (158.0.8127.37) trailed the main Chromium 158 stable security release before updating partway through Stage 2b.',
+				'Confirmed minimum scores currently top out with Helium (62-100) and sit lowest at 12-69 for the Chromium development snapshot, which has no automatic stable update channel. Chrome scored 39-81 because its initial test version (158.0.8127.37) trailed the main Chromium 158 stable security release before updating partway through the model-driven runs.',
 				'Checks of vendor docs and installed builds already turned up real gaps. Comet shipped a major version behind on Chromium 157, and Opera shipped with ad and tracker blocking turned off. Ego Lite added agent skill links into local folders at launch without asking and documents optional analytics that can include URLs and page content. Dia documents proactive features that can send page context to AI partners without a chat prompt.'
 			],
 			caveats: [
@@ -83,21 +83,21 @@ export const agentBrowsersCopy = {
 			]
 		},
 		stage2a: {
-			heading: 'Stage 2a: Nine-browser agent screening',
+			heading: 'Nine-browser agent screening',
 			question: 'When real coding agents drive all nine browsers, which three earn a full confirmation run?',
 			findings: [
 				'Across 27 screening runs (Opus 5.5 on Claude Code, Astra 6.2 on Codex, and Neon 4 on Antigravity at high effort), agents passed 188/189 ordinary tasks. The only miss was on Daily Mail using Opera with Astra 6.2.',
-				'Three browsers passed all 21/21 ordinary tasks with the fastest median seven-task totals and moved on to Stage 2b: Ego Lite (66.6 s), Helium (78.6 s), and Chrome (82.2 s).',
+				'Three browsers passed all 21/21 ordinary tasks with the fastest median seven-task totals and moved on to the confirmation runs: Ego Lite (66.6 s), Helium (78.6 s), and Chrome (82.2 s).',
 				'Memory use already showed where things were heading. Opera peaked at 9,183.1 MiB during screening, while Helium stayed between 2,272.3 MiB and 2,620.2 MiB peak memory across all three models.'
 			],
 			caveats: [
-				'Each browser-and-model pair ran once for screening. Cloudflare T5 was dropped before Stage 2b because Edge and Chrome left it out, Ardia fell back to normal sessions, and Neon 4 stopped early at the Cloudflare check screen three times.',
-				'Resource logging for Comet stopped right after start-up, leaving no memory or CPU readings for its Stage 2a test runs.',
+				'Each browser-and-model pair ran once for screening. Cloudflare T5 was dropped from the confirmation runs because Edge and Chrome left it out, Ardia fell back to normal sessions, and Neon 4 stopped early at the Cloudflare check screen three times.',
+				'Resource logging for Comet stopped right after start-up, leaving no memory or CPU readings for its screening runs.',
 				'Antigravity did not report provider token counts or a separate model ID for Neon 4.'
 			]
 		},
 		stage2b: {
-			heading: 'Stage 2b: Model-driven confirmation (headline result)',
+			heading: 'Model-driven confirmation (headline result)',
 			question:
 				'Across five repeated test runs with nine high-effort model and agent setups, which browser and agent combination holds up best?',
 			findings: [
@@ -113,38 +113,38 @@ export const agentBrowsersCopy = {
 			]
 		},
 		stage3: {
-			heading: 'Stage 3: Drivers compared (partial across the full set)',
+			heading: 'Drivers compared (partial across the full set)',
 			question:
 				'How much do speed, response size, and feature limits change when you swap BrowserSkill for Playwright CDP, Playwright MCP, Chrome DevTools MCP, or agent-browser?',
 			findings: [
 				'Across the five browsers that finished all four drivers (Chrome, Brave, Helium, Chromium, and Opera, passing 140/140 each), Playwright over CDP was always fastest at 13.13 s to 17.21 s. agent-browser came second on all five, while Playwright MCP and Chrome DevTools MCP were slower. Edge passed 105/105 on the other three drivers after Playwright CDP repeatedly failed the demo login.',
 				'Driver overhead showed up in both memory and response size. Across tested browsers, agent-browser kept driver peak memory at or below 143.7 MiB, compared with up to 404.0 MiB for Chrome DevTools MCP. Chrome DevTools MCP also sent back the largest responses at up to 1,142.7 KiB per run, versus 464.9 KiB max for Playwright MCP.',
 				'Inside BrowserSkill 0.6.0, MCP beat CLI on all five tested browsers, with zero failures on either. On Chrome, median total time dropped from 12.719 s on CLI to 11.934 s on MCP, and compact task responses shrank from 377,196 B to 13,760 B.',
-				'Unscored feature checks across six browsers uncovered cross-machine file-handling bugs. Playwright MCP handled uploads and infinite scroll on all six browsers. Chrome DevTools MCP had no scroll tool in its 31-tool catalogue, and agent-browser sent a zero-byte file on every upload across machines. Playwright CDP saved the 31-byte download on the Mac across all six browsers, yet could not read the file back on the driver PC.'
+				'Unscored feature checks across six browsers uncovered file-handling bugs when driving a browser remotely. Playwright MCP handled uploads and infinite scroll on all six browsers. Chrome DevTools MCP had no scroll tool in its 31-tool catalogue, and agent-browser sent a zero-byte file on every remote upload. Playwright CDP saved the 31-byte download on all six browsers, yet the agent could not read any of the saved copies.'
 			],
 			caveats: [
-				'Stage 3 is only partly complete across the 15 browsers. BrowserSkill CLI vs MCP has no scored runs on Chromium, Opera, or Ardia (due to permission errors), or on Edge (failed pre-test check). CDP driver tests are still incomplete or unverified on Comet, Vivaldi, Ego Lite, Ardia, Aside, Dia, Zen, and Safari.',
+				'Driver testing is only partly complete across the 15 browsers. BrowserSkill CLI vs MCP has no scored runs on Chromium, Opera, or Ardia (due to permission errors), or on Edge (failed pre-test check). CDP driver tests are still incomplete or unverified on Comet, Vivaldi, Ego Lite, Ardia, Aside, Dia, Zen, and Safari.',
 				'Feature checks (C01 to C14) are single unscored runs rather than repeated benchmarks. Playwright CDP missed 3/6 first reads of the C02 editor, then passed 8/8 in a follow-up check once the editor was ready.',
-				"Raw network byte counts were not available for Playwright CDP. Helium's four-driver timings also ran while the driver PC was busy generating reports."
+				"Raw network byte counts were not available for Playwright CDP. Helium's four-driver timings also ran alongside report generation, which may have slowed them slightly."
 			]
 		},
 		stage4: {
-			heading: 'Stage 4: Driver and browser on the same Mac',
+			heading: 'Every browser and driver pairing',
 			question:
-				'Once the driver runs on the same machine as the browser, which combination gives an agent the most capability, speed and reliability?',
+				'Which browser and driver combination gives an agent the most capability, speed and reliability?',
 			findings: [
 				'Nine of 23 scored pairs reached 36/42 on strict rules and 42/42 on full capability. Seven used the Playwright library (bundled Chromium, Opera, Comet, Brave, Chrome, Helium, and WebKit), each passing 21/24 core tasks. Playwright MCP on WebKit and Firefox made up the other two.',
 				'The Playwright library was the fastest driver on every browser it supported. Bundled Chromium had the lowest median task time at 2.39 s (90th percentile 7.50 s), just ahead of Opera at 2.43 s. MCP drivers ran between 3.03 s and 4.47 s, with 90th-percentile times up to 22.44 s. Vivaldi on Chrome DevTools MCP was slowest at 6.01 s and lowest at 23/42 on strict rules.',
 				'Response size depended on the driver rather than the browser. Median output was 12 to 14 tokens per task on the Playwright library, about 2,000 on agent-browser, about 7,000 on Playwright MCP (plus 6,072 tokens of tool definitions), and about 9,200 on Chrome DevTools MCP (plus 8,102).',
 				'Memory use depended on the browser. Median combined memory was lowest on WebKit (621 MiB), Brave (796 MiB), and bundled Chromium (841 MiB) with the Playwright library, and highest on Comet (2,263 MiB) and Opera (1,896 MiB).',
-				'Running BrowserSkill locally lifted Helium, Ego Lite, and Chromium from 30/42 to 36/42 on strict rules by adding file upload and download, with 24/24 core tasks passing on each.',
+				'BrowserSkill in local mode lifted Helium, Ego Lite, and Chromium from 30/42 to 36/42 on strict rules by adding file upload and download, with 24/24 core tasks passing on each.',
 				"The passive Cloudflare check (T5) failed in all 69 scored runs. In visible-window bot checks, all 25 pairs scored 0.9 on reCAPTCHA v3, all 25 were flagged as Robot by BrowserScan, and all 25 failed Sannysoft's WebDriver (New) check. WebKit was the only engine that did not expose a public IP address over WebRTC."
 			],
 			caveats: [
-				"23 of 126 browser-and-driver combinations are scored. Four Edge combinations are on hold because we couldn't confirm the browser closed cleanly. Nine failed the C01 new-tab entry check, 42 are on hold at setup (macOS Gatekeeper security check, unconfirmed profile isolation, or no approved WebDriver BiDi driver), and 48 are not supported by those drivers. Chrome for Testing, chrome-headless-shell, Lightpanda, Obscura, Camoufox, BrowserOS neo, Opera Neon, Firefox Stable, Ego Lite, and Ardia have no Stage 4 scores.",
+				"23 of 126 browser-and-driver combinations are scored. Four Edge combinations are on hold because we couldn't confirm the browser closed cleanly. Nine failed the C01 new-tab entry check, 42 are on hold at setup (macOS Gatekeeper security check, unconfirmed profile isolation, or no approved WebDriver BiDi driver), and 48 are not supported by those drivers. Chrome for Testing, chrome-headless-shell, Lightpanda, Obscura, Camoufox, BrowserOS neo, Opera Neon, Firefox Stable, Ego Lite, and Ardia have no scores here.",
 				'Each pair had one warm-up and three measured runs, so small timing gaps are only a guide. Five pairs ran on the original test runner and 18 on a fixed build that repaired MCP tool-list reading; both used the same random seed and tasks.',
 				'Browser memory could not be matched to a browser process on 205 of 1,656 scored task runs. Memory medians use only the runs where it was.',
-				'Stage 4.3 bot and tracking checks are unscored and ran once per pair in a visible window.'
+				'Bot and tracking checks here are unscored and ran once per pair in a visible window.'
 			]
 		}
 	},
@@ -155,14 +155,14 @@ export const agentBrowsersCopy = {
 	method: {
 		heading: 'How I ran it',
 		paragraphs: [
-			"Every browser ran in a visible window on a Mac mini (Apple M6, 32 GB RAM) running macOS. In Stages 0 to 3, a separate Ubuntu 24.04 PC drove the Mac over the local network between 30 November and 2 December 2026. In Stage 4, the driver ran on the Mac itself on 3 December. Only one measured test ran at a time, using each browser's default settings (including built-in ad blockers) and a signed-out test profile.",
-			'Tasks T0 to T4 test ordinary public pages: reading a page title (example.com), looking up a Wikipedia infobox value, signing in to a demo site, picking a dropdown option, waiting for delayed text, reading a Daily Mail top headline, and completing a multi-step TodoMVC list. T5 adds a Cloudflare security check in a fresh private window. Stage 1b adds 14 feature checks (popups, nested frames, shadow DOM elements, browser dialogs, hover, drag-and-drop, key presses, upload, download, infinite scroll, location permissions, a PDF, an ad-heavy weather page, and page-reading modes), and Stage 1c logs seven unscored bot and tracking checks.',
-			"Every Stage 2b confirmation run used the same fixed seven-task prompt at high reasoning effort, with browser and model order randomised across five repeats. Memory and CPU were sampled across all of each browser's processes every two seconds, and the log files were hash-checked across both machines after the browser closed. When Antigravity hit its third-party Anthropic quota in Repetition 5, I left those two runs recorded as out of quota rather than swapping in another setup or paying for extra usage.",
-			'Stage 4 scores every pair twice. The strict score sticks to default rules: a C11 location prompt counts as needing a human, and C12 PDF text only counts if the driver can read it directly from the browser. The capability score lets the driver pre-approve location access and fetch and read the PDF file itself. C08 upload and C09 download work the same way under both scores. Headless runs are never ranked against visible-window runs on T5 or bot checks.'
+			"Every browser ran in a visible window on the same Mac mini (Apple M6, 32 GB RAM) running macOS, between 30 November and 3 December 2026. Only one measured test ran at a time, and each browser used its default settings (built-in ad blockers left on) with a signed-out test profile.",
+			'Every test used the same fixed tasks on public websites, listed below. Scripted tasks ran once as a warm-up and then five times measured, and feature checks once plus three times measured. Warm-ups never count towards a score, and bot and tracking checks are recorded for information only.',
+			"Model-driven runs used the same fixed seven-task prompt at high reasoning effort, with browser and model order randomised across five repeats. Memory and CPU were sampled across all of each browser's processes every two seconds, and log files were hash-checked once each browser closed. Two runs that hit a usage limit stay recorded as out of quota rather than being swapped for another setup.",
+			'Every browser and driver pair is scored twice. The strict score sticks to default behaviour: a location prompt counts as needing a human, and PDF text only counts if the driver reads it straight from the browser. The capability score lets the driver pre-approve location access and read the PDF file itself. Headless runs are never ranked against visible-window runs on the Cloudflare or bot checks.'
 		]
 	},
 	next: {
 		heading: 'What comes next',
-		body: 'macOS on Apple M6 is the first part of a series I will keep running on real hardware. Next up are Ubuntu 24.04, Windows 11, and Omarchy, along with finishing the open security checklist items and filling the remaining Stage 3 driver gaps once browser quirks stop getting in the way. The numbers on this page cover macOS from 30 November to 2 December 2026; each new operating system will land alongside it with its own full data.'
+		body: 'macOS on Apple M6 is the first part of a series I will keep running on real hardware. Next up are Ubuntu 24.04, Windows 11, and Omarchy, along with finishing the open security checklist items and filling the remaining driver gaps once browser quirks stop getting in the way. The numbers on this page cover macOS from 30 November to 3 December 2026; each new operating system will land alongside it with its own full data.'
 	}
 } as const;
