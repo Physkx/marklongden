@@ -131,7 +131,7 @@ test('the dock opens the site index and navigates from it', async ({ page }) => 
 	await indexToggle(page).click();
 	await expect(indexToggle(page)).toHaveAttribute('aria-expanded', 'true');
 	await expect(dock(page)).not.toContainText('Benchmarks');
-	await expect(dock(page)).not.toContainText('Stop giving AI agents Chrome');
+	await expect(dock(page)).not.toContainText('Browser Automation Benchmarks');
 	await expect(dock(page)).not.toContainText('2026');
 	await expect(dock(page)).not.toContainText('plates');
 	await expect(dock(page)).not.toContainText('Open the gallery');

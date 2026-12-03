@@ -76,17 +76,60 @@
 </main>
 
 <style>
+	@font-face {
+		font-family: 'DM Sans';
+		font-style: normal;
+		font-weight: 100 1000;
+		font-display: swap;
+		src: url('/fonts/dm-sans-latin.woff2') format('woff2');
+	}
+
+	:global(:root:has(main.bench)) {
+		color-scheme: dark;
+		--bg: #000000;
+		--surface: #000000;
+		--surface-2: #0d0c0b;
+		--border: #1f1c1a;
+		--border-strong: #3a3430;
+		--fg-strong: #ffffff;
+		--fg: #ebe9e6;
+		--fg-muted: #a39d97;
+		--accent: #d4af37;
+		--accent-strong: #f2cf63;
+		--accent-soft: #8a6f22;
+		--fig-page: #000000;
+		--dither-0: #000000;
+		--dither-1: #4a3a12;
+		--dither-2: #8a6f22;
+		--dither-3: #d4af37;
+		--dither-4: #f6e3a1;
+		--chart-series: #d4af37;
+		--chart-muted: #5b5650;
+		--chart-grid: #1f1c1a;
+		--chart-axis: #3a3430;
+		--chart-helium: #4b96ff;
+		--chart-ego-lite: #e76624;
+		--chart-chrome: #34c48f;
+		--serif: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+		--display: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+	}
+
+	:global(:root[data-theme='light']:has(main.bench) .plate) {
+		background-image: var(--plate-dark);
+	}
+
+	:global(body:has(main.bench)) {
+		font-size: 1rem;
+		line-height: 1.7;
+	}
+
 	.bench {
 		overflow-x: clip;
 	}
 
 	.hero {
-		background: var(--fig-page);
+		background: var(--bg);
 		border-bottom: 1px solid var(--border);
-	}
-
-	:global(:root[data-theme='light']) .hero {
-		background: var(--dither-0);
 	}
 
 	.hero-inner {
@@ -103,9 +146,13 @@
 		justify-self: center;
 	}
 
+	.hero-art :global(.plate) {
+		filter: contrast(1.35);
+	}
+
 	.eyebrow {
 		font-family: var(--mono);
-		font-size: 0.75rem;
+		font-size: 0.72rem;
 		letter-spacing: 0.2em;
 		text-transform: uppercase;
 		color: var(--accent);
@@ -114,10 +161,10 @@
 	h1 {
 		margin-top: 1rem;
 		font-family: var(--display);
-		font-weight: 500;
-		font-size: clamp(2.6rem, 7vw, 4.6rem);
-		line-height: 1.02;
-		letter-spacing: 0.01em;
+		font-weight: 600;
+		font-size: clamp(2.4rem, 6vw, 4rem);
+		line-height: 1.04;
+		letter-spacing: -0.03em;
 		color: var(--fg-strong);
 		text-wrap: balance;
 	}
@@ -125,7 +172,7 @@
 	.hero-verdict {
 		margin-top: 1.5rem;
 		max-width: 38rem;
-		font-size: 1.22rem;
+		font-size: 1.12rem;
 		line-height: 1.65;
 		color: var(--fg);
 	}
@@ -147,24 +194,23 @@
 	.body {
 		max-width: 76rem;
 		margin: 0 auto;
-		padding: 2.5rem clamp(1.25rem, 4vw, 3rem) 7rem;
+		padding: 1.5rem clamp(1.25rem, 4vw, 3rem) 7rem;
 	}
 
 	.section-nav ul {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem 0.5rem;
+		gap: 0.25rem 1.4rem;
+		padding-bottom: 0.9rem;
+		border-bottom: 1px solid var(--border);
 		list-style: none;
 	}
 
 	.section-nav a {
 		display: inline-block;
-		padding: 0.2rem 0.65rem;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		font-family: var(--mono);
-		font-size: 0.72rem;
-		letter-spacing: 0.04em;
+		padding: 0.2rem 0;
+		border-bottom: 1px solid transparent;
+		font-size: 0.84rem;
 		color: var(--fg-muted);
 		text-decoration: none;
 		transition:
@@ -174,8 +220,8 @@
 
 	.section-nav a:hover,
 	.section-nav a:focus-visible {
-		border-color: var(--accent-soft);
-		color: var(--accent-strong);
+		border-bottom-color: var(--accent);
+		color: var(--fg-strong);
 	}
 
 	.verdict,
@@ -185,14 +231,22 @@
 	}
 
 	.verdict h2,
+	.closing h2,
+	.bench :global(.stage h2) {
+		padding-bottom: 0;
+		border-bottom: 0;
+		font-family: var(--display);
+		font-weight: 600;
+		font-size: clamp(1.5rem, 3.4vw, 2rem);
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+		color: var(--fg-strong);
+	}
+
+	.verdict h2,
 	.closing h2 {
 		padding-bottom: 0.9rem;
 		border-bottom: 1px solid var(--border);
-		font-family: var(--display);
-		font-weight: 500;
-		font-size: clamp(1.7rem, 4vw, 2.35rem);
-		line-height: 1.12;
-		color: var(--fg-strong);
 	}
 
 	.verdict ol {
@@ -200,7 +254,7 @@
 		gap: 1rem;
 		max-width: 46rem;
 		margin-top: 1.5rem;
-		padding-left: 1.4rem;
+		padding-left: 1.6rem;
 	}
 
 	.verdict li::marker {
@@ -216,5 +270,44 @@
 
 	.closing {
 		padding-top: 4.5rem;
+	}
+
+	.bench :global(.stage .stage-question) {
+		font-family: var(--display);
+		font-style: normal;
+		font-size: 1.12rem;
+		font-weight: 450;
+		color: var(--fg-muted);
+	}
+
+	.bench :global(.stage h3) {
+		color: var(--accent);
+	}
+
+	.bench :global(.stage li::marker) {
+		color: var(--accent);
+	}
+
+	.bench :global(.stage .stage-caveats li) {
+		font-size: 0.95rem;
+	}
+
+	.bench :global(.chart-figure) {
+		border-radius: 0;
+		border-color: var(--border);
+	}
+
+	.bench :global(.hbar .hbar-grid) {
+		stroke-dasharray: 2 4;
+	}
+
+	.bench :global(.hbar .hbar-value),
+	.bench :global(table .num) {
+		color: var(--accent-strong);
+		fill: var(--accent-strong);
+	}
+
+	.bench :global(table thead th) {
+		color: var(--fg-muted);
 	}
 </style>

@@ -1,12 +1,12 @@
 export const agentBrowsersCopy = {
 	seo: {
-		title: 'Which Browser Should You Give an AI Agent? | Mark Longden',
+		title: 'Browser Automation Benchmarks | Mark Longden',
 		description:
 			"18 browsers, 9 model routes, and 5 drivers benchmarked for AI agents on macOS. Helium hit 315/315 passes at under half Chrome's peak RAM."
 	},
 	hero: {
 		eyebrow: 'macOS Apple M6 | 30 Nov to 3 Dec 2026',
-		title: 'Stop giving AI agents Chrome',
+		title: 'Browser Automation Benchmarks',
 		verdict:
 			'Helium won my macOS benchmark with 315/315 strict passes across 45 model-driven batteries on under half the peak RAM of Chrome and Ego Lite. Chrome posted the fastest median wall time (113.7 s vs 135.6 s for Helium) and still accounted for 6 of the 7 failures across 931 confirmation tasks.'
 	},
