@@ -50,7 +50,6 @@
 			label: rank === 1 ? `${browser.name} ${l.preliminary}` : browser.name,
 			value: pct,
 			display: result ? `${num(pct, 1)}${labels.units.percent}` : l.notTested,
-			note: result ? fraction(result) : undefined,
 			fill: result ? browserFill(browser.id) : 'transparent',
 			details: source ? [source] : undefined
 		}));
