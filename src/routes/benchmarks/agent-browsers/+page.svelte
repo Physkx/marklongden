@@ -211,6 +211,11 @@
 	}
 
 	:global(:root:has(main.bench)) {
+		--serif: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+		--display: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+	}
+
+	:global(:root:not([data-theme='light']):has(main.bench)) {
 		color-scheme: dark;
 		--bg: #000000;
 		--surface: #000000;
@@ -246,12 +251,43 @@
 		--browser-opera: #ff4d7d;
 		--browser-vivaldi: #ef3939;
 		--browser-webkit: #b8c4d6;
-		--serif: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
-		--display: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
 	}
 
-	:global(:root[data-theme='light']:has(main.bench) .plate) {
-		background-image: var(--plate-dark);
+	:global(:root[data-theme='light']:has(main.bench)) {
+		color-scheme: light;
+		--bg: #f4f3f1;
+		--surface: #ffffff;
+		--surface-2: #faf9f8;
+		--border: #e2dfda;
+		--border-strong: #c9c4bc;
+		--fg-strong: #111113;
+		--fg: #2a2a2f;
+		--fg-muted: #6d6862;
+		--accent: #9b2c2c;
+		--accent-strong: #7d2e2e;
+		--accent-soft: #c98a86;
+		--fig-page: #ffffff;
+		--chart-series: #9b3d3d;
+		--chart-muted: #b3ada5;
+		--chart-grid: #eeebe6;
+		--chart-axis: #c9c4bc;
+		--browser-ardia: #a87a12;
+		--browser-brave: #e2471a;
+		--browser-chrome: #1e8e3e;
+		--browser-chromium: #1a66d9;
+		--browser-bundled-chromium: #6b93d6;
+		--browser-comet: #137a6e;
+		--browser-edge: #4c9a2a;
+		--browser-ego-lite: #0a8fc4;
+		--browser-firefox: #7a3ff0;
+		--browser-helium: #3e50d6;
+		--browser-opera: #d81f55;
+		--browser-vivaldi: #c8202a;
+		--browser-webkit: #5e6b7d;
+	}
+
+	:global(:root:not([data-theme='light']):has(main.bench)) .hero-art :global(.plate) {
+		filter: contrast(1.35);
 	}
 
 	:global(html:has(main.bench)) {
@@ -284,10 +320,6 @@
 	.hero-art {
 		width: min(100%, 30rem);
 		justify-self: center;
-	}
-
-	.hero-art :global(.plate) {
-		filter: contrast(1.35);
 	}
 
 	.eyebrow {
