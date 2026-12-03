@@ -12,6 +12,8 @@
 	const l = labels.stage1b;
 	const h = l.headers;
 	const tasks = method.coverageTasks as readonly { id: CoverageTaskId; name: string; description: string }[];
+	const half = Math.ceil(tasks.length / 2);
+	const taskGroups = [tasks.slice(0, half), tasks.slice(half)];
 
 	const coverageRows: ChartRow[] = [...stage1b.summary]
 		.sort((a, b) => b.passed - a.passed || browserName(a.browser).localeCompare(browserName(b.browser)))
@@ -110,36 +112,38 @@
 		</ChartFigure>
 	</div>
 	<div class="matrix-card">
-		<DataTable caption={l.matrixTable}>
-			<thead>
-				<tr>
-					<th scope="col">{h.browser}</th>
-					{#each tasks as task (task.id)}
-						<th scope="col" class="num" title={task.description}>{task.id}<br />{task.name}</th>
-					{/each}
-				</tr>
-			</thead>
-			<tbody>
-				{#each stage1b.matrix as row (row.browser)}
-					<tr style:--row={browserFill(row.browser)}>
-						<th scope="row">{browserName(row.browser)}</th>
-						{#each tasks as task (task.id)}
-							{@const cell = row.cells[task.id]}
-							{@const chip = chipLabel(cell)}
-							<td class="num">
-								{#if chip}
-									<StatusChip label="{chip} {cell.passed}/{cell.total}" />
-								{:else}
-									<span title={cell.medianPassS === null ? undefined : seconds(cell.medianPassS, 2)}
-										>{cell.passed}/{cell.total}</span
-									>
-								{/if}
-							</td>
+		{#each taskGroups as group (group[0].id)}
+			<DataTable caption="{l.matrixTable}, {group[0].id} to {group[group.length - 1].id}">
+				<thead>
+					<tr>
+						<th scope="col">{h.browser}</th>
+						{#each group as task (task.id)}
+							<th scope="col" class="num" title={task.description}>{task.id}<br />{task.name}</th>
 						{/each}
 					</tr>
-				{/each}
-			</tbody>
-		</DataTable>
+				</thead>
+				<tbody>
+					{#each stage1b.matrix as row (row.browser)}
+						<tr style:--row={browserFill(row.browser)}>
+							<th scope="row">{browserName(row.browser)}</th>
+							{#each group as task (task.id)}
+								{@const cell = row.cells[task.id]}
+								{@const chip = chipLabel(cell)}
+								<td class="num">
+									{#if chip}
+										<StatusChip label="{chip} {cell.passed}/{cell.total}" />
+									{:else}
+										<span title={cell.medianPassS === null ? undefined : seconds(cell.medianPassS, 2)}
+											>{cell.passed}/{cell.total}</span
+										>
+									{/if}
+								</td>
+							{/each}
+						</tr>
+					{/each}
+				</tbody>
+			</DataTable>
+		{/each}
 	</div>
 </StageSection>
 
@@ -149,6 +153,10 @@
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
 		gap: 1rem;
 		align-items: start;
+	}
+
+	.pair :global(.chart-figure:has(> .chart-table[open])) {
+		grid-column: 1 / -1;
 	}
 
 	.matrix-card {

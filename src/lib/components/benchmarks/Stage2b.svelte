@@ -68,7 +68,7 @@
 </script>
 
 {#snippet browserTable(table: Stage2bBrowserTable)}
-	<DataTable caption={table.title}>
+	<DataTable caption="{table.title}: {labels.resultsCaption}">
 		<thead>
 			<tr>
 				<th scope="col">{h.browser}</th>
@@ -81,6 +81,29 @@
 				<th scope="col" class="num">{h.medianWall}</th>
 				<th scope="col" class="num">{h.meanWall}</th>
 				<th scope="col" class="num">{h.medianTaskSum}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each table.rows as row (row.browser)}
+				<tr style:--row={browserFill(row.browser)}>
+					<th scope="row">{browserName(row.browser)}</th>
+					<td>{row.versions}</td>
+					{@render resultMetrics(row)}
+				</tr>
+			{/each}
+		</tbody>
+		<tfoot>
+			<tr>
+				<th scope="row">{h.total}</th>
+				<td></td>
+				{@render resultMetrics(table.total)}
+			</tr>
+		</tfoot>
+	</DataTable>
+	<DataTable caption="{table.title}: {labels.resourcesCaption}">
+		<thead>
+			<tr>
+				<th scope="col">{h.browser}</th>
 				<th scope="col" class="num">{h.medianRss}</th>
 				<th scope="col" class="num">{h.medianPeakRss}</th>
 				<th scope="col" class="num">{h.maxPeakRss}</th>
@@ -92,22 +115,20 @@
 			{#each table.rows as row (row.browser)}
 				<tr style:--row={browserFill(row.browser)}>
 					<th scope="row">{browserName(row.browser)}</th>
-					<td>{row.versions}</td>
-					{@render metrics(row)}
+					{@render resourceMetrics(row)}
 				</tr>
 			{/each}
 		</tbody>
 		<tfoot>
 			<tr>
 				<th scope="row">{h.total}</th>
-				<td></td>
-				{@render metrics(table.total)}
+				{@render resourceMetrics(table.total)}
 			</tr>
 		</tfoot>
 	</DataTable>
 {/snippet}
 
-{#snippet metrics(row: Omit<Stage2bBrowserRow, 'browser' | 'versions'>)}
+{#snippet resultMetrics(row: Omit<Stage2bBrowserRow, 'browser' | 'versions'>)}
 	<td class="num">{row.completed}</td>
 	<td class="num">{row.exhausted}</td>
 	<td class="num">{fraction(row.strict)} ({num(row.strictPct, 1)}%)</td>
@@ -116,6 +137,9 @@
 	<td class="num">{num(row.medianWallS, 1)}</td>
 	<td class="num">{num(row.meanWallS, 1)}</td>
 	<td class="num">{num(row.medianTaskSumS, 1)}</td>
+{/snippet}
+
+{#snippet resourceMetrics(row: Omit<Stage2bBrowserRow, 'browser' | 'versions'>)}
 	<td class="num">{num(row.medianRssMiB, 1)}</td>
 	<td class="num">{num(row.medianPeakRssMiB, 1)}</td>
 	<td class="num">{num(row.maxPeakRssMiB, 1)}</td>
@@ -137,14 +161,6 @@
 				<th scope="col">{h.model}</th>
 				<th scope="col">{h.suite}</th>
 				<th scope="col">{h.reasoning}</th>
-				<th scope="col" class="num">{h.completed}</th>
-				<th scope="col" class="num">{h.exhausted}</th>
-				<th scope="col" class="num">{h.strict}</th>
-				<th scope="col" class="num">{h.withRetry}</th>
-				<th scope="col" class="num">{h.cleanTimingN}</th>
-				<th scope="col" class="num">{h.medianWall}</th>
-				<th scope="col" class="num">{h.meanWall}</th>
-				<th scope="col" class="num">{h.medianTaskSum}</th>
 				<th scope="col" class="wide">{h.note}</th>
 			</tr>
 		</thead>
@@ -155,6 +171,29 @@
 					<td>{route.modelName}</td>
 					<td>{route.suite}</td>
 					<td>{route.reasoning}</td>
+					<td>{route.note}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+	<DataTable caption={l.routeResultsTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.route}</th>
+				<th scope="col" class="num">{h.completed}</th>
+				<th scope="col" class="num">{h.exhausted}</th>
+				<th scope="col" class="num">{h.strict}</th>
+				<th scope="col" class="num">{h.withRetry}</th>
+				<th scope="col" class="num">{h.cleanTimingN}</th>
+				<th scope="col" class="num">{h.medianWall}</th>
+				<th scope="col" class="num">{h.meanWall}</th>
+				<th scope="col" class="num">{h.medianTaskSum}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each stage2b.routes as route (route.route)}
+				<tr>
+					<th scope="row">{route.route}</th>
 					<td class="num">{route.completed}</td>
 					<td class="num">{route.exhausted}</td>
 					<td class="num">{fraction(route.strict)}</td>
@@ -163,7 +202,6 @@
 					<td class="num">{num(route.medianWallS, 1)}</td>
 					<td class="num">{num(route.meanWallS, 1)}</td>
 					<td class="num">{num(route.medianTaskSumS, 1)}</td>
-					<td>{route.note}</td>
 				</tr>
 			{/each}
 		</tbody>

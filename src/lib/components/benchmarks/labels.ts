@@ -63,6 +63,8 @@ export const labels = {
 	},
 	tableToggle: 'Show data table',
 	tablesToggle: 'Show data tables',
+	resultsCaption: 'tasks and time',
+	resourcesCaption: 'memory and CPU',
 	units: {
 		seconds: 's',
 		mib: 'MiB',
@@ -120,6 +122,7 @@ export const labels = {
 		routesChart: 'Median total time by model setup',
 		routesAxis: 'Median total time (s)',
 		routesTable: 'Model setups',
+		routeResultsTable: 'Model setup results',
 		failuresTable: 'Failed runs',
 		headers: {
 			browser: 'Browser',

@@ -43,7 +43,7 @@
 </script>
 
 {#snippet table()}
-	<DataTable caption={stage2a.title}>
+	<DataTable caption="{stage2a.title}: {labels.resultsCaption}">
 		<thead>
 			<tr>
 				<th scope="col">{h.browser}</th>
@@ -54,10 +54,6 @@
 				<th scope="col" class="num">{h.taskSum}</th>
 				<th scope="col" class="num">{h.cliCalls}</th>
 				<th scope="col">{h.t5Mode}</th>
-				<th scope="col" class="num">{h.medianRss}</th>
-				<th scope="col" class="num">{h.peakRss}</th>
-				<th scope="col" class="num">{h.medianCpu}</th>
-				<th scope="col" class="num">{h.peakCpu}</th>
 				<th scope="col" class="num">{h.outputTokens}</th>
 			</tr>
 		</thead>
@@ -72,6 +68,27 @@
 					<td class="num">{num(battery.ordinaryTasks.taskSumS, 1)}</td>
 					<td class="num">{battery.ordinaryTasks.cliCalls}</td>
 					<td>{battery.t5Mode}</td>
+					<td class="num">{outputTokens(battery.tokens)}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+	<DataTable caption="{stage2a.title}: {labels.resourcesCaption}">
+		<thead>
+			<tr>
+				<th scope="col">{h.browser}</th>
+				<th scope="col">{h.model}</th>
+				<th scope="col" class="num">{h.medianRss}</th>
+				<th scope="col" class="num">{h.peakRss}</th>
+				<th scope="col" class="num">{h.medianCpu}</th>
+				<th scope="col" class="num">{h.peakCpu}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each stage2a.batteries as battery (`${battery.browser}-${battery.model}`)}
+				<tr style:--row={browserFill(battery.browser)}>
+					<th scope="row">{browserName(battery.browser)}</th>
+					<td>{modelNames.get(battery.model)}</td>
 					{#if battery.resources}
 						<td class="num">{num(battery.resources.medianRssMiB, 1)}</td>
 						<td class="num">{num(battery.resources.peakRssMiB, 1)}</td>
@@ -80,7 +97,6 @@
 					{:else}
 						<td class="num" colspan="4">{labels.values.notAvailable}</td>
 					{/if}
-					<td class="num">{outputTokens(battery.tokens)}</td>
 				</tr>
 			{/each}
 		</tbody>

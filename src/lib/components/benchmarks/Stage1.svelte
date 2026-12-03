@@ -142,4 +142,8 @@
 		gap: 1rem;
 		align-items: start;
 	}
+
+	.pair :global(.chart-figure:has(> .chart-table[open])) {
+		grid-column: 1 / -1;
+	}
 </style>
