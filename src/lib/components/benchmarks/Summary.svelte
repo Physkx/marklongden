@@ -27,8 +27,6 @@
 	const better = (current: Fraction | undefined, next: Fraction): Fraction =>
 		current && current.passed >= next.passed ? current : next;
 
-	const PASS_FLOOR = 50;
-
 	const passResult = (id: BrowserId): { rank: number; result?: Fraction; source?: string } => {
 		const model = combined.rows.find((row) => row.browser === id);
 		if (model) return { rank: 0, result: model.strict, source: l.groups.model };
@@ -42,7 +40,7 @@
 	const passRows: ChartRow[] = browsers
 		.map((browser) => {
 			const { rank, result, source } = passResult(browser.id);
-			return { browser, rank, result, source, pct: result ? (result.passed / result.total) * 100 : PASS_FLOOR };
+			return { browser, rank, result, source, pct: result ? (result.passed / result.total) * 100 : 0 };
 		})
 		.sort((a, b) => a.rank - b.rank || b.pct - a.pct || a.browser.name.localeCompare(b.browser.name))
 		.map(({ browser, rank, result, source, pct }) => ({
@@ -61,7 +59,6 @@
 			label: route.route,
 			value: route.medianWallS,
 			display: `${num(route.medianWallS, 1)} ${labels.units.seconds}`,
-			note: fraction(route.strict),
 			fill: route.strictPct === 100 ? accent : muted,
 			details: [route.modelName]
 		}));
@@ -78,7 +75,6 @@
 			label: browserName(row.browser),
 			value: row.sumOfTaskMediansS,
 			display: `${num(row.sumOfTaskMediansS, 1)} ${labels.units.seconds}`,
-			note: fraction(row.scored),
 			fill: browserFill(row.browser)
 		}));
 
@@ -156,7 +152,7 @@
 <div class="summary">
 	<div class="charts">
 		<ChartFigure id="chart-summary-pass" title={l.passChart}>
-			<HBarChart rows={passRows} domain={[PASS_FLOOR, 100]} axisLabel={l.passAxis} title={l.passChart} mark="dot" ticks={5} />
+			<HBarChart rows={passRows} domain={[0, 100]} axisLabel={l.passAxis} title={l.passChart} ticks={5} />
 		</ChartFigure>
 
 		<div class="chart-grid">

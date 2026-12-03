@@ -29,7 +29,7 @@
 	const strictRows = browserRows(
 		(row) => row.strictPct,
 		(row) => `${num(row.strictPct, 1)}${labels.units.percent}`
-	).map((row, index) => ({ ...row, note: fraction(combined.rows[index].strict) }));
+	);
 	const wallRows = browserRows(
 		(row) => row.medianWallS,
 		(row) => `${num(row.medianWallS, 1)} ${labels.units.seconds}`
@@ -55,7 +55,6 @@
 			label: route.route,
 			value: route.medianWallS,
 			display: `${num(route.medianWallS, 1)} ${labels.units.seconds}`,
-			note: fraction(route.strict),
 			fill: route.strictPct === 100 ? accent : muted,
 			details: [route.modelName, `${fraction(route.strict)} ${labels.values.strict}`, `${fraction(route.withRetry)} ${h.withRetry.toLowerCase()}`, `${h.cleanTimingN}: ${route.cleanTimingN}`]
 		}));

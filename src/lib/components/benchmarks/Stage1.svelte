@@ -19,7 +19,6 @@
 			label: browserName(row.browser),
 			value: row.sumOfTaskMediansS,
 			display: `${num(row.sumOfTaskMediansS, 2)} ${labels.units.seconds}`,
-			note: fraction(row.scored),
 			fill: browserFill(row.browser),
 			details: [`${h.scored}: ${fraction(row.scored)}`, `${h.t5Cleared}: ${fraction(row.t5Cleared)}`]
 		}));

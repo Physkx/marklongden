@@ -25,21 +25,16 @@
 			value: median(batteries.map((battery) => battery.ordinaryTasks.taskSumS))
 		}))
 		.sort((a, b) => a.value - b.value)
-		.map(({ browser, batteries, value }) => {
-			const passed = batteries.reduce((sum, battery) => sum + battery.ordinaryTasks.passed, 0);
-			const total = batteries.reduce((sum, battery) => sum + battery.ordinaryTasks.total, 0);
-			return {
-				id: browser,
-				label: browserName(browser),
-				value,
-				display: `${num(value, 1)} ${labels.units.seconds}`,
-				note: `${passed}/${total}`,
-				fill: advanced.has(browser) ? browserFill(browser) : muted,
-				details: batteries.map(
-					(battery) => `${modelNames.get(battery.model) ?? battery.model}: ${num(battery.ordinaryTasks.taskSumS, 1)} ${labels.units.seconds}`
-				)
-			};
-		});
+		.map(({ browser, batteries, value }) => ({
+			id: browser,
+			label: browserName(browser),
+			value,
+			display: `${num(value, 1)} ${labels.units.seconds}`,
+			fill: advanced.has(browser) ? browserFill(browser) : muted,
+			details: batteries.map(
+				(battery) => `${modelNames.get(battery.model) ?? battery.model}: ${num(battery.ordinaryTasks.taskSumS, 1)} ${labels.units.seconds}`
+			)
+		}));
 
 	const legend = [{ label: labels.legend.screenedOut, fill: muted }];
 
