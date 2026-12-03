@@ -10,6 +10,7 @@
 		type Stage1Overview,
 		type Stage2bBrowserRow
 	} from '#lib/content/benchmarks/agent-browsers.js';
+	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
 	import HBarChart from './HBarChart.svelte';
@@ -155,6 +156,15 @@
 </script>
 
 <div class="summary">
+	<section class="verdict" aria-labelledby="summary-verdict">
+		<h2 class="verdict-title" id="summary-verdict">{l.verdict}</h2>
+		<ul>
+			{#each agentBrowsersCopy.summary.verdict as line (line.label)}
+				<li><a href="#panel-{line.tab}">{line.label}</a> {line.text}</li>
+			{/each}
+		</ul>
+	</section>
+
 	<div class="charts">
 		<ChartFigure id="chart-summary-pass" title={l.passChart}>
 			<HBarChart rows={passRows} domain={[0, 100]} axisLabel={l.passAxis} title={l.passChart} ticks={5} />
@@ -229,6 +239,35 @@
 	.summary {
 		display: grid;
 		gap: 2.5rem;
+	}
+
+	.verdict {
+		max-width: 34rem;
+	}
+
+	.summary .verdict h2.verdict-title {
+		margin-bottom: 0.5rem;
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		font-weight: 500;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+
+	.verdict ul {
+		display: grid;
+		gap: 0.65rem;
+		padding-left: 1.1rem;
+	}
+
+	.verdict li::marker {
+		color: var(--accent);
+	}
+
+	.verdict a {
+		color: var(--fg-strong);
+		font-weight: 500;
 	}
 
 	.charts {

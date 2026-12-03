@@ -5,10 +5,39 @@ export const agentBrowsersCopy = {
 			"18 browsers, 9 model setups, and 5 drivers tested for AI agents on macOS. Helium passed 315/315 tasks using less than half Chrome's peak memory."
 	},
 	hero: {
-		eyebrow: 'macOS | Windows | Ubuntu | Omarchy',
+		eyebrow: 'Tested on macOS | Windows, Ubuntu, Omarchy next',
 		title: 'Browser Automation Benchmarks',
 		summary:
 			'Which browser should you give to your AI agents?'
+	},
+	summary: {
+		verdict: [
+			{
+				tab: 'models',
+				label: 'For an AI agent: Helium.',
+				text: 'Passed 315/315 tasks first time across 133 model-driven runs, with peak memory never above 2,048.3 MiB.'
+			},
+			{
+				tab: 'machines',
+				label: 'Fastest driver: the Playwright library.',
+				text: 'Fastest on every browser it supported. Bundled Chromium had the lowest median task time at 2.39 s.'
+			},
+			{
+				tab: 'models',
+				label: 'Most failures: Chrome.',
+				text: '6 of the 7 task failures in the model-driven runs, all on Codex, and the highest median peak memory at 4,140.4 MiB.'
+			},
+			{
+				tab: 'browsers',
+				label: 'Lightest: Ardia at idle, Helium on disk.',
+				text: "Ardia idled at 809 MiB. Helium is the smallest install at 353 MiB, under a quarter of Chrome's 1,486 MiB."
+			},
+			{
+				tab: 'bot-verification',
+				label: 'Blocks trackers by default: Ardia, Brave and Helium.',
+				text: 'Blocked tracking ads and invisible trackers with a randomised fingerprint in all three EFF runs.'
+			}
+		]
 	},
 	stages: {
 		stage0: {

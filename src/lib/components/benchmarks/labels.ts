@@ -19,6 +19,7 @@ export const labels = {
 		comingSoonStatus: 'Coming soon, currently testing'
 	},
 	summary: {
+		verdict: 'What to use',
 		passChart: 'Pass rate by browser',
 		passAxis: 'Tests passed (%)',
 		preliminary: '(Preliminary)',
