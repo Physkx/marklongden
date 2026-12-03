@@ -6,7 +6,7 @@
 	import HBarChart from './HBarChart.svelte';
 	import Legend from './Legend.svelte';
 	import StageSection from './StageSection.svelte';
-	import { accent, browserColour, browserName, fraction, muted, num, optionalNum, type ChartRow } from './format.js';
+	import { accent, browserFill, browserName, fraction, muted, num, optionalNum, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.stage2b;
@@ -22,7 +22,7 @@
 			label: browserName(row.browser),
 			value: value(row),
 			display: display(row),
-			fill: browserColour[row.browser] ?? accent,
+			fill: browserFill(row.browser),
 			details: [`${fraction(row.strict)} ${labels.values.strict}`, `${row.completed} ${h.completed.toLowerCase()}`]
 		}));
 
@@ -45,7 +45,7 @@
 
 	const browserLegend = combined.rows.map((row) => ({
 		label: browserName(row.browser),
-		fill: browserColour[row.browser] ?? accent
+		fill: browserFill(row.browser)
 	}));
 
 	const routeRows: ChartRow[] = [...stage2b.routes]
@@ -91,7 +91,7 @@
 		</thead>
 		<tbody>
 			{#each table.rows as row (row.browser)}
-				<tr>
+				<tr style:--row={browserFill(row.browser)}>
 					<th scope="row">{browserName(row.browser)}</th>
 					<td>{row.versions}</td>
 					{@render metrics(row)}
@@ -181,7 +181,7 @@
 		</thead>
 		<tbody>
 			{#each stage2b.failures as failure, index (index)}
-				<tr>
+				<tr style:--row={browserFill(failure.browser)}>
 					<th scope="row">{browserName(failure.browser)}</th>
 					<td>{failure.route}</td>
 					<td class="num">{fraction(failure.passed)}</td>

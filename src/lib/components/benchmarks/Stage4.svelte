@@ -11,7 +11,7 @@
 	import DataTable from './DataTable.svelte';
 	import StageSection from './StageSection.svelte';
 	import StatusChip from './StatusChip.svelte';
-	import { fraction, num, optionalNum } from './format.js';
+	import { browserFill, fraction, num, optionalNum } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.stage4;
@@ -56,7 +56,7 @@
 			</thead>
 			<tbody>
 				{#each stage4.scored as row (`${row.browser}-${row.driver}`)}
-					<tr>
+					<tr style:--row={browserFill(row.browser)}>
 						<th scope="row">{browserName(row.browser)}</th>
 						<td class="driver">{driverName(row.driver)}</td>
 						<td class="num">{fraction(row.core)}</td>
@@ -70,7 +70,7 @@
 					</tr>
 				{/each}
 				{#each stage4.held as row (`${row.browser}-${row.driver}`)}
-					<tr>
+					<tr style:--row={browserFill(row.browser)}>
 						<th scope="row">{browserName(row.browser)}</th>
 						<td class="driver">{driverName(row.driver)}</td>
 						<td colspan={scoredColumns}><StatusChip label={labels.chips.held} reason={row.reason} /></td>
@@ -93,7 +93,7 @@
 			</thead>
 			<tbody>
 				{#each stage4.coldStart as row (row.browser)}
-					<tr>
+					<tr style:--row={browserFill(row.browser)}>
 						<th scope="row">{browserName(row.browser)}</th>
 						<td>{row.build}</td>
 						<td class="num">{num(row.readyMedianMs)}</td>
@@ -125,7 +125,7 @@
 			</thead>
 			<tbody>
 				{#each stage4.diagnostics as row (`${row.browser}-${row.driver}`)}
-					<tr>
+					<tr style:--row={browserFill(row.browser)}>
 						<th scope="row">{browserName(row.browser)}</th>
 						<td class="driver">{driverName(row.driver)}</td>
 						<td class="num">{num(row.recaptchaV3Score, 1)}</td>

@@ -2,7 +2,7 @@
 	import { candidates } from '#lib/content/benchmarks/agent-browsers.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import DataTable from './DataTable.svelte';
-	import { browserName } from './format.js';
+	import { browserColour, browserName } from './format.js';
 	import { labels } from './labels.js';
 
 	const copy = agentBrowsersCopy.candidates;
@@ -23,7 +23,7 @@
 			</thead>
 			<tbody>
 				{#each candidates as row (row.browser)}
-					<tr>
+					<tr style:--row={browserColour[row.browser]}>
 						<th scope="row">{browserName(row.browser)}</th>
 						<td class="num">{row.version ?? labels.values.notAvailable}</td>
 						<td>{row.reason}</td>

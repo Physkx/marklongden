@@ -5,7 +5,7 @@
 	import DataTable from './DataTable.svelte';
 	import HBarChart from './HBarChart.svelte';
 	import StageSection from './StageSection.svelte';
-	import { accent, browserName, fraction, muted, num, type ChartRow } from './format.js';
+	import { browserFill, browserName, fraction, num, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.stage1;
@@ -20,7 +20,7 @@
 			value: row.sumOfTaskMediansS,
 			display: `${num(row.sumOfTaskMediansS, 2)} ${labels.units.seconds}`,
 			note: fraction(row.scored),
-			fill: row.scored.passed === row.scored.total ? accent : muted,
+			fill: browserFill(row.browser),
 			details: [`${h.scored}: ${fraction(row.scored)}`, `${h.t5Cleared}: ${fraction(row.t5Cleared)}`]
 		}));
 
@@ -31,14 +31,10 @@
 			label: browserName(row.browser),
 			value: row.peakRamMB,
 			display: `${num(row.peakRamMB)} ${labels.units.mb}`,
-			fill: accent,
+			fill: browserFill(row.browser),
 			details: [`${h.peakCpu}: ${row.peakCpuPct}`]
 		}));
 
-	const legend = [
-		{ label: labels.legend.allScoredPassed, fill: accent },
-		{ label: labels.legend.someScoredMissed, fill: muted }
-	];
 </script>
 
 {#snippet overviewTable()}
@@ -60,7 +56,7 @@
 		</thead>
 		<tbody>
 			{#each stage1.overview as row (row.browser)}
-				<tr>
+				<tr style:--row={browserFill(row.browser)}>
 					<th scope="row">{browserName(row.browser)}</th>
 					<td>{row.identity}</td>
 					<td class="num">{fraction(row.scored)}</td>
@@ -91,7 +87,7 @@
 		</thead>
 		<tbody>
 			{#each stage1.tasks as row (row.browser)}
-				<tr>
+				<tr style:--row={browserFill(row.browser)}>
 					<th scope="row">{browserName(row.browser)}</th>
 					{#each taskIds as task (task)}
 						{@const cell = row.cells[task]}
@@ -115,7 +111,7 @@
 		</thead>
 		<tbody>
 			{#each stage1.failures as failure, index (index)}
-				<tr>
+				<tr style:--row={browserFill(failure.browser)}>
 					<th scope="row">{browserName(failure.browser)}</th>
 					<td>{failure.task}</td>
 					<td class="num">{failure.run}</td>
@@ -131,7 +127,7 @@
 
 <StageSection id="stage-1" copy={agentBrowsersCopy.stages.stage1} status={stage1.status}>
 	<div class="pair">
-		<ChartFigure id="chart-s1-task-sum" title={l.taskSumChart} {legend} table={detailTables} tableLabel={labels.tablesToggle}>
+		<ChartFigure id="chart-s1-task-sum" title={l.taskSumChart} table={detailTables} tableLabel={labels.tablesToggle}>
 			<HBarChart rows={taskSumRows} domain={[0, 20]} axisLabel={l.taskSumAxis} title={l.taskSumChart} />
 		</ChartFigure>
 		<ChartFigure id="chart-s1-peak-ram" title={l.peakRamChart} table={overviewTable}>

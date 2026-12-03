@@ -5,7 +5,7 @@
 	import DataTable from './DataTable.svelte';
 	import HBarChart from './HBarChart.svelte';
 	import StageSection from './StageSection.svelte';
-	import { accent, browserName, num, type ChartRow } from './format.js';
+	import { browserFill, browserName, num, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.stage1c;
@@ -42,7 +42,7 @@
 			label: browserName(row.browser),
 			value: score,
 			display: `${num(score, 1)}${labels.units.percent}`,
-			fill: accent,
+			fill: browserFill(row.browser),
 			details: [`${h.effSummary}: ${verdictText[row.effSummary]}`]
 		}));
 </script>
@@ -69,7 +69,7 @@
 		</thead>
 		<tbody>
 			{#each stage1c.rows as row (row.browser)}
-				<tr>
+				<tr style:--row={browserFill(row.browser)}>
 					<th scope="row">{browserName(row.browser)}</th>
 					<td class="num">{show(row.recaptchaV3Score, 1)}</td>
 					<td class="num">{row.sannysoftFailed}</td>

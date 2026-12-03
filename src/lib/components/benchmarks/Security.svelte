@@ -5,7 +5,7 @@
 	import DataTable from './DataTable.svelte';
 	import HBarChart from './HBarChart.svelte';
 	import StageSection from './StageSection.svelte';
-	import { accent, browserName, type ChartRow } from './format.js';
+	import { browserFill, browserName, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.security;
@@ -21,7 +21,7 @@
 						start: row.supportedMin,
 						value: row.supportedMax,
 						display: `${row.supportedMin}-${row.supportedMax}`,
-						fill: accent
+						fill: browserFill(row.browser)
 					}
 				]
 	);
@@ -43,7 +43,7 @@
 		</thead>
 		<tbody>
 			{#each security.scorecard as row (row.browser)}
-				<tr>
+				<tr style:--row={browserFill(row.browser)}>
 					<th scope="row">{browserName(row.browser)}</th>
 					{#each security.categories as category (category.id)}
 						<td class="num">{cell(row.cells[category.id])}</td>
@@ -64,7 +64,7 @@
 		</thead>
 		<tbody>
 			{#each security.engineEvidence as row (row.browser)}
-				<tr>
+				<tr style:--row={browserFill(row.browser)}>
 					<th scope="row">{browserName(row.browser)}</th>
 					<td>{row.evidence}</td>
 				</tr>

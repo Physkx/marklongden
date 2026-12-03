@@ -12,7 +12,7 @@
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
 	import HBarChart from './HBarChart.svelte';
-	import { accent, browserColour, browserName, fraction, muted, num, type ChartRow } from './format.js';
+	import { accent, browserFill, browserName, fraction, muted, num, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.summary;
@@ -29,7 +29,7 @@
 		value: row.strictPct,
 		display: `${num(row.strictPct, 1)}${labels.units.percent}`,
 		note: fraction(row.strict),
-		fill: browserColour[row.browser] ?? accent
+		fill: browserFill(row.browser)
 	}));
 
 	const routeRows: ChartRow[] = [...stage2b.routes]
@@ -57,13 +57,8 @@
 			value: row.sumOfTaskMediansS,
 			display: `${num(row.sumOfTaskMediansS, 1)} ${labels.units.seconds}`,
 			note: fraction(row.scored),
-			fill: row.scored.passed === row.scored.total ? accent : muted
+			fill: browserFill(row.browser)
 		}));
-
-	const scriptedLegend = [
-		{ label: labels.legend.allScoredPassed, fill: accent },
-		{ label: labels.legend.someScoredMissed, fill: muted }
-	];
 
 	const idleRows: ChartRow[] = [...stage0.rows]
 		.sort((a, b) => a.idleRssMedianMiB - b.idleRssMedianMiB)
@@ -72,7 +67,7 @@
 			label: browserName(row.browser),
 			value: row.idleRssMedianMiB,
 			display: `${num(row.idleRssMedianMiB)} ${labels.units.mib}`,
-			fill: accent
+			fill: browserFill(row.browser)
 		}));
 
 	const fastestPairs = new Map<string, (typeof stage4.scored)[number]>();
@@ -89,7 +84,7 @@
 			value: pair.medianTaskS,
 			display: `${num(pair.medianTaskS, 2)} ${labels.units.seconds}`,
 			note: driverNames.get(pair.driver),
-			fill: accent
+			fill: browserFill(pair.browser)
 		}));
 
 	type TableRow = {
@@ -149,7 +144,7 @@
 			<ChartFigure id="chart-summary-routes" title={l.routesChart} legend={routeLegend}>
 				<HBarChart rows={routeRows} axisLabel={l.routesAxis} title={l.routesChart} />
 			</ChartFigure>
-			<ChartFigure id="chart-summary-scripted" title={l.scriptedChart} legend={scriptedLegend}>
+			<ChartFigure id="chart-summary-scripted" title={l.scriptedChart}>
 				<HBarChart rows={scriptedRows} domain={[0, 20]} axisLabel={l.scriptedAxis} title={l.scriptedChart} />
 			</ChartFigure>
 			<ChartFigure id="chart-summary-idle" title={l.idleChart}>
@@ -191,7 +186,7 @@
 		</thead>
 		<tbody>
 			{#each tableRows as row (row.id)}
-				<tr>
+				<tr style:--row={browserFill(row.id)}>
 					<th scope="row">{row.name}</th>
 					<td class="num">{show(row.idle)}</td>
 					<td class="num">{row.scripted ? fraction(row.scripted.scored) : na}</td>

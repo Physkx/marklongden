@@ -233,9 +233,19 @@
 		--chart-muted: #5b5650;
 		--chart-grid: #1f1c1a;
 		--chart-axis: #3a3430;
-		--chart-helium: #4b96ff;
-		--chart-ego-lite: #e76624;
-		--chart-chrome: #34c48f;
+		--browser-ardia: #f2edd6;
+		--browser-brave: #ff6a3d;
+		--browser-chrome: #3dbe60;
+		--browser-chromium: #4c8df6;
+		--browser-bundled-chromium: #a5c3fa;
+		--browser-comet: #2fb5a5;
+		--browser-edge: #9be37d;
+		--browser-ego-lite: #3cc8f5;
+		--browser-firefox: #a66bff;
+		--browser-helium: #7b88ff;
+		--browser-opera: #ff4d7d;
+		--browser-vivaldi: #ef3939;
+		--browser-webkit: #b8c4d6;
 		--serif: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
 		--display: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
 	}
@@ -503,10 +513,22 @@
 		stroke-dasharray: 2 4;
 	}
 
-	.bench :global(.hbar .hbar-value),
-	.bench :global(table .num) {
-		color: var(--accent-strong);
+	.bench :global(.hbar .hbar-value) {
 		fill: var(--accent-strong);
+	}
+
+	.bench :global(table .num) {
+		color: var(--row, var(--accent-strong));
+	}
+
+	.bench :global(tr[style*='--row'] > th[scope='row']::before) {
+		content: '';
+		display: inline-block;
+		width: 0.55rem;
+		height: 0.55rem;
+		margin-right: 0.55rem;
+		border-radius: 2px;
+		background: var(--row);
 	}
 
 	.bench :global(table thead th) {

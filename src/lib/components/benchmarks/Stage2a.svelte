@@ -5,7 +5,7 @@
 	import DataTable from './DataTable.svelte';
 	import HBarChart from './HBarChart.svelte';
 	import StageSection from './StageSection.svelte';
-	import { accent, browserName, fraction, median, muted, num, type ChartRow } from './format.js';
+	import { browserFill, browserName, fraction, median, muted, num, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.stage2a;
@@ -34,17 +34,14 @@
 				value,
 				display: `${num(value, 1)} ${labels.units.seconds}`,
 				note: `${passed}/${total}`,
-				fill: advanced.has(browser) ? accent : muted,
+				fill: advanced.has(browser) ? browserFill(browser) : muted,
 				details: batteries.map(
 					(battery) => `${modelNames.get(battery.model) ?? battery.model}: ${num(battery.ordinaryTasks.taskSumS, 1)} ${labels.units.seconds}`
 				)
 			};
 		});
 
-	const legend = [
-		{ label: labels.legend.advanced, fill: accent },
-		{ label: labels.legend.screenedOut, fill: muted }
-	];
+	const legend = [{ label: labels.legend.screenedOut, fill: muted }];
 
 	const outputTokens = (tokens: Stage2aTokens): string =>
 		tokens.kind === 'unavailable' ? labels.values.notAvailable : num(tokens.outputTokens);
@@ -71,7 +68,7 @@
 		</thead>
 		<tbody>
 			{#each stage2a.batteries as battery (`${battery.browser}-${battery.model}`)}
-				<tr>
+				<tr style:--row={browserFill(battery.browser)}>
 					<th scope="row">{browserName(battery.browser)}</th>
 					<td>{modelNames.get(battery.model)}</td>
 					<td class="num">{fraction(battery.battery)}</td>

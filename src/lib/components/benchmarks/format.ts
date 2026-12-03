@@ -32,13 +32,26 @@ export const median = (values: readonly number[]): number => {
 	return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 };
 
-export const browserColour: Partial<Record<BrowserId, string>> = {
-	helium: 'var(--chart-helium)',
-	'ego-lite': 'var(--chart-ego-lite)',
-	chrome: 'var(--chart-chrome)'
+export const accent = 'var(--chart-series)';
+
+export const browserColour: Readonly<Record<string, string>> = {
+	ardia: 'var(--browser-ardia)',
+	brave: 'var(--browser-brave)',
+	chrome: 'var(--browser-chrome)',
+	chromium: 'var(--browser-chromium)',
+	comet: 'var(--browser-comet)',
+	edge: 'var(--browser-edge)',
+	'ego-lite': 'var(--browser-ego-lite)',
+	helium: 'var(--browser-helium)',
+	opera: 'var(--browser-opera)',
+	vivaldi: 'var(--browser-vivaldi)',
+	safari: 'var(--browser-webkit)',
+	'playwright-chromium': 'var(--browser-bundled-chromium)',
+	'playwright-firefox': 'var(--browser-firefox)',
+	'playwright-webkit': 'var(--browser-webkit)'
 };
 
-export const accent = 'var(--chart-series)';
+export const browserFill = (id: string): string => browserColour[id] ?? accent;
 export const muted = 'var(--chart-muted)';
 
 export type ChartRow = {

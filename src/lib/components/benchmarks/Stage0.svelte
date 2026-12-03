@@ -5,7 +5,7 @@
 	import DataTable from './DataTable.svelte';
 	import HBarChart from './HBarChart.svelte';
 	import StageSection from './StageSection.svelte';
-	import { accent, browserName, fraction, num, type ChartRow } from './format.js';
+	import { browserFill, browserName, fraction, num, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.stage0;
@@ -18,7 +18,7 @@
 			label: browserName(row.browser),
 			value: row.idleRssMedianMiB,
 			display: `${num(row.idleRssMedianMiB)} ${labels.units.mib}`,
-			fill: accent,
+			fill: browserFill(row.browser),
 			details: [`${h.idleRssPeak}: ${num(row.idleRssPeakMiB)}`, `${h.processes}: ${row.processes}`]
 		}));
 </script>
@@ -42,7 +42,7 @@
 		</thead>
 		<tbody>
 			{#each stage0.rows as row (row.browser)}
-				<tr>
+				<tr style:--row={browserFill(row.browser)}>
 					<th scope="row">{browserName(row.browser)}</th>
 					<td>{row.version}</td>
 					<td>{row.installSource}</td>

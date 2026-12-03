@@ -6,7 +6,7 @@
 	import HBarChart from './HBarChart.svelte';
 	import StageSection from './StageSection.svelte';
 	import StatusChip from './StatusChip.svelte';
-	import { accent, browserName, num, optionalNum, type ChartRow } from './format.js';
+	import { browserFill, browserName, num, optionalNum, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.stage3;
@@ -43,7 +43,7 @@
 					label: driverName(row.driver),
 					value: row.medianBatteryS,
 					display: `${num(row.medianBatteryS, 2)} ${labels.units.seconds}`,
-					fill: accent,
+					fill: browserFill(cohort.browser),
 					details: [
 						`${h.passed}: ${row.passed}/${row.total}`,
 						`${h.batteryRange}: ${num(row.minBatteryS, 2)}-${num(row.maxBatteryS, 2)}`,
@@ -73,7 +73,7 @@
 		<tbody>
 			{#each stage3.cohorts as cohort (cohort.browser)}
 				{#each cohort.rows as row (row.driver)}
-					<tr>
+					<tr style:--row={browserFill(cohort.browser)}>
 						<th scope="row">{browserName(cohort.browser)}</th>
 						<td>{driverName(row.driver)}</td>
 						<td class="num">{row.passed}/{row.total}</td>
@@ -121,7 +121,7 @@
 			</thead>
 			<tbody>
 				{#each stage3.matrix as row (row.browser)}
-					<tr>
+					<tr style:--row={browserFill(row.browser)}>
 						<th scope="row">{browserName(row.browser)}</th>
 						{#each stage3.drivers as driver (driver.id)}
 							{@const cell = row.cells[driver.id]}
@@ -161,7 +161,7 @@
 			</thead>
 			<tbody>
 				{#each stage3.bskComparisons as row (row.browser)}
-					<tr>
+					<tr style:--row={browserFill(row.browser)}>
 						<th scope="row">{browserName(row.browser)}</th>
 						<td class="num">{row.cli.passed}/{row.cli.total}</td>
 						<td class="num">{num(row.cli.medianBatteryS, 3)}</td>

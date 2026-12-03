@@ -6,7 +6,7 @@
 	import HBarChart from './HBarChart.svelte';
 	import StageSection from './StageSection.svelte';
 	import StatusChip from './StatusChip.svelte';
-	import { accent, browserName, optionalNum, seconds, type ChartRow } from './format.js';
+	import { browserFill, browserName, optionalNum, seconds, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.stage1b;
@@ -20,7 +20,7 @@
 			label: browserName(row.browser),
 			value: row.passed,
 			display: `${row.passed}/${row.total}`,
-			fill: accent,
+			fill: browserFill(row.browser),
 			details: [`${h.unsupported}: ${row.unsupported}`, `${h.approvalRequired}: ${row.approvalRequired}`, `${h.otherFailure}: ${row.otherFailure}`]
 		}));
 
@@ -32,7 +32,7 @@
 			label: browserName(row.browser),
 			value: row.networkResponses,
 			display: String(row.networkResponses),
-			fill: accent,
+			fill: browserFill(row.browser),
 			details: [`${h.getHtml}: ${optionalNum(row.getHtmlKB)}`]
 		}));
 
@@ -57,7 +57,7 @@
 		</thead>
 		<tbody>
 			{#each stage1b.summary as row (row.browser)}
-				<tr>
+				<tr style:--row={browserFill(row.browser)}>
 					<th scope="row">{browserName(row.browser)}</th>
 					<td class="num">{row.passed}</td>
 					<td class="num">{row.unsupported}</td>
@@ -83,7 +83,7 @@
 		</thead>
 		<tbody>
 			{#each stage1b.adHeavyPage as row (row.browser)}
-				<tr>
+				<tr style:--row={browserFill(row.browser)}>
 					<th scope="row">{browserName(row.browser)}</th>
 					{#if row.networkResponses === null}
 						<td class="num" colspan="5">{labels.values.noReading}</td>
@@ -121,7 +121,7 @@
 			</thead>
 			<tbody>
 				{#each stage1b.matrix as row (row.browser)}
-					<tr>
+					<tr style:--row={browserFill(row.browser)}>
 						<th scope="row">{browserName(row.browser)}</th>
 						{#each tasks as task (task.id)}
 							{@const cell = row.cells[task.id]}

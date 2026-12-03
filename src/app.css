@@ -110,9 +110,6 @@
 	--chart-muted: #5a6575;
 	--chart-grid: #26303d;
 	--chart-axis: #3a4756;
-	--chart-helium: #338ced;
-	--chart-ego-lite: #e76624;
-	--chart-chrome: #00a888;
 }
 
 :root[data-theme='light'],
@@ -146,9 +143,6 @@
 	--chart-muted: #a8a29a;
 	--chart-grid: #ebe8e3;
 	--chart-axis: #b9b4ac;
-	--chart-helium: #257de0;
-	--chart-ego-lite: #f47230;
-	--chart-chrome: #00b894;
 }
 
 :root {
