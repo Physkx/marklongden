@@ -54,6 +54,8 @@ export const browserColour: Readonly<Record<string, string>> = {
 export const browserFill = (id: string): string => browserColour[id] ?? accent;
 export const muted = 'var(--chart-muted)';
 
+export const driverFill = (id: string): string => `var(--driver-${id}, ${accent})`;
+
 export type ChartRow = {
 	id: string;
 	label: string;

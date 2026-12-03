@@ -6,7 +6,7 @@
 	import HBarChart from './HBarChart.svelte';
 	import StageSection from './StageSection.svelte';
 	import StatusChip from './StatusChip.svelte';
-	import { accent, browserFill, browserName, median, num, optionalNum, type ChartRow } from './format.js';
+	import { browserFill, browserName, driverFill, median, num, optionalNum, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.stage3;
@@ -46,7 +46,7 @@
 					label: driverName(phase.driver),
 					value: phase.taskS,
 					display: `${num(phase.taskS, 2)} ${labels.units.seconds}`,
-					fill: browserFill(browser)
+					fill: driverFill(phase.driver)
 				})
 			)
 	}));
@@ -68,7 +68,7 @@
 				label: driver.name,
 				value: value ?? 0,
 				display: `${num(value ?? 0)} ${labels.units.ms}`,
-				fill: accent,
+				fill: driverFill(driver.id),
 				details: measured.map((phase) => `${browserName(phase.browser)}: ${num(phase[field])} ${labels.units.ms}`)
 			}));
 

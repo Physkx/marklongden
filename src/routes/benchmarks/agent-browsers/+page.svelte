@@ -251,6 +251,12 @@
 		--browser-opera: #ff4d7d;
 		--browser-vivaldi: #ef3939;
 		--browser-webkit: #b8c4d6;
+		--driver-playwright-cdp: #2ead33;
+		--driver-playwright-mcp: #e2574c;
+		--driver-chrome-devtools-mcp: #8ab4f8;
+		--driver-agent-browser: #ededed;
+		--driver-bsk-mcp: oklch(0.7 0.18 45);
+		--driver-bsk-cli: oklch(0.84 0.09 65);
 	}
 
 	:global(:root[data-theme='light']:has(main.bench)) {
@@ -284,6 +290,12 @@
 		--browser-opera: #d81f55;
 		--browser-vivaldi: #c8202a;
 		--browser-webkit: #5e6b7d;
+		--driver-playwright-cdp: #23902a;
+		--driver-playwright-mcp: #d0463b;
+		--driver-chrome-devtools-mcp: #1a73e8;
+		--driver-agent-browser: #171717;
+		--driver-bsk-mcp: oklch(0.62 0.22 45);
+		--driver-bsk-cli: oklch(0.45 0.1 55);
 	}
 
 	:global(:root:not([data-theme='light']):has(main.bench)) .hero-art :global(.plate) {
