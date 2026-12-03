@@ -67,7 +67,8 @@ export const labels = {
 		seconds: 's',
 		mib: 'MiB',
 		mb: 'MB',
-		percent: '%'
+		percent: '%',
+		ms: 'ms'
 	},
 	values: {
 		notAvailable: 'n/a',
@@ -265,8 +266,14 @@ export const labels = {
 		}
 	},
 	stage3: {
-		driversChart: 'Median total time by driver',
-		driversAxis: 'Median total time (s)',
+		driversChart: 'Task time by driver',
+		driversAxis: 'Median task time (s)',
+		coldChart: 'Cold start by driver',
+		coldAxis: 'Launch and connect (ms)',
+		warmChart: 'Warm start by driver',
+		warmAxis: 'Open a fresh tab or session (ms)',
+		shutdownChart: 'Shutdown by driver',
+		shutdownAxis: 'Close the browser (ms)',
 		matrixTable: 'Driver by browser results (scored checks passed)',
 		cohortsTable: 'Driver results by browser',
 		bskTable: 'BrowserSkill CLI vs MCP',
@@ -275,9 +282,11 @@ export const labels = {
 			browser: 'Browser',
 			driver: 'Driver',
 			passed: 'Passed',
-			medianBattery: 'Median total time (s)',
-			batteryRange: 'Range (s)',
-			attach: 'Connect (ms)',
+			taskTime: 'Task time (s)',
+			coldStart: 'Cold start (ms)',
+			warmStart: 'Warm start (ms)',
+			shutdown: 'Shutdown (ms)',
+			medianBattery: 'Total time (s)',
 			browserPeakRss: 'Browser peak memory (MiB)',
 			driverPeakRss: 'Driver peak memory (MiB)',
 			calls: 'Driver calls',

@@ -117,14 +117,16 @@ export const agentBrowsersCopy = {
 			question:
 				'How much do speed, response size, and feature limits change when you swap BrowserSkill for Playwright CDP, Playwright MCP, Chrome DevTools MCP, or agent-browser?',
 			findings: [
-				'Across the five browsers that finished all four drivers (Chrome, Brave, Helium, Chromium, and Opera, passing 140/140 each), Playwright over CDP was always fastest at 13.13 s to 17.21 s. agent-browser came second on all five, while Playwright MCP and Chrome DevTools MCP were slower. Edge passed 105/105 on the other three drivers after Playwright CDP repeatedly failed the demo login.',
+				'Across the five browsers that finished all four launched drivers (Chrome, Brave, Helium, Chromium, and Opera, passing 140/140 each), Playwright over CDP spent the least time on the tasks themselves, at 12.15 s to 13.17 s. agent-browser came second on all five at 14.17 s to 15.52 s, while Playwright MCP and Chrome DevTools MCP took 17.46 s to 19.87 s. BrowserSkill MCP was quicker still on Chrome (11.26 s) and Helium (12.75 s), but slower on Brave (13.41 s). Edge passed 105/105 on three drivers after Playwright CDP repeatedly failed the demo login.',
+				'Start-up and shutdown were small next to task time on every browser but one. Opening a fresh tab took 18 ms to 160 ms, and launching and connecting took 0.6 s to 0.9 s. Opera took about 2.5 s to close on every driver, against 0.15 s to 0.23 s for the others.',
 				'Driver overhead showed up in both memory and response size. Across tested browsers, agent-browser kept driver peak memory at or below 143.7 MiB, compared with up to 404.0 MiB for Chrome DevTools MCP. Chrome DevTools MCP also sent back the largest responses at up to 1,142.7 KiB per run, versus 464.9 KiB max for Playwright MCP.',
-				'Inside BrowserSkill 0.6.0, MCP beat CLI on all five tested browsers, with zero failures on either. On Chrome, median total time dropped from 12.719 s on CLI to 11.934 s on MCP, and compact task responses shrank from 377,196 B to 13,760 B.',
+				'Inside BrowserSkill 0.6.0, MCP beat CLI on all five tested browsers, with zero failures on either. On Chrome, median task time dropped from 11.98 s on CLI to 11.26 s on MCP, and compact task responses shrank from 377,196 B to 13,760 B.',
 				'Unscored feature checks across six browsers uncovered file-handling bugs when driving a browser remotely. Playwright MCP handled uploads and infinite scroll on all six browsers. Chrome DevTools MCP had no scroll tool in its 31-tool catalogue, and agent-browser sent a zero-byte file on every remote upload. Playwright CDP saved the 31-byte download on all six browsers, yet the agent could not read any of the saved copies.'
 			],
 			caveats: [
 				'Driver testing is only partly complete across the 15 browsers. BrowserSkill CLI vs MCP has no scored runs on Chromium, Opera, or Ardia (due to permission errors), or on Edge (failed pre-test check). CDP driver tests are still incomplete or unverified on Comet, Vivaldi, Ego Lite, Ardia, Aside, Dia, Zen, and Safari.',
 				'Feature checks (C01 to C14) are single unscored runs rather than repeated benchmarks. Playwright CDP missed 3/6 first reads of the C02 editor, then passed 8/8 in a follow-up check once the editor was ready.',
+				'Task time leaves out start-up and shutdown. BrowserSkill works inside a browser that is already open, so it has no cold start or shutdown time.',
 				"Raw network byte counts were not available for Playwright CDP. Helium's four-driver timings also ran alongside report generation, which may have slowed them slightly."
 			]
 		},

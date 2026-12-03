@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { stage3, type DriverId, type MatrixStatus } from '#lib/content/benchmarks/agent-browsers.js';
+	import { stage3, type BrowserId, type DriverId, type DriverPhases, type MatrixStatus } from '#lib/content/benchmarks/agent-browsers.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
 	import HBarChart from './HBarChart.svelte';
 	import StageSection from './StageSection.svelte';
 	import StatusChip from './StatusChip.svelte';
-	import { browserFill, browserName, num, optionalNum, type ChartRow } from './format.js';
+	import { accent, browserFill, browserName, median, num, optionalNum, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.stage3;
@@ -33,25 +33,54 @@
 		}
 	}
 
-	const panels = stage3.cohorts.map((cohort) => ({
-		browser: cohort.browser,
-		rows: [...cohort.rows]
-			.sort((a, b) => a.medianBatteryS - b.medianBatteryS)
+	const phaseBrowsers = [...new Set(stage3.phases.map((phase) => phase.browser))];
+
+	const panels = phaseBrowsers.map((browser) => ({
+		browser,
+		rows: stage3.phases
+			.filter((phase) => phase.browser === browser)
+			.sort((a, b) => a.taskS - b.taskS)
 			.map(
-				(row): ChartRow => ({
-					id: row.driver,
-					label: driverName(row.driver),
-					value: row.medianBatteryS,
-					display: `${num(row.medianBatteryS, 2)} ${labels.units.seconds}`,
-					fill: browserFill(cohort.browser),
-					details: [
-						`${h.passed}: ${row.passed}/${row.total}`,
-						`${h.batteryRange}: ${num(row.minBatteryS, 2)}-${num(row.maxBatteryS, 2)}`,
-						`${h.attach}: ${num(row.medianAttachMs, 1)}`
-					]
+				(phase): ChartRow => ({
+					id: phase.driver,
+					label: driverName(phase.driver),
+					value: phase.taskS,
+					display: `${num(phase.taskS, 2)} ${labels.units.seconds}`,
+					fill: browserFill(browser)
 				})
 			)
 	}));
+
+	type PhaseField = 'coldStartMs' | 'warmStartMs' | 'shutdownMs';
+
+	const phaseRows = (field: PhaseField): ChartRow[] =>
+		stage3.drivers
+			.map((driver) => {
+				const measured = stage3.phases.filter(
+					(phase): phase is DriverPhases & Record<PhaseField, number> => phase.driver === driver.id && phase[field] !== null
+				);
+				return { driver, measured, value: measured.length ? median(measured.map((phase) => phase[field])) : null };
+			})
+			.filter((entry) => entry.value !== null)
+			.sort((a, b) => (a.value ?? 0) - (b.value ?? 0))
+			.map(({ driver, measured, value }) => ({
+				id: driver.id,
+				label: driver.name,
+				value: value ?? 0,
+				display: `${num(value ?? 0)} ${labels.units.ms}`,
+				fill: accent,
+				details: measured.map((phase) => `${browserName(phase.browser)}: ${num(phase[field])} ${labels.units.ms}`)
+			}));
+
+	const phaseCharts = [
+		{ id: 'chart-s3-cold', title: l.coldChart, axis: l.coldAxis, rows: phaseRows('coldStartMs') },
+		{ id: 'chart-s3-warm', title: l.warmChart, axis: l.warmAxis, rows: phaseRows('warmStartMs') },
+		{ id: 'chart-s3-shutdown', title: l.shutdownChart, axis: l.shutdownAxis, rows: phaseRows('shutdownMs') }
+	];
+
+	const phaseOf = (browser: BrowserId, driver: DriverId): DriverPhases | undefined =>
+		stage3.phases.find((phase) => phase.browser === browser && phase.driver === driver);
+	const optionalMs = (value: number | null | undefined): string => (value == null ? labels.values.notAvailable : num(value));
 </script>
 
 {#snippet cohortTables()}
@@ -61,9 +90,11 @@
 				<th scope="col">{h.browser}</th>
 				<th scope="col">{h.driver}</th>
 				<th scope="col" class="num">{h.passed}</th>
+				<th scope="col" class="num">{h.taskTime}</th>
+				<th scope="col" class="num">{h.coldStart}</th>
+				<th scope="col" class="num">{h.warmStart}</th>
+				<th scope="col" class="num">{h.shutdown}</th>
 				<th scope="col" class="num">{h.medianBattery}</th>
-				<th scope="col" class="num">{h.batteryRange}</th>
-				<th scope="col" class="num">{h.attach}</th>
 				<th scope="col" class="num">{h.browserPeakRss}</th>
 				<th scope="col" class="num">{h.driverPeakRss}</th>
 				<th scope="col" class="num">{h.calls}</th>
@@ -73,13 +104,16 @@
 		<tbody>
 			{#each stage3.cohorts as cohort (cohort.browser)}
 				{#each cohort.rows as row (row.driver)}
+					{@const phase = phaseOf(cohort.browser, row.driver)}
 					<tr style:--row={browserFill(cohort.browser)}>
 						<th scope="row">{browserName(cohort.browser)}</th>
 						<td>{driverName(row.driver)}</td>
 						<td class="num">{row.passed}/{row.total}</td>
+						<td class="num">{phase ? num(phase.taskS, 2) : labels.values.notAvailable}</td>
+						<td class="num">{optionalMs(phase?.coldStartMs)}</td>
+						<td class="num">{optionalMs(phase?.warmStartMs)}</td>
+						<td class="num">{optionalMs(phase?.shutdownMs)}</td>
 						<td class="num">{num(row.medianBatteryS, 2)}</td>
-						<td class="num">{num(row.minBatteryS, 2)}-{num(row.maxBatteryS, 2)}</td>
-						<td class="num">{num(row.medianAttachMs, 1)}</td>
 						<td class="num">{num(row.browserPeakRssMiB, 1)}</td>
 						<td class="num">{num(row.driverPeakRssMiB, 1)}</td>
 						<td class="num">{optionalNum(row.nativeTaskCalls)}</td>
@@ -99,7 +133,7 @@
 					<p class="panel-title">{browserName(panel.browser)}</p>
 					<HBarChart
 						rows={panel.rows}
-						domain={[0, 25]}
+						domain={[0, 20]}
 						axisLabel={l.driversAxis}
 						title="{l.driversChart}: {browserName(panel.browser)}"
 						ticks={5}
@@ -108,6 +142,14 @@
 			{/each}
 		</div>
 	</ChartFigure>
+
+	<div class="phase-grid">
+		{#each phaseCharts as chart (chart.id)}
+			<ChartFigure id={chart.id} title={chart.title}>
+				<HBarChart rows={chart.rows} axisLabel={chart.axis} title={chart.title} ticks={3} tickFormat={(v) => num(v)} />
+			</ChartFigure>
+		{/each}
+	</div>
 
 	<div class="card">
 		<DataTable caption={l.matrixTable}>
@@ -182,6 +224,12 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
 		gap: 1.5rem 1.75rem;
+	}
+
+	.phase-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+		gap: 1rem;
 	}
 
 	.panel-title {

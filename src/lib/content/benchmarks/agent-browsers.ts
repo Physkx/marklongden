@@ -479,6 +479,15 @@ export interface BskTransportRow {
 	readonly t1SyncCompactB: number;
 }
 
+export interface DriverPhases {
+	readonly browser: BrowserId;
+	readonly driver: DriverId;
+	readonly taskS: number;
+	readonly coldStartMs: number | null;
+	readonly warmStartMs: number;
+	readonly shutdownMs: number | null;
+}
+
 export interface BskComparison {
 	readonly browser: BrowserId;
 	readonly browserVersion: string;
@@ -501,6 +510,7 @@ export interface Stage3 extends StageBase {
 	readonly matrix: readonly { readonly browser: BrowserId; readonly cells: Readonly<Record<DriverId, DriverMatrixCell>> }[];
 	readonly cohorts: readonly DriverCohort[];
 	readonly bskComparisons: readonly BskComparison[];
+	readonly phases: readonly DriverPhases[];
 	readonly supersededCohorts: readonly {
 		readonly browser: BrowserId;
 		readonly title: string;
@@ -1240,6 +1250,41 @@ export const stage3: Stage3 = {
 				{ driver: 'playwright-mcp', passed: 35, total: 35, medianBatteryS: 19.86, minBatteryS: 19.45, maxBatteryS: 20.04, medianAttachMs: 212.9, taskMedianS: tt(0.16, 2.32, 3.72, 0.35, 5.7, 2.89, 3.63), browserPeakRssMiB: 1875.5, driverPeakRssMiB: 307.0, nativeTaskCalls: 66.0, nativeTaskRepliesKiB: 464.9 }
 			]
 		}
+	],
+	phases: [
+		{ browser: 'chrome', driver: 'playwright-cdp', taskS: 12.49, coldStartMs: 615, warmStartMs: 20, shutdownMs: 196 },
+		{ browser: 'chrome', driver: 'agent-browser', taskS: 14.28, coldStartMs: 711, warmStartMs: 41, shutdownMs: 200 },
+		{ browser: 'chrome', driver: 'playwright-mcp', taskS: 18.24, coldStartMs: 816, warmStartMs: 34, shutdownMs: 215 },
+		{ browser: 'chrome', driver: 'chrome-devtools-mcp', taskS: 17.57, coldStartMs: 884, warmStartMs: 143, shutdownMs: 218 },
+		{ browser: 'chrome', driver: 'bsk-cli', taskS: 11.98, coldStartMs: null, warmStartMs: 64, shutdownMs: null },
+		{ browser: 'chrome', driver: 'bsk-mcp', taskS: 11.26, coldStartMs: null, warmStartMs: 63, shutdownMs: null },
+		{ browser: 'chromium', driver: 'playwright-cdp', taskS: 13.17, coldStartMs: 620, warmStartMs: 18, shutdownMs: 159 },
+		{ browser: 'chromium', driver: 'agent-browser', taskS: 15.18, coldStartMs: 699, warmStartMs: 43, shutdownMs: 164 },
+		{ browser: 'chromium', driver: 'playwright-mcp', taskS: 19.87, coldStartMs: 799, warmStartMs: 28, shutdownMs: 159 },
+		{ browser: 'chromium', driver: 'chrome-devtools-mcp', taskS: 17.7, coldStartMs: 874, warmStartMs: 143, shutdownMs: 167 },
+		{ browser: 'brave', driver: 'playwright-cdp', taskS: 12.15, coldStartMs: 606, warmStartMs: 20, shutdownMs: 157 },
+		{ browser: 'brave', driver: 'agent-browser', taskS: 14.17, coldStartMs: 713, warmStartMs: 42, shutdownMs: 161 },
+		{ browser: 'brave', driver: 'playwright-mcp', taskS: 17.52, coldStartMs: 799, warmStartMs: 36, shutdownMs: 159 },
+		{ browser: 'brave', driver: 'chrome-devtools-mcp', taskS: 17.48, coldStartMs: 879, warmStartMs: 147, shutdownMs: 164 },
+		{ browser: 'brave', driver: 'bsk-cli', taskS: 13.62, coldStartMs: null, warmStartMs: 75, shutdownMs: null },
+		{ browser: 'brave', driver: 'bsk-mcp', taskS: 13.41, coldStartMs: null, warmStartMs: 71, shutdownMs: null },
+		{ browser: 'helium', driver: 'playwright-cdp', taskS: 13.03, coldStartMs: 611, warmStartMs: 18, shutdownMs: 152 },
+		{ browser: 'helium', driver: 'agent-browser', taskS: 15.52, coldStartMs: 715, warmStartMs: 38, shutdownMs: 157 },
+		{ browser: 'helium', driver: 'playwright-mcp', taskS: 17.61, coldStartMs: 791, warmStartMs: 29, shutdownMs: 155 },
+		{ browser: 'helium', driver: 'chrome-devtools-mcp', taskS: 17.46, coldStartMs: 886, warmStartMs: 142, shutdownMs: 157 },
+		{ browser: 'helium', driver: 'bsk-cli', taskS: 12.92, coldStartMs: null, warmStartMs: 48, shutdownMs: null },
+		{ browser: 'helium', driver: 'bsk-mcp', taskS: 12.75, coldStartMs: null, warmStartMs: 50, shutdownMs: null },
+		{ browser: 'opera', driver: 'playwright-cdp', taskS: 12.85, coldStartMs: 635, warmStartMs: 49, shutdownMs: 2483 },
+		{ browser: 'opera', driver: 'agent-browser', taskS: 14.26, coldStartMs: 721, warmStartMs: 60, shutdownMs: 2494 },
+		{ browser: 'opera', driver: 'playwright-mcp', taskS: 18.12, coldStartMs: 800, warmStartMs: 50, shutdownMs: 2488 },
+		{ browser: 'opera', driver: 'chrome-devtools-mcp', taskS: 17.52, coldStartMs: 883, warmStartMs: 160, shutdownMs: 2564 },
+		{ browser: 'edge', driver: 'agent-browser', taskS: 14.6, coldStartMs: 720, warmStartMs: 43, shutdownMs: 225 },
+		{ browser: 'edge', driver: 'playwright-mcp', taskS: 18.37, coldStartMs: 782, warmStartMs: 34, shutdownMs: 225 },
+		{ browser: 'edge', driver: 'chrome-devtools-mcp', taskS: 17.82, coldStartMs: 882, warmStartMs: 146, shutdownMs: 227 },
+		{ browser: 'comet', driver: 'bsk-cli', taskS: 12.87, coldStartMs: null, warmStartMs: 137, shutdownMs: null },
+		{ browser: 'comet', driver: 'bsk-mcp', taskS: 12.51, coldStartMs: null, warmStartMs: 142, shutdownMs: null },
+		{ browser: 'ego-lite', driver: 'bsk-cli', taskS: 12.31, coldStartMs: null, warmStartMs: 70, shutdownMs: null },
+		{ browser: 'ego-lite', driver: 'bsk-mcp', taskS: 12.19, coldStartMs: null, warmStartMs: 65, shutdownMs: null }
 	],
 	bskComparisons: [
 		{
