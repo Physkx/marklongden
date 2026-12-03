@@ -48,7 +48,7 @@
 </script>
 
 {#snippet table()}
-	<DataTable caption={stage1c.title}>
+	<DataTable caption={l.botTable}>
 		<thead>
 			<tr>
 				<th scope="col">{h.browser}</th>
@@ -58,6 +58,26 @@
 				<th scope="col" class="num">{h.creepLikeHeadless}</th>
 				<th scope="col" class="num">{h.creepHeadless}</th>
 				<th scope="col" class="num">{h.creepStealth}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each stage1c.rows as row (row.browser)}
+				<tr style:--row={browserFill(row.browser)}>
+					<th scope="row">{browserName(row.browser)}</th>
+					<td class="num">{show(row.recaptchaV3Score, 1)}</td>
+					<td class="num">{row.sannysoftFailed}</td>
+					<td>{show(row.browserScanVerdict)}</td>
+					<td class="num">{row.creepLikeHeadlessPct}</td>
+					<td class="num">{row.creepHeadlessPct}</td>
+					<td class="num">{row.creepStealthPct}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+	<DataTable caption={l.trackingTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.browser}</th>
 				<th scope="col">{h.webrtcLocal}</th>
 				<th scope="col">{h.webrtcPublic}</th>
 				<th scope="col" class="num">{h.adBlock}</th>
@@ -71,12 +91,6 @@
 			{#each stage1c.rows as row (row.browser)}
 				<tr style:--row={browserFill(row.browser)}>
 					<th scope="row">{browserName(row.browser)}</th>
-					<td class="num">{show(row.recaptchaV3Score, 1)}</td>
-					<td class="num">{row.sannysoftFailed}</td>
-					<td>{show(row.browserScanVerdict)}</td>
-					<td class="num">{row.creepLikeHeadlessPct}</td>
-					<td class="num">{row.creepHeadlessPct}</td>
-					<td class="num">{row.creepStealthPct}</td>
 					<td>{row.webrtcLocalIpKinds === 'none' ? v.none : row.webrtcLocalIpKinds}</td>
 					<td>{row.webrtcPublicCandidate ? v.yes : v.no}</td>
 					<td class="num">{show(row.adBlockScorePct, 1)}</td>

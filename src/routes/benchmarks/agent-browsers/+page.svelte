@@ -579,7 +579,8 @@
 		background: var(--row);
 	}
 
-	.bench :global(table thead th) {
+	.bench :global(table thead th),
+	.bench :global(table thead th.num) {
 		color: var(--fg-muted);
 	}
 </style>

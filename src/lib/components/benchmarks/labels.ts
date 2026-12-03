@@ -217,6 +217,8 @@ export const labels = {
 	stage1c: {
 		adBlockChart: 'AdBlockTest requests blocked',
 		adBlockAxis: 'Requests blocked (%)',
+		botTable: 'Bot detection',
+		trackingTable: 'Tracking and privacy',
 		headers: {
 			browser: 'Browser',
 			recaptcha: 'reCAPTCHA v3',
