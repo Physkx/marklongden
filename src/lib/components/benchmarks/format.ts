@@ -54,7 +54,12 @@ export const browserColour: Readonly<Record<string, string>> = {
 export const browserFill = (id: string): string => browserColour[id] ?? accent;
 export const muted = 'var(--chart-muted)';
 
-export const driverFill = (id: string): string => `var(--driver-${id}, ${accent})`;
+const driverAliases: Readonly<Record<string, string>> = {
+	playwright: 'playwright-cdp',
+	'devtools-mcp': 'chrome-devtools-mcp'
+};
+
+export const driverFill = (id: string): string => `var(--driver-${driverAliases[id] ?? id}, ${accent})`;
 
 export type ChartRow = {
 	id: string;

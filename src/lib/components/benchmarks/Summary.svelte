@@ -13,7 +13,7 @@
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
 	import HBarChart from './HBarChart.svelte';
-	import { accent, browserFill, browserName, fraction, muted, num, type ChartRow } from './format.js';
+	import { accent, browserFill, browserName, driverFill, fraction, muted, num, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.summary;
@@ -102,7 +102,7 @@
 			value: pair.medianTaskS,
 			display: `${num(pair.medianTaskS, 2)} ${labels.units.seconds}`,
 			note: driverNames.get(pair.driver),
-			fill: browserFill(pair.browser)
+			fill: driverFill(pair.driver)
 		}));
 
 	type TableRow = {
