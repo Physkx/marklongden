@@ -1,0 +1,249 @@
+<script lang="ts">
+	import {
+		stage0,
+		stage1,
+		stage2b,
+		stage4,
+		type BrowserId,
+		type Fraction,
+		type Stage1Overview,
+		type Stage2bBrowserRow
+	} from '#lib/content/benchmarks/agent-browsers.js';
+	import ChartFigure from './ChartFigure.svelte';
+	import DataTable from './DataTable.svelte';
+	import HBarChart from './HBarChart.svelte';
+	import { accent, browserColour, browserName, fraction, muted, num, type ChartRow } from './format.js';
+	import { labels } from './labels.js';
+
+	const l = labels.summary;
+	const h = l.headers;
+	const na = labels.values.notAvailable;
+	const combined = stage2b.browserTables.find((table) => table.id === 'combined') ?? stage2b.browserTables[0];
+	const stage4Names = new Map<string, string>(stage4.browsers.map((browser) => [browser.id, browser.name]));
+	const driverNames = new Map<string, string>(stage4.drivers.map((driver) => [driver.id, driver.name]));
+	const nameOf = (id: string): string => stage4Names.get(id) ?? browserName(id as BrowserId);
+
+	const strictRows: ChartRow[] = combined.rows.map((row) => ({
+		id: row.browser,
+		label: browserName(row.browser),
+		value: row.strictPct,
+		display: `${num(row.strictPct, 1)}${labels.units.percent}`,
+		note: fraction(row.strict),
+		fill: browserColour[row.browser] ?? accent
+	}));
+
+	const routeRows: ChartRow[] = [...stage2b.routes]
+		.sort((a, b) => a.medianWallS - b.medianWallS)
+		.map((route) => ({
+			id: route.route,
+			label: route.route,
+			value: route.medianWallS,
+			display: `${num(route.medianWallS, 1)} ${labels.units.seconds}`,
+			note: fraction(route.strict),
+			fill: route.strictPct === 100 ? accent : muted,
+			details: [route.modelName]
+		}));
+
+	const routeLegend = [
+		{ label: labels.legend.allPassed, fill: accent },
+		{ label: labels.legend.someMissed, fill: muted }
+	];
+
+	const scriptedRows: ChartRow[] = [...stage1.overview]
+		.sort((a, b) => a.sumOfTaskMediansS - b.sumOfTaskMediansS)
+		.map((row) => ({
+			id: row.browser,
+			label: browserName(row.browser),
+			value: row.sumOfTaskMediansS,
+			display: `${num(row.sumOfTaskMediansS, 1)} ${labels.units.seconds}`,
+			note: fraction(row.scored),
+			fill: row.scored.passed === row.scored.total ? accent : muted
+		}));
+
+	const scriptedLegend = [
+		{ label: labels.legend.allScoredPassed, fill: accent },
+		{ label: labels.legend.someScoredMissed, fill: muted }
+	];
+
+	const idleRows: ChartRow[] = [...stage0.rows]
+		.sort((a, b) => a.idleRssMedianMiB - b.idleRssMedianMiB)
+		.map((row) => ({
+			id: row.browser,
+			label: browserName(row.browser),
+			value: row.idleRssMedianMiB,
+			display: `${num(row.idleRssMedianMiB)} ${labels.units.mib}`,
+			fill: accent
+		}));
+
+	const fastestPairs = new Map<string, (typeof stage4.scored)[number]>();
+	for (const pair of stage4.scored) {
+		const best = fastestPairs.get(pair.browser);
+		if (!best || pair.medianTaskS < best.medianTaskS) fastestPairs.set(pair.browser, pair);
+	}
+
+	const fastestRows: ChartRow[] = [...fastestPairs.values()]
+		.sort((a, b) => a.medianTaskS - b.medianTaskS)
+		.map((pair) => ({
+			id: pair.browser,
+			label: nameOf(pair.browser),
+			value: pair.medianTaskS,
+			display: `${num(pair.medianTaskS, 2)} ${labels.units.seconds}`,
+			note: driverNames.get(pair.driver),
+			fill: accent
+		}));
+
+	type TableRow = {
+		id: string;
+		name: string;
+		idle?: number;
+		scripted?: Stage1Overview;
+		model?: Stage2bBrowserRow;
+		bestStrict?: Fraction;
+		bestCapability?: Fraction;
+		fastest?: number;
+		coldStart?: number;
+	};
+
+	const better = (current: Fraction | undefined, next: Fraction): Fraction =>
+		current && current.passed >= next.passed ? current : next;
+
+	const tableRows: TableRow[] = (() => {
+		const rows = new Map<string, TableRow>();
+		const row = (id: string): TableRow => {
+			let entry = rows.get(id);
+			if (!entry) {
+				entry = { id, name: nameOf(id) };
+				rows.set(id, entry);
+			}
+			return entry;
+		};
+		for (const entry of stage0.rows) row(entry.browser).idle = entry.idleRssMedianMiB;
+		for (const entry of stage1.overview) row(entry.browser).scripted = entry;
+		for (const entry of combined.rows) row(entry.browser).model = entry;
+		for (const pair of stage4.scored) {
+			const entry = row(pair.browser);
+			entry.bestStrict = better(entry.bestStrict, pair.strict);
+			entry.bestCapability = better(entry.bestCapability, pair.capability);
+			entry.fastest = Math.min(entry.fastest ?? Infinity, pair.medianTaskS);
+		}
+		for (const entry of stage4.coldStart) row(entry.browser).coldStart = entry.readyMedianMs;
+		const modelOrder = combined.rows.map((entry) => entry.browser as string);
+		return [...rows.values()].sort((a, b) => {
+			const ai = modelOrder.indexOf(a.id);
+			const bi = modelOrder.indexOf(b.id);
+			if (ai !== -1 || bi !== -1) return (ai === -1 ? Infinity : ai) - (bi === -1 ? Infinity : bi);
+			return a.name.localeCompare(b.name);
+		});
+	})();
+
+	const show = (value: number | undefined, digits = 0): string => (value === undefined ? na : num(value, digits));
+</script>
+
+<div class="summary">
+	<div class="charts">
+		<ChartFigure id="chart-summary-strict" title={l.strictChart}>
+			<HBarChart rows={strictRows} domain={[95, 100]} axisLabel={l.strictAxis} title={l.strictChart} mark="dot" ticks={5} />
+		</ChartFigure>
+
+		<div class="chart-grid">
+			<ChartFigure id="chart-summary-routes" title={l.routesChart} legend={routeLegend}>
+				<HBarChart rows={routeRows} axisLabel={l.routesAxis} title={l.routesChart} />
+			</ChartFigure>
+			<ChartFigure id="chart-summary-scripted" title={l.scriptedChart} legend={scriptedLegend}>
+				<HBarChart rows={scriptedRows} domain={[0, 20]} axisLabel={l.scriptedAxis} title={l.scriptedChart} />
+			</ChartFigure>
+			<ChartFigure id="chart-summary-idle" title={l.idleChart}>
+				<HBarChart rows={idleRows} domain={[0, 3000]} axisLabel={l.idleAxis} title={l.idleChart} ticks={3} tickFormat={(v) => num(v)} />
+			</ChartFigure>
+			<ChartFigure id="chart-summary-fastest" title={l.fastestChart}>
+				<HBarChart rows={fastestRows} domain={[0, 7]} axisLabel={l.fastestAxis} title={l.fastestChart} />
+			</ChartFigure>
+		</div>
+	</div>
+
+	<DataTable caption={l.table}>
+		<colgroup span="1"></colgroup>
+		<colgroup span="1"></colgroup>
+		<colgroup span="3"></colgroup>
+		<colgroup span="3"></colgroup>
+		<colgroup span="4"></colgroup>
+		<thead>
+			<tr>
+				<th scope="col" rowspan="2">{h.browser}</th>
+				<th scope="colgroup" class="group">{l.groups.setup}</th>
+				<th scope="colgroup" colspan="3" class="group">{l.groups.scripted}</th>
+				<th scope="colgroup" colspan="3" class="group">{l.groups.model}</th>
+				<th scope="colgroup" colspan="4" class="group">{l.groups.sameMachine}</th>
+			</tr>
+			<tr>
+				<th scope="col" class="num">{h.idleRam}</th>
+				<th scope="col" class="num">{h.scriptedPass}</th>
+				<th scope="col" class="num">{h.scriptedTime}</th>
+				<th scope="col" class="num">{h.scriptedTokens}</th>
+				<th scope="col" class="num">{h.modelStrict}</th>
+				<th scope="col" class="num">{h.modelWall}</th>
+				<th scope="col" class="num">{h.modelPeak}</th>
+				<th scope="col" class="num">{h.bestStrict}</th>
+				<th scope="col" class="num">{h.bestCapability}</th>
+				<th scope="col" class="num">{h.fastestTask}</th>
+				<th scope="col" class="num">{h.coldStart}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each tableRows as row (row.id)}
+				<tr>
+					<th scope="row">{row.name}</th>
+					<td class="num">{show(row.idle)}</td>
+					<td class="num">{row.scripted ? fraction(row.scripted.scored) : na}</td>
+					<td class="num">{show(row.scripted?.sumOfTaskMediansS, 1)}</td>
+					<td class="num">{show(row.scripted?.tokensPerBattery)}</td>
+					<td class="num">{row.model ? fraction(row.model.strict) : na}</td>
+					<td class="num">{show(row.model?.medianWallS, 1)}</td>
+					<td class="num">{show(row.model?.medianPeakRssMiB)}</td>
+					<td class="num">{row.bestStrict ? fraction(row.bestStrict) : na}</td>
+					<td class="num">{row.bestCapability ? fraction(row.bestCapability) : na}</td>
+					<td class="num">{show(row.fastest, 2)}</td>
+					<td class="num">{show(row.coldStart)}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+</div>
+
+<style>
+	.summary {
+		display: grid;
+		gap: 2.5rem;
+	}
+
+	.charts {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.chart-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+		gap: 1rem;
+	}
+
+	.summary :global(table) {
+		font-size: 0.8rem;
+	}
+
+	.summary :global(th),
+	.summary :global(td) {
+		min-width: 0;
+		padding-right: 0.5rem;
+	}
+
+	.summary :global(tr > :last-child) {
+		padding-right: 0;
+	}
+
+	.group {
+		text-align: center;
+		border-bottom: 1px solid var(--accent);
+		color: var(--accent);
+	}
+</style>

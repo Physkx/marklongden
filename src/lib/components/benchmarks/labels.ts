@@ -3,13 +3,53 @@ export const labels = {
 	tabs: {
 		label: 'Benchmark results',
 		summary: 'Summary',
-		models: 'Models',
-		scripted: 'Scripted',
-		drivers: 'Drivers',
-		sameMachine: 'Same machine',
-		detection: 'Detection',
 		browsers: 'Browsers',
-		method: 'Method'
+		models: 'Models',
+		drivers: 'Drivers',
+		scripting: 'Scripting',
+		machines: 'Machines',
+		botVerification: 'Bot Verification',
+		security: 'Security',
+		controls: 'Controls'
+	},
+	machines: {
+		label: 'Operating systems',
+		macos: 'macOS',
+		comingSoon: ['Windows', 'Ubuntu', 'Omarchy'],
+		comingSoonStatus: 'Coming soon, currently testing'
+	},
+	summary: {
+		strictChart: 'Model-driven pass rate by browser',
+		strictAxis: 'Strict pass rate (%)',
+		routesChart: 'Model-driven time by model',
+		routesAxis: 'Median time per run (s)',
+		idleChart: 'Idle memory by browser',
+		idleAxis: 'Median idle memory (MiB)',
+		scriptedChart: 'Scripted time by browser',
+		scriptedAxis: 'Sum of task medians (s)',
+		fastestChart: 'Fastest task time by browser',
+		fastestAxis: 'Median task time, best driver (s)',
+		table: 'All results by browser',
+		groups: {
+			setup: 'Setup',
+			scripted: 'Scripted',
+			model: 'Model-driven',
+			sameMachine: 'Same machine'
+		},
+		headers: {
+			browser: 'Browser',
+			idleRam: 'Idle (MiB)',
+			scriptedPass: 'Passed',
+			scriptedTime: 'Time (s)',
+			scriptedTokens: 'Tokens',
+			modelStrict: 'Strict',
+			modelWall: 'Time (s)',
+			modelPeak: 'Peak (MiB)',
+			bestStrict: 'Strict',
+			bestCapability: 'Capability',
+			fastestTask: 'Fastest (s)',
+			coldStart: 'Start (ms)'
+		}
 	},
 	status: {
 		complete: 'Complete',

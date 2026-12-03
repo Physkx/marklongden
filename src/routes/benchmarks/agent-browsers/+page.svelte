@@ -14,19 +14,21 @@
 	import Stage2b from '#lib/components/benchmarks/Stage2b.svelte';
 	import Stage3 from '#lib/components/benchmarks/Stage3.svelte';
 	import Stage4 from '#lib/components/benchmarks/Stage4.svelte';
+	import Summary from '#lib/components/benchmarks/Summary.svelte';
 	import { labels } from '#lib/components/benchmarks/labels.js';
 	import { agentBrowsersCopy as copy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import { agentBrowsersSeo } from '#lib/seo.js';
 
 	const tabs = [
 		{ id: 'summary', label: labels.tabs.summary },
-		{ id: 'models', label: labels.tabs.models },
-		{ id: 'scripted', label: labels.tabs.scripted },
-		{ id: 'drivers', label: labels.tabs.drivers },
-		{ id: 'same-machine', label: labels.tabs.sameMachine },
-		{ id: 'detection', label: labels.tabs.detection },
 		{ id: 'browsers', label: labels.tabs.browsers },
-		{ id: 'method', label: labels.tabs.method }
+		{ id: 'models', label: labels.tabs.models },
+		{ id: 'drivers', label: labels.tabs.drivers },
+		{ id: 'scripting', label: labels.tabs.scripting },
+		{ id: 'machines', label: labels.tabs.machines },
+		{ id: 'bot-verification', label: labels.tabs.botVerification },
+		{ id: 'security', label: labels.tabs.security },
+		{ id: 'controls', label: labels.tabs.controls }
 	] as const;
 
 	type TabId = (typeof tabs)[number]['id'];
@@ -109,14 +111,12 @@
 {/snippet}
 
 {#snippet summary()}
-	<section class="verdict" id="verdict" aria-labelledby="verdict-heading">
-		<h2 id="verdict-heading">{copy.verdict.heading}</h2>
-		<ol>
-			{#each copy.verdict.points as point (point)}
-				<li>{point}</li>
-			{/each}
-		</ol>
-	</section>
+	<Summary />
+{/snippet}
+
+{#snippet browsers()}
+	<Stage0 />
+	<Candidates />
 {/snippet}
 
 {#snippet models()}
@@ -124,30 +124,34 @@
 	<Stage2a />
 {/snippet}
 
-{#snippet scripted()}
-	<Stage0 />
-	<Stage1 />
-	<Stage1b />
-{/snippet}
-
 {#snippet drivers()}
 	<Stage3 />
 {/snippet}
 
-{#snippet sameMachine()}
+{#snippet scripting()}
+	<Stage1 />
+	<Stage1b />
+{/snippet}
+
+{#snippet machines()}
+	<ul class="machines" aria-label={labels.machines.label}>
+		<li class="machine current">{labels.machines.macos}</li>
+		{#each labels.machines.comingSoon as name (name)}
+			<li class="machine">{name}<span class="machine-status">{labels.machines.comingSoonStatus}</span></li>
+		{/each}
+	</ul>
 	<Stage4 />
 {/snippet}
 
-{#snippet detection()}
+{#snippet botVerification()}
 	<Stage1c />
+{/snippet}
+
+{#snippet security()}
 	<Security />
 {/snippet}
 
-{#snippet browsers()}
-	<Candidates />
-{/snippet}
-
-{#snippet method()}
+{#snippet controls()}
 	<Method />
 	<section class="closing" id="next" aria-labelledby="next-heading" data-dock-clear>
 		<h2 id="next-heading">{copy.next.heading}</h2>
@@ -186,13 +190,14 @@
 
 	<div class="body" bind:this={panels} {@attach syncTabs}>
 		{@render panel('summary', summary)}
-		{@render panel('models', models)}
-		{@render panel('scripted', scripted)}
-		{@render panel('drivers', drivers)}
-		{@render panel('same-machine', sameMachine)}
-		{@render panel('detection', detection)}
 		{@render panel('browsers', browsers)}
-		{@render panel('method', method)}
+		{@render panel('models', models)}
+		{@render panel('drivers', drivers)}
+		{@render panel('scripting', scripting)}
+		{@render panel('machines', machines)}
+		{@render panel('bot-verification', botVerification)}
+		{@render panel('security', security)}
+		{@render panel('controls', controls)}
 	</div>
 </main>
 
@@ -409,9 +414,7 @@
 		padding-top: 2.5rem;
 	}
 
-	.verdict,
 	.closing {
-		padding-top: 3.5rem;
 		scroll-margin-top: 1rem;
 	}
 
@@ -424,24 +427,9 @@
 		color: var(--fg-strong);
 	}
 
-	.verdict h2,
 	.closing h2 {
 		padding-bottom: 0.9rem;
 		border-bottom: 1px solid var(--border);
-	}
-
-	.verdict ol {
-		display: grid;
-		gap: 1rem;
-		max-width: 46rem;
-		margin-top: 1.5rem;
-		padding-left: 1.6rem;
-	}
-
-	.verdict li::marker {
-		font-family: var(--mono);
-		font-size: 0.85rem;
-		color: var(--accent);
 	}
 
 	.closing p {
@@ -451,6 +439,39 @@
 
 	.closing {
 		padding-top: 4.5rem;
+	}
+
+	.machines {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		list-style: none;
+	}
+
+	.machine {
+		display: grid;
+		gap: 0.2rem;
+		padding: 0.7rem 1rem;
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		font-family: var(--mono);
+		font-size: 0.8rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--fg-muted);
+	}
+
+	.machine.current {
+		align-content: center;
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.machine-status {
+		font-size: 0.68rem;
+		letter-spacing: 0.04em;
+		text-transform: none;
+		color: var(--fg-muted);
 	}
 
 	.bench :global(.stage .stage-question) {

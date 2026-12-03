@@ -10,16 +10,6 @@ export const agentBrowsersCopy = {
 		summary:
 			'Which browser should you give to your AI agents?'
 	},
-	verdict: {
-		heading: 'The short answer',
-		points: [
-			'Run Helium 0.22.5.1 as your default agent browser on macOS. Across 45 Stage 2b batteries it cleared 315/315 tasks in strict order, held median CPU to 2.4%, and capped peak RSS at 2,048.3 MiB.',
-			'Skip Chrome and Ego Lite unless raw battery speed matters more than stability and headroom. Chrome peaked at 5,443.3 MiB and accounted for 6 of the 7 Stage 2b failures; Ego Lite cleared 307/308 strict tasks while burning 20.6% median CPU and spiking to 5,435.2 MiB.',
-			'Pick Claude Sonnet 5.5 on Claude Code (105/105 strict, 91.3 s median) for the best mix of speed and reliability, or Claude Mythos 5.2 (84.7 s, 104/105 strict) if raw speed comes first. The harness matters just as much as the model. Claude Opus 5.5 took 162.7 s median on Antigravity against 120.7 s on Claude Code and hit third-party quota limits in two cells.',
-			'Use Playwright over CDP when you want the speed floor (13.13 s to 17.21 s across five browsers), and pick BrowserSkill MCP over CLI for the extension route. BrowserSkill MCP matched CLI reliability (35/35 on all five measured browsers) while cutting compact task replies on Chrome from 377,196 B down to 13,760 B.',
-			'Run the driver on the same Mac as the browser if you can. Local Playwright lifted strict coverage from the 30/42 remote ceiling to 36/42 on Chrome, Brave, Helium, Opera, Comet, bundled Chromium and WebKit, with 42/42 under the capability score, at a 2.39 s to 2.89 s median per task. No local route got past the passive Cloudflare check in 69 scored trials.'
-		]
-	},
 	stages: {
 		stage0: {
 			heading: 'Stage 0: Setup, install footprint, and idle RAM',
