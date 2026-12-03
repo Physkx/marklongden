@@ -8,7 +8,7 @@ export const agentBrowsersCopy = {
 		eyebrow: 'macOS | Windows | Ubuntu | Omarchy',
 		title: 'Browser Automation Benchmarks',
 		summary:
-			'Which browser, driver and AI model should you hand an agent? Each setup runs the same scripted and model-driven browser tasks, scored on reliability, speed, memory use and token cost.'
+			'Which browser should you give to your AI agents?'
 	},
 	verdict: {
 		heading: 'The short answer',
