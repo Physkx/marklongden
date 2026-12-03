@@ -2,10 +2,10 @@ export const agentBrowsersCopy = {
 	seo: {
 		title: 'Which Browser Should You Give an AI Agent? | Mark Longden',
 		description:
-			"15 browsers, 9 model routes, and 5 drivers benchmarked for AI agents on macOS. Helium hit 315/315 passes at under half Chrome's peak RAM."
+			"18 browsers, 9 model routes, and 5 drivers benchmarked for AI agents on macOS. Helium hit 315/315 passes at under half Chrome's peak RAM."
 	},
 	hero: {
-		eyebrow: 'macOS Apple M6 | 30 Nov to 2 Dec 2026',
+		eyebrow: 'macOS Apple M6 | 30 Nov to 3 Dec 2026',
 		title: 'Stop giving AI agents Chrome',
 		verdict:
 			'Helium won my macOS benchmark with 315/315 strict passes across 45 model-driven batteries on under half the peak RAM of Chrome and Ego Lite. Chrome posted the fastest median wall time (113.7 s vs 135.6 s for Helium) and still accounted for 6 of the 7 failures across 931 confirmation tasks.'
@@ -16,7 +16,8 @@ export const agentBrowsersCopy = {
 			'Run Helium 0.22.5.1 as your default agent browser on macOS. Across 45 Stage 2b batteries it cleared 315/315 tasks in strict order, held median CPU to 2.4%, and capped peak RSS at 2,048.3 MiB.',
 			'Skip Chrome and Ego Lite unless raw battery speed matters more than stability and headroom. Chrome peaked at 5,443.3 MiB and accounted for 6 of the 7 Stage 2b failures; Ego Lite cleared 307/308 strict tasks while burning 20.6% median CPU and spiking to 5,435.2 MiB.',
 			'Pick Claude Sonnet 5.5 on Claude Code (105/105 strict, 91.3 s median) for the best mix of speed and reliability, or Claude Mythos 5.2 (84.7 s, 104/105 strict) if raw speed comes first. The harness matters just as much as the model. Claude Opus 5.5 took 162.7 s median on Antigravity against 120.7 s on Claude Code and hit third-party quota limits in two cells.',
-			'Use Playwright over CDP when you want the speed floor (13.13 s to 17.21 s across five browsers), and pick BrowserSkill MCP over CLI for the extension route. BrowserSkill MCP matched CLI reliability (35/35 on all five measured browsers) while cutting compact task replies on Chrome from 377,196 B down to 13,760 B.'
+			'Use Playwright over CDP when you want the speed floor (13.13 s to 17.21 s across five browsers), and pick BrowserSkill MCP over CLI for the extension route. BrowserSkill MCP matched CLI reliability (35/35 on all five measured browsers) while cutting compact task replies on Chrome from 377,196 B down to 13,760 B.',
+			'Run the driver on the same Mac as the browser if you can. Local Playwright lifted strict coverage from the 30/42 remote ceiling to 36/42 on Chrome, Brave, Helium, Opera, Comet, bundled Chromium and WebKit, with 42/42 under the capability score, at a 2.39 s to 2.89 s median per task. No local route got past the passive Cloudflare check in 69 scored trials.'
 		]
 	},
 	stages: {
@@ -136,6 +137,25 @@ export const agentBrowsersCopy = {
 				'Capability pilots (C01 to C14) are single-run unscored observations rather than repeated measured scores; Playwright CDP missed 3/6 initial C02 editor reads before passing 8/8 in a paired readiness diagnostic.',
 				'Direct Playwright CDP wire bytes were unavailable, and Helium four-driver timings ran alongside report-writing load on the driver host.'
 			]
+		},
+		stage4: {
+			heading: 'Stage 4: Driver and browser on the same Mac',
+			question:
+				'Once the driver runs on the same machine as the browser, which combination gives an agent the most capability, speed and reliability?',
+			findings: [
+				'Nine of 23 scored pairs reached 36/42 strict and 42/42 capability. Seven of them used the Playwright library (bundled Chromium, Opera, Comet, Brave, Chrome, Helium and WebKit), each with 21/24 core tasks. Playwright MCP on WebKit and on Firefox made up the other two.',
+				'The Playwright library was the fastest route on every browser it reached. Bundled Chromium posted the lowest median task time at 2.39 s (p90 7.50 s), ahead of Opera at 2.43 s. MCP routes sat between 3.03 s and 4.47 s with p90 times up to 22.44 s. Vivaldi on Chrome DevTools MCP was slowest at 6.01 s and lowest at 23/42 strict.',
+				'Payload size followed the driver, not the browser. Median output was 12 to 14 tokens per task on the Playwright library, about 2,000 on agent-browser, about 7,000 on Playwright MCP plus 6,072 tokens of tool definitions, and about 9,200 on Chrome DevTools MCP plus 8,102.',
+				'Memory followed the browser. Median combined RSS was lowest on WebKit (621 MiB), Brave (796 MiB) and bundled Chromium (841 MiB) with the Playwright library, and highest on Comet (2,263 MiB) and Opera (1,896 MiB).',
+				'BrowserSkill in local mode moved Helium, Ego Lite and Chromium from 30/42 to 36/42 strict by gaining upload and download, with 24/24 core tasks on each.',
+				"The passive Cloudflare check (T5) failed in all 69 scored trials. In the headed diagnostics, all 25 pairs scored 0.9 on reCAPTCHA v3, all 25 were rated Robot by BrowserScan and all 25 failed sannysoft's WebDriver (New) row. WebKit was the only engine that exposed no public address over WebRTC."
+			],
+			caveats: [
+				"23 of 126 matrix rows are scored. Four Edge routes are held because teardown could not be verified, nine failed the C01 eligibility check, 42 are held at setup (Gatekeeper assessment, unverified profile isolation, or no approved BiDi driver) and 48 are outside the drivers' reach. Chrome for Testing, chrome-headless-shell, Lightpanda, Obscura, Camoufox, BrowserOS neo, Opera Neon, Firefox Stable, Ego Lite and Ardia have no Stage 4 scores.",
+				'Each pair has one warm-up and three measured runs, so small timing gaps are descriptive. Five pairs ran on the original harness and 18 on a corrected build that fixed MCP tool-list parsing; both used the same seed and tasks.',
+				'Browser memory was not attributed on 205 of 1,656 scored task rows; memory medians use only the rows where it was.',
+				'Stage 4.3 diagnostics are a single headed run per pair and unscored.'
+			]
 		}
 	},
 	candidates: {
@@ -145,9 +165,10 @@ export const agentBrowsersCopy = {
 	method: {
 		heading: 'How I ran it',
 		paragraphs: [
-			'Every browser ran headed on a Mac mini (Apple M6, 32 GB RAM) running macOS, driven over the local network from a separate Ubuntu 24.04 PC between 30 November and 2 December 2026. Only one measured workload ran at a time. Each browser used its shipped defaults (including built-in content blockers) and a signed-out benchmark profile.',
+			'Every browser ran headed on a Mac mini (Apple M6, 32 GB RAM) running macOS. Stages 0 to 3 drove it over the local network from a separate Ubuntu 24.04 PC between 30 November and 2 December 2026, and Stage 4 ran the driver on the same Mac on 3 December. Only one measured workload ran at a time. Each browser used its shipped defaults (including built-in content blockers) and a signed-out benchmark profile.',
 			'Tasks T0 through T4 cover ordinary public pages: title read (example.com), Wikipedia infobox lookup, demo login, dropdown selection, delayed dynamic text, Daily Mail top headline extraction, and a multi-step React TodoMVC workflow. T5 adds a cold incognito Cloudflare managed challenge, Stage 1b adds 14 capability checks (popups, nested frames, shadow DOM, dialogs, hover, drag, keys, upload, download, infinite scroll, permissions, PDF, an ad-heavy weather page, and observation modes), and Stage 1c logs seven unscored bot and fingerprint diagnostics.',
-			'Every Stage 2b confirmation battery ran from the same frozen seven-task prompt at high reasoning effort, with browser and model order randomised across five repetitions. Resource traces sampled each scoped browser process tree every two seconds and were hash-checked across both machines after teardown. When Antigravity hit its third-party Anthropic quota in Repetition 5, I left those two cells recorded as allowance-exhausted rather than substituting another route or paying for overage.'
+			'Every Stage 2b confirmation battery ran from the same frozen seven-task prompt at high reasoning effort, with browser and model order randomised across five repetitions. Resource traces sampled each scoped browser process tree every two seconds and were hash-checked across both machines after teardown. When Antigravity hit its third-party Anthropic quota in Repetition 5, I left those two cells recorded as allowance-exhausted rather than substituting another route or paying for overage.',
+			'Stage 4 scores every pair twice. The strict score keeps the published rules: a C11 geolocation prompt counts as needs-human, and C12 PDF text counts only through observation. The capability score lets the driver pre-grant geolocation and fetch and parse the PDF. C08 upload and C09 download use the same local action under both. Headless rows are never ranked against headed rows on T5 or diagnostics.'
 		]
 	},
 	next: {

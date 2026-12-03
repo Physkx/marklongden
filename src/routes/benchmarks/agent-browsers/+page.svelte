@@ -13,6 +13,7 @@
 	import Stage2a from '#lib/components/benchmarks/Stage2a.svelte';
 	import Stage2b from '#lib/components/benchmarks/Stage2b.svelte';
 	import Stage3 from '#lib/components/benchmarks/Stage3.svelte';
+	import Stage4 from '#lib/components/benchmarks/Stage4.svelte';
 	import { labels } from '#lib/components/benchmarks/labels.js';
 	import { agentBrowsersCopy as copy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import { benchmarkSections, benchmarkSpine } from '#lib/content/site-index.js';
@@ -63,6 +64,7 @@
 		<Security />
 		<Stage2a />
 		<Stage3 />
+		<Stage4 />
 		<Candidates />
 		<Method />
 

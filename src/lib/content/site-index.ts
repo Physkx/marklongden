@@ -62,6 +62,7 @@ export const benchmarkSections = [
 	{ id: 'security', label: nav.security, heading: stages.security.heading },
 	{ id: 'stage-2a', label: nav.stage2a, heading: stages.stage2a.heading },
 	{ id: 'stage-3', label: nav.stage3, heading: stages.stage3.heading },
+	{ id: 'stage-4', label: nav.stage4, heading: stages.stage4.heading },
 	{ id: 'candidates', label: nav.candidates, heading: benchmarkCopy.candidates.heading },
 	{ id: 'method', label: nav.method, heading: benchmarkCopy.method.heading },
 	{ id: 'next', label: nav.next, heading: benchmarkCopy.next.heading }

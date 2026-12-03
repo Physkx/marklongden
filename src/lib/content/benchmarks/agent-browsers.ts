@@ -516,6 +516,63 @@ export interface Stage3 extends StageBase {
 	readonly capabilityFindings: readonly { readonly task: string; readonly driver: DriverId | 'all'; readonly result: string }[];
 }
 
+export type Stage4BrowserId = 'playwright-chromium' | 'playwright-firefox' | 'playwright-webkit' | 'chrome' | 'brave' | 'opera' | 'helium' | 'comet' | 'vivaldi' | 'edge';
+export type Stage4DriverId = 'playwright' | 'playwright-mcp' | 'devtools-mcp' | 'agent-browser';
+
+export interface Stage4ScoredPair {
+	readonly browser: Stage4BrowserId;
+	readonly driver: Stage4DriverId;
+	readonly core: Fraction;
+	readonly strict: Fraction;
+	readonly capability: Fraction;
+	readonly medianTaskS: number;
+	readonly p90TaskS: number;
+	readonly medianOutputTokens: number;
+	readonly toolDefinitionTokens: number | null;
+	readonly medianCombinedRssMiB: number;
+}
+
+export interface Stage4HeldPair {
+	readonly browser: Stage4BrowserId;
+	readonly driver: Stage4DriverId;
+	readonly reason: string;
+}
+
+export interface Stage4ColdStart {
+	readonly browser: Stage4BrowserId;
+	readonly build: string;
+	readonly readyMedianMs: number;
+	readonly readyP90Ms: number;
+	readonly medianIdleRssMiB: number;
+}
+
+export type Stage4EffSummary = 'strong' | 'some' | 'no';
+export type Stage4EffFingerprint = 'randomized' | 'unique' | 'nearly-unique';
+
+export interface Stage4Diagnostic {
+	readonly browser: Stage4BrowserId;
+	readonly driver: Stage4DriverId;
+	readonly recaptchaV3Score: number;
+	readonly sannysoftFailed: number;
+	readonly sannysoftWarned: number;
+	readonly browserScanVerdict: 'robot';
+	readonly creepLikeHeadlessPct: number;
+	readonly creepHeadlessPct: number;
+	readonly creepStealthPct: number;
+	readonly webrtcPublicExposed: boolean;
+	readonly adBlock: { readonly blocked: number; readonly total: number } | 'not-found';
+	readonly eff: { readonly summary: Stage4EffSummary; readonly fingerprint: Stage4EffFingerprint } | 'not-found';
+}
+
+export interface Stage4 extends StageBase {
+	readonly browsers: readonly { readonly id: Stage4BrowserId; readonly name: string }[];
+	readonly drivers: readonly { readonly id: Stage4DriverId; readonly name: string }[];
+	readonly scored: readonly Stage4ScoredPair[];
+	readonly held: readonly Stage4HeldPair[];
+	readonly coldStart: readonly Stage4ColdStart[];
+	readonly diagnostics: readonly Stage4Diagnostic[];
+}
+
 export interface Candidate {
 	readonly browser: BrowserId;
 	readonly version: string | null;
@@ -1277,6 +1334,106 @@ export const stage3: Stage3 = {
 	]
 };
 
+export const stage4: Stage4 = {
+	id: 'stage-4',
+	title: 'Driver and browser on the same Mac',
+	status: 'partial',
+	question: 'Once the driver runs on the same machine as the browser, which combination gives an agent the most capability, speed and reliability?',
+	browsers: [
+		{ id: 'playwright-chromium', name: 'Bundled Chromium' },
+		{ id: 'playwright-firefox', name: 'Firefox (Playwright build)' },
+		{ id: 'playwright-webkit', name: 'WebKit' },
+		{ id: 'chrome', name: 'Chrome' },
+		{ id: 'brave', name: 'Brave' },
+		{ id: 'opera', name: 'Opera' },
+		{ id: 'helium', name: 'Helium' },
+		{ id: 'comet', name: 'Comet' },
+		{ id: 'vivaldi', name: 'Vivaldi' },
+		{ id: 'edge', name: 'Edge' }
+	],
+	drivers: [
+		{ id: 'playwright', name: 'Playwright' },
+		{ id: 'playwright-mcp', name: 'Playwright MCP' },
+		{ id: 'devtools-mcp', name: 'Chrome DevTools MCP' },
+		{ id: 'agent-browser', name: 'agent-browser' }
+	],
+	scored: [
+		{ browser: 'playwright-chromium', driver: 'playwright', core: { passed: 21, total: 24 }, strict: { passed: 36, total: 42 }, capability: { passed: 42, total: 42 }, medianTaskS: 2.39, p90TaskS: 7.5, medianOutputTokens: 14, toolDefinitionTokens: null, medianCombinedRssMiB: 841 },
+		{ browser: 'opera', driver: 'playwright', core: { passed: 21, total: 24 }, strict: { passed: 36, total: 42 }, capability: { passed: 42, total: 42 }, medianTaskS: 2.43, p90TaskS: 7.52, medianOutputTokens: 14, toolDefinitionTokens: null, medianCombinedRssMiB: 1896 },
+		{ browser: 'comet', driver: 'playwright', core: { passed: 21, total: 24 }, strict: { passed: 36, total: 42 }, capability: { passed: 42, total: 42 }, medianTaskS: 2.5, p90TaskS: 7.67, medianOutputTokens: 14, toolDefinitionTokens: null, medianCombinedRssMiB: 2263 },
+		{ browser: 'brave', driver: 'playwright', core: { passed: 21, total: 24 }, strict: { passed: 36, total: 42 }, capability: { passed: 42, total: 42 }, medianTaskS: 2.51, p90TaskS: 7.6, medianOutputTokens: 14, toolDefinitionTokens: null, medianCombinedRssMiB: 796 },
+		{ browser: 'chrome', driver: 'playwright', core: { passed: 21, total: 24 }, strict: { passed: 36, total: 42 }, capability: { passed: 42, total: 42 }, medianTaskS: 2.71, p90TaskS: 8.01, medianOutputTokens: 14, toolDefinitionTokens: null, medianCombinedRssMiB: 1130 },
+		{ browser: 'helium', driver: 'playwright', core: { passed: 21, total: 24 }, strict: { passed: 36, total: 42 }, capability: { passed: 42, total: 42 }, medianTaskS: 2.73, p90TaskS: 7.93, medianOutputTokens: 14, toolDefinitionTokens: null, medianCombinedRssMiB: 1107 },
+		{ browser: 'playwright-webkit', driver: 'playwright', core: { passed: 21, total: 24 }, strict: { passed: 36, total: 42 }, capability: { passed: 42, total: 42 }, medianTaskS: 2.89, p90TaskS: 7.98, medianOutputTokens: 14, toolDefinitionTokens: null, medianCombinedRssMiB: 621 },
+		{ browser: 'playwright-webkit', driver: 'playwright-mcp', core: { passed: 20, total: 24 }, strict: { passed: 36, total: 42 }, capability: { passed: 42, total: 42 }, medianTaskS: 3.95, p90TaskS: 15.96, medianOutputTokens: 7042, toolDefinitionTokens: 6072, medianCombinedRssMiB: 815 },
+		{ browser: 'playwright-firefox', driver: 'playwright-mcp', core: { passed: 18, total: 24 }, strict: { passed: 36, total: 42 }, capability: { passed: 42, total: 42 }, medianTaskS: 3.85, p90TaskS: 20.56, medianOutputTokens: 7054, toolDefinitionTokens: 6072, medianCombinedRssMiB: 1621 },
+		{ browser: 'brave', driver: 'agent-browser', core: { passed: 21, total: 24 }, strict: { passed: 33, total: 42 }, capability: { passed: 36, total: 42 }, medianTaskS: 3.08, p90TaskS: 13.83, medianOutputTokens: 2094, toolDefinitionTokens: null, medianCombinedRssMiB: 813 },
+		{ browser: 'brave', driver: 'playwright-mcp', core: { passed: 21, total: 24 }, strict: { passed: 33, total: 42 }, capability: { passed: 39, total: 42 }, medianTaskS: 3.71, p90TaskS: 20.37, medianOutputTokens: 7078, toolDefinitionTokens: 6072, medianCombinedRssMiB: 984 },
+		{ browser: 'opera', driver: 'playwright-mcp', core: { passed: 21, total: 24 }, strict: { passed: 33, total: 42 }, capability: { passed: 39, total: 42 }, medianTaskS: 3.75, p90TaskS: 22.44, medianOutputTokens: 7078, toolDefinitionTokens: 6072, medianCombinedRssMiB: 2622 },
+		{ browser: 'helium', driver: 'agent-browser', core: { passed: 21, total: 24 }, strict: { passed: 33, total: 42 }, capability: { passed: 36, total: 42 }, medianTaskS: 3.85, p90TaskS: 12.51, medianOutputTokens: 2094, toolDefinitionTokens: null, medianCombinedRssMiB: 1100 },
+		{ browser: 'chrome', driver: 'playwright-mcp', core: { passed: 21, total: 24 }, strict: { passed: 33, total: 42 }, capability: { passed: 39, total: 42 }, medianTaskS: 3.93, p90TaskS: 21.74, medianOutputTokens: 7078, toolDefinitionTokens: 6072, medianCombinedRssMiB: 1327 },
+		{ browser: 'helium', driver: 'playwright-mcp', core: { passed: 21, total: 24 }, strict: { passed: 33, total: 42 }, capability: { passed: 39, total: 42 }, medianTaskS: 4.47, p90TaskS: 21.11, medianOutputTokens: 7079, toolDefinitionTokens: 6072, medianCombinedRssMiB: 1230 },
+		{ browser: 'playwright-firefox', driver: 'playwright', core: { passed: 16, total: 24 }, strict: { passed: 33, total: 42 }, capability: { passed: 39, total: 42 }, medianTaskS: 2.72, p90TaskS: 17.68, medianOutputTokens: 12, toolDefinitionTokens: null, medianCombinedRssMiB: 1403 },
+		{ browser: 'chrome', driver: 'agent-browser', core: { passed: 21, total: 24 }, strict: { passed: 32, total: 42 }, capability: { passed: 35, total: 42 }, medianTaskS: 3.15, p90TaskS: 14.91, medianOutputTokens: 2003, toolDefinitionTokens: null, medianCombinedRssMiB: 1184 },
+		{ browser: 'opera', driver: 'agent-browser', core: { passed: 21, total: 24 }, strict: { passed: 30, total: 42 }, capability: { passed: 33, total: 42 }, medianTaskS: 3.15, p90TaskS: 17.99, medianOutputTokens: 1994, toolDefinitionTokens: null, medianCombinedRssMiB: 1947 },
+		{ browser: 'opera', driver: 'devtools-mcp', core: { passed: 18, total: 24 }, strict: { passed: 30, total: 42 }, capability: { passed: 33, total: 42 }, medianTaskS: 3.03, p90TaskS: 14.4, medianOutputTokens: 9293, toolDefinitionTokens: 8102, medianCombinedRssMiB: 2094 },
+		{ browser: 'brave', driver: 'devtools-mcp', core: { passed: 18, total: 24 }, strict: { passed: 30, total: 42 }, capability: { passed: 33, total: 42 }, medianTaskS: 3.14, p90TaskS: 16.03, medianOutputTokens: 9293, toolDefinitionTokens: 8102, medianCombinedRssMiB: 1004 },
+		{ browser: 'helium', driver: 'devtools-mcp', core: { passed: 18, total: 24 }, strict: { passed: 30, total: 42 }, capability: { passed: 33, total: 42 }, medianTaskS: 3.7, p90TaskS: 12.22, medianOutputTokens: 9294, toolDefinitionTokens: 8102, medianCombinedRssMiB: 1263 },
+		{ browser: 'chrome', driver: 'devtools-mcp', core: { passed: 18, total: 24 }, strict: { passed: 28, total: 42 }, capability: { passed: 31, total: 42 }, medianTaskS: 3.15, p90TaskS: 18.81, medianOutputTokens: 9191, toolDefinitionTokens: 8102, medianCombinedRssMiB: 1337 },
+		{ browser: 'vivaldi', driver: 'devtools-mcp', core: { passed: 12, total: 24 }, strict: { passed: 23, total: 42 }, capability: { passed: 26, total: 42 }, medianTaskS: 6.01, p90TaskS: 27.28, medianOutputTokens: 9171, toolDefinitionTokens: 8102, medianCombinedRssMiB: 1910 }
+	],
+	held: [
+		{ browser: 'edge', driver: 'playwright', reason: 'Teardown could not be verified.' },
+		{ browser: 'edge', driver: 'playwright-mcp', reason: 'Teardown could not be verified.' },
+		{ browser: 'edge', driver: 'devtools-mcp', reason: 'Teardown could not be verified.' },
+		{ browser: 'edge', driver: 'agent-browser', reason: 'Teardown could not be verified.' }
+	],
+	coldStart: [
+		{ browser: 'playwright-chromium', build: '159.0.8154.6', readyMedianMs: 383, readyP90Ms: 1550, medianIdleRssMiB: 714.8 },
+		{ browser: 'chrome', build: '158.0.8127.107', readyMedianMs: 419, readyP90Ms: 3034, medianIdleRssMiB: 1167.2 },
+		{ browser: 'brave', build: '158.1.100.59', readyMedianMs: 435, readyP90Ms: 748, medianIdleRssMiB: 717.5 },
+		{ browser: 'opera', build: '141.0', readyMedianMs: 455, readyP90Ms: 697, medianIdleRssMiB: 2310.9 },
+		{ browser: 'helium', build: '0.22.5.1', readyMedianMs: 479, readyP90Ms: 727, medianIdleRssMiB: 906.7 },
+		{ browser: 'comet', build: '157.0.8103.366', readyMedianMs: 485, readyP90Ms: 697, medianIdleRssMiB: 1532.9 },
+		{ browser: 'edge', build: '158.0.4370.45', readyMedianMs: 508, readyP90Ms: 819, medianIdleRssMiB: 962.6 },
+		{ browser: 'vivaldi', build: '8.3.4191.47', readyMedianMs: 570, readyP90Ms: 790, medianIdleRssMiB: 1517.0 },
+		{ browser: 'playwright-firefox', build: '159.0', readyMedianMs: 897, readyP90Ms: 2308, medianIdleRssMiB: 1183.1 },
+		{ browser: 'playwright-webkit', build: '27.2', readyMedianMs: 487, readyP90Ms: 610, medianIdleRssMiB: 459.1 }
+	],
+	diagnostics: [
+		{ browser: 'brave', driver: 'agent-browser', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 1, browserScanVerdict: 'robot', creepLikeHeadlessPct: 31, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: { summary: 'strong', fingerprint: 'randomized' } },
+		{ browser: 'brave', driver: 'devtools-mcp', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 1, browserScanVerdict: 'robot', creepLikeHeadlessPct: 31, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: { summary: 'strong', fingerprint: 'randomized' } },
+		{ browser: 'brave', driver: 'playwright', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 38, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: 'not-found' },
+		{ browser: 'brave', driver: 'playwright-mcp', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 1, browserScanVerdict: 'robot', creepLikeHeadlessPct: 31, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: 'not-found' },
+		{ browser: 'chrome', driver: 'agent-browser', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 25, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: { summary: 'no', fingerprint: 'nearly-unique' } },
+		{ browser: 'chrome', driver: 'devtools-mcp', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 25, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: { summary: 'no', fingerprint: 'nearly-unique' } },
+		{ browser: 'chrome', driver: 'playwright', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 31, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: 'not-found' },
+		{ browser: 'chrome', driver: 'playwright-mcp', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 25, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: { summary: 'no', fingerprint: 'unique' } },
+		{ browser: 'comet', driver: 'playwright', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 31, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: 'not-found' },
+		{ browser: 'edge', driver: 'agent-browser', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 25, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: { summary: 'no', fingerprint: 'unique' } },
+		{ browser: 'edge', driver: 'playwright', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 31, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: 'not-found' },
+		{ browser: 'helium', driver: 'agent-browser', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 25, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 2, total: 130 }, eff: { summary: 'strong', fingerprint: 'unique' } },
+		{ browser: 'helium', driver: 'devtools-mcp', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 25, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 2, total: 130 }, eff: { summary: 'strong', fingerprint: 'randomized' } },
+		{ browser: 'helium', driver: 'playwright', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 31, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 2, total: 130 }, eff: 'not-found' },
+		{ browser: 'helium', driver: 'playwright-mcp', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 25, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 2, total: 130 }, eff: 'not-found' },
+		{ browser: 'opera', driver: 'agent-browser', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 31, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: { summary: 'no', fingerprint: 'nearly-unique' } },
+		{ browser: 'opera', driver: 'devtools-mcp', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 31, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: { summary: 'no', fingerprint: 'nearly-unique' } },
+		{ browser: 'opera', driver: 'playwright', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 31, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: 'not-found' },
+		{ browser: 'opera', driver: 'playwright-mcp', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 31, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: { summary: 'no', fingerprint: 'unique' } },
+		{ browser: 'playwright-chromium', driver: 'playwright', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 38, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 7, total: 130 }, eff: 'not-found' },
+		{ browser: 'playwright-firefox', driver: 'playwright', recaptchaV3Score: 0.9, sannysoftFailed: 4, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 13, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 9, total: 130 }, eff: { summary: 'no', fingerprint: 'unique' } },
+		{ browser: 'playwright-firefox', driver: 'playwright-mcp', recaptchaV3Score: 0.9, sannysoftFailed: 4, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 13, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: { blocked: 9, total: 130 }, eff: { summary: 'no', fingerprint: 'nearly-unique' } },
+		{ browser: 'playwright-webkit', driver: 'playwright', recaptchaV3Score: 0.9, sannysoftFailed: 2, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 19, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: false, adBlock: { blocked: 7, total: 130 }, eff: { summary: 'some', fingerprint: 'unique' } },
+		{ browser: 'playwright-webkit', driver: 'playwright-mcp', recaptchaV3Score: 0.9, sannysoftFailed: 2, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 6, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: false, adBlock: { blocked: 7, total: 130 }, eff: { summary: 'some', fingerprint: 'unique' } },
+		{ browser: 'vivaldi', driver: 'devtools-mcp', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 25, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: 'not-found', eff: { summary: 'strong', fingerprint: 'unique' } }
+	],
+	caveats: [
+		'23 of 126 matrix rows are scored; held and unscored rows have no score.',
+		'Each scored pair has one warm-up and three measured runs.',
+		'Stage 4.3 diagnostics are a single headed run per pair and unscored.'
+	]
+};
+
 export const candidates: readonly Candidate[] = [
 	{ browser: 'vivaldi', version: '8.3.4191.47', reason: 'BrowserSkill pairing did not complete on the tested build; CDP driver runs unverified after a timeout.' },
 	{ browser: 'safari', version: '27.2', reason: 'BrowserSkill extension route unavailable.' },
@@ -1286,4 +1443,4 @@ export const candidates: readonly Candidate[] = [
 	{ browser: 'zen', version: '1.25b', reason: 'Gecko engine verified; BrowserSkill 0.6.0 has no supported distribution for it.' }
 ];
 
-export const stages = [stage0, stage1, stage1b, stage1c, security, stage2a, stage2b, stage3] as const;
+export const stages = [stage0, stage1, stage1b, stage1c, security, stage2a, stage2b, stage3, stage4] as const;

@@ -11,6 +11,7 @@ export const labels = {
 		security: 'Security',
 		stage2a: 'Stage 2a',
 		stage3: 'Stage 3',
+		stage4: 'Stage 4',
 		candidates: 'Candidates',
 		method: 'Method',
 		next: 'Next'
@@ -44,6 +45,8 @@ export const labels = {
 		unique: 'Unique',
 		nearlyUnique: 'Nearly unique',
 		strong: 'Strong',
+		some: 'Some',
+		robot: 'Robot',
 		none: 'None',
 		strict: 'strict'
 	},
@@ -52,6 +55,7 @@ export const labels = {
 		ineligible: 'Ineligible',
 		notRun: 'Not run',
 		incompatible: 'Incompatible',
+		held: 'Held',
 		fail: 'Fail',
 		unsupported: 'Unsupported',
 		needsHuman: 'Needs human',
@@ -248,6 +252,37 @@ export const labels = {
 			paired: 'CLI minus MCP (s)',
 			cliReplies: 'CLI replies (B)',
 			mcpReplies: 'MCP replies (B)'
+		}
+	},
+	stage4: {
+		scoredTable: 'Scored pairs',
+		coldStartTable: 'Local cold start (three starts per browser, fresh profile)',
+		diagnosticsTable: 'Headed diagnostics (unscored, one run per pair)',
+		headers: {
+			browser: 'Browser',
+			driver: 'Driver',
+			core: 'Core',
+			strict: 'Strict',
+			capability: 'Capability',
+			medianTask: 'Median task (s)',
+			p90Task: 'p90 task (s)',
+			outputTokens: 'Median output tokens',
+			toolTokens: 'Tool definition tokens',
+			combinedRss: 'Median combined RSS (MiB)',
+			build: 'Build',
+			readyMedian: 'Ready median (ms)',
+			readyP90: 'Ready p90 (ms)',
+			idleRss: 'Median combined idle RSS (MiB)',
+			recaptcha: 'reCAPTCHA v3',
+			sannysoft: 'Sannysoft failed/warned',
+			browserScan: 'BrowserScan',
+			creepLikeHeadless: 'CreepJS like-headless (%)',
+			creepHeadless: 'CreepJS headless (%)',
+			creepStealth: 'CreepJS stealth (%)',
+			webrtcPublic: 'WebRTC public address exposed',
+			adBlock: 'AdBlockTest blocked',
+			effSummary: 'EFF summary',
+			effFingerprint: 'EFF fingerprint'
 		}
 	},
 	candidates: {
