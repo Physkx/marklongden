@@ -428,7 +428,7 @@
 	}
 
 	.closing p {
-		max-width: 46rem;
+		max-width: 34rem;
 		margin-top: 1.25rem;
 	}
 
@@ -483,6 +483,10 @@
 
 	.bench :global(.stage li::marker) {
 		color: var(--accent);
+	}
+
+	.bench :global(:is(.card, .matrix-card, .block-table, .chart-figure)) {
+		--table-bg: var(--surface);
 	}
 
 	.bench :global(.chart-figure) {

@@ -91,7 +91,7 @@
 
 	.stage-question {
 		margin-top: 1.1rem;
-		max-width: 46rem;
+		max-width: 34rem;
 		font-family: var(--display);
 		font-style: italic;
 		font-size: 1.35rem;
@@ -111,7 +111,7 @@
 
 	.stage-findings,
 	.stage-caveats {
-		max-width: 46rem;
+		max-width: 34rem;
 		margin-top: 1.75rem;
 	}
 

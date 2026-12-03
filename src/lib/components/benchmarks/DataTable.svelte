@@ -34,11 +34,31 @@
 </div>
 
 <style>
+	@property --fade-end {
+		syntax: '<length>';
+		inherits: false;
+		initial-value: 0px;
+	}
+
 	.table-scroll {
+		--fade-size: 2.5rem;
+		container-type: inline-size;
 		max-width: 100%;
 		overflow-x: auto;
 		overscroll-behavior-x: contain;
 		margin-bottom: 1rem;
+		mask:
+			linear-gradient(black, black) no-clip subtract,
+			linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+		animation: hide-fade-end linear both;
+		animation-timeline: scroll(self inline);
+		animation-range: calc(100% - var(--fade-size)) 100%;
+	}
+
+	@keyframes hide-fade-end {
+		from {
+			--fade-end: var(--fade-size);
+		}
 	}
 
 	.table-scroll:focus-visible {
@@ -54,6 +74,9 @@
 	}
 
 	caption {
+		position: sticky;
+		left: 0;
+		max-inline-size: 100cqi;
 		caption-side: top;
 		text-align: left;
 		padding-bottom: 0.5rem;
@@ -86,6 +109,22 @@
 		font-weight: 500;
 		color: var(--fg-strong);
 		white-space: nowrap;
+	}
+
+	table :global(:where(thead tr:first-child > th:first-child, tbody th[scope='row'], tfoot tr > :first-child)) {
+		position: sticky;
+		left: 0;
+		z-index: 1;
+		background: var(--table-bg, var(--bg));
+		box-shadow: inset 0 -1px var(--border);
+	}
+
+	table :global(thead tr:first-child > th:first-child) {
+		box-shadow: inset 0 -1px var(--border-strong);
+	}
+
+	table :global(tfoot tr > :first-child) {
+		box-shadow: inset 0 1px var(--border-strong);
 	}
 
 	table :global(.num) {
