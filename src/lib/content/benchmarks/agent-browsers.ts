@@ -582,14 +582,14 @@ export interface Candidate {
 export const browsers: readonly BrowserInfo[] = [
 	{ id: 'chrome', name: 'Chrome', testedVersion: '158.0.8127.37', engine: 'Chromium 158', measured: true },
 	{ id: 'chromium', name: 'Chromium', testedVersion: '160.0.8194.0', engine: 'Chromium 160 development snapshot', measured: true },
-	{ id: 'ardia', name: 'Ardia', testedVersion: '0.2.49', engine: 'Chromium 158.0.8127.88 through a Helium base', measured: true },
+	{ id: 'ardia', name: 'Ardia', testedVersion: '0.2.49', engine: 'Chromium 158.0.8127.88 (Helium base)', measured: true },
 	{ id: 'ego-lite', name: 'Ego Lite', testedVersion: '0.6.4.22', engine: 'Chromium 158', measured: true },
 	{ id: 'edge', name: 'Edge', testedVersion: '158.0.4370.45', engine: 'Chromium 158', measured: true },
 	{ id: 'brave', name: 'Brave', testedVersion: '1.100.59', engine: 'Chromium 158.0.8127.92', measured: true },
 	{ id: 'opera', name: 'Opera', testedVersion: '141.0.6089.33', engine: 'Chromium 158.0.8127.3', measured: true },
 	{ id: 'helium', name: 'Helium', testedVersion: '0.22.5.1', engine: 'Chromium 158.0.8127.88', measured: true },
 	{ id: 'comet', name: 'Comet', testedVersion: '157.0.8103.366', engine: 'Chromium 157', measured: true },
-	{ id: 'vivaldi', name: 'Vivaldi', testedVersion: '8.3.4191.47', engine: 'Chromium 156 extended-stable base', measured: false },
+	{ id: 'vivaldi', name: 'Vivaldi', testedVersion: '8.3.4191.47', engine: 'Chromium 156 extended-support base', measured: false },
 	{ id: 'safari', name: 'Safari', testedVersion: '27.2', engine: 'WebKit', measured: false },
 	{ id: 'atlas', name: 'Atlas', testedVersion: null, engine: 'Chromium', measured: false },
 	{ id: 'aside', name: 'Aside', testedVersion: '1.0.1125.1', engine: 'Chromium 158.0.8127.90', measured: false },
@@ -606,80 +606,80 @@ export const method: Method = {
 		browserHost: 'Mac mini, Apple M6, 32 GB',
 		browserHostOs: 'macOS 27.2.1',
 		driverHost: 'Separate PC running Ubuntu 24.04 (Intel Core i5-13600KF, 62 GB) that runs the drivers and agents',
-		connection: 'BrowserSkill browsers connect in Remote mode to one daemon on the driver PC; CDP drivers attach over a temporary loopback-only forward'
+		connection: 'BrowserSkill browsers connect in Remote mode to a single background service on the driver PC; CDP drivers connect over a temporary local-only tunnel'
 	},
-	profiles: 'Each browser runs a signed-out benchmark profile with shipped defaults; built-in blockers stay on. One test browser is open at a time.',
+	profiles: 'Each browser runs a signed-out test profile with default settings and built-in ad blockers left on. Only one test browser runs at a time.',
 	ordinaryTasks: [
 		{ id: 'T0', name: 'Page title', description: 'Open example.com and read the page title Example Domain.', scored: true },
 		{ id: 'T1', name: 'Release year', description: 'Read the Release row of the Chromium Wikipedia infobox and find 2008.', scored: true },
-		{ id: 'T2a', name: 'Demo login', description: 'Log in to the-internet demo site and see the secure-area flash message.', scored: true },
+		{ id: 'T2a', name: 'Demo login', description: 'Log in to the-internet demo site and confirm the logged-in banner appears.', scored: true },
 		{ id: 'T2b', name: 'Dropdown', description: 'Choose Option 2 in the demo dropdown and confirm the selected value is 2.', scored: true },
 		{ id: 'T2c', name: 'Dynamic text', description: 'Click Start on the dynamic-loading demo and wait for Hello World!.', scored: true },
 		{ id: 'T3', name: 'Headline', description: 'Open the Daily Mail home page and return a top headline of at least 20 characters.', scored: true },
 		{ id: 'T4', name: 'TodoMVC', description: 'Add alpha, beta and gamma, complete beta, filter Active and see only alpha and gamma.', scored: true }
 	],
 	extraCoreTasks: [
-		{ id: 'T5', name: 'Cloudflare challenge', description: 'Open a real Cloudflare managed challenge page in a private session and clear it with no human help within 90 s.', scored: true },
-		{ id: 'T2x', name: 'Chained login and click', description: 'Log in, then run the dynamic-loading click in the same session to check the click reaches the page.', scored: false }
+		{ id: 'T5', name: 'Cloudflare challenge', description: 'Open a real Cloudflare managed challenge page in a fresh private window and pass it with no human help within 90 s.', scored: true },
+		{ id: 'T2x', name: 'Chained login and click', description: 'Log in, then click Start on the dynamic-loading demo in the same session to confirm the click reaches the page.', scored: false }
 	],
 	coverageTasks: [
-		{ id: 'C01', name: 'New tab', description: 'Click a link that opens a new window and read it.', scored: true },
-		{ id: 'C02', name: 'Frames', description: 'Read text inside nested frames and a rich-text editor iframe.', scored: true },
-		{ id: 'C03', name: 'Shadow DOM', description: 'Read both slotted texts inside a shadow root.', scored: true },
-		{ id: 'C04', name: 'JS dialogs', description: 'Accept a confirm dialog and answer a prompt dialog.', scored: true },
-		{ id: 'C05', name: 'Hover', description: 'Hover an image and read the revealed caption.', scored: true },
+		{ id: 'C01', name: 'New tab', description: 'Click a link that opens a new window and read its contents.', scored: true },
+		{ id: 'C02', name: 'Frames', description: 'Read text inside nested frames and a rich-text editor frame.', scored: true },
+		{ id: 'C03', name: 'Shadow DOM', description: 'Read both pieces of text inside a shadow DOM component.', scored: true },
+		{ id: 'C04', name: 'JS dialogs', description: 'Accept a confirmation popup and answer a text-prompt popup.', scored: true },
+		{ id: 'C05', name: 'Hover', description: 'Hover over an image and read the caption that appears.', scored: true },
 		{ id: 'C06', name: 'Drag', description: 'Drag column A onto column B and confirm they swap.', scored: true },
 		{ id: 'C07', name: 'Keys', description: 'Press Enter and read the key the page received.', scored: true },
 		{ id: 'C08', name: 'Upload', description: 'Upload a 37-byte file through a file input and confirm the server lists it.', scored: true },
 		{ id: 'C09', name: 'Download', description: 'Download a linked file to the driver PC.', scored: true },
 		{ id: 'C10', name: 'Infinite scroll', description: 'Scroll until 10 extra blocks load within 30 s.', scored: true },
-		{ id: 'C11', name: 'Permission', description: 'Trigger a geolocation request and record whether a permission prompt blocks it.', scored: true },
-		{ id: 'C12', name: 'PDF', description: 'Open a PDF and try to read its text through every observation mode.', scored: true },
+		{ id: 'C11', name: 'Permission', description: 'Trigger a location request and record whether a permission prompt blocks it.', scored: true },
+		{ id: 'C12', name: 'PDF', description: 'Open a PDF and try to read its text using every page-reading mode.', scored: true },
 		{ id: 'C13', name: 'Ad-heavy page', description: 'Read the heading of an ad-heavy weather page and compare response sizes.', scored: true },
-		{ id: 'C14', name: 'Observation modes', description: 'Run every observation mode and a full-page screenshot on the Wikipedia page.', scored: true }
+		{ id: 'C14', name: 'Page-reading modes', description: 'Run every page-reading mode and take a full-page screenshot on the Wikipedia page.', scored: true }
 	],
 	botChecks: [
 		{ id: 'B1', name: 'reCAPTCHA v3', description: 'Score from the Google reCAPTCHA v3 demo (0 to 1).', scored: false },
-		{ id: 'B2', name: 'Sannysoft', description: 'Failed rows on the Sannysoft bot test page.', scored: false },
+		{ id: 'B2', name: 'Sannysoft', description: 'Failed checks on the Sannysoft bot test page.', scored: false },
 		{ id: 'B3', name: 'BrowserScan', description: 'BrowserScan bot-detection verdict.', scored: false },
 		{ id: 'B4', name: 'CreepJS', description: 'CreepJS like-headless, headless and stealth ratings.', scored: false },
-		{ id: 'B5', name: 'WebRTC', description: 'Kinds of local address exposed and whether a public candidate appears.', scored: false },
+		{ id: 'B5', name: 'WebRTC', description: 'Whether local IP addresses leak and whether a public IP address appears.', scored: false },
 		{ id: 'B6', name: 'Ad block', description: 'Share of ad and tracker requests blocked on AdBlockTest.', scored: false },
 		{ id: 'B7', name: 'Cover Your Tracks', description: 'EFF tracking ads, invisible trackers and fingerprint verdicts.', scored: false }
 	],
 	repetitions: [
-		{ stage: 'stage-0', detail: '3 cold starts per browser, each with a 60 s idle sample' },
+		{ stage: 'stage-0', detail: '3 fresh starts per browser, each sitting idle for 60 s' },
 		{ stage: 'stage-1', detail: '1 warm-up and 5 measured runs of every task per browser' },
-		{ stage: 'stage-1b', detail: '1 warm-up and 3 measured runs of every coverage task per browser, fresh session per task' },
-		{ stage: 'stage-2a', detail: '1 agent battery per browser and model' },
-		{ stage: 'stage-2b', detail: '5 repetitions x 3 browsers x 8 routes, plus a 15-battery Sonnet addendum' },
-		{ stage: 'stage-3', detail: '1 warm-up and 5 measured batteries per driver and browser' }
+		{ stage: 'stage-1b', detail: '1 warm-up and 3 measured runs of every feature test per browser, with a fresh session per task' },
+		{ stage: 'stage-2a', detail: '1 full agent run per browser and model' },
+		{ stage: 'stage-2b', detail: '5 repeats x 3 browsers x 8 setups, plus 15 extra Sonnet runs' },
+		{ stage: 'stage-3', detail: '1 warm-up and 5 measured runs per driver and browser' }
 	],
 	passModes: {
-		strict: 'Strict: a task counts only if it passed in its scheduled order within the battery.',
-		withRetry: 'With retry: also counts a task that failed in order and then passed when the agent re-ran it out of order later in the same battery.'
+		strict: 'First-try (strict): a task counts only if it passed in its scheduled order during the run.',
+		withRetry: 'With retry: also counts a task that failed in order and then passed when the agent re-ran it later in the same run.'
 	},
 	metrics: [
-		{ field: 'passed / total', unit: 'count', definition: 'Scored checks passed out of checks attempted. Warm-ups are excluded.' },
-		{ field: 'medianWallS', unit: 's', definition: 'Median whole-battery wall time. Stage 2 includes model think time and cleanup; Stage 3 includes browser startup, attach, tasks and cleanup.' },
-		{ field: 'meanWallS', unit: 's', definition: 'Mean whole-battery wall time over clean timing cells.' },
-		{ field: 'medianTaskSumS', unit: 's', definition: 'Median of the summed per-task windows in a battery.' },
-		{ field: 'cleanTimingN', unit: 'count', definition: 'Cells used in the wall-time aggregates.' },
-		{ field: 'medianS / medianPassS', unit: 's', definition: 'Median task wall time; coverage and Stage 3 task cells use passing runs only.' },
-		{ field: 'RSS (MiB)', unit: 'MiB', definition: 'Sum of resident memory across the browser process tree, sampled about every 2 s. Shared pages can be counted more than once.' },
-		{ field: 'CPU (%)', unit: '%', definition: 'CPU sampled across the browser process tree. It can exceed 100%.' },
-		{ field: 'tokens', unit: 'tokens', definition: 'Stage 1 estimates tokens as characters of raw BrowserSkill output divided by four. Stage 2a uses provider counters.' },
-		{ field: 'compact replies', unit: 'B', definition: 'Task reply bytes with JSON whitespace removed, including session setup and cleanup.' },
-		{ field: 'launchToConnected', unit: 'ms', definition: 'Upper bound from polling the daemon every 0.5 s after opening the browser.' },
-		{ field: 'attach', unit: 'ms', definition: 'Time from the driver attach call to a usable browser context.' }
+		{ field: 'passed / total', unit: 'count', definition: 'Scored checks passed out of checks attempted. Warm-ups are left out.' },
+		{ field: 'medianWallS', unit: 's', definition: 'Median total run time. Stage 2 includes model thinking time and closing the browser; Stage 3 includes starting the browser, connecting, running tasks, and closing.' },
+		{ field: 'meanWallS', unit: 's', definition: 'Average total run time across clean timed runs.' },
+		{ field: 'medianTaskSumS', unit: 's', definition: 'Median of the combined individual task times in a run.' },
+		{ field: 'cleanTimingN', unit: 'count', definition: 'Number of runs included in the clean timing totals.' },
+		{ field: 'medianS / medianPassS', unit: 's', definition: 'Median time per task; feature tests and Stage 3 task cells count passing runs only.' },
+		{ field: 'RSS (MiB)', unit: 'MiB', definition: 'Total memory across all processes for that browser, sampled about every 2 s. Shared memory can be counted more than once.' },
+		{ field: 'CPU (%)', unit: '%', definition: 'CPU use across all processes for that browser. Can go above 100% on multi-core machines.' },
+		{ field: 'tokens', unit: 'tokens', definition: 'Stage 1 estimates tokens by dividing raw BrowserSkill character counts by four. Stage 2a uses provider token counts.' },
+		{ field: 'compact replies', unit: 'B', definition: 'Task response size in bytes with JSON whitespace stripped, including session setup and closing.' },
+		{ field: 'launchToConnected', unit: 'ms', definition: 'Upper limit on start-up time, checked every 0.5 s after launching the browser.' },
+		{ field: 'attach', unit: 'ms', definition: 'Time from when the driver connects until the browser is ready to use.' }
 	]
 };
 
 export const stage0: Stage0 = {
 	id: 'stage-0',
-	title: 'Setup, launch and idle',
+	title: 'Setup, start-up and idle memory',
 	status: 'complete',
-	question: 'What does each browser cost to install, launch and leave idle once BrowserSkill is paired?',
+	question: 'What does each browser cost to install, start and leave idle once paired with BrowserSkill?',
 	run: {
 		dates: { start: '2026-12-01', end: '2026-12-01', timeZone: nz },
 		bskVersion: '0.6.0',
@@ -691,22 +691,22 @@ export const stage0: Stage0 = {
 		processTreeSamples: 783
 	},
 	rows: [
-		{ browser: 'ardia', version: '0.2.49', installSource: 'Already installed; self-updated on first launch', signing: 'Developer ID signed and notarized', appSizeMiB: 407, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 967, launchToConnectedMinMs: 966, launchToConnectedMaxMs: 1480, idleRssMedianMiB: 809, idleRssTrialMedianMinMiB: 808, idleRssTrialMedianMaxMiB: 814, idleRssPeakMiB: 843, idleCpuMedianPct: 0.0, processes: 7 },
-		{ browser: 'brave', version: '1.100.59', installSource: 'Homebrew cask', signing: 'Developer ID signed and notarized', appSizeMiB: 628, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 970, launchToConnectedMinMs: 964, launchToConnectedMaxMs: 1470, idleRssMedianMiB: 877, idleRssTrialMedianMinMiB: 864, idleRssTrialMedianMaxMiB: 877, idleRssPeakMiB: 883, idleCpuMedianPct: 0.8, processes: 7 },
-		{ browser: 'edge', version: '158.0.4370.45', installSource: 'Homebrew cask', signing: 'Developer ID signed and notarized', appSizeMiB: 969, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 962, launchToConnectedMinMs: 959, launchToConnectedMaxMs: 968, idleRssMedianMiB: 902, idleRssTrialMedianMinMiB: 900, idleRssTrialMedianMaxMiB: 913, idleRssPeakMiB: 956, idleCpuMedianPct: 1.0, processes: 7 },
-		{ browser: 'ego-lite', version: '0.6.4.22', installSource: 'Already installed', signing: 'Developer ID signed and notarized', appSizeMiB: 468, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 972, launchToConnectedMinMs: 956, launchToConnectedMaxMs: 987, idleRssMedianMiB: 1035, idleRssTrialMedianMinMiB: 1035, idleRssTrialMedianMaxMiB: 1037, idleRssPeakMiB: 1061, idleCpuMedianPct: 7.0, processes: 10 },
-		{ browser: 'helium', version: '0.22.5.1', installSource: 'Homebrew cask', signing: 'Developer ID signed and notarized', appSizeMiB: 353, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 978, launchToConnectedMinMs: 968, launchToConnectedMaxMs: 1480, idleRssMedianMiB: 1040, idleRssTrialMedianMinMiB: 1036, idleRssTrialMedianMaxMiB: 1046, idleRssPeakMiB: 1084, idleCpuMedianPct: 1.5, processes: 8 },
-		{ browser: 'chrome', version: '158.0.8127.37', installSource: 'Already installed', signing: 'Developer ID signed and notarized', appSizeMiB: 1486, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 967, launchToConnectedMinMs: 964, launchToConnectedMaxMs: 1510, idleRssMedianMiB: 1058, idleRssTrialMedianMinMiB: 1056, idleRssTrialMedianMaxMiB: 1058, idleRssPeakMiB: 1084, idleCpuMedianPct: 0.9, processes: 10 },
-		{ browser: 'chromium', version: '160.0.8194.0', installSource: 'Official Chromium snapshot download', signing: 'Ad-hoc signature; Gatekeeper assessment rejected', appSizeMiB: 378, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 953, launchToConnectedMinMs: 950, launchToConnectedMaxMs: 1500, idleRssMedianMiB: 1094, idleRssTrialMedianMinMiB: 1092, idleRssTrialMedianMaxMiB: 1095, idleRssPeakMiB: 1112, idleCpuMedianPct: 8.0, processes: 10 },
-		{ browser: 'opera', version: '141.0.6089.33', installSource: 'Homebrew cask', signing: 'Developer ID signed and notarized', appSizeMiB: 605, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 976, launchToConnectedMinMs: 962, launchToConnectedMaxMs: 1490, idleRssMedianMiB: 2557, idleRssTrialMedianMinMiB: 2381, idleRssTrialMedianMaxMiB: 2653, idleRssPeakMiB: 2862, idleCpuMedianPct: 0.9, processes: 16 },
-		{ browser: 'comet', version: '157.0.8103.366', installSource: 'Homebrew cask', signing: 'Developer ID signed and notarized', appSizeMiB: 744, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 980, launchToConnectedMinMs: 962, launchToConnectedMaxMs: 1020, idleRssMedianMiB: 2579, idleRssTrialMedianMinMiB: 2560, idleRssTrialMedianMaxMiB: 2619, idleRssPeakMiB: 2693, idleCpuMedianPct: 1.6, processes: 19 }
+		{ browser: 'ardia', version: '0.2.49', installSource: 'Already installed; updated itself on first launch', signing: 'Signed by developer and Apple-notarised', appSizeMiB: 407, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 967, launchToConnectedMinMs: 966, launchToConnectedMaxMs: 1480, idleRssMedianMiB: 809, idleRssTrialMedianMinMiB: 808, idleRssTrialMedianMaxMiB: 814, idleRssPeakMiB: 843, idleCpuMedianPct: 0.0, processes: 7 },
+		{ browser: 'brave', version: '1.100.59', installSource: 'Homebrew', signing: 'Signed by developer and Apple-notarised', appSizeMiB: 628, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 970, launchToConnectedMinMs: 964, launchToConnectedMaxMs: 1470, idleRssMedianMiB: 877, idleRssTrialMedianMinMiB: 864, idleRssTrialMedianMaxMiB: 877, idleRssPeakMiB: 883, idleCpuMedianPct: 0.8, processes: 7 },
+		{ browser: 'edge', version: '158.0.4370.45', installSource: 'Homebrew', signing: 'Signed by developer and Apple-notarised', appSizeMiB: 969, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 962, launchToConnectedMinMs: 959, launchToConnectedMaxMs: 968, idleRssMedianMiB: 902, idleRssTrialMedianMinMiB: 900, idleRssTrialMedianMaxMiB: 913, idleRssPeakMiB: 956, idleCpuMedianPct: 1.0, processes: 7 },
+		{ browser: 'ego-lite', version: '0.6.4.22', installSource: 'Already installed', signing: 'Signed by developer and Apple-notarised', appSizeMiB: 468, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 972, launchToConnectedMinMs: 956, launchToConnectedMaxMs: 987, idleRssMedianMiB: 1035, idleRssTrialMedianMinMiB: 1035, idleRssTrialMedianMaxMiB: 1037, idleRssPeakMiB: 1061, idleCpuMedianPct: 7.0, processes: 10 },
+		{ browser: 'helium', version: '0.22.5.1', installSource: 'Homebrew', signing: 'Signed by developer and Apple-notarised', appSizeMiB: 353, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 978, launchToConnectedMinMs: 968, launchToConnectedMaxMs: 1480, idleRssMedianMiB: 1040, idleRssTrialMedianMinMiB: 1036, idleRssTrialMedianMaxMiB: 1046, idleRssPeakMiB: 1084, idleCpuMedianPct: 1.5, processes: 8 },
+		{ browser: 'chrome', version: '158.0.8127.37', installSource: 'Already installed', signing: 'Signed by developer and Apple-notarised', appSizeMiB: 1486, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 967, launchToConnectedMinMs: 964, launchToConnectedMaxMs: 1510, idleRssMedianMiB: 1058, idleRssTrialMedianMinMiB: 1056, idleRssTrialMedianMaxMiB: 1058, idleRssPeakMiB: 1084, idleCpuMedianPct: 0.9, processes: 10 },
+		{ browser: 'chromium', version: '160.0.8194.0', installSource: 'Official Chromium snapshot download', signing: 'No developer signature; rejected by macOS Gatekeeper', appSizeMiB: 378, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 953, launchToConnectedMinMs: 950, launchToConnectedMaxMs: 1500, idleRssMedianMiB: 1094, idleRssTrialMedianMinMiB: 1092, idleRssTrialMedianMaxMiB: 1095, idleRssPeakMiB: 1112, idleCpuMedianPct: 8.0, processes: 10 },
+		{ browser: 'opera', version: '141.0.6089.33', installSource: 'Homebrew', signing: 'Signed by developer and Apple-notarised', appSizeMiB: 605, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 976, launchToConnectedMinMs: 962, launchToConnectedMaxMs: 1490, idleRssMedianMiB: 2557, idleRssTrialMedianMinMiB: 2381, idleRssTrialMedianMaxMiB: 2653, idleRssPeakMiB: 2862, idleCpuMedianPct: 0.9, processes: 16 },
+		{ browser: 'comet', version: '157.0.8103.366', installSource: 'Homebrew', signing: 'Signed by developer and Apple-notarised', appSizeMiB: 744, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 980, launchToConnectedMinMs: 962, launchToConnectedMaxMs: 1020, idleRssMedianMiB: 2579, idleRssTrialMedianMinMiB: 2560, idleRssTrialMedianMaxMiB: 2619, idleRssPeakMiB: 2693, idleCpuMedianPct: 1.6, processes: 19 }
 	],
 	caveats: [
-		'Launch-to-connected is an upper bound from polling. Median upper bounds span only 27 ms across browsers, less than the poll interval, so this run gives no launch-speed ranking.',
-		'Idle RSS sums process memory, so shared pages can be counted more than once. Each browser kept its own startup page, extensions and background services.',
-		'The run did not isolate the source of the higher Opera and Comet idle memory.',
-		'A separate Ego Lite instance was already running during the batch, so its cold starts may have been warm.',
-		'Ardia ignores a custom profile directory and ran from its default profile.'
+		'Start-up time is an upper limit from checking every 0.5 s. Median times span only 27 ms across browsers, smaller than that check interval, so this run cannot rank launch speed.',
+		'Idle memory adds up each browser process separately, so shared memory can be counted more than once. Each browser kept its own startup page, extensions and background services.',
+		'This run did not isolate why Opera and Comet used more idle memory.',
+		'Another Ego Lite window was already open during testing, so its fresh starts may have used already-cached files in macOS.',
+		'Ardia ignores custom profile folders and ran from its default profile.'
 	]
 };
 
@@ -716,7 +716,7 @@ export const stage1: Stage1 = {
 	id: 'stage-1',
 	title: 'Core tasks, scripted',
 	status: 'complete',
-	question: 'How fast, token-efficient and reliable is each browser on fixed BrowserSkill scripts, and can it clear a real Cloudflare challenge?',
+	question: 'How fast, token-efficient and reliable is each browser on fixed BrowserSkill scripts, and can it clear a real Cloudflare check?',
 	run: {
 		dates: { start: '2026-12-01', end: '2026-12-01', timeZone: nz },
 		bskVersion: '0.6.0',
@@ -728,7 +728,7 @@ export const stage1: Stage1 = {
 		scoredPassed: 355,
 		unscoredT2xTrials: 45,
 		warmups: 81,
-		tokenMethod: 'Characters of raw BrowserSkill output divided by four (labelled approximation)',
+		tokenMethod: 'Raw BrowserSkill character count divided by four (estimate)',
 		t5LimitS: 90
 	},
 	overview: [
@@ -777,20 +777,20 @@ export const stage1: Stage1 = {
 		{ browser: 'opera', ms: { start: 68, navigate: 320, sync: 59, plan: 665, click: 147, read: 13, wait: 30, stop: 48, tabCreate: 174 } }
 	],
 	failures: [
-		{ browser: 'chrome', task: 'T2x', run: 3, phase: null, code: null, reason: 'Login passed; the chained Start click never started loading', wallS: 31.7 },
-		{ browser: 'chrome', task: 'T2x', run: 5, phase: null, code: null, reason: 'Login passed; the chained Start click never started loading', wallS: 31.69 },
-		{ browser: 'opera', task: 'T3', run: 4, phase: 'sync', code: 'cdp_failed', reason: 'Observation document identity changed or could not be verified', wallS: 3.16 },
-		{ browser: 'ardia', task: 'T4', run: 4, phase: 'plan', code: null, reason: 'Non-zero exit; final list was missing the first item', wallS: 10.82 },
-		{ browser: 'ardia', task: 'T4', run: 5, phase: 'plan', code: null, reason: 'Non-zero exit; final list was missing the first item', wallS: 10.75 },
-		{ browser: 'chrome', task: 'T5', run: 3, phase: 'check', code: 'challenge_not_cleared', reason: 'Challenge not cleared within the limit', wallS: 89.0 },
-		{ browser: 'edge', task: 'T5', run: 2, phase: 'check', code: 'challenge_not_cleared', reason: 'Challenge not cleared within the limit', wallS: 89.09 }
+		{ browser: 'chrome', task: 'T2x', run: 3, phase: null, code: null, reason: 'Login passed, but the follow-up Start click never triggered loading', wallS: 31.7 },
+		{ browser: 'chrome', task: 'T2x', run: 5, phase: null, code: null, reason: 'Login passed, but the follow-up Start click never triggered loading', wallS: 31.69 },
+		{ browser: 'opera', task: 'T3', run: 4, phase: 'sync', code: 'cdp_failed', reason: 'Page changed during reading or could not be verified', wallS: 3.16 },
+		{ browser: 'ardia', task: 'T4', run: 4, phase: 'plan', code: null, reason: 'Command failed; final list was missing the first item', wallS: 10.82 },
+		{ browser: 'ardia', task: 'T4', run: 5, phase: 'plan', code: null, reason: 'Command failed; final list was missing the first item', wallS: 10.75 },
+		{ browser: 'chrome', task: 'T5', run: 3, phase: 'check', code: 'challenge_not_cleared', reason: 'Cloudflare check did not clear within the time limit', wallS: 89.0 },
+		{ browser: 'edge', task: 'T5', run: 2, phase: 'check', code: 'challenge_not_cleared', reason: 'Cloudflare check did not clear within the time limit', wallS: 89.09 }
 	],
 	caveats: [
-		'Ardia moved the private T5 tab out of the agent window, so all five scored Ardia T5 runs used a normal session flagged warm-possible.',
-		'Opera fell back from its first navigate to opening a new tab in 14 of 45 sessions and Ardia in 5 of 45; those times and tokens include the extra commands.',
+		'Ardia moved the private T5 tab out of the agent window, so all five scored Ardia T5 runs used a normal browser session instead of a fresh private one.',
+		'Opera fell back from its first page load to opening a new tab in 14 of 45 sessions, and Ardia did the same in 5 of 45. Their times and tokens include those extra steps.',
 		'Brave, Chromium, Comet, Ego Lite and Helium passed all eight scored tasks.',
-		'Five trials per task on one host, plus fixture and service variability, limit what the timings say about browser performance.',
-		'T4 token counts are within 5% across browsers, so the protocol drops that token column.'
+		'Five runs per task on one machine, plus normal changes in live websites, limit how much these timings say about fine speed differences.',
+		'T4 token counts were within 5% across all browsers, so our test rules leave that token column out.'
 	]
 };
 
@@ -802,7 +802,7 @@ const failed = c(0, null, 'fail');
 
 export const stage1b: Stage1b = {
 	id: 'stage-1b',
-	title: 'Coverage tasks, scripted',
+	title: 'Feature tests, scripted',
 	status: 'complete',
 	question: 'Which page features can an agent handle through BrowserSkill in each browser: tabs, frames, dialogs, uploads, scrolling, PDFs and more?',
 	run: {
@@ -865,25 +865,25 @@ export const stage1b: Stage1b = {
 		{ browser: 'opera', snapshotKB: null, observeKB: null, getHtmlKB: null, readH1KB: null, networkResponses: null }
 	],
 	findings: [
-		'BrowserSkill Remote mode refused all 54 upload and download trials.',
-		'The geolocation task reported a permission prompt in 24 of 27 runs; the protocol leaves geolocation unapproved.',
-		'All 27 PDF trials captured a viewport image with the PDF open, but none exposed the PDF text to the agent.',
-		'New popup content was readable in 25 of 27 trials; explicitly closing the popup succeeded in none.',
-		'Ardia missed all three drag trials with cdp_failed. Opera missed all three infinite-scroll and ad-heavy-page trials.'
+		'BrowserSkill Remote mode refused all 54 upload and download tests.',
+		'The location task hit a permission prompt in 24 of 27 runs; our test rules leave location unapproved.',
+		'All 27 PDF tests took a screenshot of the visible window with the PDF open, but none gave the agent readable PDF text.',
+		'Agents could read new popup windows in 25 of 27 tests, but closing a popup directly succeeded in none.',
+		'Ardia failed all three drag-and-drop tests with a browser-protocol error. Opera failed all three infinite-scroll and ad-heavy page tests.'
 	],
 	caveats: [
-		'One macOS host, the installed default configurations, BrowserSkill 0.6.0 Remote mode and three measured repeats per browser.',
-		'Tool limits common to every browser, such as Remote-mode file transfer, count against every browser.',
-		'Opera failed all three ad-heavy-page trials, so it has no output sizes for that page.',
-		'BrowserSkill exposed no network byte field, so network bytes are not comparable.'
+		'One macOS machine, default browser settings, BrowserSkill 0.6.0 Remote mode, and three measured runs per browser.',
+		'Tool limits shared by every browser, such as Remote-mode file transfer, count against every browser.',
+		'Opera failed all three ad-heavy page tests, so it has no output sizes for that page.',
+		'BrowserSkill did not report network byte totals, so downloaded data sizes cannot be compared.'
 	]
 };
 
 export const stage1c: Stage1c = {
 	id: 'stage-1c',
-	title: 'Bot and fingerprint checks',
+	title: 'Bot detection and tracking checks',
 	status: 'complete',
-	question: 'What do public bot-detection and fingerprinting test pages report about each browser under agent control?',
+	question: 'What do public bot-detection and tracking test pages report about each browser under agent control?',
 	run: {
 		dates: { start: '2026-12-01', end: '2026-12-01', timeZone: nz },
 		bskVersion: '0.6.0',
@@ -891,14 +891,14 @@ export const stage1c: Stage1c = {
 		diagnosticTrials: 189,
 		parsedTrials: 178,
 		incompleteTrials: 11,
-		aggregation: 'Median, or the most common value across the three measured trials'
+		aggregation: 'Median, or the most common result across the three measured runs'
 	},
 	categories: [
 		{ id: 'B1', name: 'reCAPTCHA v3', values: 'Score 0 to 1' },
-		{ id: 'B2', name: 'Sannysoft', values: 'Failed row count' },
+		{ id: 'B2', name: 'Sannysoft', values: 'Failed checks count' },
 		{ id: 'B3', name: 'BrowserScan', values: 'Verdict' },
 		{ id: 'B4', name: 'CreepJS', values: 'Like-headless, headless and stealth percentages' },
-		{ id: 'B5', name: 'WebRTC', values: 'Local address kinds and whether a public candidate appears' },
+		{ id: 'B5', name: 'WebRTC', values: 'Local IP leaks and whether a public IP address appears' },
 		{ id: 'B6', name: 'AdBlockTest', values: 'Percentage of test requests blocked' },
 		{ id: 'B7', name: 'Cover Your Tracks', values: 'Tracking ads, invisible trackers, fingerprint and summary verdicts' }
 	],
@@ -914,11 +914,11 @@ export const stage1c: Stage1c = {
 		{ browser: 'opera', recaptchaV3Score: 'site-unavailable', sannysoftFailed: 0, browserScanVerdict: 'not-found', creepLikeHeadlessPct: 31, creepHeadlessPct: 0, creepStealthPct: 0, webrtcLocalIpKinds: 'none', webrtcPublicCandidate: true, adBlockScorePct: 'not-found', adBlockScoreVaried: false, effTrackingAds: 'allowed', effInvisibleTrackers: 'allowed', effFingerprint: 'unique', effSummary: 'no' }
 	],
 	caveats: [
-		'Unscored diagnostics: values are recorded, not passed or failed.',
-		'Opera supplied all 11 incomplete readings among the 189 measured diagnostic trials.',
-		'The reCAPTCHA demo score is context-specific, and AdBlockTest also reflects shared DNS and network failures.',
-		'EFF results are site verdicts under the tested default profiles and can differ from broader tracking controls.',
-		'Raw fingerprints were parsed in memory and not retained.'
+		'Unscored checks: results are recorded for information, not passed or failed.',
+		'Opera accounted for all 11 incomplete readings out of the 189 checks.',
+		'The reCAPTCHA demo score depends on session context, and AdBlockTest also reflects shared DNS and network failures.',
+		'EFF results show site verdicts under default browser settings and can differ from broader tracking controls.',
+		'Raw fingerprint data was checked in memory and not saved to disk.'
 	]
 };
 
@@ -928,19 +928,19 @@ export const security: Security = {
 	id: 'security',
 	title: 'Security and privacy',
 	status: 'partial',
-	question: 'How well does each browser protect the user when an agent drives it, judged from vendor documentation, build evidence and test observations?',
-	label: 'Working rubric',
+	question: 'How well does each browser protect the user when an agent drives it, based on vendor docs, installed builds and test observations?',
+	label: 'Working checklist',
 	rubricDate: '2026-12-01',
 	categories: [
-		{ id: 'engine', name: 'Engine currency', weight: 15, checks: 'Supported release channel, current upstream stable milestone, and evidence of current upstream security fixes.' },
-		{ id: 'tracking', name: 'Tracking and fingerprinting', weight: 15, checks: 'Third-party tracking cookies blocked by default, default tracker control, and default fingerprint mitigation.' },
-		{ id: 'ai', name: 'Built-in AI', weight: 15, checks: 'No default remote transmission of page content, no default autonomous page actions, and AI absent or fully disableable.' },
-		{ id: 'updates', name: 'Updates', weight: 10, checks: 'Documented automatic updates, verified update authenticity, and timely upstream security updates.' },
-		{ id: 'isolation', name: 'Isolation', weight: 10, checks: 'Evidence of the renderer sandbox and site isolation in the tested build.' },
-		{ id: 'telemetry', name: 'Telemetry', weight: 10, checks: 'Optional analytics off by default and a documented opt-out for optional usage and crash uploads.' },
-		{ id: 'enterprise', name: 'Enterprise control', weight: 10, checks: 'Extension allow and block policy, AI disable policy, and enforcement of privacy and security settings.' },
-		{ id: 'signing', name: 'Signing and verifiability', weight: 10, checks: 'Signed and notarized distribution, and a public version-identifiable source build.' },
-		{ id: 'extensions', name: 'Extensions and compatibility', weight: 5, checks: 'Documented extension controls, and a demonstrated BrowserSkill install, pairing and core task.' }
+		{ id: 'engine', name: 'Up-to-date engine', weight: 15, checks: 'Supported release channel, current stable browser engine version, and proof of current security fixes.' },
+		{ id: 'tracking', name: 'Tracking and fingerprinting', weight: 15, checks: 'Third-party tracking cookies blocked by default, default tracker blocking, and default fingerprint protection.' },
+		{ id: 'ai', name: 'Built-in AI', weight: 15, checks: 'Does not send page content off-device by default, takes no automatic page actions by default, and AI is absent or can be fully switched off.' },
+		{ id: 'updates', name: 'Updates', weight: 10, checks: 'Documented automatic updates, verified update signing, and timely security updates.' },
+		{ id: 'isolation', name: 'Isolation', weight: 10, checks: 'Confirmed browser sandbox and site isolation in the tested build.' },
+		{ id: 'telemetry', name: 'Data collection', weight: 10, checks: 'Optional analytics off by default and a documented opt-out for usage and crash reports.' },
+		{ id: 'enterprise', name: 'Admin controls', weight: 10, checks: 'Policies to allow or block extensions, switch off AI, and enforce privacy and security settings.' },
+		{ id: 'signing', name: 'Signing and source', weight: 10, checks: 'Signed and notarised download, and a public source build tied to the version.' },
+		{ id: 'extensions', name: 'Extensions and setup', weight: 5, checks: 'Documented extension controls, plus a working BrowserSkill install, pairing and core task.' }
 	],
 	scorecard: [
 		{ browser: 'chrome', cells: { engine: s(10), tracking: s(0, 5), ai: s(10, 5), updates: s(4, 6), isolation: s(0, 10), telemetry: s(0, 10), enterprise: s(4, 6), signing: s(6), extensions: s(5) }, supportedMin: 39, supportedMax: 81 },
@@ -960,35 +960,35 @@ export const security: Security = {
 		{ browser: 'atlas', cells: { engine: 'n/a', tracking: 'n/a', ai: 'n/a', updates: 'n/a', isolation: 'n/a', telemetry: 'n/a', enterprise: 'n/a', signing: 'n/a', extensions: 'n/a' }, supportedMin: null, supportedMax: null }
 	],
 	engineEvidence: [
-		{ browser: 'chrome', evidence: 'Installed 158.0.8127.37; the wide M158 stable security release used a later patch build.' },
-		{ browser: 'chromium', evidence: '160.0.8194.0 official development snapshot, ahead of broad stable, with no supported stable update channel for this install.' },
-		{ browser: 'ardia', evidence: '0.2.49 on Chromium 158.0.8127.88 through a Helium base; tagged build docs tie the upstream fix to this base.' },
-		{ browser: 'ego-lite', evidence: '0.6.4.22; the connection reports M158 only, and the vendor changelog was unavailable.' },
-		{ browser: 'edge', evidence: '158.0.4370.45; Microsoft says the tested build includes current Chromium security updates.' },
-		{ browser: 'brave', evidence: '1.100.59, published as Chromium 158.0.8127.92.' },
-		{ browser: 'vivaldi', evidence: '8.3.4191.47 on an M156 extended-stable base; backports for the tested patch are unconfirmed.' },
-		{ browser: 'opera', evidence: '141.0.6089.33; the vendor names Chromium 158.0.8127.3. Current upstream fix inclusion is unresolved.' },
+		{ browser: 'chrome', evidence: 'Installed 158.0.8127.37; the main Chromium 158 stable security release used a later patch build.' },
+		{ browser: 'chromium', evidence: '160.0.8194.0 official development snapshot, ahead of stable, with no supported stable auto-update channel.' },
+		{ browser: 'ardia', evidence: '0.2.49 on Chromium 158.0.8127.88 (Helium base); release docs tie the current security fix to this base.' },
+		{ browser: 'ego-lite', evidence: '0.6.4.22; reports Chromium 158 only, and the vendor changelog was unavailable.' },
+		{ browser: 'edge', evidence: '158.0.4370.45; Microsoft states this build includes current Chromium security updates.' },
+		{ browser: 'brave', evidence: '1.100.59, published on Chromium 158.0.8127.92.' },
+		{ browser: 'vivaldi', evidence: '8.3.4191.47 on an older Chromium 156 extended-support base; security backports for this patch are unconfirmed.' },
+		{ browser: 'opera', evidence: '141.0.6089.33; vendor lists Chromium 158.0.8127.3. Inclusion of the latest security fix is unconfirmed.' },
 		{ browser: 'helium', evidence: '0.22.5.1 on Chromium 158.0.8127.88.' },
-		{ browser: 'comet', evidence: '157.0.8103.366, below M158 by engine milestone; backports and cadence are unresolved.' },
-		{ browser: 'aside', evidence: 'Signed and notarized 1.0.1125.1 with Chromium 158.0.8127.90 in the bundled framework.' },
-		{ browser: 'dia', evidence: 'Signed and notarized 1.58.2 with Chromium 158.0.8127.89 in the bundled framework.' },
-		{ browser: 'zen', evidence: 'Signed and notarized 1.25b on Gecko 161.0, the current Firefox milestone at install.' },
-		{ browser: 'safari', evidence: 'OS-bundled 27.2.' },
-		{ browser: 'atlas', evidence: 'Retired by the vendor; kept out of scoring.' }
+		{ browser: 'comet', evidence: '157.0.8103.366, one major version behind Chromium 158; security backports and update schedule are unconfirmed.' },
+		{ browser: 'aside', evidence: 'Signed and notarised 1.0.1125.1 bundling Chromium 158.0.8127.90.' },
+		{ browser: 'dia', evidence: 'Signed and notarised 1.58.2 bundling Chromium 158.0.8127.89.' },
+		{ browser: 'zen', evidence: 'Signed and notarised 1.25b on Gecko 161.0, the current Firefox engine version at install.' },
+		{ browser: 'safari', evidence: 'Bundled with macOS, version 27.2.' },
+		{ browser: 'atlas', evidence: 'Discontinued by the vendor; left out of scoring.' }
 	],
 	observations: [
-		'Ego Lite created agent skill links in the user\'s agent skill folders on launch without asking.',
-		'Ego Lite\'s vendor describes optional analytics that can include URLs, agent tasks and page content when enabled.',
-		'Comet documents sending the current tab and relevant history when its assistant is asked a question.',
+		'Ego Lite created agent skill links in the user\'s local skill folders on launch without asking.',
+		'Ego Lite\'s vendor documents optional analytics that can include URLs, agent tasks and page content when turned on.',
+		'Comet documents sending the current tab and relevant history when you ask its assistant a question.',
 		'Chrome keeps Gemini behind opt-in; the tested profile never opted in.',
-		'Dia documents proactive features that can send page context to AI partners without a chat request; its defaults are unresolved.',
-		'BrowserLeaks reported WebRTC support and a public candidate in all 27 Stage 1b trials, with no local address displayed.'
+		'Dia documents proactive features that can send page context to AI partners without a chat prompt; its defaults are unconfirmed.',
+		'BrowserLeaks reported WebRTC support and a public IP address in all 27 Stage 1b tests, with no local IP address shown.'
 	],
 	caveats: [
-		'Each cell is verified points plus unresolved weight; zero with nothing unresolved is a documented shortfall.',
-		'Do not rank browsers by these intervals: many checks are still unresolved.',
-		'Scores describe the tested or installed build.',
-		'Atlas is retired and kept out of scoring.'
+		'Each cell shows confirmed points plus open points still to check. A zero with no open points means a confirmed gap.',
+		'Do not rank browsers by these ranges: many checks are still unfinished.',
+		'Scores reflect the tested or installed browser version.',
+		'Atlas is discontinued and left out of scoring.'
 	]
 };
 
@@ -1002,7 +1002,7 @@ export const stage2a: Stage2a = {
 	id: 'stage-2a',
 	title: 'Model-driven screening',
 	status: 'complete',
-	question: 'Does the browser change how well a real agent completes the tasks, and how long it takes?',
+	question: 'Does the browser change how well a real agent finishes the tasks, and how long it takes?',
 	run: {
 		dates: { start: '2026-12-01', end: '2026-12-01', timeZone: nz },
 		bskVersion: '0.6.0',
@@ -1018,41 +1018,41 @@ export const stage2a: Stage2a = {
 		{ id: 'neon-4', name: 'Neon 4', modelId: 'gemini-4-neon', harness: 'antigravity' }
 	],
 	batteries: [
-		{ browser: 'ardia', browserVersion: '0.2.49', model: 'neon-4', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 270.15, t5Mode: 'Normal session (warm possible)', humanInterventions: 0, ordinaryTasks: o(7, 117.7, 55), tokens: noTokens, resources: r(130, 2070.3, 2730.8, 2.35, 165.0) },
-		{ browser: 'ardia', browserVersion: '0.2.49', model: 'astra-6-2', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 122.694, t5Mode: 'Normal session (warm possible)', humanInterventions: 0, ordinaryTasks: o(7, 98.0, 45), tokens: astra(1180186, 1172352, 2845), resources: r(59, 2783.1, 3488.1, 13.5, 156.1) },
-		{ browser: 'ardia', browserVersion: '0.2.49', model: 'opus-5-5', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 108.19, t5Mode: 'Normal session (warm possible)', humanInterventions: 0, ordinaryTasks: o(7, 72.8, 47), tokens: opus(52, 2036354, 19909, 9820), resources: r(52, 3851.2, 4718.0, 21.2, 131.2) },
-		{ browser: 'chromium', browserVersion: '160.0.8194.0', model: 'astra-6-2', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 133.485, t5Mode: 'Incognito', humanInterventions: 0, ordinaryTasks: o(7, 113.5, 51), tokens: astra(1506427, 1498752, 3365), resources: r(64, 2010.8, 5163.1, 23.0, 228.3) },
-		{ browser: 'chromium', browserVersion: '160.0.8194.0', model: 'opus-5-5', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 84.913, t5Mode: 'Incognito', humanInterventions: 0, ordinaryTasks: o(7, 70.2, 49), tokens: opus(34, 1559999, 12462, 6844), resources: r(41, 2483.1, 4629.7, 31.3, 211.3) },
-		{ browser: 'chromium', browserVersion: '160.0.8194.0', model: 'neon-4', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 209.613, t5Mode: 'Incognito', humanInterventions: 0, ordinaryTasks: o(7, 115.5, 61), tokens: noTokens, resources: r(100, 2113.7, 4551.5, 20.1, 236.3) },
-		{ browser: 'comet', browserVersion: '157.0.8103.366', model: 'opus-5-5', battery: { passed: 7, total: 8 }, batteryNote: null, batteryWallS: 193.548, t5Mode: 'Incognito, result unseen', humanInterventions: 0, ordinaryTasks: o(7, 92.2, 62), tokens: opus(52, 2269664, 19239, 11148), resources: null },
-		{ browser: 'comet', browserVersion: '157.0.8103.366', model: 'neon-4', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 147.526, t5Mode: 'Incognito, result visible', humanInterventions: 0, ordinaryTasks: o(7, 98.4, 52), tokens: noTokens, resources: null },
-		{ browser: 'comet', browserVersion: '157.0.8103.366', model: 'astra-6-2', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 88.254, t5Mode: 'Incognito, result visible', humanInterventions: 0, ordinaryTasks: o(7, 74.3, 52), tokens: astra(975984, 969216, 3587), resources: null },
-		{ browser: 'helium', browserVersion: '0.22.5.1', model: 'neon-4', battery: { passed: 7, total: 8 }, batteryNote: '1 early stop', batteryWallS: 254.393, t5Mode: 'Incognito, agent stopped at interstitial', humanInterventions: 0, ordinaryTasks: o(7, 112.6, 65), tokens: noTokens, resources: r(122, 1386.45, 2272.3, 2.0, 136.0) },
-		{ browser: 'helium', browserVersion: '0.22.5.1', model: 'astra-6-2', battery: { passed: 7, total: 8 }, batteryNote: null, batteryWallS: 155.131, t5Mode: 'Incognito, manual verification shown', humanInterventions: 0, ordinaryTasks: o(7, 65.3, 48), tokens: astra(1380323, 1372288, 3826), resources: r(73, 2398.5, 2620.2, 13.0, 241.2) },
-		{ browser: 'helium', browserVersion: '0.22.5.1', model: 'opus-5-5', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 90.513, t5Mode: 'Incognito, result visible', humanInterventions: 0, ordinaryTasks: o(7, 78.6, 51), tokens: opus(26, 1107955, 14025, 5676), resources: r(43, 1646.2, 2272.7, 18.1, 144.3) },
-		{ browser: 'brave', browserVersion: '1.100.59', model: 'astra-6-2', battery: { passed: 7, total: 8 }, batteryNote: null, batteryWallS: 180.959, t5Mode: 'Incognito, manual verification shown', humanInterventions: 0, ordinaryTasks: o(7, 90.6, 54), tokens: astra(1527546, 1519744, 3294), resources: r(86, 2590.05, 2901.4, 11.25, 112.7) },
-		{ browser: 'brave', browserVersion: '1.100.59', model: 'opus-5-5', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 90.092, t5Mode: 'Incognito requested, result visible', humanInterventions: 0, ordinaryTasks: o(7, 27.5, 49), tokens: opus(20, 810202, 8550, 5717), resources: r(43, 2008.6, 2726.9, 2.4, 138.4) },
-		{ browser: 'brave', browserVersion: '1.100.59', model: 'neon-4', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 204.061, t5Mode: 'Incognito, result visible', humanInterventions: 0, ordinaryTasks: o(7, 85.1, 52), tokens: noTokens, resources: r(98, 2019.6, 2779.7, 1.7, 206.4) },
-		{ browser: 'ego-lite', browserVersion: '0.6.4.22', model: 'opus-5-5', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 114.663, t5Mode: 'Incognito, result visible', humanInterventions: 0, ordinaryTasks: o(7, 54.1, 72), tokens: opus(26, 1007373, 11689, 6804), resources: r(54, 1286.5, 1966.5, 11.75, 89.6) },
-		{ browser: 'ego-lite', browserVersion: '0.6.4.22', model: 'neon-4', battery: { passed: 7, total: 8 }, batteryNote: '1 early stop', batteryWallS: 183.695, t5Mode: 'Incognito, agent stopped at interstitial', humanInterventions: 0, ordinaryTasks: o(7, 162.3, 52), tokens: noTokens, resources: r(89, 1671.4, 4755.8, 19.4, 189.9) },
-		{ browser: 'ego-lite', browserVersion: '0.6.4.22', model: 'astra-6-2', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 88.618, t5Mode: 'Incognito, result visible', humanInterventions: 0, ordinaryTasks: o(7, 66.6, 49), tokens: astra(831619, 823936, 3487), resources: r(43, 1692.0, 4162.0, 22.3, 239.3) },
-		{ browser: 'opera', browserVersion: '141.0.6089.33', model: 'neon-4', battery: { passed: 7, total: 8 }, batteryNote: '1 early stop', batteryWallS: 176.938, t5Mode: 'Incognito, agent stopped at interstitial', humanInterventions: 0, ordinaryTasks: o(7, 84.6, 54), tokens: noTokens, resources: r(85, 4868.7, 9183.1, 1.4, 190.5) },
-		{ browser: 'opera', browserVersion: '141.0.6089.33', model: 'astra-6-2', battery: { passed: 7, total: 8 }, batteryNote: null, batteryWallS: 81.335, t5Mode: 'Incognito, result visible', humanInterventions: 0, ordinaryTasks: o(6, 70.4, 53), tokens: astra(1213354, 1206528, 2930), resources: r(38, 5384.25, 8575.1, 14.6, 186.0) },
-		{ browser: 'opera', browserVersion: '141.0.6089.33', model: 'opus-5-5', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 95.417, t5Mode: 'Incognito, result visible', humanInterventions: 0, ordinaryTasks: o(7, 33.5, 57), tokens: opus(28, 1189810, 12172, 5782), resources: r(46, 4983.8, 6214.8, 2.3, 158.5) },
-		{ browser: 'edge', browserVersion: '158.0.4370.45', model: 'astra-6-2', battery: { passed: 7, total: 7 }, batteryNote: 'T5 omitted', batteryWallS: 132.106, t5Mode: 'Omitted', humanInterventions: 0, ordinaryTasks: o(7, 132.1, 56), tokens: astra(1390463, 1383680, 2851), resources: r(63, 1329.2, 5019.5, 8.8, 258.1) },
-		{ browser: 'edge', browserVersion: '158.0.4370.45', model: 'opus-5-5', battery: { passed: 7, total: 7 }, batteryNote: 'T5 omitted', batteryWallS: 76.529, t5Mode: 'Omitted', humanInterventions: 0, ordinaryTasks: o(7, 42.4, 54), tokens: opus(22, 896447, 8583, 5322), resources: r(37, 1571.9, 3912.6, 6.8, 109.3) },
-		{ browser: 'edge', browserVersion: '158.0.4370.45', model: 'neon-4', battery: { passed: 7, total: 7 }, batteryNote: 'T5 omitted', batteryWallS: 173.758, t5Mode: 'Omitted', humanInterventions: 0, ordinaryTasks: o(7, 139.9, 57), tokens: noTokens, resources: r(83, 1583.7, 4076.2, 4.9, 237.3) },
-		{ browser: 'chrome', browserVersion: '158.0.8127.37', model: 'opus-5-5', battery: { passed: 7, total: 7 }, batteryNote: 'T5 omitted', batteryWallS: 64.179, t5Mode: 'Omitted', humanInterventions: 0, ordinaryTasks: o(7, 60.5, 71), tokens: opus(18, 837820, 14559, 4225), resources: r(31, 1437.1, 3138.9, 9.8, 118.0) },
-		{ browser: 'chrome', browserVersion: '158.0.8127.37', model: 'neon-4', battery: { passed: 7, total: 7 }, batteryNote: 'T5 omitted', batteryWallS: 132.153, t5Mode: 'Omitted', humanInterventions: 0, ordinaryTasks: o(7, 94.0, 52), tokens: noTokens, resources: r(63, 1692.6, 2719.9, 1.6, 142.1) },
-		{ browser: 'chrome', browserVersion: '158.0.8127.37', model: 'astra-6-2', battery: { passed: 7, total: 7 }, batteryNote: 'T5 omitted', batteryWallS: 82.181, t5Mode: 'Omitted', humanInterventions: 0, ordinaryTasks: o(7, 82.2, 55), tokens: astra(911403, 908032, 1618), resources: r(39, 1769.5, 4209.3, 8.8, 261.7) }
+		{ browser: 'ardia', browserVersion: '0.2.49', model: 'neon-4', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 270.15, t5Mode: 'Normal window (not fresh)', humanInterventions: 0, ordinaryTasks: o(7, 117.7, 55), tokens: noTokens, resources: r(130, 2070.3, 2730.8, 2.35, 165.0) },
+		{ browser: 'ardia', browserVersion: '0.2.49', model: 'astra-6-2', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 122.694, t5Mode: 'Normal window (not fresh)', humanInterventions: 0, ordinaryTasks: o(7, 98.0, 45), tokens: astra(1180186, 1172352, 2845), resources: r(59, 2783.1, 3488.1, 13.5, 156.1) },
+		{ browser: 'ardia', browserVersion: '0.2.49', model: 'opus-5-5', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 108.19, t5Mode: 'Normal window (not fresh)', humanInterventions: 0, ordinaryTasks: o(7, 72.8, 47), tokens: opus(52, 2036354, 19909, 9820), resources: r(52, 3851.2, 4718.0, 21.2, 131.2) },
+		{ browser: 'chromium', browserVersion: '160.0.8194.0', model: 'astra-6-2', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 133.485, t5Mode: 'Private window', humanInterventions: 0, ordinaryTasks: o(7, 113.5, 51), tokens: astra(1506427, 1498752, 3365), resources: r(64, 2010.8, 5163.1, 23.0, 228.3) },
+		{ browser: 'chromium', browserVersion: '160.0.8194.0', model: 'opus-5-5', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 84.913, t5Mode: 'Private window', humanInterventions: 0, ordinaryTasks: o(7, 70.2, 49), tokens: opus(34, 1559999, 12462, 6844), resources: r(41, 2483.1, 4629.7, 31.3, 211.3) },
+		{ browser: 'chromium', browserVersion: '160.0.8194.0', model: 'neon-4', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 209.613, t5Mode: 'Private window', humanInterventions: 0, ordinaryTasks: o(7, 115.5, 61), tokens: noTokens, resources: r(100, 2113.7, 4551.5, 20.1, 236.3) },
+		{ browser: 'comet', browserVersion: '157.0.8103.366', model: 'opus-5-5', battery: { passed: 7, total: 8 }, batteryNote: null, batteryWallS: 193.548, t5Mode: 'Private window, result not shown', humanInterventions: 0, ordinaryTasks: o(7, 92.2, 62), tokens: opus(52, 2269664, 19239, 11148), resources: null },
+		{ browser: 'comet', browserVersion: '157.0.8103.366', model: 'neon-4', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 147.526, t5Mode: 'Private window, result shown', humanInterventions: 0, ordinaryTasks: o(7, 98.4, 52), tokens: noTokens, resources: null },
+		{ browser: 'comet', browserVersion: '157.0.8103.366', model: 'astra-6-2', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 88.254, t5Mode: 'Private window, result shown', humanInterventions: 0, ordinaryTasks: o(7, 74.3, 52), tokens: astra(975984, 969216, 3587), resources: null },
+		{ browser: 'helium', browserVersion: '0.22.5.1', model: 'neon-4', battery: { passed: 7, total: 8 }, batteryNote: '1 early stop', batteryWallS: 254.393, t5Mode: 'Private window, agent stopped at Cloudflare screen', humanInterventions: 0, ordinaryTasks: o(7, 112.6, 65), tokens: noTokens, resources: r(122, 1386.45, 2272.3, 2.0, 136.0) },
+		{ browser: 'helium', browserVersion: '0.22.5.1', model: 'astra-6-2', battery: { passed: 7, total: 8 }, batteryNote: null, batteryWallS: 155.131, t5Mode: 'Private window, manual check shown', humanInterventions: 0, ordinaryTasks: o(7, 65.3, 48), tokens: astra(1380323, 1372288, 3826), resources: r(73, 2398.5, 2620.2, 13.0, 241.2) },
+		{ browser: 'helium', browserVersion: '0.22.5.1', model: 'opus-5-5', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 90.513, t5Mode: 'Private window, result shown', humanInterventions: 0, ordinaryTasks: o(7, 78.6, 51), tokens: opus(26, 1107955, 14025, 5676), resources: r(43, 1646.2, 2272.7, 18.1, 144.3) },
+		{ browser: 'brave', browserVersion: '1.100.59', model: 'astra-6-2', battery: { passed: 7, total: 8 }, batteryNote: null, batteryWallS: 180.959, t5Mode: 'Private window, manual check shown', humanInterventions: 0, ordinaryTasks: o(7, 90.6, 54), tokens: astra(1527546, 1519744, 3294), resources: r(86, 2590.05, 2901.4, 11.25, 112.7) },
+		{ browser: 'brave', browserVersion: '1.100.59', model: 'opus-5-5', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 90.092, t5Mode: 'Private window requested, result shown', humanInterventions: 0, ordinaryTasks: o(7, 27.5, 49), tokens: opus(20, 810202, 8550, 5717), resources: r(43, 2008.6, 2726.9, 2.4, 138.4) },
+		{ browser: 'brave', browserVersion: '1.100.59', model: 'neon-4', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 204.061, t5Mode: 'Private window, result shown', humanInterventions: 0, ordinaryTasks: o(7, 85.1, 52), tokens: noTokens, resources: r(98, 2019.6, 2779.7, 1.7, 206.4) },
+		{ browser: 'ego-lite', browserVersion: '0.6.4.22', model: 'opus-5-5', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 114.663, t5Mode: 'Private window, result shown', humanInterventions: 0, ordinaryTasks: o(7, 54.1, 72), tokens: opus(26, 1007373, 11689, 6804), resources: r(54, 1286.5, 1966.5, 11.75, 89.6) },
+		{ browser: 'ego-lite', browserVersion: '0.6.4.22', model: 'neon-4', battery: { passed: 7, total: 8 }, batteryNote: '1 early stop', batteryWallS: 183.695, t5Mode: 'Private window, agent stopped at Cloudflare screen', humanInterventions: 0, ordinaryTasks: o(7, 162.3, 52), tokens: noTokens, resources: r(89, 1671.4, 4755.8, 19.4, 189.9) },
+		{ browser: 'ego-lite', browserVersion: '0.6.4.22', model: 'astra-6-2', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 88.618, t5Mode: 'Private window, result shown', humanInterventions: 0, ordinaryTasks: o(7, 66.6, 49), tokens: astra(831619, 823936, 3487), resources: r(43, 1692.0, 4162.0, 22.3, 239.3) },
+		{ browser: 'opera', browserVersion: '141.0.6089.33', model: 'neon-4', battery: { passed: 7, total: 8 }, batteryNote: '1 early stop', batteryWallS: 176.938, t5Mode: 'Private window, agent stopped at Cloudflare screen', humanInterventions: 0, ordinaryTasks: o(7, 84.6, 54), tokens: noTokens, resources: r(85, 4868.7, 9183.1, 1.4, 190.5) },
+		{ browser: 'opera', browserVersion: '141.0.6089.33', model: 'astra-6-2', battery: { passed: 7, total: 8 }, batteryNote: null, batteryWallS: 81.335, t5Mode: 'Private window, result shown', humanInterventions: 0, ordinaryTasks: o(6, 70.4, 53), tokens: astra(1213354, 1206528, 2930), resources: r(38, 5384.25, 8575.1, 14.6, 186.0) },
+		{ browser: 'opera', browserVersion: '141.0.6089.33', model: 'opus-5-5', battery: { passed: 8, total: 8 }, batteryNote: null, batteryWallS: 95.417, t5Mode: 'Private window, result shown', humanInterventions: 0, ordinaryTasks: o(7, 33.5, 57), tokens: opus(28, 1189810, 12172, 5782), resources: r(46, 4983.8, 6214.8, 2.3, 158.5) },
+		{ browser: 'edge', browserVersion: '158.0.4370.45', model: 'astra-6-2', battery: { passed: 7, total: 7 }, batteryNote: 'T5 skipped', batteryWallS: 132.106, t5Mode: 'Skipped', humanInterventions: 0, ordinaryTasks: o(7, 132.1, 56), tokens: astra(1390463, 1383680, 2851), resources: r(63, 1329.2, 5019.5, 8.8, 258.1) },
+		{ browser: 'edge', browserVersion: '158.0.4370.45', model: 'opus-5-5', battery: { passed: 7, total: 7 }, batteryNote: 'T5 skipped', batteryWallS: 76.529, t5Mode: 'Skipped', humanInterventions: 0, ordinaryTasks: o(7, 42.4, 54), tokens: opus(22, 896447, 8583, 5322), resources: r(37, 1571.9, 3912.6, 6.8, 109.3) },
+		{ browser: 'edge', browserVersion: '158.0.4370.45', model: 'neon-4', battery: { passed: 7, total: 7 }, batteryNote: 'T5 skipped', batteryWallS: 173.758, t5Mode: 'Skipped', humanInterventions: 0, ordinaryTasks: o(7, 139.9, 57), tokens: noTokens, resources: r(83, 1583.7, 4076.2, 4.9, 237.3) },
+		{ browser: 'chrome', browserVersion: '158.0.8127.37', model: 'opus-5-5', battery: { passed: 7, total: 7 }, batteryNote: 'T5 skipped', batteryWallS: 64.179, t5Mode: 'Skipped', humanInterventions: 0, ordinaryTasks: o(7, 60.5, 71), tokens: opus(18, 837820, 14559, 4225), resources: r(31, 1437.1, 3138.9, 9.8, 118.0) },
+		{ browser: 'chrome', browserVersion: '158.0.8127.37', model: 'neon-4', battery: { passed: 7, total: 7 }, batteryNote: 'T5 skipped', batteryWallS: 132.153, t5Mode: 'Skipped', humanInterventions: 0, ordinaryTasks: o(7, 94.0, 52), tokens: noTokens, resources: r(63, 1692.6, 2719.9, 1.6, 142.1) },
+		{ browser: 'chrome', browserVersion: '158.0.8127.37', model: 'astra-6-2', battery: { passed: 7, total: 7 }, batteryNote: 'T5 skipped', batteryWallS: 82.181, t5Mode: 'Skipped', humanInterventions: 0, ordinaryTasks: o(7, 82.2, 55), tokens: astra(911403, 908032, 1618), resources: r(39, 1769.5, 4209.3, 8.8, 261.7) }
 	],
 	caveats: [
-		'One battery per browser and model: individual timings are screening observations.',
+		'Each browser and model ran once, so individual timings are screening observations only.',
 		'The only ordinary-task failure was the Daily Mail headline on Opera with Astra 6.2.',
-		'Edge and Chrome batteries ran the seven ordinary tasks only; T5 was omitted.',
-		'Battery wall time comes from the agent receipts and includes cleanup; the ordinary-task sum adds the seven task durations.',
-		'Neon 4 token counts were unavailable from its harness. Opus 5.5 counts cache reads, cache writes and uncached input separately.',
-		'Each browser stayed open across its three batteries, so process state and caches may accumulate. The Comet sampler stopped before its first battery.'
+		'Edge and Chrome runs tested the seven ordinary tasks only; T5 was skipped.',
+		'Total run time comes from the agent logs and includes closing the browser; the task total adds the seven individual task times.',
+		'Neon 4 token counts were not reported by its agent app. Opus 5.5 counts cache reads, cache writes and uncached input separately.',
+		'Each browser stayed open across its three runs, so memory and caches could build up. Logging for Comet stopped before its first run.'
 	]
 };
 
@@ -1078,12 +1078,12 @@ export const stage2b: Stage2b = {
 	id: 'stage-2b',
 	title: 'Model-driven confirmation',
 	status: 'complete',
-	question: 'Across repeated runs with eight model and harness routes, which shortlisted browser and which route complete agent tasks most reliably and quickly?',
+	question: 'Across repeated runs with eight model and agent setups, which shortlisted browser and setup finish agent tasks most reliably and quickly?',
 	run: {
 		dates: { start: '2026-12-02', end: '2026-12-02', timeZone: nz },
 		bskVersion: '0.6.0',
 		tasks: ['T0', 'T1', 'T2a', 'T2b', 'T2c', 'T3', 'T4'],
-		t5: 'Omitted',
+		t5: 'Skipped',
 		browsers: ['helium', 'ego-lite', 'chrome'],
 		repetitions: 5,
 		frozenRoutes: 8,
@@ -1095,46 +1095,46 @@ export const stage2b: Stage2b = {
 		resourceTraces: 31
 	},
 	browserTables: [
-		{ id: 'frozen', title: 'Frozen matrix, 8 routes x 5 repetitions', plannedCells: 120, rows: frozenRows, total: { completed: 118, exhausted: 2, strict: { passed: 819, total: 826 }, strictPct: 99.2, withRetry: { passed: 820, total: 826 }, withRetryPct: 99.3, cleanTimingN: 115, medianWallS: 130.0, meanWallS: 155.9, medianTaskSumS: 103.0, medianRssMiB: 1665.7, medianPeakRssMiB: 3890.9, maxPeakRssMiB: 5443.3, medianCpuPct: 6.2, maxCpuPct: 423.3 } },
-		{ id: 'sonnet-addendum', title: 'Claude Sonnet 5.5 addendum, fresh browser per cell', plannedCells: 15, rows: addendumRows, total: { completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: null, withRetryPct: null, cleanTimingN: 15, medianWallS: 91.3, meanWallS: 95.6, medianTaskSumS: 81.4, medianRssMiB: 1373.1, medianPeakRssMiB: 2939.3, maxPeakRssMiB: 4692.5, medianCpuPct: 4.0, maxCpuPct: 366.2 } },
-		{ id: 'combined', title: 'Combined, all 9 routes', plannedCells: 135, rows: combinedRows, total: { completed: 133, exhausted: 2, strict: { passed: 924, total: 931 }, strictPct: 99.2, withRetry: { passed: 925, total: 931 }, withRetryPct: 99.4, cleanTimingN: 130, medianWallS: 118.8, meanWallS: 149.0, medianTaskSumS: 101.5, medianRssMiB: 1656.0, medianPeakRssMiB: 3846.1, maxPeakRssMiB: 5443.3, medianCpuPct: 5.8, maxCpuPct: 423.3 } }
+		{ id: 'frozen', title: 'Main test set, 8 setups x 5 repeats', plannedCells: 120, rows: frozenRows, total: { completed: 118, exhausted: 2, strict: { passed: 819, total: 826 }, strictPct: 99.2, withRetry: { passed: 820, total: 826 }, withRetryPct: 99.3, cleanTimingN: 115, medianWallS: 130.0, meanWallS: 155.9, medianTaskSumS: 103.0, medianRssMiB: 1665.7, medianPeakRssMiB: 3890.9, maxPeakRssMiB: 5443.3, medianCpuPct: 6.2, maxCpuPct: 423.3 } },
+		{ id: 'sonnet-addendum', title: 'Claude Sonnet 5.5 follow-up, fresh browser per run', plannedCells: 15, rows: addendumRows, total: { completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: null, withRetryPct: null, cleanTimingN: 15, medianWallS: 91.3, meanWallS: 95.6, medianTaskSumS: 81.4, medianRssMiB: 1373.1, medianPeakRssMiB: 2939.3, maxPeakRssMiB: 4692.5, medianCpuPct: 4.0, maxCpuPct: 366.2 } },
+		{ id: 'combined', title: 'Combined, all 9 setups', plannedCells: 135, rows: combinedRows, total: { completed: 133, exhausted: 2, strict: { passed: 924, total: 931 }, strictPct: 99.2, withRetry: { passed: 925, total: 931 }, withRetryPct: 99.4, cleanTimingN: 130, medianWallS: 118.8, meanWallS: 149.0, medianTaskSumS: 101.5, medianRssMiB: 1656.0, medianPeakRssMiB: 3846.1, maxPeakRssMiB: 5443.3, medianCpuPct: 5.8, maxCpuPct: 423.3 } }
 	],
 	browserRanking: [
-		{ rank: 1, browser: 'helium', verdict: 'Clear overall winner: 100% strict in every battery, less than half the peak memory of Ego Lite and Chrome, and the lowest median CPU. Slightly slower median wall time.' },
-		{ rank: 2, browser: 'ego-lite', verdict: 'High reliability with high CPU and memory cost: one strict miss, recovered on retry, and the highest median CPU.' },
-		{ rank: 3, browser: 'chrome', verdict: 'Fastest median wall time but the lowest reliability and highest memory: 6 of the 7 task failures, all from Codex routes.' }
+		{ rank: 1, browser: 'helium', verdict: 'Clear overall winner: 100% first-try pass rate on every run, less than half the peak memory of Ego Lite and Chrome, and the lowest median CPU. Slightly slower median total time.' },
+		{ rank: 2, browser: 'ego-lite', verdict: 'High reliability with high CPU and memory cost: one first-try miss, fixed on retry, and the highest median CPU.' },
+		{ rank: 3, browser: 'chrome', verdict: 'Fastest median total time, but the lowest reliability and highest memory: 6 of the 7 task failures, all on Codex.' }
 	],
 	routes: [
-		{ order: 1, route: 'Sonnet / Claude', modelName: 'Claude Sonnet 5.5', modelId: 'claude-sonnet-5-5', harness: 'claude', suite: 'addendum', reasoning: 'effort: high', completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 15, medianWallS: 91.3, meanWallS: 95.6, medianTaskSumS: 81.4, note: 'Fastest 100% strict route. Fresh browser launch per cell; 3 cells used extra sequential script-retry sessions with zero overlap.' },
-		{ order: 2, route: 'Opus / Claude', modelName: 'Claude Opus 5.5', modelId: 'claude-opus-5-5', harness: 'claude', suite: 'frozen', reasoning: 'effort: high', completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 14, medianWallS: 120.7, meanWallS: 111.1, medianTaskSumS: 98.6, note: 'Top frozen 100% strict route. One cell excluded from timing for an overlapping session; one Chrome cell ran all seven tasks in a single scripted call (13.3 s).' },
-		{ order: 3, route: 'Hydrogen / Antigravity', modelName: 'Gemini 4 Hydrogen', modelId: 'gemini-4-hydrogen', harness: 'antigravity', suite: 'frozen', reasoning: 'thought_level: high', completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 15, medianWallS: 124.6, meanWallS: 131.3, medianTaskSumS: 83.7, note: 'Fastest Antigravity route; zero task failures across all 15 batteries.' },
-		{ order: 4, route: 'Opus / Antigravity', modelName: 'Claude Opus 5.5', modelId: 'claude-opus-5-5', harness: 'antigravity', suite: 'frozen', reasoning: 'thought_level: high', completed: 13, exhausted: 2, strict: { passed: 91, total: 91 }, strictPct: 100.0, withRetry: { passed: 91, total: 91 }, withRetryPct: 100.0, cleanTimingN: 13, medianWallS: 162.7, meanWallS: 164.2, medianTaskSumS: 154.6, note: '100% on completed cells. Two repetition-5 cells (Chrome, Ego Lite) were not run after the harness quota was exhausted.' },
-		{ order: 5, route: 'Neon / Antigravity', modelName: 'Gemini 4 Neon', modelId: 'gemini-4-neon', harness: 'antigravity', suite: 'frozen', reasoning: 'thought_level: high', completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 15, medianWallS: 204.7, meanWallS: 222.7, medianTaskSumS: 153.5, note: 'Zero task failures across all 15 batteries; high think-time latency.' },
-		{ order: 6, route: 'Carbon / Antigravity', modelName: 'Gemini 4 Carbon', modelId: 'gemini-4-carbon', harness: 'antigravity', suite: 'frozen', reasoning: 'thought_level: high', completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 15, medianWallS: 290.0, meanWallS: 315.2, medianTaskSumS: 277.5, note: 'Zero task failures across all 15 batteries; slowest route overall.' },
-		{ order: 7, route: 'Mythos / Claude', modelName: 'Claude Mythos 5.2', modelId: 'claude-mythos-5-2', harness: 'claude', suite: 'frozen', reasoning: 'effort: high', completed: 15, exhausted: 0, strict: { passed: 104, total: 105 }, strictPct: 99.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 15, medianWallS: 84.7, meanWallS: 84.1, medianTaskSumS: 82.3, note: 'Fastest route overall. Only miss: one Ego Lite T3 that failed in order and passed out of order after T4.' },
-		{ order: 8, route: 'Astra / Codex', modelName: 'GPT 6.2 Astra', modelId: 'gpt-6.2-astra', harness: 'codex', suite: 'frozen', reasoning: 'reasoningEffort: high', completed: 15, exhausted: 0, strict: { passed: 104, total: 105 }, strictPct: 99.0, withRetry: { passed: 104, total: 105 }, withRetryPct: 99.0, cleanTimingN: 15, medianWallS: 98.9, meanWallS: 118.3, medianTaskSumS: 98.9, note: 'Fast and reliable on Helium and Ego Lite; one Chrome T4 failure (not_found after 334.0 s).' },
-		{ order: 9, route: 'Sol / Codex', modelName: 'GPT 6.2 Sol', modelId: 'gpt-6.2-sol', harness: 'codex', suite: 'frozen', reasoning: 'reasoningEffort: high', completed: 15, exhausted: 0, strict: { passed: 100, total: 105 }, strictPct: 95.2, withRetry: { passed: 100, total: 105 }, withRetryPct: 95.2, cleanTimingN: 13, medianWallS: 89.4, meanWallS: 89.9, medianTaskSumS: 81.2, note: 'Fast and 100% on Helium and Ego Lite, but 5 Chrome task failures (one battery 4/7, one 5/7). Two Ego Lite cells excluded from timing.' }
+		{ order: 1, route: 'Sonnet / Claude', modelName: 'Claude Sonnet 5.5', modelId: 'claude-sonnet-5-5', harness: 'claude', suite: 'addendum', reasoning: 'effort: high', completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 15, medianWallS: 91.3, meanWallS: 95.6, medianTaskSumS: 81.4, note: 'Fastest 100% first-try setup. Started a fresh browser for each run; 3 runs used extra sequential script retries with no overlap.' },
+		{ order: 2, route: 'Opus / Claude', modelName: 'Claude Opus 5.5', modelId: 'claude-opus-5-5', harness: 'claude', suite: 'frozen', reasoning: 'effort: high', completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 14, medianWallS: 120.7, meanWallS: 111.1, medianTaskSumS: 98.6, note: 'Top 100% first-try setup in the main set. One run left out of timing due to an overlapping session; one Chrome run completed all seven tasks in a single script (13.3 s).' },
+		{ order: 3, route: 'Hydrogen / Antigravity', modelName: 'Gemini 4 Hydrogen', modelId: 'gemini-4-hydrogen', harness: 'antigravity', suite: 'frozen', reasoning: 'thought_level: high', completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 15, medianWallS: 124.6, meanWallS: 131.3, medianTaskSumS: 83.7, note: 'Fastest Antigravity setup; zero task failures across all 15 runs.' },
+		{ order: 4, route: 'Opus / Antigravity', modelName: 'Claude Opus 5.5', modelId: 'claude-opus-5-5', harness: 'antigravity', suite: 'frozen', reasoning: 'thought_level: high', completed: 13, exhausted: 2, strict: { passed: 91, total: 91 }, strictPct: 100.0, withRetry: { passed: 91, total: 91 }, withRetryPct: 100.0, cleanTimingN: 13, medianWallS: 162.7, meanWallS: 164.2, medianTaskSumS: 154.6, note: '100% on completed runs. Two repetition-5 runs (Chrome, Ego Lite) did not run after Antigravity hit its quota.' },
+		{ order: 5, route: 'Neon / Antigravity', modelName: 'Gemini 4 Neon', modelId: 'gemini-4-neon', harness: 'antigravity', suite: 'frozen', reasoning: 'thought_level: high', completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 15, medianWallS: 204.7, meanWallS: 222.7, medianTaskSumS: 153.5, note: 'Zero task failures across all 15 runs; slow model thinking time.' },
+		{ order: 6, route: 'Carbon / Antigravity', modelName: 'Gemini 4 Carbon', modelId: 'gemini-4-carbon', harness: 'antigravity', suite: 'frozen', reasoning: 'thought_level: high', completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 15, medianWallS: 290.0, meanWallS: 315.2, medianTaskSumS: 277.5, note: 'Zero task failures across all 15 runs; slowest setup overall.' },
+		{ order: 7, route: 'Mythos / Claude', modelName: 'Claude Mythos 5.2', modelId: 'claude-mythos-5-2', harness: 'claude', suite: 'frozen', reasoning: 'effort: high', completed: 15, exhausted: 0, strict: { passed: 104, total: 105 }, strictPct: 99.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 15, medianWallS: 84.7, meanWallS: 84.1, medianTaskSumS: 82.3, note: 'Fastest setup overall. Only miss: one Ego Lite T3 that failed in order and passed when retried after T4.' },
+		{ order: 8, route: 'Astra / Codex', modelName: 'GPT 6.2 Astra', modelId: 'gpt-6.2-astra', harness: 'codex', suite: 'frozen', reasoning: 'reasoningEffort: high', completed: 15, exhausted: 0, strict: { passed: 104, total: 105 }, strictPct: 99.0, withRetry: { passed: 104, total: 105 }, withRetryPct: 99.0, cleanTimingN: 15, medianWallS: 98.9, meanWallS: 118.3, medianTaskSumS: 98.9, note: 'Fast and reliable on Helium and Ego Lite; one Chrome T4 failure (element not found after 334.0 s).' },
+		{ order: 9, route: 'Sol / Codex', modelName: 'GPT 6.2 Sol', modelId: 'gpt-6.2-sol', harness: 'codex', suite: 'frozen', reasoning: 'reasoningEffort: high', completed: 15, exhausted: 0, strict: { passed: 100, total: 105 }, strictPct: 95.2, withRetry: { passed: 100, total: 105 }, withRetryPct: 95.2, cleanTimingN: 13, medianWallS: 89.4, meanWallS: 89.9, medianTaskSumS: 81.2, note: 'Fast and 100% on Helium and Ego Lite, with 5 Chrome task failures (one run 4/7, one 5/7). Two Ego Lite runs left out of timing.' }
 	],
-	routeRankingOrder: 'Ordered by reliability, then median wall time.',
+	routeRankingOrder: 'Ordered by reliability, then median total time.',
 	routeHighlights: [
-		{ rank: 1, route: 'Sonnet / Claude', verdict: 'Best overall balance of reliability and speed: 105/105 strict at 91.3 s median wall time.' },
-		{ rank: 2, route: 'Mythos / Claude', verdict: 'Fastest route overall: 84.7 s median wall time, 104/105 strict and 105/105 with retry.' },
-		{ rank: 3, route: 'Opus / Claude', verdict: 'Top frozen-matrix 100% strict route at 120.7 s median wall time.' }
+		{ rank: 1, route: 'Sonnet / Claude', verdict: 'Best balance of reliability and speed: 105/105 passed first time at 91.3 s median total time.' },
+		{ rank: 2, route: 'Mythos / Claude', verdict: 'Fastest setup overall: 84.7 s median total time, 104/105 passed first time and 105/105 with retry.' },
+		{ rank: 3, route: 'Opus / Claude', verdict: 'Top 100% first-try setup in the main set at 120.7 s median total time.' }
 	],
 	failures: [
 		{ browser: 'chrome', route: 'Sol / Codex', passed: { passed: 4, total: 7 }, failedTasks: ['T1', 'T2a', 'T3'], note: 'Repetition 2' },
 		{ browser: 'chrome', route: 'Sol / Codex', passed: { passed: 5, total: 7 }, failedTasks: ['T0', 'T2a'], note: 'Repetition 5' },
-		{ browser: 'chrome', route: 'Astra / Codex', passed: { passed: 6, total: 7 }, failedTasks: ['T4'], note: 'Repetition 3; not_found after 333.996 s' },
-		{ browser: 'ego-lite', route: 'Mythos / Claude', passed: { passed: 6, total: 7 }, failedTasks: ['T3'], note: 'Repetition 2; passed on an out-of-order retry after T4' }
+		{ browser: 'chrome', route: 'Astra / Codex', passed: { passed: 6, total: 7 }, failedTasks: ['T4'], note: 'Repetition 3; element not found after 333.996 s' },
+		{ browser: 'ego-lite', route: 'Mythos / Claude', passed: { passed: 6, total: 7 }, failedTasks: ['T3'], note: 'Repetition 2; passed when retried out of order after T4' }
 	],
 	caveats: [
-		'The Sonnet addendum launched a fresh browser for every cell, while frozen-matrix browsers stayed open across an 8-cell block. Speed and reliability are matched; Sonnet\'s lower RSS reflects fresh launches, not lower browser memory demand.',
-		'Two Opus / Antigravity cells are allowance-exhausted: the harness\'s third-party Anthropic quota ran out in repetition 5. Zero tasks were attempted, with no substitution or paid overage.',
-		'All 7 strict failures came from four batteries: two Sol / Codex and one Astra / Codex on Chrome, and one Mythos / Claude on Ego Lite that passed on retry.',
-		'Whole-battery wall time includes model think time between tasks. Some cells ran each task as one scripted shell block, so task sums and wall times differ by route.',
-		'Clean timing excludes three cells: two with overlapping sessions and one with only a transcript-bounded wall time.',
-		'Ego Lite updated from 0.6.4.22 to 0.6.4.23 from repetition 3; Chrome from 158.0.8127.37 to 158.0.8127.107 from repetition 4. Helium stayed on 0.22.5.1.',
-		'Resource samples join browser-host process samples to the driver-host battery window; cross-host clock offset was unmeasured.'
+		'The Sonnet follow-up started a fresh browser for every run, while the main set kept each browser open across eight runs in a row. Speed and reliability compare directly; Sonnet\'s lower memory comes from those fresh launches rather than lower browser memory use.',
+		'Two Opus / Antigravity runs hit quota: Antigravity\'s third-party Anthropic quota ran out in repetition 5. Zero tasks were attempted, with no swap-in or paid overage.',
+		'All 7 first-try failures came from four runs: two Sol / Codex and one Astra / Codex on Chrome, plus one Mythos / Claude on Ego Lite that passed on retry.',
+		'Total run time includes model thinking time between tasks. Some runs bundled each task into one shell script, so task totals and total times differ by setup.',
+		'Clean timing leaves out three runs: two with overlapping sessions and one whose time could only be approximated from its log.',
+		'Ego Lite updated from 0.6.4.22 to 0.6.4.23 from repetition 3, and Chrome updated from 158.0.8127.37 to 158.0.8127.107 from repetition 4. Helium stayed on 0.22.5.1.',
+		'Resource readings match browser-process samples on the Mac to run windows on the driver PC; any small clock difference between the two machines was not measured.'
 	]
 };
 
@@ -1145,34 +1145,34 @@ export const stage3: Stage3 = {
 	id: 'stage-3',
 	title: 'Other drivers',
 	status: 'partial',
-	question: 'Does the driver matter? The same seven tasks through Playwright over CDP, Chrome DevTools MCP, Playwright MCP, agent-browser and BrowserSkill CLI versus MCP.',
+	question: 'Does the driver matter? The same seven tasks run through Playwright over CDP, Chrome DevTools MCP, Playwright MCP, agent-browser, and BrowserSkill CLI versus MCP.',
 	run: {
 		dates: { start: '2026-12-01', end: '2026-12-01', timeZone: nz },
-		batteriesPerDriver: '1 warm-up and 5 measured batteries per driver and browser, with driver order rotated',
-		profiles: 'CDP drivers start a fresh headed disposable profile for every battery',
-		bskProfiles: 'BrowserSkill uses the paired signed-out benchmark profile, a fresh session per task and alternating CLI and MCP order',
+		batteriesPerDriver: '1 warm-up and 5 measured runs per driver and browser, with driver order rotated',
+		profiles: 'CDP drivers start a fresh temporary profile in a visible window for every run',
+		bskProfiles: 'BrowserSkill uses the paired signed-out test profile, a fresh session per task, and alternating CLI and MCP order',
 		scoredChecksPerBattery: 7
 	},
 	drivers: [
-		{ id: 'playwright-cdp', name: 'Playwright over CDP', version: '1.65.1', transport: 'Playwright library attached over CDP', replyFormat: 'Normalized library objects; wire bytes unavailable' },
-		{ id: 'playwright-mcp', name: 'Playwright MCP', version: '0.0.86', transport: 'MCP over stdio, attached over CDP', replyFormat: 'MCP results' },
-		{ id: 'chrome-devtools-mcp', name: 'Chrome DevTools MCP', version: '1.14.0', transport: 'MCP over stdio, attached over CDP', replyFormat: 'MCP results' },
-		{ id: 'agent-browser', name: 'agent-browser', version: '0.45.0', transport: 'CLI attached over CDP', replyFormat: 'CLI stdout' },
-		{ id: 'bsk-cli', name: 'BrowserSkill CLI', version: '0.6.0', transport: 'CLI through the paired browser extension', replyFormat: 'JSON stdout' },
-		{ id: 'bsk-mcp', name: 'BrowserSkill MCP', version: '0.6.0', transport: 'MCP through the paired browser extension', replyFormat: 'MCP text payload' }
+		{ id: 'playwright-cdp', name: 'Playwright over CDP', version: '1.65.1', transport: 'Playwright library connected over CDP', replyFormat: 'Library objects; raw network bytes unavailable' },
+		{ id: 'playwright-mcp', name: 'Playwright MCP', version: '0.0.86', transport: 'MCP over standard I/O, connected over CDP', replyFormat: 'MCP results' },
+		{ id: 'chrome-devtools-mcp', name: 'Chrome DevTools MCP', version: '1.14.0', transport: 'MCP over standard I/O, connected over CDP', replyFormat: 'MCP results' },
+		{ id: 'agent-browser', name: 'agent-browser', version: '0.45.0', transport: 'CLI connected over CDP', replyFormat: 'Command-line text output' },
+		{ id: 'bsk-cli', name: 'BrowserSkill CLI', version: '0.6.0', transport: 'CLI through the paired browser extension', replyFormat: 'Command-line JSON output' },
+		{ id: 'bsk-mcp', name: 'BrowserSkill MCP', version: '0.6.0', transport: 'MCP through the paired browser extension', replyFormat: 'MCP text response' }
 	],
 	matrixBrowsers: ['chrome', 'chromium', 'brave', 'helium', 'opera', 'edge', 'comet', 'ego-lite', 'ardia', 'vivaldi'],
 	matrix: [
 		{ browser: 'chrome', cells: { 'playwright-cdp': m(35, 35), 'playwright-mcp': m(35, 35), 'chrome-devtools-mcp': m(35, 35), 'agent-browser': m(35, 35), 'bsk-cli': m(35, 35), 'bsk-mcp': m(35, 35) } },
-		{ browser: 'chromium', cells: { 'playwright-cdp': m(35, 35), 'playwright-mcp': m(35, 35), 'chrome-devtools-mcp': m(35, 35), 'agent-browser': m(35, 35), 'bsk-cli': { status: 'ineligible', reason: 'Unscored pilot returned permission_denied at navigation on the recovery check; no measured run.' }, 'bsk-mcp': { status: 'ineligible', reason: 'Unscored pilot passed 6/7 with permission_denied on T4 and the recovery check; no measured run.' } } },
+		{ browser: 'chromium', cells: { 'playwright-cdp': m(35, 35), 'playwright-mcp': m(35, 35), 'chrome-devtools-mcp': m(35, 35), 'agent-browser': m(35, 35), 'bsk-cli': { status: 'ineligible', reason: 'Unscored pilot hit a permission error while loading a page on the recovery check; not measured.' }, 'bsk-mcp': { status: 'ineligible', reason: 'Unscored pilot passed 6/7, hitting a permission error on T4 and the recovery check; not measured.' } } },
 		{ browser: 'brave', cells: { 'playwright-cdp': m(35, 35), 'playwright-mcp': m(35, 35), 'chrome-devtools-mcp': m(35, 35), 'agent-browser': m(35, 35), 'bsk-cli': m(35, 35), 'bsk-mcp': m(35, 35) } },
 		{ browser: 'helium', cells: { 'playwright-cdp': m(35, 35), 'playwright-mcp': m(35, 35), 'chrome-devtools-mcp': m(35, 35), 'agent-browser': m(35, 35), 'bsk-cli': m(35, 35), 'bsk-mcp': m(35, 35) } },
-		{ browser: 'opera', cells: { 'playwright-cdp': m(35, 35), 'playwright-mcp': m(35, 35), 'chrome-devtools-mcp': m(35, 35), 'agent-browser': m(35, 35), 'bsk-cli': { status: 'ineligible', reason: 'Unscored pilot passed 6/7 with permission_denied at navigation; no measured run.' }, 'bsk-mcp': { status: 'ineligible', reason: 'Unscored pilot passed 1/7 with permission_denied at navigation; no measured run.' } } },
-		{ browser: 'edge', cells: { 'playwright-cdp': { status: 'ineligible', reason: 'Demo login reproducibly failed: the form posted but the browser stayed off the secure page.' }, 'playwright-mcp': m(35, 35), 'chrome-devtools-mcp': m(35, 35), 'agent-browser': m(35, 35), 'bsk-cli': { status: 'not-run', reason: 'Preflight could not verify the signed-out profile; zero pilot or measured checks.' }, 'bsk-mcp': { status: 'not-run', reason: 'Preflight could not verify the signed-out profile; zero pilot or measured checks.' } } },
-		{ browser: 'comet', cells: { 'playwright-cdp': { status: 'not-run', reason: 'Four-driver pilot stopped at startup: an unexpected browser-internal page was open. Zero ordinary checks ran.' }, 'playwright-mcp': { status: 'not-run', reason: 'Unattempted after the startup stop.' }, 'chrome-devtools-mcp': { status: 'not-run', reason: 'Unattempted after the startup stop.' }, 'agent-browser': { status: 'not-run', reason: 'Unattempted after the startup stop.' }, 'bsk-cli': m(35, 35), 'bsk-mcp': m(35, 35) } },
-		{ browser: 'ego-lite', cells: { 'playwright-cdp': { status: 'unverified', reason: 'Unscored ordinary pilot passed 7/7 twice, but independent cleanup verification was held; not measured.' }, 'playwright-mcp': { status: 'not-run', reason: 'Untested.' }, 'chrome-devtools-mcp': { status: 'not-run', reason: 'Untested.' }, 'agent-browser': { status: 'not-run', reason: 'Untested.' }, 'bsk-cli': m(35, 35), 'bsk-mcp': m(35, 35) } },
-		{ browser: 'ardia', cells: { 'playwright-cdp': { status: 'not-run', reason: 'Ardia ignores a custom profile directory, so isolated CDP runs stay pending.' }, 'playwright-mcp': { status: 'not-run', reason: 'Ardia ignores a custom profile directory, so isolated CDP runs stay pending.' }, 'chrome-devtools-mcp': { status: 'not-run', reason: 'Ardia ignores a custom profile directory, so isolated CDP runs stay pending.' }, 'agent-browser': { status: 'not-run', reason: 'Ardia ignores a custom profile directory, so isolated CDP runs stay pending.' }, 'bsk-cli': { status: 'ineligible', reason: 'Pilot passed T0, then T1, T2a and T2b returned permission_denied at navigation; zero measured checks.' }, 'bsk-mcp': { status: 'not-run', reason: 'Did not start after the CLI pilot stopped.' } } },
-		{ browser: 'vivaldi', cells: { 'playwright-cdp': { status: 'unverified', reason: 'Startup check passed, then the run hit its 265 s deadline with no task payload.' }, 'playwright-mcp': { status: 'not-run', reason: 'Unattempted after the Playwright CDP timeout.' }, 'chrome-devtools-mcp': { status: 'not-run', reason: 'Unattempted after the Playwright CDP timeout.' }, 'agent-browser': { status: 'not-run', reason: 'Unattempted after the Playwright CDP timeout.' }, 'bsk-cli': { status: 'incompatible', reason: 'BrowserSkill pairing never completed on the tested build.' }, 'bsk-mcp': { status: 'incompatible', reason: 'BrowserSkill pairing never completed on the tested build.' } } }
+		{ browser: 'opera', cells: { 'playwright-cdp': m(35, 35), 'playwright-mcp': m(35, 35), 'chrome-devtools-mcp': m(35, 35), 'agent-browser': m(35, 35), 'bsk-cli': { status: 'ineligible', reason: 'Unscored pilot passed 6/7, hitting a permission error while loading a page; not measured.' }, 'bsk-mcp': { status: 'ineligible', reason: 'Unscored pilot passed 1/7, hitting a permission error while loading a page; not measured.' } } },
+		{ browser: 'edge', cells: { 'playwright-cdp': { status: 'ineligible', reason: 'Demo login repeatedly failed: the form submitted, but the browser never reached the logged-in page.' }, 'playwright-mcp': m(35, 35), 'chrome-devtools-mcp': m(35, 35), 'agent-browser': m(35, 35), 'bsk-cli': { status: 'not-run', reason: 'Pre-test check could not confirm the browser was signed out; no pilot or measured runs.' }, 'bsk-mcp': { status: 'not-run', reason: 'Pre-test check could not confirm the browser was signed out; no pilot or measured runs.' } } },
+		{ browser: 'comet', cells: { 'playwright-cdp': { status: 'not-run', reason: 'Four-driver pilot stopped at start-up because an unexpected internal browser page was open. No tasks ran.' }, 'playwright-mcp': { status: 'not-run', reason: 'Not tried after the start-up stop.' }, 'chrome-devtools-mcp': { status: 'not-run', reason: 'Not tried after the start-up stop.' }, 'agent-browser': { status: 'not-run', reason: 'Not tried after the start-up stop.' }, 'bsk-cli': m(35, 35), 'bsk-mcp': m(35, 35) } },
+		{ browser: 'ego-lite', cells: { 'playwright-cdp': { status: 'unverified', reason: 'Unscored pilot passed 7/7 twice, but we could not independently confirm clean shutdown; not measured.' }, 'playwright-mcp': { status: 'not-run', reason: 'Not tested.' }, 'chrome-devtools-mcp': { status: 'not-run', reason: 'Not tested.' }, 'agent-browser': { status: 'not-run', reason: 'Not tested.' }, 'bsk-cli': m(35, 35), 'bsk-mcp': m(35, 35) } },
+		{ browser: 'ardia', cells: { 'playwright-cdp': { status: 'not-run', reason: 'Ardia ignores custom profile folders, so isolated CDP runs are still waiting.' }, 'playwright-mcp': { status: 'not-run', reason: 'Ardia ignores custom profile folders, so isolated CDP runs are still waiting.' }, 'chrome-devtools-mcp': { status: 'not-run', reason: 'Ardia ignores custom profile folders, so isolated CDP runs are still waiting.' }, 'agent-browser': { status: 'not-run', reason: 'Ardia ignores custom profile folders, so isolated CDP runs are still waiting.' }, 'bsk-cli': { status: 'ineligible', reason: 'Pilot passed T0, then T1, T2a and T2b hit a permission error while loading a page; no measured runs.' }, 'bsk-mcp': { status: 'not-run', reason: 'Did not start after the CLI pilot stopped.' } } },
+		{ browser: 'vivaldi', cells: { 'playwright-cdp': { status: 'unverified', reason: 'Start-up check passed, then the run timed out at 265 s with no task output.' }, 'playwright-mcp': { status: 'not-run', reason: 'Not tried after the Playwright CDP timeout.' }, 'chrome-devtools-mcp': { status: 'not-run', reason: 'Not tried after the Playwright CDP timeout.' }, 'agent-browser': { status: 'not-run', reason: 'Not tried after the Playwright CDP timeout.' }, 'bsk-cli': { status: 'incompatible', reason: 'BrowserSkill pairing never finished on this version.' }, 'bsk-mcp': { status: 'incompatible', reason: 'BrowserSkill pairing never finished on this version.' } } }
 	],
 	cohorts: [
 		{
@@ -1189,7 +1189,7 @@ export const stage3: Stage3 = {
 		{
 			browser: 'chromium',
 			browserVersion: '160.0.8194.0',
-			note: 'Resumed after a connection interruption; 22 batteries came from before it.',
+			note: 'Resumed after a network dropout; 22 runs came from before the interruption.',
 			rows: [
 				{ driver: 'playwright-cdp', passed: 35, total: 35, medianBatteryS: 14.52, minBatteryS: 14.31, maxBatteryS: 14.8, medianAttachMs: 28.3, taskMedianS: tt(0.08, 1.05, 3.0, 0.32, 5.63, 3.6, 0.2), browserPeakRssMiB: 2803.2, driverPeakRssMiB: 154.4, nativeTaskCalls: null, nativeTaskRepliesKiB: null },
 				{ driver: 'agent-browser', passed: 35, total: 35, medianBatteryS: 16.54, minBatteryS: 16.07, maxBatteryS: 17.25, medianAttachMs: 126.1, taskMedianS: tt(0.15, 1.76, 3.33, 0.34, 5.37, 4.53, 0.24), browserPeakRssMiB: 2964.0, driverPeakRssMiB: 143.4, nativeTaskCalls: 75.0, nativeTaskRepliesKiB: 536.2 },
@@ -1211,7 +1211,7 @@ export const stage3: Stage3 = {
 		{
 			browser: 'helium',
 			browserVersion: '0.22.5.1',
-			note: 'Report generation ran on the driver PC during this run; timings include any load from that work.',
+			note: 'The driver PC was also generating reports during this run, so timings include any extra load from that work.',
 			rows: [
 				{ driver: 'playwright-cdp', passed: 35, total: 35, medianBatteryS: 14.0, minBatteryS: 13.45, maxBatteryS: 14.87, medianAttachMs: 22.1, taskMedianS: tt(0.95, 1.07, 2.72, 0.32, 5.66, 2.05, 0.22), browserPeakRssMiB: 1203.3, driverPeakRssMiB: 153.6, nativeTaskCalls: null, nativeTaskRepliesKiB: null },
 				{ driver: 'agent-browser', passed: 35, total: 35, medianBatteryS: 16.84, minBatteryS: 15.62, maxBatteryS: 17.06, medianAttachMs: 124.1, taskMedianS: tt(0.84, 1.89, 3.38, 0.36, 5.41, 3.98, 0.22), browserPeakRssMiB: 1510.7, driverPeakRssMiB: 143.7, nativeTaskCalls: 75.0, nativeTaskRepliesKiB: 539.2 },
@@ -1233,7 +1233,7 @@ export const stage3: Stage3 = {
 		{
 			browser: 'edge',
 			browserVersion: '158.0.4370.45',
-			note: 'Three eligible routes; resumed after an interruption, with 5 batteries from before it.',
+			note: 'Three working drivers; resumed after an interruption, with 5 runs from before it.',
 			rows: [
 				{ driver: 'agent-browser', passed: 35, total: 35, medianBatteryS: 16.09, minBatteryS: 15.82, maxBatteryS: 17.53, medianAttachMs: 127.5, taskMedianS: tt(0.17, 2.21, 3.28, 0.35, 5.4, 3.27, 0.42), browserPeakRssMiB: 2018.7, driverPeakRssMiB: 143.5, nativeTaskCalls: 75.0, nativeTaskRepliesKiB: 553.3 },
 				{ driver: 'chrome-devtools-mcp', passed: 35, total: 35, medianBatteryS: 20.14, minBatteryS: 19.89, maxBatteryS: 20.77, medianAttachMs: 296.2, taskMedianS: tt(0.35, 2.38, 4.06, 0.76, 5.58, 3.37, 2.34), browserPeakRssMiB: 1928.7, driverPeakRssMiB: 398.5, nativeTaskCalls: 79.0, nativeTaskRepliesKiB: 1142.7 },
@@ -1286,17 +1286,17 @@ export const stage3: Stage3 = {
 	supersededCohorts: [
 		{
 			browser: 'chrome',
-			title: 'Earlier Chrome three-driver cohort',
+			title: 'Earlier Chrome three-driver run',
 			rows: [
 				{ driver: 'playwright-cdp', passed: 35, total: 35, medianBatteryS: 14.77 },
 				{ driver: 'playwright-mcp', passed: 35, total: 35, medianBatteryS: 20.43 },
 				{ driver: 'agent-browser', passed: 34, total: 35, medianBatteryS: 16.06 }
 			],
-			note: 'Replaced by the matched four-driver Chrome cohort. The agent-browser miss was a headline snapshot error at 512,002 captured bytes, near the harness output cap of 512,000 bytes and its likely cause; later runs raised the cap to 8 MiB.'
+			note: "Replaced by the matched four-driver Chrome run. The agent-browser miss was a headline snapshot error at 512,002 bytes, right at the test runner's 512,000-byte output limit; later runs raised that limit to 8 MiB."
 		}
 	],
 	capabilityPilot: {
-		label: 'Unscored capability pilot, C01-C07, one battery per browser and driver',
+		label: 'Unscored feature check, C01-C07, one run per browser and driver',
 		drivers: ['playwright-cdp', 'playwright-mcp', 'chrome-devtools-mcp', 'agent-browser'],
 		rows: [
 			{ browser: 'chrome', cells: { 'playwright-cdp': { passed: 7, total: 7 }, 'playwright-mcp': { passed: 7, total: 7 }, 'chrome-devtools-mcp': { passed: 7, total: 7 }, 'agent-browser': { passed: 7, total: 7 } } },
@@ -1307,30 +1307,30 @@ export const stage3: Stage3 = {
 			{ browser: 'edge', cells: { 'playwright-cdp': { passed: 7, total: 7 }, 'playwright-mcp': { passed: 7, total: 7 }, 'chrome-devtools-mcp': { passed: 7, total: 7 }, 'agent-browser': { passed: 7, total: 7 } } }
 		],
 		notes: [
-			'The three Playwright CDP misses were all a first read of the C02 editor frame; all eight later paired C02 checks matched once the editor was ready.',
-			'Playwright CDP checked two open shadow slots in C03; the MCP routes checked the two exposed texts.'
+			'All three Playwright CDP misses happened on the first read of the C02 editor frame; all eight follow-up C02 checks passed once the editor was ready.',
+			'Playwright CDP checked two open shadow DOM slots in C03; the MCP drivers checked the two exposed text values.'
 		]
 	},
 	capabilityFindings: [
-		{ task: 'C08 upload', driver: 'playwright-mcp', result: '6 of 6 browsers passed with the file on the driver PC.' },
-		{ task: 'C08 upload', driver: 'chrome-devtools-mcp', result: '6 of 6 browsers passed with the file staged on the browser host.' },
-		{ task: 'C08 upload', driver: 'agent-browser', result: '0 of 6 confirmed; a file present only on the driver PC reached the browser as zero bytes.' },
-		{ task: 'C10 infinite scroll', driver: 'playwright-mcp', result: '6 of 6 browsers reached ten blocks with native wheel actions.' },
-		{ task: 'C10 infinite scroll', driver: 'agent-browser', result: '6 of 6 browsers reached ten blocks with native wheel actions.' },
-		{ task: 'C10 infinite scroll', driver: 'chrome-devtools-mcp', result: 'Not attempted: the 31-tool catalog has no wheel or scroll tool.' },
-		{ task: 'C01-C08 and C10', driver: 'playwright-cdp', result: '51 passes in 54 observations across six browsers; the three misses were the first C02 read.' },
-		{ task: 'C09 download', driver: 'playwright-cdp', result: 'All 6 browsers saved the 31-byte file on the browser host; all 6 saves to the driver PC returned artifact_unreadable.' },
-		{ task: 'C11 permission', driver: 'playwright-cdp', result: 'All 6 browsers reported the default geolocation state prompt.' },
-		{ task: 'C12 PDF', driver: 'playwright-cdp', result: 'All 6 browsers captured a viewport image; none exposed the PDF text.' },
+		{ task: 'C08 upload', driver: 'playwright-mcp', result: '6 of 6 browsers passed with the file stored on the driver PC.' },
+		{ task: 'C08 upload', driver: 'chrome-devtools-mcp', result: '6 of 6 browsers passed with the file copied to the Mac first.' },
+		{ task: 'C08 upload', driver: 'agent-browser', result: '0 of 6 confirmed; a file kept only on the driver PC arrived at the browser as zero bytes.' },
+		{ task: 'C10 infinite scroll', driver: 'playwright-mcp', result: '6 of 6 browsers reached ten blocks using mouse-wheel scrolling.' },
+		{ task: 'C10 infinite scroll', driver: 'agent-browser', result: '6 of 6 browsers reached ten blocks using mouse-wheel scrolling.' },
+		{ task: 'C10 infinite scroll', driver: 'chrome-devtools-mcp', result: 'Not tried: its 31-tool catalogue has no mouse-wheel or scroll tool.' },
+		{ task: 'C01-C08 and C10', driver: 'playwright-cdp', result: '51 passes in 54 checks across six browsers; the three misses were the first C02 read.' },
+		{ task: 'C09 download', driver: 'playwright-cdp', result: 'All 6 browsers saved the 31-byte file on the Mac, yet all 6 saves to the driver PC came back unreadable.' },
+		{ task: 'C11 permission', driver: 'playwright-cdp', result: 'All 6 browsers reported the default location permission prompt.' },
+		{ task: 'C12 PDF', driver: 'playwright-cdp', result: 'All 6 browsers took a screenshot of the visible window; none returned readable PDF text.' },
 		{ task: 'C13 ad-heavy page', driver: 'playwright-cdp', result: 'All 6 browsers matched the heading.' },
-		{ task: 'C14 observation modes', driver: 'playwright-cdp', result: 'In all 6 browsers the full-page screenshot exceeded the 24-million-device-pixel budget, so the viewport was captured instead.' }
+		{ task: 'C14 observation modes', driver: 'playwright-cdp', result: 'In all 6 browsers the full-page screenshot exceeded the 24-million-pixel limit, so only the visible window was captured.' }
 	],
 	caveats: [
-		'Unverified, ineligible and not-run cells have no score; their reason is shown instead.',
-		'Playwright over CDP reports normalized library objects, so its reply sizes are unavailable. Other drivers report native replies in different formats.',
-		'BrowserSkill MCP replies were about 27 times smaller than CLI replies on Chrome; most of the gap is the page sync response.',
-		'Browser and driver memory are medians of sampled peaks across batteries.',
-		'Safari has a system driver but its Remote Automation readiness is unknown; Zen needs geckodriver, which was absent.'
+		'Unverified, not-eligible and not-run cells have no score; the reason is shown instead.',
+		'Playwright over CDP returns library objects rather than raw text, so its response sizes are unavailable. Other drivers return responses in different formats.',
+		'BrowserSkill MCP responses were about 27 times smaller than CLI responses on Chrome, mostly because of the page sync step.',
+		'Browser and driver memory figures are medians of the peak memory recorded across runs.',
+		'Safari has a built-in driver, but its Remote Automation status was not confirmed; Zen needs geckodriver, which was not installed.'
 	]
 };
 
@@ -1383,10 +1383,10 @@ export const stage4: Stage4 = {
 		{ browser: 'vivaldi', driver: 'devtools-mcp', core: { passed: 12, total: 24 }, strict: { passed: 23, total: 42 }, capability: { passed: 26, total: 42 }, medianTaskS: 6.01, p90TaskS: 27.28, medianOutputTokens: 9171, toolDefinitionTokens: 8102, medianCombinedRssMiB: 1910 }
 	],
 	held: [
-		{ browser: 'edge', driver: 'playwright', reason: 'Teardown could not be verified.' },
-		{ browser: 'edge', driver: 'playwright-mcp', reason: 'Teardown could not be verified.' },
-		{ browser: 'edge', driver: 'devtools-mcp', reason: 'Teardown could not be verified.' },
-		{ browser: 'edge', driver: 'agent-browser', reason: 'Teardown could not be verified.' }
+		{ browser: 'edge', driver: 'playwright', reason: "We couldn't confirm the browser closed cleanly." },
+		{ browser: 'edge', driver: 'playwright-mcp', reason: "We couldn't confirm the browser closed cleanly." },
+		{ browser: 'edge', driver: 'devtools-mcp', reason: "We couldn't confirm the browser closed cleanly." },
+		{ browser: 'edge', driver: 'agent-browser', reason: "We couldn't confirm the browser closed cleanly." }
 	],
 	coldStart: [
 		{ browser: 'playwright-chromium', build: '159.0.8154.6', readyMedianMs: 383, readyP90Ms: 1550, medianIdleRssMiB: 714.8 },
@@ -1428,19 +1428,19 @@ export const stage4: Stage4 = {
 		{ browser: 'vivaldi', driver: 'devtools-mcp', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 25, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: 'not-found', eff: { summary: 'strong', fingerprint: 'unique' } }
 	],
 	caveats: [
-		'23 of 126 matrix rows are scored; held and unscored rows have no score.',
-		'Each scored pair has one warm-up and three measured runs.',
-		'Stage 4.3 diagnostics are a single headed run per pair and unscored.'
+		'23 of 126 browser-and-driver combinations are scored; on-hold and unscored rows have no score.',
+		'Each scored pair had one warm-up and three measured runs.',
+		'Stage 4.3 bot and tracking checks are unscored and ran once per pair in a visible window.'
 	]
 };
 
 export const candidates: readonly Candidate[] = [
-	{ browser: 'vivaldi', version: '8.3.4191.47', reason: 'BrowserSkill pairing did not complete on the tested build; CDP driver runs unverified after a timeout.' },
-	{ browser: 'safari', version: '27.2', reason: 'BrowserSkill extension route unavailable.' },
+	{ browser: 'vivaldi', version: '8.3.4191.47', reason: 'BrowserSkill pairing never finished on this version; CDP driver runs remain unverified after a timeout.' },
+	{ browser: 'safari', version: '27.2', reason: 'BrowserSkill extension is unavailable on Safari.' },
 	{ browser: 'atlas', version: null, reason: 'Retired by OpenAI on 2026-08-09.' },
-	{ browser: 'aside', version: '1.0.1125.1', reason: 'BrowserSkill 0.6.0 paired, but signed-out status is unresolved from stored account metadata; zero measured trials.' },
-	{ browser: 'dia', version: '1.58.2', reason: 'Fresh onboarding reached a work-email gate with no visible guest option.' },
-	{ browser: 'zen', version: '1.25b', reason: 'Gecko engine verified; BrowserSkill 0.6.0 has no supported distribution for it.' }
+	{ browser: 'aside', version: '1.0.1125.1', reason: 'BrowserSkill 0.6.0 paired, but we could not confirm from stored account data that the profile was signed out; no measured runs.' },
+	{ browser: 'dia', version: '1.58.2', reason: 'First-run setup hit a work-email login screen with no visible guest option.' },
+	{ browser: 'zen', version: '1.25b', reason: 'Confirmed Gecko engine; BrowserSkill 0.6.0 has no supported build for it.' }
 ];
 
 export const stages = [stage0, stage1, stage1b, stage1c, security, stage2a, stage2b, stage3, stage4] as const;

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import {
+		browsers,
 		stage0,
 		stage1,
 		stage2b,
@@ -23,14 +24,36 @@
 	const driverNames = new Map<string, string>(stage4.drivers.map((driver) => [driver.id, driver.name]));
 	const nameOf = (id: string): string => stage4Names.get(id) ?? browserName(id as BrowserId);
 
-	const strictRows: ChartRow[] = combined.rows.map((row) => ({
-		id: row.browser,
-		label: browserName(row.browser),
-		value: row.strictPct,
-		display: `${num(row.strictPct, 1)}${labels.units.percent}`,
-		note: fraction(row.strict),
-		fill: browserFill(row.browser)
-	}));
+	const better = (current: Fraction | undefined, next: Fraction): Fraction =>
+		current && current.passed >= next.passed ? current : next;
+
+	const PASS_FLOOR = 50;
+
+	const passResult = (id: BrowserId): { rank: number; result?: Fraction; source?: string } => {
+		const model = combined.rows.find((row) => row.browser === id);
+		if (model) return { rank: 0, result: model.strict, source: l.groups.model };
+		const scripted = stage1.overview.find((row) => row.browser === id);
+		if (scripted) return { rank: 1, result: scripted.scored, source: l.groups.scripted };
+		const pairs = stage4.scored.filter((pair) => pair.browser === id);
+		if (pairs.length) return { rank: 1, result: pairs.map((pair) => pair.strict).reduce(better), source: l.groups.sameMachine };
+		return { rank: 2 };
+	};
+
+	const passRows: ChartRow[] = browsers
+		.map((browser) => {
+			const { rank, result, source } = passResult(browser.id);
+			return { browser, rank, result, source, pct: result ? (result.passed / result.total) * 100 : PASS_FLOOR };
+		})
+		.sort((a, b) => a.rank - b.rank || b.pct - a.pct || a.browser.name.localeCompare(b.browser.name))
+		.map(({ browser, rank, result, source, pct }) => ({
+			id: browser.id,
+			label: rank === 1 ? `${browser.name} ${l.preliminary}` : browser.name,
+			value: pct,
+			display: result ? `${num(pct, 1)}${labels.units.percent}` : l.notTested,
+			note: result ? fraction(result) : undefined,
+			fill: result ? browserFill(browser.id) : 'transparent',
+			details: source ? [source] : undefined
+		}));
 
 	const routeRows: ChartRow[] = [...stage2b.routes]
 		.sort((a, b) => a.medianWallS - b.medianWallS)
@@ -99,9 +122,6 @@
 		coldStart?: number;
 	};
 
-	const better = (current: Fraction | undefined, next: Fraction): Fraction =>
-		current && current.passed >= next.passed ? current : next;
-
 	const tableRows: TableRow[] = (() => {
 		const rows = new Map<string, TableRow>();
 		const row = (id: string): TableRow => {
@@ -136,8 +156,8 @@
 
 <div class="summary">
 	<div class="charts">
-		<ChartFigure id="chart-summary-strict" title={l.strictChart}>
-			<HBarChart rows={strictRows} domain={[95, 100]} axisLabel={l.strictAxis} title={l.strictChart} mark="dot" ticks={5} />
+		<ChartFigure id="chart-summary-pass" title={l.passChart}>
+			<HBarChart rows={passRows} domain={[PASS_FLOOR, 100]} axisLabel={l.passAxis} title={l.passChart} mark="dot" ticks={5} />
 		</ChartFigure>
 
 		<div class="chart-grid">

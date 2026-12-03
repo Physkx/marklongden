@@ -2,7 +2,7 @@ export const agentBrowsersCopy = {
 	seo: {
 		title: 'Browser Automation Benchmarks | Mark Longden',
 		description:
-			"18 browsers, 9 model routes, and 5 drivers benchmarked for AI agents on macOS. Helium hit 315/315 passes at under half Chrome's peak RAM."
+			"18 browsers, 9 model setups, and 5 drivers tested for AI agents on macOS. Helium passed 315/315 tasks using less than half Chrome's peak memory."
 	},
 	hero: {
 		eyebrow: 'macOS | Windows | Ubuntu | Omarchy',
@@ -12,120 +12,120 @@ export const agentBrowsersCopy = {
 	},
 	stages: {
 		stage0: {
-			heading: 'Stage 0: Setup, install footprint, and idle RAM',
+			heading: 'Stage 0: Setup, install size, and idle memory',
 			question: 'How heavy is each browser before an agent even loads a page?',
 			findings: [
-				'All nine BrowserSkill-paired browsers passed 27/27 process-cold starts (3 each), connected cleanly, held a 60-second idle window, and disconnected without stragglers.',
-				'Seven browsers sat in a tight idle band from 809 MiB (Ardia) to 1,094 MiB (Chromium). On disk, Helium was the smallest app bundle at 353 MiB, less than a quarter of Chrome at 1,486 MiB.',
-				'Opera (2,557 MiB across 16 processes) and Comet (2,579 MiB across 19 processes) ate more than double the idle RAM of the rest before opening a single test page.'
+				'All nine browsers paired with BrowserSkill passed 27/27 fresh starts (3 each). Every browser connected cleanly, sat idle for 60 seconds, and closed without leaving background processes behind.',
+				'Seven browsers used a similar amount of idle memory, from 809 MiB (Ardia) to 1,094 MiB (Chromium). On disk, Helium was the smallest app at 353 MiB, less than a quarter the size of Chrome at 1,486 MiB.',
+				'Opera (2,557 MiB across 16 processes) and Comet (2,579 MiB across 19 processes) used more than double the idle memory of the rest before opening a single test page.'
 			],
 			caveats: [
-				'Launch-to-connect upper bounds spanned 953 ms to 980 ms across all nine browsers, a 27 ms spread inside a 0.5 s polling interval, so Stage 0 gives no launch-speed ranking.',
-				'RSS sums per-process memory and can double-count shared pages. A non-benchmark Ego Lite session was already running during the batch, so its cold starts may have hit warm OS caches.'
+				'Start-up times were checked every 0.5 s, so the recorded times (953 ms to 980 ms) are upper limits. Because that 27 ms gap is smaller than the 0.5 s check interval, Stage 0 cannot rank launch speed.',
+				'Memory totals add up each browser process separately and can count shared memory more than once. Another Ego Lite window was already open during testing, so its fresh starts may have used already-cached files in macOS.'
 			]
 		},
 		stage1: {
 			heading: 'Stage 1: Scripted core tasks (T0 to T5)',
 			question:
-				'With the model removed from the loop, which browsers finish core web tasks and cold Cloudflare checks reliably?',
+				'Without an AI model involved, which browsers finish core web tasks and fresh Cloudflare checks reliably?',
 			findings: [
-				'Five browsers went 40/40 across the 360 scored BrowserSkill 0.6.0 trials, clearing all 5/5 cold incognito Cloudflare checks on T5: Brave, Chromium, Comet, Ego Lite, and Helium (355/360 passed overall).',
-				'Chrome, Edge, and Opera all finished at 39/40. Chrome and Edge each stalled out on one incognito Cloudflare check, Chrome also dropped two runs on the unscored T2x click probe, and Opera failed a Daily Mail sync while needing 14 first-navigate fallbacks.',
-				'Ardia finished last at 38/40 after dropping the first TodoMVC item twice. Ignore its 12.88 s task-median sum: it evicted incognito tabs from the Agent Window on every Cloudflare trial and fell back to a warm normal session.',
-				'Scripted output tokens barely moved across browsers (87,251 on Chrome to 94,945 on Opera), whereas peak RAM ran from 2,298 MB on Brave to 7,825 MB on Ardia.'
+				'Five browsers scored 40/40 across the 360 scored BrowserSkill 0.6.0 tests (355/360 passed overall), clearing all 5/5 fresh private-window Cloudflare checks on T5: Brave, Chromium, Comet, Ego Lite, and Helium.',
+				'Chrome, Edge, and Opera all finished at 39/40. Chrome and Edge each stalled on one private-window Cloudflare check, and Chrome also failed two runs of the unscored T2x click check. Opera failed one Daily Mail page check and needed a fallback on its first page load 14 times.',
+				'Ardia finished last at 38/40 after losing the first TodoMVC item twice. Ignore its 12.88 s combined task time: it moved private tabs out of the agent window on every Cloudflare test and fell back to a normal browser session instead of a fresh private one.',
+				'Estimated output tokens barely changed across browsers (87,251 on Chrome to 94,945 on Opera). Peak memory varied widely, from 2,298 MB on Brave to 7,825 MB on Ardia.'
 			],
 			caveats: [
-				'Stage 1 token totals use a labelled characters-divided-by-four approximation, and the T4 token column was dropped by protocol rule because every browser landed within 5%.',
-				'Five repeats per task on live public sites establish reliability gaps and memory spread rather than a fine-grained speed ranking.'
+				'Stage 1 token totals are estimates made by dividing raw character counts by four. The T4 token column was left out under our test rules because every browser landed within 5% of the others.',
+				'Five repeats per task on live public sites show clear gaps in reliability and memory use, but they are too small a sample for fine speed rankings.'
 			]
 		},
 		stage1b: {
-			heading: 'Stage 1b: Edge-case and capability coverage',
+			heading: 'Stage 1b: Edge cases and browser features',
 			question:
-				'What breaks when an agent moves past simple forms to popups, nested frames, shadow DOM, dialogs, drag-and-drop, files, and ad-heavy pages?',
+				'What breaks when an agent moves past simple forms to popups, nested frames, shadow DOM elements, browser dialogs, drag-and-drop, files, and ad-heavy pages?',
 			findings: [
-				'Seven browsers hit the 30/42 ceiling set by BrowserSkill 0.6.0 Remote mode across 378 coverage trials (253 passed overall): Brave, Chrome, Chromium, Comet, Edge, Ego Lite, and Helium.',
-				'Every browser lost the same 12 trials to BrowserSkill Remote limits rather than browser bugs: file uploads and downloads returned unsupported across all 54 trials, geolocation paused for human approval in 24/27 runs, and PDFs exposed a viewport PNG with zero extractable text.',
-				'Opera (23/42) and Ardia (20/42) fell well behind the pack. Opera failed every infinite-scroll and ad-heavy page trial plus one observation run; Ardia failed every drag-and-drop trial and dropped runs across popups, scroll, dialogs, hover, and key presses.',
-				'Built-in blockers gutted network chatter on the ad-heavy weather page (C13), cutting Helium to 41 responses against 200 on Chrome and Ego Lite. Full-page Wikipedia screenshots (C14) exposed one quirk, with Helium (20.3 MB) and Ardia (20.6 MB) writing roughly triple the PNG size of the rest.'
+				'Seven browsers reached the 30/42 ceiling set by BrowserSkill 0.6.0 in Remote mode across 378 tests (253 passed overall): Brave, Chrome, Chromium, Comet, Edge, Ego Lite, and Helium.',
+				'Every browser lost the same 12 tests because of BrowserSkill Remote mode limits rather than browser bugs. File uploads and downloads were unsupported in all 54 tests, location requests paused for human approval in 24/27 runs, and PDFs only returned a screenshot with no readable text.',
+				'Opera (23/42) and Ardia (20/42) fell well behind. Opera failed every infinite-scroll and ad-heavy page test plus one page-reading test. Ardia failed every drag-and-drop test and dropped runs on popups, scrolling, dialogs, hover, and key presses.',
+				'Built-in ad blockers cut network traffic sharply on the ad-heavy weather page (C13), dropping Helium to 41 responses compared with 200 on Chrome and Ego Lite. Full-page Wikipedia screenshots (C14) showed one quirk: Helium (20.3 MB) and Ardia (20.6 MB) produced PNG files about three times larger than the other browsers.'
 			],
 			caveats: [
-				'Shared BrowserSkill Remote refusals on uploads, downloads, unapproved geolocation, and PDF text cap every browser at 30/42 regardless of browser quality.',
-				'Popup content was readable in 25/27 trials, while explicit popup close succeeded in 0/27 under this route even though every owned session stopped cleanly.',
-				'BrowserSkill network listings exposed request counts without byte totals, so C13 network payload bytes remain unmeasured.'
+				'Because BrowserSkill Remote mode blocks uploads, downloads, unapproved location prompts, and PDF text reading across the board, every browser is capped at 30/42 here.',
+				'Agents could read popup windows in 25/27 tests, but closing a popup directly succeeded in 0/27 tests. Every browser session still shut down cleanly afterwards.',
+				'BrowserSkill only reported the number of network requests, not their size in bytes, so total data downloaded on C13 was not measured.'
 			]
 		},
 		stage1c: {
-			heading: 'Stage 1c: Bot and fingerprint diagnostics',
+			heading: 'Stage 1c: Bot detection and tracking checks',
 			question: 'Do these browsers look like bots or leak tracking signals under BrowserSkill defaults?',
 			findings: [
-				'Under BrowserSkill defaults, every browser except Opera looked like a normal desktop session across 189 diagnostic trials: 0.9 on the reCAPTCHA v3 demo, zero Sannysoft failures, a Normal BrowserScan verdict, and 0% headless and stealth on CreepJS.',
-				'EFF Cover Your Tracks split the field on shipped privacy defaults. Ardia, Brave, and Helium blocked tracking ads and invisible trackers with a randomised fingerprint in all three repeats; Comet blocked trackers with a unique fingerprint; Chrome, Chromium, Edge, Opera, and Ego Lite allowed both ads and trackers.',
-				'All 27 WebRTC checks reported a public candidate with no local IP leak. Opera supplied all 11 incomplete readings in the batch.'
+				'Under BrowserSkill defaults, every browser except Opera looked like a normal desktop browser across 189 checks. Each scored 0.9 on the reCAPTCHA v3 demo, had zero Sannysoft failures, got a Normal verdict from BrowserScan, and showed 0% headless and stealth flags on CreepJS.',
+				'EFF Cover Your Tracks split the field on default privacy settings. Ardia, Brave, and Helium blocked tracking ads and invisible trackers with a randomised browser fingerprint in all three runs. Comet blocked trackers with a unique fingerprint, while Chrome, Chromium, Edge, Opera, and Ego Lite allowed both ads and trackers.',
+				'All 27 WebRTC checks exposed a public IP address without leaking a local IP address. Opera accounted for all 11 incomplete readings in the set.'
 			],
 			caveats: [
-				'Every Stage 1c probe is an unscored diagnostic. Google demo reCAPTCHA scores depend on session context, and the AdBlockTest score mixes browser filters with shared DNS and network behaviour.',
-				'Results reflect one macOS machine on one network under shipped default profiles.'
+				'Every Stage 1c check is unscored and recorded for information only. Google demo reCAPTCHA scores depend on session context, and AdBlockTest scores mix browser blockers with shared DNS and network behaviour.',
+				"Results reflect one macOS machine on one network using each browser's default settings."
 			]
 		},
 		security: {
-			heading: 'Security and privacy: Static checklist (in progress)',
+			heading: 'Security and privacy: Checklist (in progress)',
 			question:
-				'Which browsers stay current on security patches, keep built-in AI off your tabs by default, and minimise telemetry?',
+				'Which browsers stay up to date on security patches, keep built-in AI off your tabs by default, and minimise data collection?',
 			findings: [
-				'This is a working 100-point static rubric across nine categories with large unresolved weights still open. Sandbox and site-isolation checks (10 points), enterprise policy controls, and update verification remain open across the table, so the chart shows verified floors and ceilings rather than a final rank.',
-				'Verified floors currently top out with Helium (62-100) and bottom out at 12-69 for the Chromium development snapshot, which lacks an automatic stable update channel. Chrome sat at 39-81 because its initial test build (158.0.8127.37) trailed the wider M158 stable security release before updating mid-Stage 2b.',
-				'Primary-source checks already turned up real product gaps. Comet shipped a milestone behind on Chromium 157, and Opera shipped with ad and tracker blocking switched off. Ego Lite dropped agent skill links into local skill folders at launch without asking and documents optional analytics that can include URLs and page content, while Dia documents proactive features that can send page context to AI partners without a chat prompt.'
+				'This is a working 100-point checklist across nine categories, and many checks are still unfinished. Sandbox and site-isolation checks (10 points), business policy controls, and update checks are still open across the board. The chart shows confirmed minimum scores and possible maximums rather than a final ranking.',
+				'Confirmed minimum scores currently top out with Helium (62-100) and sit lowest at 12-69 for the Chromium development snapshot, which has no automatic stable update channel. Chrome scored 39-81 because its initial test version (158.0.8127.37) trailed the main Chromium 158 stable security release before updating partway through Stage 2b.',
+				'Checks of vendor docs and installed builds already turned up real gaps. Comet shipped a major version behind on Chromium 157, and Opera shipped with ad and tracker blocking turned off. Ego Lite added agent skill links into local folders at launch without asking and documents optional analytics that can include URLs and page content. Dia documents proactive features that can send page context to AI partners without a chat prompt.'
 			],
 			caveats: [
-				'Do not rank browsers by these partial intervals; unresolved categories can shift standings once corroborated against installed builds.',
-				'Vivaldi 8.3.4191.47 sits on an M156 extended-stable base per source notes, and its onboarding blocker choice leaves the universal fresh-install default unresolved.'
+				'Do not rank browsers by these partial score ranges. Unfinished checks can change the order once we verify them against the installed browsers.',
+				'Release notes place Vivaldi 8.3.4191.47 on an older Chromium 156 extended-support base. Its first-run setup asks you to pick a blocker level, so it has no single fresh-install default to score.'
 			]
 		},
 		stage2a: {
-			heading: 'Stage 2a: Nine-browser model screening',
+			heading: 'Stage 2a: Nine-browser agent screening',
 			question: 'When real coding agents drive all nine browsers, which three earn a full confirmation run?',
 			findings: [
-				'Across 27 screening batteries (Opus 5.5 on Claude Code, Astra 6.2 on Codex, and Neon 4 on Antigravity at high effort), agents passed 188/189 ordinary tasks. Opera with Astra 6.2 accounted for the lone ordinary miss on Daily Mail.',
-				'Three browsers cleared 21/21 ordinary tasks with the fastest median seven-task sums and advanced to Stage 2b: Ego Lite (66.6 s), Helium (78.6 s), and Chrome (82.2 s).',
-				'Memory behaviour already gave away the ending. Opera peaked at 9,183.1 MiB during screening, while Helium stayed between 2,272.3 MiB and 2,620.2 MiB peak RSS across all three models.'
+				'Across 27 screening runs (Opus 5.5 on Claude Code, Astra 6.2 on Codex, and Neon 4 on Antigravity at high effort), agents passed 188/189 ordinary tasks. The only miss was on Daily Mail using Opera with Astra 6.2.',
+				'Three browsers passed all 21/21 ordinary tasks with the fastest median seven-task totals and moved on to Stage 2b: Ego Lite (66.6 s), Helium (78.6 s), and Chrome (82.2 s).',
+				'Memory use already showed where things were heading. Opera peaked at 9,183.1 MiB during screening, while Helium stayed between 2,272.3 MiB and 2,620.2 MiB peak memory across all three models.'
 			],
 			caveats: [
-				'Each cell is a single screening battery. Cloudflare T5 was dropped before Stage 2b because Edge and Chrome omitted it, Ardia fell back to normal sessions, and Neon 4 stopped early at the interstitial three times.',
-				'Comet resource sampling stopped after four startup rows, leaving zero battery RAM or CPU samples for Comet in Stage 2a.',
-				'Antigravity did not expose provider token counts or a separate executed model ID for Neon 4.'
+				'Each browser-and-model pair ran once for screening. Cloudflare T5 was dropped before Stage 2b because Edge and Chrome left it out, Ardia fell back to normal sessions, and Neon 4 stopped early at the Cloudflare check screen three times.',
+				'Resource logging for Comet stopped right after start-up, leaving no memory or CPU readings for its Stage 2a test runs.',
+				'Antigravity did not report provider token counts or a separate model ID for Neon 4.'
 			]
 		},
 		stage2b: {
 			heading: 'Stage 2b: Model-driven confirmation (headline result)',
 			question:
-				'Under five repeated batteries across nine high-effort model and harness routes, which browser and agent setup holds up?',
+				'Across five repeated test runs with nine high-effort model and agent setups, which browser and agent combination holds up best?',
 			findings: [
-				'Helium 0.22.5.1 won outright across 133 completed batteries. It went 315/315 strict, held median CPU to 2.4%, and never crossed 2,048.3 MiB max peak RSS.',
-				'Ego Lite took second on reliability at 307/308 strict (passing its lone miss on retry) with a 115.7 s median wall time. It paid for that speed in hardware, pulling 20.6% median CPU and spiking to 5,435.2 MiB peak RSS.',
-				'Chrome posted the fastest median wall time at 113.7 s and still finished third. It produced 6 of the 7 task failures in the dataset (302/308 strict, all six on Codex routes) while carrying the heaviest memory footprint at 4,140.4 MiB median peak RSS.',
-				'Among routes, Claude Sonnet 5.5 on Claude Code led the 100% strict field at 91.3 s median wall time, while Claude Mythos 5.2 ran fastest overall at 84.7 s with one retried miss. The harness split showed up cleanly on Claude Opus 5.5 (120.7 s on Claude Code vs 162.7 s on Antigravity, where quota ran out twice), and on Codex all six Chrome failures came from Astra 6.2 and Sol 6.2.'
+				'Helium 0.22.5.1 won outright across 133 completed runs. It passed 315/315 tasks on the first try, kept median CPU at 2.4%, and never went above 2,048.3 MiB peak memory.',
+				'Ego Lite came second for reliability at 307/308 passed first time (passing its one miss on a retry) with a 115.7 s median total time. That speed came at a heavy hardware cost, pulling 20.6% median CPU and spiking to 5,435.2 MiB peak memory.',
+				'Chrome had the fastest median total time at 113.7 s, yet finished third. It accounted for 6 of the 7 task failures in the dataset (302/308 passed first time, all six on Codex) and used the most memory at 4,140.4 MiB median peak memory.',
+				'Among agent setups, Claude Sonnet 5.5 on Claude Code was fastest among those with a 100% first-try pass rate at 91.3 s median total time. Claude Mythos 5.2 was fastest overall at 84.7 s, with one miss fixed on retry. The agent app made a clear difference on Claude Opus 5.5 (120.7 s on Claude Code vs 162.7 s on Antigravity, where quota ran out twice), and all six Chrome failures came from Astra 6.2 and Sol 6.2 on Codex.'
 			],
 			caveats: [
-				'The frozen 120-cell matrix kept each browser open across an 8-cell block, whereas the 15-cell Sonnet 5.5 addendum launched a fresh browser per cell; Sonnet speed and pass rates compare directly, while its lower 1,373.1 MiB median RSS reflects fresh launches.',
-				'Two of 120 frozen cells (Opus 5.5 on Antigravity in Repetition 5 Chrome and Ego Lite) hit third-party Anthropic quota limits and stay recorded as allowance-exhausted with no substitution; three completed Ego Lite batteries are excluded from clean wall-time aggregates (two overlap cells, one bounded receipt).',
-				'Chrome and Ego Lite received minor point updates mid-run while Helium stayed on 0.22.5.1, and battery wall times vary with whether a model steps interactively or batches commands into shell scripts.'
+				'The main 120-run set kept each browser open across eight runs in a row, while the 15 extra Sonnet 5.5 runs started a fresh browser each time. Sonnet speed and pass rates compare directly, while its lower 1,373.1 MiB median memory comes from those fresh launches.',
+				'Two of the 120 main runs (Opus 5.5 on Antigravity in Repetition 5 for Chrome and Ego Lite) hit third-party Anthropic quota limits and stay recorded as out of quota with no swap-in. Three completed Ego Lite runs are left out of clean timing totals: two overlapped with another session, and one only had an approximate time from its log.',
+				'Chrome and Ego Lite got minor updates partway through while Helium stayed on 0.22.5.1. Total run times also vary depending on whether a model works step by step or bundles commands into shell scripts.'
 			]
 		},
 		stage3: {
-			heading: 'Stage 3: Drivers compared (partial across the full matrix)',
+			heading: 'Stage 3: Drivers compared (partial across the full set)',
 			question:
-				'How much do speed, payload size, and capability limits shift when you swap BrowserSkill for Playwright CDP, Playwright MCP, Chrome DevTools MCP, or agent-browser?',
+				'How much do speed, response size, and feature limits change when you swap BrowserSkill for Playwright CDP, Playwright MCP, Chrome DevTools MCP, or agent-browser?',
 			findings: [
-				'Across the five browsers with complete four-driver cohorts (Chrome, Brave, Helium, Chromium, and Opera; 140/140 passed on each), Playwright over CDP always set the speed floor at 13.13 s to 17.21 s, with agent-browser second on all five. Playwright MCP and Chrome DevTools MCP trailed behind, while Edge finished 105/105 on the other three drivers after Playwright CDP reproduced a demo-login failure.',
-				'Driver overhead showed up in both memory and payload size. Across measured cohorts, agent-browser capped driver peak RSS at 143.7 MiB against up to 404.0 MiB for Chrome DevTools MCP, which also returned the heaviest native payloads at up to 1,142.7 KiB per battery versus 464.9 KiB max for Playwright MCP.',
-				'Inside BrowserSkill 0.6.0, MCP beat CLI on all five measured browsers with zero failures on either transport. On Chrome, median wall time dropped from 12.719 s on CLI to 11.934 s on MCP, and compact task replies shrank from 377,196 B to 13,760 B.',
-				'Unscored capability pilots across six browsers exposed cross-host file I/O traps. Playwright MCP cleared uploads and infinite scroll on all six browsers, whereas Chrome DevTools MCP had no scroll tool in its 31-tool catalogue and agent-browser failed every cross-host upload with a zero-byte file. Playwright CDP saved 31-byte downloads on the browser host across all six browsers while returning artifact_unreadable on the driver host.'
+				'Across the five browsers that finished all four drivers (Chrome, Brave, Helium, Chromium, and Opera, passing 140/140 each), Playwright over CDP was always fastest at 13.13 s to 17.21 s. agent-browser came second on all five, while Playwright MCP and Chrome DevTools MCP were slower. Edge passed 105/105 on the other three drivers after Playwright CDP repeatedly failed the demo login.',
+				'Driver overhead showed up in both memory and response size. Across tested browsers, agent-browser kept driver peak memory at or below 143.7 MiB, compared with up to 404.0 MiB for Chrome DevTools MCP. Chrome DevTools MCP also sent back the largest responses at up to 1,142.7 KiB per run, versus 464.9 KiB max for Playwright MCP.',
+				'Inside BrowserSkill 0.6.0, MCP beat CLI on all five tested browsers, with zero failures on either. On Chrome, median total time dropped from 12.719 s on CLI to 11.934 s on MCP, and compact task responses shrank from 377,196 B to 13,760 B.',
+				'Unscored feature checks across six browsers uncovered cross-machine file-handling bugs. Playwright MCP handled uploads and infinite scroll on all six browsers. Chrome DevTools MCP had no scroll tool in its 31-tool catalogue, and agent-browser sent a zero-byte file on every upload across machines. Playwright CDP saved the 31-byte download on the Mac across all six browsers, yet could not read the file back on the driver PC.'
 			],
 			caveats: [
-				'Stage 3 is partial across the 15-browser roster. BrowserSkill CLI vs MCP has zero measured scores on Chromium, Opera, Ardia (permission denials), and Edge (preflight denial), and CDP cohorts remain incomplete or unverified on Comet, Vivaldi, Ego Lite, Ardia, Aside, Dia, Zen, and Safari.',
-				'Capability pilots (C01 to C14) are single-run unscored observations rather than repeated measured scores; Playwright CDP missed 3/6 initial C02 editor reads before passing 8/8 in a paired readiness diagnostic.',
-				'Direct Playwright CDP wire bytes were unavailable, and Helium four-driver timings ran alongside report-writing load on the driver host.'
+				'Stage 3 is only partly complete across the 15 browsers. BrowserSkill CLI vs MCP has no scored runs on Chromium, Opera, or Ardia (due to permission errors), or on Edge (failed pre-test check). CDP driver tests are still incomplete or unverified on Comet, Vivaldi, Ego Lite, Ardia, Aside, Dia, Zen, and Safari.',
+				'Feature checks (C01 to C14) are single unscored runs rather than repeated benchmarks. Playwright CDP missed 3/6 first reads of the C02 editor, then passed 8/8 in a follow-up check once the editor was ready.',
+				"Raw network byte counts were not available for Playwright CDP. Helium's four-driver timings also ran while the driver PC was busy generating reports."
 			]
 		},
 		stage4: {
@@ -133,36 +133,36 @@ export const agentBrowsersCopy = {
 			question:
 				'Once the driver runs on the same machine as the browser, which combination gives an agent the most capability, speed and reliability?',
 			findings: [
-				'Nine of 23 scored pairs reached 36/42 strict and 42/42 capability. Seven of them used the Playwright library (bundled Chromium, Opera, Comet, Brave, Chrome, Helium and WebKit), each with 21/24 core tasks. Playwright MCP on WebKit and on Firefox made up the other two.',
-				'The Playwright library was the fastest route on every browser it reached. Bundled Chromium posted the lowest median task time at 2.39 s (p90 7.50 s), ahead of Opera at 2.43 s. MCP routes sat between 3.03 s and 4.47 s with p90 times up to 22.44 s. Vivaldi on Chrome DevTools MCP was slowest at 6.01 s and lowest at 23/42 strict.',
-				'Payload size followed the driver, not the browser. Median output was 12 to 14 tokens per task on the Playwright library, about 2,000 on agent-browser, about 7,000 on Playwright MCP plus 6,072 tokens of tool definitions, and about 9,200 on Chrome DevTools MCP plus 8,102.',
-				'Memory followed the browser. Median combined RSS was lowest on WebKit (621 MiB), Brave (796 MiB) and bundled Chromium (841 MiB) with the Playwright library, and highest on Comet (2,263 MiB) and Opera (1,896 MiB).',
-				'BrowserSkill in local mode moved Helium, Ego Lite and Chromium from 30/42 to 36/42 strict by gaining upload and download, with 24/24 core tasks on each.',
-				"The passive Cloudflare check (T5) failed in all 69 scored trials. In the headed diagnostics, all 25 pairs scored 0.9 on reCAPTCHA v3, all 25 were rated Robot by BrowserScan and all 25 failed sannysoft's WebDriver (New) row. WebKit was the only engine that exposed no public address over WebRTC."
+				'Nine of 23 scored pairs reached 36/42 on strict rules and 42/42 on full capability. Seven used the Playwright library (bundled Chromium, Opera, Comet, Brave, Chrome, Helium, and WebKit), each passing 21/24 core tasks. Playwright MCP on WebKit and Firefox made up the other two.',
+				'The Playwright library was the fastest driver on every browser it supported. Bundled Chromium had the lowest median task time at 2.39 s (90th percentile 7.50 s), just ahead of Opera at 2.43 s. MCP drivers ran between 3.03 s and 4.47 s, with 90th-percentile times up to 22.44 s. Vivaldi on Chrome DevTools MCP was slowest at 6.01 s and lowest at 23/42 on strict rules.',
+				'Response size depended on the driver rather than the browser. Median output was 12 to 14 tokens per task on the Playwright library, about 2,000 on agent-browser, about 7,000 on Playwright MCP (plus 6,072 tokens of tool definitions), and about 9,200 on Chrome DevTools MCP (plus 8,102).',
+				'Memory use depended on the browser. Median combined memory was lowest on WebKit (621 MiB), Brave (796 MiB), and bundled Chromium (841 MiB) with the Playwright library, and highest on Comet (2,263 MiB) and Opera (1,896 MiB).',
+				'Running BrowserSkill locally lifted Helium, Ego Lite, and Chromium from 30/42 to 36/42 on strict rules by adding file upload and download, with 24/24 core tasks passing on each.',
+				"The passive Cloudflare check (T5) failed in all 69 scored runs. In visible-window bot checks, all 25 pairs scored 0.9 on reCAPTCHA v3, all 25 were flagged as Robot by BrowserScan, and all 25 failed Sannysoft's WebDriver (New) check. WebKit was the only engine that did not expose a public IP address over WebRTC."
 			],
 			caveats: [
-				"23 of 126 matrix rows are scored. Four Edge routes are held because teardown could not be verified, nine failed the C01 eligibility check, 42 are held at setup (Gatekeeper assessment, unverified profile isolation, or no approved BiDi driver) and 48 are outside the drivers' reach. Chrome for Testing, chrome-headless-shell, Lightpanda, Obscura, Camoufox, BrowserOS neo, Opera Neon, Firefox Stable, Ego Lite and Ardia have no Stage 4 scores.",
-				'Each pair has one warm-up and three measured runs, so small timing gaps are descriptive. Five pairs ran on the original harness and 18 on a corrected build that fixed MCP tool-list parsing; both used the same seed and tasks.',
-				'Browser memory was not attributed on 205 of 1,656 scored task rows; memory medians use only the rows where it was.',
-				'Stage 4.3 diagnostics are a single headed run per pair and unscored.'
+				"23 of 126 browser-and-driver combinations are scored. Four Edge combinations are on hold because we couldn't confirm the browser closed cleanly. Nine failed the C01 new-tab entry check, 42 are on hold at setup (macOS Gatekeeper security check, unconfirmed profile isolation, or no approved WebDriver BiDi driver), and 48 are not supported by those drivers. Chrome for Testing, chrome-headless-shell, Lightpanda, Obscura, Camoufox, BrowserOS neo, Opera Neon, Firefox Stable, Ego Lite, and Ardia have no Stage 4 scores.",
+				'Each pair had one warm-up and three measured runs, so small timing gaps are only a guide. Five pairs ran on the original test runner and 18 on a fixed build that repaired MCP tool-list reading; both used the same random seed and tasks.',
+				'Browser memory could not be matched to a browser process on 205 of 1,656 scored task runs. Memory medians use only the runs where it was.',
+				'Stage 4.3 bot and tracking checks are unscored and ran once per pair in a visible window.'
 			]
 		}
 	},
 	candidates: {
-		heading: 'Fifteen browsers tracked, nine through the full gauntlet',
-		body: 'I tracked 15 desktop browsers on macOS and kept every disqualification on the record rather than hiding awkward rows. Nine Chromium-family browsers paired cleanly with BrowserSkill 0.6.0 and completed scripted core, coverage, diagnostic, and screening runs: Brave 1.100.59, Chrome 158.0.8127.37 (later 158.0.8127.107), Chromium 160.0.8194.0 (development snapshot), Comet 157.0.8103.366, Edge 158.0.4370.45, Ego Lite 0.6.4.22 (later 0.6.4.23), Helium 0.22.5.1, Opera 141.0.6089.33, and Ardia 0.2.49. Six others never reached core BrowserSkill trials: Vivaldi 8.3.4191.47, Safari 27.2, Zen 1.25b, Dia 1.58.2, Aside 1.0.1125.1, and the discontinued Atlas.'
+		heading: 'Fifteen browsers tracked, nine completed screening',
+		body: 'I tracked 15 desktop browsers on macOS and kept every dropped browser on the record rather than hiding awkward rows. Nine Chromium-based browsers paired cleanly with BrowserSkill 0.6.0 and completed the scripted core, feature, bot-check, and agent screening runs: Brave 1.100.59, Chrome 158.0.8127.37 (later 158.0.8127.107), Chromium 160.0.8194.0 (development snapshot), Comet 157.0.8103.366, Edge 158.0.4370.45, Ego Lite 0.6.4.22 (later 0.6.4.23), Helium 0.22.5.1, Opera 141.0.6089.33, and Ardia 0.2.49. Six others never reached the core BrowserSkill tests: Vivaldi 8.3.4191.47, Safari 27.2, Zen 1.25b, Dia 1.58.2, Aside 1.0.1125.1, and the discontinued Atlas.'
 	},
 	method: {
 		heading: 'How I ran it',
 		paragraphs: [
-			'Every browser ran headed on a Mac mini (Apple M6, 32 GB RAM) running macOS. Stages 0 to 3 drove it over the local network from a separate Ubuntu 24.04 PC between 30 November and 2 December 2026, and Stage 4 ran the driver on the same Mac on 3 December. Only one measured workload ran at a time. Each browser used its shipped defaults (including built-in content blockers) and a signed-out benchmark profile.',
-			'Tasks T0 through T4 cover ordinary public pages: title read (example.com), Wikipedia infobox lookup, demo login, dropdown selection, delayed dynamic text, Daily Mail top headline extraction, and a multi-step React TodoMVC workflow. T5 adds a cold incognito Cloudflare managed challenge, Stage 1b adds 14 capability checks (popups, nested frames, shadow DOM, dialogs, hover, drag, keys, upload, download, infinite scroll, permissions, PDF, an ad-heavy weather page, and observation modes), and Stage 1c logs seven unscored bot and fingerprint diagnostics.',
-			'Every Stage 2b confirmation battery ran from the same frozen seven-task prompt at high reasoning effort, with browser and model order randomised across five repetitions. Resource traces sampled each scoped browser process tree every two seconds and were hash-checked across both machines after teardown. When Antigravity hit its third-party Anthropic quota in Repetition 5, I left those two cells recorded as allowance-exhausted rather than substituting another route or paying for overage.',
-			'Stage 4 scores every pair twice. The strict score keeps the published rules: a C11 geolocation prompt counts as needs-human, and C12 PDF text counts only through observation. The capability score lets the driver pre-grant geolocation and fetch and parse the PDF. C08 upload and C09 download use the same local action under both. Headless rows are never ranked against headed rows on T5 or diagnostics.'
+			"Every browser ran in a visible window on a Mac mini (Apple M6, 32 GB RAM) running macOS. In Stages 0 to 3, a separate Ubuntu 24.04 PC drove the Mac over the local network between 30 November and 2 December 2026. In Stage 4, the driver ran on the Mac itself on 3 December. Only one measured test ran at a time, using each browser's default settings (including built-in ad blockers) and a signed-out test profile.",
+			'Tasks T0 to T4 test ordinary public pages: reading a page title (example.com), looking up a Wikipedia infobox value, signing in to a demo site, picking a dropdown option, waiting for delayed text, reading a Daily Mail top headline, and completing a multi-step TodoMVC list. T5 adds a Cloudflare security check in a fresh private window. Stage 1b adds 14 feature checks (popups, nested frames, shadow DOM elements, browser dialogs, hover, drag-and-drop, key presses, upload, download, infinite scroll, location permissions, a PDF, an ad-heavy weather page, and page-reading modes), and Stage 1c logs seven unscored bot and tracking checks.',
+			"Every Stage 2b confirmation run used the same fixed seven-task prompt at high reasoning effort, with browser and model order randomised across five repeats. Memory and CPU were sampled across all of each browser's processes every two seconds, and the log files were hash-checked across both machines after the browser closed. When Antigravity hit its third-party Anthropic quota in Repetition 5, I left those two runs recorded as out of quota rather than swapping in another setup or paying for extra usage.",
+			'Stage 4 scores every pair twice. The strict score sticks to default rules: a C11 location prompt counts as needing a human, and C12 PDF text only counts if the driver can read it directly from the browser. The capability score lets the driver pre-approve location access and fetch and read the PDF file itself. C08 upload and C09 download work the same way under both scores. Headless runs are never ranked against visible-window runs on T5 or bot checks.'
 		]
 	},
 	next: {
 		heading: 'What comes next',
-		body: 'macOS on Apple M6 is the first phase of a series I will keep running on real hardware. Next up are Ubuntu 24.04, Windows 11, and Omarchy, plus closing the open security-rubric checks and filling the remaining Stage 3 driver cells once browser-specific quirks stop getting in the way. The numbers on this page stand for macOS on 30 November to 2 December 2026; each new OS phase will land alongside it with its own receipts.'
+		body: 'macOS on Apple M6 is the first part of a series I will keep running on real hardware. Next up are Ubuntu 24.04, Windows 11, and Omarchy, along with finishing the open security checklist items and filling the remaining Stage 3 driver gaps once browser quirks stop getting in the way. The numbers on this page cover macOS from 30 November to 2 December 2026; each new operating system will land alongside it with its own full data.'
 	}
 } as const;
