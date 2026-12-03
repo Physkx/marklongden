@@ -105,6 +105,11 @@
 			fill: driverFill(pair.driver)
 		}));
 
+	const fastestLegend = [...new Set([...fastestPairs.values()].map((pair) => pair.driver))].map((driver) => ({
+		label: driverNames.get(driver) ?? driver,
+		fill: driverFill(driver)
+	}));
+
 	type TableRow = {
 		id: string;
 		name: string;
@@ -165,7 +170,7 @@
 			<ChartFigure id="chart-summary-idle" title={l.idleChart}>
 				<HBarChart rows={idleRows} domain={[0, 3000]} axisLabel={l.idleAxis} title={l.idleChart} ticks={3} tickFormat={(v) => num(v)} />
 			</ChartFigure>
-			<ChartFigure id="chart-summary-fastest" title={l.fastestChart}>
+			<ChartFigure id="chart-summary-fastest" title={l.fastestChart} legend={fastestLegend}>
 				<HBarChart rows={fastestRows} domain={[0, 7]} axisLabel={l.fastestAxis} title={l.fastestChart} />
 			</ChartFigure>
 		</div>
