@@ -10,6 +10,7 @@
 		type Stage1Overview,
 		type Stage2bBrowserRow
 	} from '#lib/content/benchmarks/agent-browsers.js';
+	import { stage3b } from '#lib/content/benchmarks/agent-browsers-same-mac.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
@@ -35,6 +36,8 @@
 		if (scripted) return { rank: 1, result: scripted.scored, source: l.groups.scripted };
 		const pairs = stage4.scored.filter((pair) => pair.browser === id);
 		if (pairs.length) return { rank: 1, result: pairs.map((pair) => pair.strict).reduce(better), source: l.groups.sameMachine };
+		const driverRuns = stage3b.rows.filter((row) => row.browser === id);
+		if (driverRuns.length) return { rank: 1, result: driverRuns.map((row) => row.passed).reduce(better), source: l.groups.drivers };
 		return { rank: 2 };
 	};
 

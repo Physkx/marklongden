@@ -153,10 +153,28 @@ export const agentBrowsersCopy = {
 				'Unscored feature checks across six browsers uncovered file-handling bugs when driving a browser remotely. Playwright MCP handled uploads and infinite scroll on all six browsers. Chrome DevTools MCP had no scroll tool in its 31-tool catalogue, and agent-browser sent a zero-byte file on every remote upload. Playwright CDP saved the 31-byte download on all six browsers, yet the agent could not read any of the saved copies.'
 			],
 			caveats: [
-				'Driver testing is only partly complete across the 15 browsers. BrowserSkill CLI vs MCP has no scored runs on Chromium, Opera, or Ardia (due to permission errors), or on Edge (failed pre-test check). CDP driver tests are still incomplete or unverified on Comet, Vivaldi, Ego Lite, Ardia, Aside, Dia, Zen, and Safari.',
+				'Driver testing is only partly complete across the 15 browsers. BrowserSkill CLI vs MCP has no scored runs on Chromium, Opera, or Ardia (due to permission errors), or on Edge (failed pre-test check). CDP driver tests are still incomplete or unverified on Comet, Vivaldi, Ego Lite, Ardia, Dia, Zen, and Safari.',
 				'Feature checks (C01 to C14) are single unscored runs rather than repeated benchmarks. Playwright CDP missed 3/6 first reads of the C02 editor, then passed 8/8 in a follow-up check once the editor was ready.',
 				'Task time leaves out start-up and shutdown. BrowserSkill works inside a browser that is already open, so it has no cold start or shutdown time.',
 				"Raw network byte counts were not available for Playwright CDP. Helium's four-driver timings also ran alongside report generation, which may have slowed them slightly."
+			]
+		},
+		stage3b: {
+			heading: 'More drivers on the same Mac',
+			question: 'How do newer drivers compare with Playwright over CDP when the driver and browser share one Mac?',
+			findings: [
+				'All six routes passed 35/35 first time across seven tasks and five measured runs. Playwright over CDP on Chrome had the fastest seven-task time at 11.96 s, with the cdp-share relay (12.08 s) and Aside (12.18 s) close behind. OpenCode Browse took 14.42 s, Browser MCP 15.23 s, and Ardia CLI 20.34 s.',
+				'Sharing Chrome through cdp-share cost very little. Against a direct connection to the same signed-out profile, it added 0.10 s to the seven tasks and 0.31 s to teardown, and the relay itself used about 85 MiB.',
+				'Aside, measured here for the first time on a signed-out profile, ran within 0.22 s of Chrome on Playwright over CDP and peaked at 1,844.4 MiB browser memory. Its separate Aside Daemon process peaked at another 2,243.5 MiB.',
+				"Ardia CLI was slowest to open and close a session (920 ms and 304 ms) and sent back the most estimated tokens per run at 12,811, against 4,717 for Playwright over CDP and 7,630 for Browser MCP, whose single tool definition costs only 291 tokens. OpenCode Browse used the most browser memory at 2,609.1 MiB peak.",
+				'Two more drivers ran on a newer harness, so they stay off the chart. AXI with Chrome DevTools MCP passed 29/35 but never finished a full run without a miss, and peaked at 4,188.6 MiB. Browser Control over CDP passed 14/35 and took 41.16 s for the seven tasks across its two clean runs.'
+			],
+			caveats: [
+				'Each route had one warm-up and five measured runs, so small timing gaps are only a guide. Seven-task time counts only the tasks; whole-run time counts the full run.',
+				"Ardia CLI ran on an isolated data folder and checked new tabs through Ardia's built-in Peek. It is a separate route from Ardia under BrowserSkill.",
+				'Token counts are benchmark estimates of driver output. OpenCode Browse has no estimate.',
+				"AXI and Browser Control used fresh signed-out profiles and different timing boundaries, so their times do not compare with the chart. AXI times stay blank because no run passed in full, and Browser Control's come from two runs. Browser Control's extension route has not run.",
+				'Playwright CLI 0.1.25 is in progress. PinchTab, mcp-chrome, Stagehand, and Midscene have no results yet.'
 			]
 		},
 		stage4: {
@@ -177,6 +195,23 @@ export const agentBrowsersCopy = {
 				'Browser memory could not be matched to a browser process on 205 of 1,656 scored task runs. Memory medians use only the runs where it was.',
 				'Bot and tracking checks here are unscored and ran once per pair in a visible window.'
 			]
+		},
+		stage4b: {
+			heading: 'Agents on the same Mac (preliminary)',
+			question: 'How do model-driven agents and agent frameworks do when the browser, driver, and agent all run on one Mac?',
+			findings: [
+				'With WebKit 27.2 and Playwright MCP 0.0.86, GPT 6.2 Sol, Claude Mythos 5.2, and Claude Sonnet 5.5 each passed 18/21 across three runs, 54/63 in total. All nine runs failed T3 (Daily Mail), which alone took 107 s to 562 s.',
+				'Sol on Codex was fastest at 233.1 s median whole run, ahead of Mythos (392.6 s) and Sonnet (522.7 s) on Claude Code. Median peak combined memory stayed between 1,399.9 MiB and 1,680.3 MiB.',
+				"Skyvern 1.0.58 on Chrome passed far fewer tasks. At low effort, GPT 6.2 Sol passed 20/35 and Claude Sonnet 5.5 passed 15/35, both taking about 116 s per run end to end. Both missed T2b, T3, and T4 on every run, and Sonnet also failed every T0 by returning the page's body text instead of its heading.",
+				'Qwen3.8 Flash Next, running locally, passed 3/35 on Skyvern with most misses coming from Skyvern SDK errors.'
+			],
+			caveats: [
+				'WebKit starts inside the first task, so WebKit whole-run times include browser start-up and there is no separate cold start. Keep these times apart from the task-only driver charts.',
+				'No provider token counts were recorded for the WebKit runs. Gemini 4 Hydrogen on Antigravity is on hold because the WebKit MCP server did not load in its workspace.',
+				'Bundled Chromium with Playwright, Brave with agent-browser, and bundled Chromium with browser-use 1.0.9 passed their start-up checks. Their 36 scored runs are still to come.',
+				"Skyvern used a fresh signed-out Chrome profile in a visible window. Model calls and output tokens are totals across the measured runs. Sonnet's failed warm-up T0 was waived so its measured runs could go ahead; its measured T0 failures still count.",
+				'Qwen3.8 Flash Next ran on a separate GPU machine. Four of five runs finished, and the fifth stopped early on a scope check, so treat it as a preliminary baseline.'
+			]
 		}
 	},
 	candidates: {
@@ -186,7 +221,7 @@ export const agentBrowsersCopy = {
 	method: {
 		heading: 'How I ran it',
 		paragraphs: [
-			"Every browser ran in a visible window on the same Mac mini (Apple M6, 32 GB RAM) running macOS, between 30 November and 3 December 2026. Only one measured test ran at a time, and each browser used its default settings (built-in ad blockers left on) with a signed-out test profile.",
+			"Every browser ran in a visible window on the same Mac mini (Apple M6, 32 GB RAM) running macOS, between 30 November and 5 December 2026. Only one measured test ran at a time, and each browser used its default settings (built-in ad blockers left on) with a signed-out test profile.",
 			'Every test used the same fixed tasks on public websites, listed below. Scripted tasks ran once as a warm-up and then five times measured, and feature checks once plus three times measured. Warm-ups never count towards a score, and bot and tracking checks are recorded for information only.',
 			"Model-driven runs used the same fixed seven-task prompt at high reasoning effort, with browser and model order randomised across five repeats. Memory and CPU were sampled across all of each browser's processes every two seconds, and log files were hash-checked once each browser closed. Two runs that hit a usage limit stay recorded as out of quota rather than being swapped for another setup.",
 			'Every browser and driver pair is scored twice. The strict score sticks to default behaviour: a location prompt counts as needing a human, and PDF text only counts if the driver reads it straight from the browser. The capability score lets the driver pre-approve location access and read the PDF file itself. Headless runs are never ranked against visible-window runs on the Cloudflare or bot checks.'
@@ -194,6 +229,6 @@ export const agentBrowsersCopy = {
 	},
 	next: {
 		heading: 'What comes next',
-		body: 'macOS on Apple M6 is the first part of a series I will keep running on real hardware. Next up are Ubuntu 24.04, Windows 11, and Omarchy, along with finishing the open security checklist items and filling the remaining driver gaps once browser quirks stop getting in the way. The numbers on this page cover macOS from 30 November to 3 December 2026; each new operating system will land alongside it with its own full data.'
+		body: 'macOS on Apple M6 is the first part of a series I will keep running on real hardware. Next up are Ubuntu 24.04, Windows 11, and Omarchy, along with finishing the open security checklist items and filling the remaining driver gaps once browser quirks stop getting in the way. The numbers on this page cover macOS from 30 November to 5 December 2026; each new operating system will land alongside it with its own full data.'
 	}
 } as const;

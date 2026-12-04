@@ -1,3 +1,5 @@
+import { stage3b, stage4b } from './agent-browsers-same-mac.js';
+
 export type StageStatus = 'complete' | 'partial';
 
 export type BrowserId =
@@ -602,7 +604,7 @@ export const browsers: readonly BrowserInfo[] = [
 	{ id: 'vivaldi', name: 'Vivaldi', testedVersion: '8.3.4191.47', engine: 'Chromium 156 extended-support base', measured: false },
 	{ id: 'safari', name: 'Safari', testedVersion: '27.2', engine: 'WebKit', measured: false },
 	{ id: 'atlas', name: 'Atlas', testedVersion: null, engine: 'Chromium', measured: false },
-	{ id: 'aside', name: 'Aside', testedVersion: '1.0.1125.1', engine: 'Chromium 158.0.8127.90', measured: false },
+	{ id: 'aside', name: 'Aside', testedVersion: '1.0.1125.1', engine: 'Chromium 158.0.8127.90', measured: true },
 	{ id: 'dia', name: 'Dia', testedVersion: '1.58.2', engine: 'Chromium 158.0.8127.89', measured: false },
 	{ id: 'zen', name: 'Zen', testedVersion: '1.25b', engine: 'Gecko 161.0', measured: false }
 ];
@@ -1483,9 +1485,9 @@ export const candidates: readonly Candidate[] = [
 	{ browser: 'vivaldi', version: '8.3.4191.47', reason: 'BrowserSkill pairing never finished on this version; CDP driver runs remain unverified after a timeout.' },
 	{ browser: 'safari', version: '27.2', reason: 'BrowserSkill extension is unavailable on Safari.' },
 	{ browser: 'atlas', version: null, reason: 'Retired by OpenAI on 2026-08-09.' },
-	{ browser: 'aside', version: '1.0.1125.1', reason: 'BrowserSkill 0.6.0 paired, but we could not confirm from stored account data that the profile was signed out; no measured runs.' },
+	{ browser: 'aside', version: '1.0.1125.1', reason: 'BrowserSkill 0.6.0 paired, but we could not confirm from stored account data that the profile was signed out, so it skipped screening. A later signed-out run passed 35/35 with Playwright over CDP.' },
 	{ browser: 'dia', version: '1.58.2', reason: 'First-run setup hit a work-email login screen with no visible guest option.' },
 	{ browser: 'zen', version: '1.25b', reason: 'Confirmed Gecko engine; BrowserSkill 0.6.0 has no supported build for it.' }
 ];
 
-export const stages = [stage0, stage1, stage1b, stage1c, security, stage2a, stage2b, stage3, stage4] as const;
+export const stages = [stage0, stage1, stage1b, stage1c, security, stage2a, stage2b, stage3, stage3b, stage4, stage4b] as const;

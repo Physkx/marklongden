@@ -13,7 +13,9 @@
 	import Stage2a from '#lib/components/benchmarks/Stage2a.svelte';
 	import Stage2b from '#lib/components/benchmarks/Stage2b.svelte';
 	import Stage3 from '#lib/components/benchmarks/Stage3.svelte';
+	import Stage3b from '#lib/components/benchmarks/Stage3b.svelte';
 	import Stage4 from '#lib/components/benchmarks/Stage4.svelte';
+	import Stage4b from '#lib/components/benchmarks/Stage4b.svelte';
 	import Summary from '#lib/components/benchmarks/Summary.svelte';
 	import { labels } from '#lib/components/benchmarks/labels.js';
 	import { agentBrowsersCopy as copy } from '#lib/content/benchmarks/agent-browsers-copy.js';
@@ -121,11 +123,13 @@
 
 {#snippet models()}
 	<Stage2b />
+	<Stage4b />
 	<Stage2a />
 {/snippet}
 
 {#snippet drivers()}
 	<Stage3 />
+	<Stage3b />
 {/snippet}
 
 {#snippet scripting()}
@@ -223,6 +227,10 @@
 		--driver-agent-browser: #ededed;
 		--driver-bsk-mcp: oklch(0.7 0.18 45);
 		--driver-bsk-cli: oklch(0.84 0.09 65);
+		--driver-cdp-share: #3fd0c9;
+		--driver-opencode-browse: #b18cf2;
+		--driver-browsermcp: #f06bc4;
+		--driver-ardia-cli: #f5c542;
 	}
 
 	:global(:root[data-theme='light']:has(main.bench)) {
@@ -246,6 +254,10 @@
 		--driver-agent-browser: #171717;
 		--driver-bsk-mcp: oklch(0.62 0.22 45);
 		--driver-bsk-cli: oklch(0.45 0.1 55);
+		--driver-cdp-share: #0f8a84;
+		--driver-opencode-browse: #7546c9;
+		--driver-browsermcp: #c22a8f;
+		--driver-ardia-cli: #9a7300;
 	}
 
 	:global(html:has(main.bench)) {

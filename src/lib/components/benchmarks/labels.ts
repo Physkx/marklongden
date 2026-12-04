@@ -37,7 +37,8 @@ export const labels = {
 			setup: 'Setup',
 			scripted: 'Scripted',
 			model: 'Model-driven',
-			sameMachine: 'Same machine'
+			sameMachine: 'Same machine',
+			drivers: 'Drivers'
 		},
 		headers: {
 			browser: 'Browser',
@@ -304,6 +305,51 @@ export const labels = {
 			paired: 'CLI minus MCP (s)',
 			cliReplies: 'CLI replies (B)',
 			mcpReplies: 'MCP replies (B)'
+		}
+	},
+	stage3b: {
+		taskChart: 'Seven-task time by driver',
+		taskAxis: 'Median seven-task time (s)',
+		tasksTable: 'Median time per task (s)',
+		resultsTable: 'Results by driver',
+		separateTable: 'Newer harness (not charted)',
+		headers: {
+			driver: 'Driver',
+			version: 'Version',
+			browser: 'Browser',
+			passed: 'Passed',
+			taskSeries: 'Seven tasks (s)',
+			wholeRun: 'Whole run (s)',
+			fullRuns: 'Clean runs',
+			warmOpen: 'Open (ms)',
+			warmClose: 'Close (ms)',
+			teardown: 'Teardown (s)',
+			browserPeak: 'Browser peak (MiB)',
+			tokens: 'Est. tokens per run',
+			misses: 'Misses'
+		}
+	},
+	stage4b: {
+		webkitChart: 'WebKit with Playwright MCP: median whole run by model',
+		webkitAxis: 'Median whole run, including WebKit start-up (s)',
+		webkitTable: 'WebKit with Playwright MCP by model',
+		skyvernChart: 'Skyvern: median end-to-end time by model',
+		skyvernAxis: 'Median end-to-end time (s)',
+		skyvernTable: 'Skyvern by model',
+		headers: {
+			model: 'Model',
+			harness: 'Agent app',
+			where: 'Model host',
+			effort: 'Effort',
+			runs: 'Runs',
+			passed: 'Passed',
+			wholeRun: 'Median whole run (s)',
+			taskTotal: 'Median task total (s)',
+			peakRss: 'Median peak memory (MiB)',
+			endToEnd: 'Median end-to-end (s)',
+			taskSeries: 'Median task time (s)',
+			calls: 'Model calls',
+			outputTokens: 'Output tokens'
 		}
 	},
 	stage4: {
