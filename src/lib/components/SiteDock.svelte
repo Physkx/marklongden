@@ -628,9 +628,12 @@
 		width: 100%;
 		border: 0;
 		background: transparent;
-		font-family: var(--serif);
-		font-size: 1.04rem;
-		line-height: 1.32;
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		line-height: 1.6;
+		letter-spacing: 0.24em;
+		text-transform: uppercase;
+		text-wrap: balance;
 		color: var(--fg-strong);
 		text-align: left;
 		text-decoration: none;
