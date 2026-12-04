@@ -41,7 +41,7 @@ export const plateSourceSizes: Record<string, [number, number]> = {
 	'fig-block-proof': [1200, 1083],
 	'fig-breath-proof': [1200, 1584],
 	'fig-chain-proof': [1200, 389],
-	'fig-cover-proof': [1200, 678],
+	'fig-cover-proof': [1200, 674],
 	'fig-demiurge-proof': [1200, 1258],
 	'fig-depth-proof': [1200, 602],
 	'fig-filter-proof': [1200, 792],
