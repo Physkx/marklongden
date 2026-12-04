@@ -2,7 +2,7 @@ export const agentBrowsersCopy = {
 	seo: {
 		title: 'Browser Automation Benchmarks | Mark Longden',
 		description:
-			"18 browsers, 9 model setups, and 5 drivers tested for AI agents on macOS. Helium passed 315/315 tasks using less than half Chrome's peak memory."
+			"14 browsers, 23 drivers, 2 desktop tools and 9 models tested for AI agents on macOS. Helium passed 315/315 tasks using less than half Chrome's peak memory."
 	},
 	hero: {
 		eyebrow: 'Tested on macOS | Windows, Ubuntu, Omarchy next',
@@ -168,13 +168,15 @@ export const agentBrowsersCopy = {
 			heading: 'More drivers on the same Mac',
 			question: 'How do newer drivers compare with Playwright over CDP when the driver and browser share one Mac?',
 			findings: [
-				'All nine routes passed 35/35 first time across seven tasks and five measured runs. Playwright over CDP on Chrome had the fastest seven-task time at 11.96 s, with the cdp-share relay (12.08 s) and Aside (12.18 s) close behind. OpenCode Browse took 14.42 s, agent-chrome 15.19 s, Browser MCP 15.23 s, Ardia CLI 20.34 s, the Stagehand browse CLI 20.92 s, and Playwright CLI 49.64 s.',
+				'All 15 routes passed 35/35 first time across seven tasks and five measured runs. Playwright over CDP on Chrome had the fastest seven-task time at 11.96 s, with the cdp-share relay (12.08 s), Patchright (12.15 s) and Aside (12.18 s) close behind. Zendriver took 12.59 s, Puppeteer 12.88 s, Scrapling 13.93 s, OpenCode Browse 14.42 s, Vibium 14.64 s, agent-chrome 15.19 s, Browser MCP 15.23 s, PinchTab 15.89 s, Ardia CLI 20.34 s, the Stagehand browse CLI 20.92 s, and Playwright CLI 49.64 s.',
+				'All four scripting libraries finished within 2 s of a direct Playwright connection. Patchright, a patched Playwright build, was quickest of the four. Puppeteer (puppeteer-core 26.0.0) used the least browser memory of any route at 905.0 MiB peak and the fewest estimated tokens at 3,344 per run, with Scrapling (3,400) and Patchright (3,476) close behind.',
+				'Vibium drove Chrome over WebDriver BiDi through chromedriver and took 14.64 s, with its daemon and chromedriver peaking at 53.4 MiB together. PinchTab took 15.89 s and was the slowest route to open a warm tab, at 2.13 s. Its server and bridge peaked at 75.3 MiB.',
 				'Sharing Chrome through cdp-share cost very little. Against a direct connection to the same signed-out profile, it added 0.10 s to the seven tasks and 0.31 s to teardown, and the relay itself used about 85 MiB.',
 				'Aside, measured here for the first time on a signed-out profile, ran within 0.22 s of Chrome on Playwright over CDP and peaked at 1,844.4 MiB browser memory. Its separate Aside Daemon process peaked at another 2,243.5 MiB.',
 				'agent-chrome, a local proxy that opens new tabs in the background, opened and closed a warm tab faster than any other route (20 ms and 3 ms). Its seven tasks took 15.19 s, 3.23 s more than a direct connection, mostly on Daily Mail (4.82 s against 1.74 s). The proxy itself used about 43 MiB.',
 				'The Stagehand browse CLI ran locally with no model, API key or Browserbase account, and opened no internet connections of its own across 54 checks. It took 3.82 s to attach, then 20.92 s for the seven tasks.',
 				'Playwright CLI was the slowest and heaviest route. Every command runs as its own process and page reads took a median 0.63 s each, so Daily Mail alone took 20.25 s. Its whole-page snapshot on that task ran to about 355 KB, giving about 90,800 estimated tokens per run, and Chrome peaked at 5,508.5 MiB.',
-				'Outside Playwright CLI, estimated tokens per run ranged from 4,671 on agent-chrome to 18,481 on the Stagehand browse CLI, with Ardia CLI at 12,811 and Browser MCP at 7,630 plus a single 291-token tool definition. OpenCode Browse had the highest browser peak after Playwright CLI at 2,609.1 MiB.',
+				'Outside Playwright CLI, estimated tokens per run ranged from 3,344 on Puppeteer to 18,481 on the Stagehand browse CLI, with Ardia CLI at 12,811 and Browser MCP at 7,630 plus a single 291-token tool definition. OpenCode Browse had the highest browser peak after Playwright CLI at 2,609.1 MiB.',
 				'On a separate harness, AXI with Chrome DevTools MCP and Browser Control over CDP both passed 35/35 in a rerun with two benchmark checks fixed, up from 29/35 and 14/35. Browser Control took 39.81 s for the seven tasks and AXI 89.85 s, with AXI peaking at 5,282.0 MiB.'
 			],
 			caveats: [
@@ -184,8 +186,10 @@ export const agentBrowsersCopy = {
 				'Token counts are benchmark estimates of driver output. OpenCode Browse has no estimate, and one Stagehand run reached 365,609 after a 1.4 MB page snapshot.',
 				"agent-chrome's own launcher cannot add the macOS mock-keychain flag and fixes its ports, so its proxy ran directly in read-write mode. The proxy has no client authentication and relies on listening on loopback only.",
 				"The Stagehand browse CLI's force-stop and retry paths kill Chrome processes anywhere on the Mac whose command line contains the session name. The benchmark never used them.",
-				"AXI and Browser Control ran on their own harness with different timing boundaries, so their times do not compare with the chart. AXI's Daily Mail task re-read the page three times after navigation reset it, without repeating any action. Browser Control's extension route has not run.",
-				'PinchTab, Chrome MCP Server (mcp-chrome) and Vibium have no results yet.'
+				"AXI and Browser Control ran on their own harness with different timing boundaries, so their times do not compare with the chart. AXI's Daily Mail task re-read the page three times after navigation reset it, without repeating any action.",
+				"PinchTab's server stop force-kills any Chrome on the Mac whose command line matches its profile folder names, so it would also end a second PinchTab session. Its new tabs open hidden in the background and need a separate call to bring them forward.",
+				"Vibium's own launcher only starts the unsigned Chrome for Testing build it downloads, so it connected to the signed Chrome through chromedriver 158.0.8127.107, one patch behind the browser. Its Daily Mail page map was read as soon as the headline appeared (978 bytes); a read of the fully loaded page was about 53 KB.",
+				"Scrapling only drives a page inside its fetch callback, so it has no warm tab times and its task times include building each response. Zendriver turns off Chrome's site isolation by default, so its browser memory does not compare directly."
 			]
 		},
 		stage4: {
@@ -230,15 +234,38 @@ export const agentBrowsersCopy = {
 				'Qwen3.8 Flash Next ran on a separate GPU machine. Four of five runs finished, and the fifth stopped early on a scope check, so treat it as a preliminary baseline.'
 			]
 		},
-		desktop: {
-			heading: 'Desktop control tools (readiness)',
-			question: 'Can desktop control tools read and capture an app window on the same Mac without new permission prompts?',
+		extensions: {
+			heading: 'Extension drivers on Helium',
+			question: 'How do drivers that run inside a browser extension compare on the same Mac?',
 			findings: [
-				"agent-desktop 1.4.0 is ready. It read a test window's accessibility tree, including its button and label, in 2.29 s and captured the window in 0.29 s, with no permission prompts or changes.",
-				'Cua Driver 0.73.0 is on hold. Accessibility and Screen Recording were already granted, but its running daemon only allows listed apps and refused the test window. Its allowlist was left unchanged.',
-				'Peekaboo is not installed. Homebrew offers version 4.9.10.'
+				'Both extension drivers passed 35/35 first time on Helium 0.22.5.1. Chrome MCP Server took 15.51 s for the seven tasks and 18.52 s for the whole run. The Browser Control extension took 34.92 s and 37.78 s.',
+				'Chrome MCP Server returned 8,881 estimated tokens per run, plus 8,302 tokens of definitions for its 27 tools. Browser Control returned 10,454 and has no tool definitions; its skill file adds about 4,324. Their bridge and daemon peaked at 117.6 MiB and 61.7 MiB.',
+				"Browser Control's slowest tasks were the login form (8.80 s), where its batch fill stopped after the first field at a sign-in warning so each field was typed separately, and Daily Mail (9.79 s).",
+				"OMP browser relay 19.4.3 is on hold. It installed cleanly with --no-chrome under an isolated home folder, but its default install edits the last-used Chrome profile, reads Chrome's keychain key and restarts Chrome, and only a model-driven omp session can drive it."
 			],
-			caveats: ['One read-only probe against a synthetic test window, with no clicks, typing or scored tasks.']
+			caveats: [
+				'Signed Google Chrome 158 ignores the switch that loads an unpacked extension, so both drivers ran on Helium, a notarised Chromium build. Keep these times apart from the Chrome routes.',
+				'Each driver had one warm-up and five measured runs on a fresh profile. Chrome MCP Server cannot open a blank tab, so its warm open loads the first test page.',
+				"Chrome MCP Server's extra page read errored in 2 of 6 Daily Mail runs. As on every route, T3 is scored on the page itself; an earlier run that counted those errors as failures scored 31/35.",
+				"Every Helium launch writes its update-check time into the main user's Helium settings, even with an isolated home folder. Nothing else outside the test folder changed."
+			]
+		},
+		desktop: {
+			heading: 'Desktop control tools',
+			question: 'How quickly can desktop control tools read and operate a native app window on the same Mac?',
+			findings: [
+				'agent-desktop 1.4.0 and Peekaboo 4.9.10 both passed 5/5 runs on the same synthetic test window: list it, read its accessibility tree, take a screenshot, click a button, type text and toggle a checkbox, each checked with a fresh read.',
+				"Peekaboo read the accessibility tree in 66 ms. agent-desktop's first full read took 2,294 ms and its follow-up reads about 200 ms, but its tree was smaller at 564 estimated tokens for 16 nodes, against 2,112 for Peekaboo's 15.",
+				'agent-desktop was quicker to act, at 175 ms to click, 39 ms to type and 163 ms to toggle, against 235 ms, 375 ms and 231 ms for Peekaboo. It peaked at 15.2 MiB per call against 55.0 MiB.',
+				'Peekaboo needed one retry in 3 of 5 measured runs after a stale snapshot or a missing window, and every retry passed. agent-desktop needed none.',
+				'Neither tool picked from the pop-up menu in the background. agent-desktop refused under its policy, and Peekaboo clicked the menu item without changing the selection. Neither was retried in the foreground.',
+				'Cua Driver 0.73.0 stays on hold, since its running daemon only accepts apps listed in a manifest approved at start-up. bb 0.51.0 and Codex Terra were not run: bb controls a browser only inside a prompted agent thread, and Codex in T3 Code offers no Terra model.'
+			],
+			caveats: [
+				'These runs drive a native test window, not a browser, so keep their times apart from the browser driver results.',
+				'agent-desktop captured the window at 932 x 756 pixels and Peekaboo at 420 x 332, so screenshot sizes and times do not compare directly.',
+				"Memory is each tool's peak per call as reported by macOS when the process exits, not sampled like the browser routes. Peekaboo times after a retry use the final successful call."
+			]
 		}
 	},
 	candidates: {

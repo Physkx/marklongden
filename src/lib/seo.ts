@@ -232,7 +232,7 @@ export const agentBrowsersSeo = definePage({
 		path: '/og/agent-browsers.png',
 		alt: agentBrowsersLabels.ogImageAlt
 	},
-	lastModified: '2026-12-02'
+	lastModified: '2026-12-05'
 });
 
 export const seoEntries: SeoEntry[] = [

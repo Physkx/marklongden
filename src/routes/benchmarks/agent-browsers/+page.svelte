@@ -5,6 +5,7 @@
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import Candidates from '#lib/components/benchmarks/Candidates.svelte';
 	import Desktop from '#lib/components/benchmarks/Desktop.svelte';
+	import Extensions from '#lib/components/benchmarks/Extensions.svelte';
 	import Method from '#lib/components/benchmarks/Method.svelte';
 	import Security from '#lib/components/benchmarks/Security.svelte';
 	import Stage0 from '#lib/components/benchmarks/Stage0.svelte';
@@ -131,6 +132,7 @@
 {#snippet drivers()}
 	<Stage3 />
 	<Stage3b />
+	<Extensions />
 	<Desktop />
 {/snippet}
 
@@ -237,6 +239,14 @@
 		--driver-stagehand-browse: #c3e05a;
 		--driver-playwright-cli: #ff8f6b;
 		--driver-browser-use: #4cc3ff;
+		--driver-pinchtab: #ff9f40;
+		--driver-vibium: #c77dff;
+		--driver-patchright: #4fe0a0;
+		--driver-zendriver: #ff7aa8;
+		--driver-puppeteer: #d4b483;
+		--driver-scrapling: #9aa3ad;
+		--driver-mcp-chrome: #f7a072;
+		--driver-browser-control-extension: #7fc8f8;
 	}
 
 	:global(:root[data-theme='light']:has(main.bench)) {
@@ -268,6 +278,14 @@
 		--driver-stagehand-browse: #587a0f;
 		--driver-playwright-cli: #c4481f;
 		--driver-browser-use: #0a74b0;
+		--driver-pinchtab: #c76a00;
+		--driver-vibium: #8e3fd6;
+		--driver-patchright: #138a5a;
+		--driver-zendriver: #c8336b;
+		--driver-puppeteer: #8a6a3a;
+		--driver-scrapling: #5c6670;
+		--driver-mcp-chrome: #b8551f;
+		--driver-browser-control-extension: #1f78b4;
 	}
 
 	:global(html:has(main.bench)) {

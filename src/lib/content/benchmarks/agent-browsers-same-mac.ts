@@ -13,7 +13,13 @@ export type SameMacDriverId =
 	| 'ardia-cli'
 	| 'agent-chrome'
 	| 'stagehand-browse'
-	| 'playwright-cli';
+	| 'playwright-cli'
+	| 'pinchtab'
+	| 'vibium'
+	| 'patchright'
+	| 'zendriver'
+	| 'puppeteer'
+	| 'scrapling';
 
 export interface SameMacDriverRow {
 	readonly id: string;
@@ -25,12 +31,47 @@ export interface SameMacDriverRow {
 	readonly passed: Fraction;
 	readonly taskSeriesS: number;
 	readonly wholeRunS: number;
-	readonly warmOpenMs: number;
-	readonly warmCloseMs: number;
+	readonly warmOpenMs: number | null;
+	readonly warmCloseMs: number | null;
 	readonly teardownS: number;
 	readonly browserPeakRssMiB: number;
 	readonly estimatedTokens: number | null;
 	readonly taskMedianS: OrdinaryTaskTimes;
+}
+
+export type ExtensionDriverId = 'mcp-chrome' | 'browser-control-extension';
+
+export interface ExtensionDriverRow {
+	readonly id: string;
+	readonly driver: ExtensionDriverId;
+	readonly driverName: string;
+	readonly driverVersion: string;
+	readonly browser: BrowserId;
+	readonly browserVersion: string;
+	readonly passed: Fraction;
+	readonly taskSeriesS: number;
+	readonly wholeRunS: number;
+	readonly warmOpenMs: number;
+	readonly warmCloseMs: number;
+	readonly teardownS: number;
+	readonly browserPeakRssMiB: number;
+	readonly bridgePeakRssMiB: number;
+	readonly estimatedTokens: number;
+	readonly schemaTokens: number | null;
+	readonly taskMedianS: OrdinaryTaskTimes;
+}
+
+export interface RouteHold {
+	readonly id: string;
+	readonly name: string;
+	readonly version: string | null;
+	readonly reason: string;
+}
+
+export interface ExtensionLane extends StageBase {
+	readonly dates: RunDates;
+	readonly rows: readonly ExtensionDriverRow[];
+	readonly holds: readonly RouteHold[];
 }
 
 export interface SeparateHarnessRow {
@@ -144,20 +185,33 @@ export interface Stage4b extends StageBase {
 	};
 }
 
-export type DesktopToolStatus = 'ready' | 'held' | 'notInstalled';
+export type DesktopPopupResult = 'refused' | 'notApplied';
 
 export interface DesktopToolRow {
 	readonly id: string;
 	readonly name: string;
-	readonly version: string | null;
-	readonly status: DesktopToolStatus;
-	readonly treeS: number | null;
-	readonly screenshotS: number | null;
+	readonly version: string;
+	readonly passed: Fraction;
+	readonly retriedRuns: number;
+	readonly listWindowsMs: number;
+	readonly treeMs: number;
+	readonly treeNodes: number;
+	readonly treeTokens: number;
+	readonly screenshotMs: number;
+	readonly screenshotKB: number;
+	readonly clickMs: number;
+	readonly typeMs: number;
+	readonly checkboxMs: number;
+	readonly popup: DesktopPopupResult;
+	readonly teardownMs: number;
+	readonly peakRssMiB: number;
 }
 
-export interface DesktopReadiness extends StageBase {
+export interface DesktopLane extends StageBase {
 	readonly dates: RunDates;
 	readonly tools: readonly DesktopToolRow[];
+	readonly holds: readonly RouteHold[];
+	readonly agentHolds: readonly RouteHold[];
 }
 
 export const stage3b: Stage3b = {
@@ -176,7 +230,13 @@ export const stage3b: Stage3b = {
 		{ id: 'ardia-cli-ardia', driver: 'ardia-cli', driverName: 'Ardia CLI', driverVersion: '0.7.0', browser: 'ardia', browserVersion: '0.2.49', passed: { passed: 35, total: 35 }, taskSeriesS: 20.338, wholeRunS: 23.998, warmOpenMs: 920, warmCloseMs: 304, teardownS: 0.626, browserPeakRssMiB: 1658.4, estimatedTokens: 12811, taskMedianS: tt(0.994, 1.507, 3.205, 1.962, 6.649, 3.067, 2.972) },
 		{ id: 'agent-chrome-chrome', driver: 'agent-chrome', driverName: 'agent-chrome', driverVersion: 'c5f2018b', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), taskSeriesS: 15.192, wholeRunS: 17.51, warmOpenMs: 20, warmCloseMs: 3, teardownS: 0.37, browserPeakRssMiB: 1547, estimatedTokens: 4671, taskMedianS: tt(0.063, 1.041, 2.878, 0.323, 5.535, 4.824, 0.472) },
 		{ id: 'stagehand-browse-chrome', driver: 'stagehand-browse', driverName: 'Stagehand browse CLI', driverVersion: '0.6.1', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), taskSeriesS: 20.919, wholeRunS: 27.658, warmOpenMs: 530, warmCloseMs: 365, teardownS: 0.585, browserPeakRssMiB: 2479.7, estimatedTokens: 18481, taskMedianS: tt(1.002, 1.692, 4.163, 1.323, 6.215, 3.929, 2.297) },
-		{ id: 'playwright-cli-chrome', driver: 'playwright-cli', driverName: 'Playwright CLI', driverVersion: '0.1.25', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), taskSeriesS: 49.641, wholeRunS: 53.557, warmOpenMs: 997, warmCloseMs: 326, teardownS: 0.484, browserPeakRssMiB: 5508.5, estimatedTokens: 90828, taskMedianS: tt(1.368, 2.939, 6.036, 2.354, 7.879, 20.248, 8.719) }
+		{ id: 'playwright-cli-chrome', driver: 'playwright-cli', driverName: 'Playwright CLI', driverVersion: '0.1.25', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), taskSeriesS: 49.641, wholeRunS: 53.557, warmOpenMs: 997, warmCloseMs: 326, teardownS: 0.484, browserPeakRssMiB: 5508.5, estimatedTokens: 90828, taskMedianS: tt(1.368, 2.939, 6.036, 2.354, 7.879, 20.248, 8.719) },
+		{ id: 'pinchtab-chrome', driver: 'pinchtab', driverName: 'PinchTab', driverVersion: '0.15.2', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), taskSeriesS: 15.886, wholeRunS: 21.082, warmOpenMs: 2134, warmCloseMs: 39, teardownS: 0.788, browserPeakRssMiB: 1299.2, estimatedTokens: 5744, taskMedianS: tt(0.555, 1.479, 3.484, 0.84, 6.019, 2.151, 1.068) },
+		{ id: 'vibium-chrome', driver: 'vibium', driverName: 'Vibium', driverVersion: '26.11.16', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), taskSeriesS: 14.64, wholeRunS: 17.25, warmOpenMs: 92, warmCloseMs: 26, teardownS: 0.752, browserPeakRssMiB: 1263.7, estimatedTokens: 3806, taskMedianS: tt(0.333, 1.809, 3.397, 0.59, 5.694, 1.614, 0.959) },
+		{ id: 'patchright-chrome', driver: 'patchright', driverName: 'Patchright', driverVersion: '1.64.4', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), taskSeriesS: 12.153, wholeRunS: 14.533, warmOpenMs: 44, warmCloseMs: 4, teardownS: 0.483, browserPeakRssMiB: 1413.4, estimatedTokens: 3476, taskMedianS: tt(0.165, 1.079, 3.079, 0.422, 5.685, 1.601, 0.3) },
+		{ id: 'zendriver-chrome', driver: 'zendriver', driverName: 'Zendriver', driverVersion: '0.18.0', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), taskSeriesS: 12.593, wholeRunS: 14.975, warmOpenMs: 40, warmCloseMs: 4, teardownS: 0.715, browserPeakRssMiB: 1623.1, estimatedTokens: 4499, taskMedianS: tt(0.121, 0.912, 3.215, 0.656, 5.855, 1.397, 0.439) },
+		{ id: 'puppeteer-chrome', driver: 'puppeteer', driverName: 'Puppeteer', driverVersion: '26.0.0', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), taskSeriesS: 12.884, wholeRunS: 15.16, warmOpenMs: 42, warmCloseMs: 4, teardownS: 0.477, browserPeakRssMiB: 905, estimatedTokens: 3344, taskMedianS: tt(0.187, 1.112, 3.244, 0.441, 5.728, 1.765, 0.422) },
+		{ id: 'scrapling-chrome', driver: 'scrapling', driverName: 'Scrapling', driverVersion: '0.5.2', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), taskSeriesS: 13.933, wholeRunS: 16.258, warmOpenMs: null, warmCloseMs: null, teardownS: 0.49, browserPeakRssMiB: 1203.6, estimatedTokens: 3400, taskMedianS: tt(0.203, 1.696, 3.412, 0.417, 5.704, 2.062, 0.483) }
 	],
 	separateHarness: [
 		{ id: 'axi', name: 'AXI with Chrome DevTools MCP', version: '0.1.46', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), fullRuns: 5, taskSeriesS: 89.847, wholeRunS: 107.116, warmOpenMs: 3561, warmCloseMs: 560, teardownS: 1.004, browserPeakRssMiB: 5282, earlier: '29/35. The T4 check looked for list items, but the page showed unnamed checkboxes. The check was fixed for this rerun.' },
@@ -185,6 +245,22 @@ export const stage3b: Stage3b = {
 	caveats: [
 		'Each route had one warm-up and five measured runs, so small timing gaps are only a guide.'
 	]
+};
+
+export const extensionLane: ExtensionLane = {
+	id: 'helium-extensions',
+	title: 'Extension drivers on Helium',
+	status: 'partial',
+	question: 'How do drivers that run inside a browser extension compare on Helium on the same Mac?',
+	dates: { start: '2026-12-05', end: '2026-12-05', timeZone: nz },
+	rows: [
+		{ id: 'mcp-chrome-helium', driver: 'mcp-chrome', driverName: 'Chrome MCP Server', driverVersion: '1.0.0', browser: 'helium', browserVersion: '0.22.5.1', passed: of(35, 35), taskSeriesS: 15.511, wholeRunS: 18.522, warmOpenMs: 284, warmCloseMs: 11, teardownS: 0.604, browserPeakRssMiB: 1851.6, bridgePeakRssMiB: 117.6, estimatedTokens: 8881, schemaTokens: 8302, taskMedianS: tt(0.168, 1.004, 3.652, 0.533, 5.584, 3.061, 1.111) },
+		{ id: 'browser-control-helium', driver: 'browser-control-extension', driverName: 'Browser Control extension', driverVersion: '0.2.0', browser: 'helium', browserVersion: '0.22.5.1', passed: of(35, 35), taskSeriesS: 34.916, wholeRunS: 37.776, warmOpenMs: 267, warmCloseMs: 123, teardownS: 0.546, browserPeakRssMiB: 1783.5, bridgePeakRssMiB: 61.7, estimatedTokens: 10454, schemaTokens: null, taskMedianS: tt(0.417, 1.646, 8.795, 1.063, 6.771, 9.788, 6.808) }
+	],
+	holds: [
+		{ id: 'omp-relay', name: 'OMP browser relay', version: '19.4.3', reason: 'Only a model-driven omp agent session can drive it, so there is no scripted, zero-spend route to score.' }
+	],
+	caveats: []
 };
 
 export const stage4b: Stage4b = {
@@ -240,16 +316,22 @@ export const stage4b: Stage4b = {
 	]
 };
 
-export const desktopReadiness: DesktopReadiness = {
-	id: 'desktop-readiness',
+export const desktopLane: DesktopLane = {
+	id: 'desktop-tools',
 	title: 'Desktop control tools',
 	status: 'partial',
-	question: 'Can desktop control tools read and capture a test window on the same Mac without new permission prompts?',
+	question: 'How quickly can desktop control tools read and operate a native test window on the same Mac?',
 	dates: { start: '2026-12-05', end: '2026-12-05', timeZone: nz },
 	tools: [
-		{ id: 'agent-desktop', name: 'agent-desktop', version: '1.4.0', status: 'ready', treeS: 2.286, screenshotS: 0.289 },
-		{ id: 'cua-driver', name: 'Cua Driver', version: '0.73.0', status: 'held', treeS: null, screenshotS: null },
-		{ id: 'peekaboo', name: 'Peekaboo', version: null, status: 'notInstalled', treeS: null, screenshotS: null }
+		{ id: 'agent-desktop', name: 'agent-desktop', version: '1.4.0', passed: of(5, 5), retriedRuns: 0, listWindowsMs: 92.1, treeMs: 2293.8, treeNodes: 16, treeTokens: 564, screenshotMs: 259.3, screenshotKB: 129, clickMs: 174.7, typeMs: 38.7, checkboxMs: 163.1, popup: 'refused', teardownMs: 9.7, peakRssMiB: 15.2 },
+		{ id: 'peekaboo', name: 'Peekaboo', version: '4.9.10', passed: of(5, 5), retriedRuns: 3, listWindowsMs: 123, treeMs: 66.2, treeNodes: 15, treeTokens: 2112, screenshotMs: 428, screenshotKB: 32, clickMs: 235.2, typeMs: 375.4, checkboxMs: 231.4, popup: 'notApplied', teardownMs: 5.8, peakRssMiB: 55 }
 	],
-	caveats: ['One read-only probe against a synthetic test window, with no clicks, typing or scored tasks.']
+	holds: [
+		{ id: 'cua-driver', name: 'Cua Driver', version: '0.73.0', reason: 'Its running daemon only accepts apps listed in a manifest approved at start-up, and the test window is not listed.' }
+	],
+	agentHolds: [
+		{ id: 'bb', name: 'bb', version: '0.51.0', reason: 'Browser control runs only inside an agent thread, which needs a prompt and a signed-in model provider.' },
+		{ id: 'codex-terra', name: 'Codex Terra', version: null, reason: 'Codex in T3 Code offers only GPT 6.2 Sol and Astra, with no Terra model.' }
+	],
+	caveats: []
 };

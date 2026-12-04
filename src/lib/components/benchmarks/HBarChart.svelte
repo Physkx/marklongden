@@ -26,6 +26,9 @@
 	const BAR = 14;
 	const AXIS_BAND = 42;
 	const CHAR = 7.4;
+	const LABEL_CHAR = 7.2;
+	const NOTE_CHAR = 6.6;
+	const NOTE_GAP = 12;
 
 	const valueSpace = $derived(Math.ceil(Math.max(...rows.map((row) => row.display.length)) * CHAR) + 14);
 	const height = $derived(rows.length * ROW + AXIS_BAND + 4);
@@ -56,6 +59,10 @@
 		tooltipContext={{ mode: 'band' }}
 	>
 		{#snippet children({ context })}
+			{@const notesCollide = rows.some(
+				(row) => row.note && row.label.length * LABEL_CHAR + row.note.length * NOTE_CHAR + NOTE_GAP > context.width
+			)}
+			{@const noteX = notesCollide ? context.width + valueSpace : context.width}
 			<Layer type="svg">
 				<Grid x={{ class: 'hbar-grid' }} xTicks={ticks} />
 				<Axis
@@ -78,7 +85,7 @@
 					<g class={['hbar-row', active && 'is-active']}>
 						<text class="hbar-label" x={0} y={y0 + 13}>{row.label}</text>
 						{#if row.note}
-							<text class="hbar-note" x={context.width} y={y0 + 13} text-anchor="end">{row.note}</text>
+							<text class="hbar-note" x={noteX} y={y0 + 13} text-anchor="end">{row.note}</text>
 						{/if}
 						{#if mark === 'dot'}
 							<line class="hbar-track" x1={0} x2={context.width} y1={barY + BAR / 2} y2={barY + BAR / 2} />

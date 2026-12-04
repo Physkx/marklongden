@@ -376,19 +376,58 @@ export const labels = {
 			outputTokens: 'Output tokens'
 		}
 	},
+	extensions: {
+		taskChart: 'Seven-task time by extension driver',
+		taskAxis: 'Median seven-task time (s)',
+		tasksTable: 'Median time per task (s)',
+		resultsTable: 'Results by extension driver',
+		holdsTable: 'On hold',
+		headers: {
+			driver: 'Driver',
+			version: 'Version',
+			browser: 'Browser',
+			passed: 'Passed',
+			taskSeries: 'Seven tasks (s)',
+			wholeRun: 'Whole run (s)',
+			warmOpen: 'Open (ms)',
+			warmClose: 'Close (ms)',
+			teardown: 'Teardown (s)',
+			browserPeak: 'Browser peak (MiB)',
+			bridgePeak: 'Bridge peak (MiB)',
+			tokens: 'Est. tokens per run',
+			schemaTokens: 'Tool definition tokens',
+			reason: 'Reason'
+		}
+	},
 	desktop: {
-		table: 'Desktop tool readiness',
-		status: {
-			ready: 'Ready',
-			held: 'On hold',
-			notInstalled: 'Not installed'
+		table: 'Results on the synthetic test window (median of 5 runs)',
+		holdsTable: 'Desktop tools on hold',
+		agentHoldsTable: 'Agent apps on hold',
+		popup: {
+			refused: 'Refused',
+			notApplied: 'Not applied'
+		},
+		measures: {
+			passed: 'Passed',
+			retriedRuns: 'Runs retried',
+			listWindows: 'List windows (ms)',
+			tree: 'Read tree (ms)',
+			treeNodes: 'Tree nodes',
+			treeTokens: 'Tree tokens (est.)',
+			screenshot: 'Screenshot (ms)',
+			screenshotKB: 'Screenshot (KB)',
+			click: 'Click (ms)',
+			type: 'Type (ms)',
+			checkbox: 'Checkbox (ms)',
+			popup: 'Pop-up menu pick',
+			teardown: 'Teardown (ms)',
+			peakRss: 'Peak memory (MiB)'
 		},
 		headers: {
+			measure: 'Measure',
 			tool: 'Tool',
 			version: 'Version',
-			status: 'Status',
-			tree: 'Window tree (s)',
-			screenshot: 'Window screenshot (s)'
+			reason: 'Reason'
 		}
 	},
 	stage4: {

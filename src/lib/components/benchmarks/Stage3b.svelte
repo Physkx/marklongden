@@ -86,8 +86,8 @@
 						<td class="num">{fraction(row.passed)}</td>
 						<td class="num">{num(row.taskSeriesS, 3)}</td>
 						<td class="num">{num(row.wholeRunS, 3)}</td>
-						<td class="num">{num(row.warmOpenMs)}</td>
-						<td class="num">{num(row.warmCloseMs)}</td>
+						<td class="num">{optionalNum(row.warmOpenMs)}</td>
+						<td class="num">{optionalNum(row.warmCloseMs)}</td>
 						<td class="num">{num(row.teardownS, 3)}</td>
 						<td class="num">{num(row.browserPeakRssMiB, 1)}</td>
 						<td class="num">{optionalNum(row.estimatedTokens)}</td>
