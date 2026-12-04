@@ -326,30 +326,69 @@ export const labels = {
 			teardown: 'Teardown (s)',
 			browserPeak: 'Browser peak (MiB)',
 			tokens: 'Est. tokens per run',
-			misses: 'Misses'
+			earlier: 'Earlier run'
 		}
 	},
 	stage4b: {
-		webkitChart: 'WebKit with Playwright MCP: median whole run by model',
-		webkitAxis: 'Median whole run, including WebKit start-up (s)',
-		webkitTable: 'WebKit with Playwright MCP by model',
+		passChart: 'First-try pass rate by driver',
+		passAxis: 'Passed first time (%)',
+		cellChart: 'Median whole run by driver and model',
+		cellAxis: 'Median whole run (s)',
+		driverTable: 'Results by driver',
+		taskTable: 'Passes per task, first-try / with retries (of 9)',
+		cellTable: 'Results by driver and model',
+		modelTable: 'Results by model',
+		holdTable: 'Teardown holds and held slots',
 		skyvernChart: 'Skyvern: median end-to-end time by model',
 		skyvernAxis: 'Median end-to-end time (s)',
 		skyvernTable: 'Skyvern by model',
+		withRetry: 'With retries',
+		held: 'Held',
 		headers: {
+			driver: 'Driver',
+			browser: 'Browser',
+			harness: 'Harness',
 			model: 'Model',
-			harness: 'Agent app',
+			harnessApp: 'Agent app',
 			where: 'Model host',
 			effort: 'Effort',
 			runs: 'Runs',
 			passed: 'Passed',
+			strict: 'First-try',
+			withRetry: 'With retries',
 			wholeRun: 'Median whole run (s)',
 			taskTotal: 'Median task total (s)',
-			peakRss: 'Median peak memory (MiB)',
+			start: 'Start (ms)',
+			teardown: 'Teardown (s)',
+			memory: 'Median memory (MiB)',
+			peakMemory: 'Median peak memory (MiB)',
+			driverTokens: 'Est. driver tokens',
+			toolTokens: 'Tool definition tokens',
+			cleanTeardowns: 'Clean teardowns',
+			teardownHolds: 'Teardown holds',
+			hold: 'Hold',
+			slots: 'Runs',
+			holdWhere: 'Where',
+			outcome: 'Outcome',
 			endToEnd: 'Median end-to-end (s)',
 			taskSeries: 'Median task time (s)',
 			calls: 'Model calls',
 			outputTokens: 'Output tokens'
+		}
+	},
+	desktop: {
+		table: 'Desktop tool readiness',
+		status: {
+			ready: 'Ready',
+			held: 'On hold',
+			notInstalled: 'Not installed'
+		},
+		headers: {
+			tool: 'Tool',
+			version: 'Version',
+			status: 'Status',
+			tree: 'Window tree (s)',
+			screenshot: 'Window screenshot (s)'
 		}
 	},
 	stage4: {

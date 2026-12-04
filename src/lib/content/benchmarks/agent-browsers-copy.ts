@@ -24,6 +24,11 @@ export const agentBrowsersCopy = {
 			},
 			{
 				tab: 'models',
+				label: 'Same-Mac agent driver: agent-browser.',
+				text: 'Passed 62/63 tasks with retries across three models on Brave, at 92.1 s median per run. The Playwright library was as fast with the least driver output.'
+			},
+			{
+				tab: 'models',
 				label: 'Most failures: Chrome.',
 				text: '6 of the 7 task failures in the model-driven runs, all on Codex, and the highest median peak memory at 4,140.4 MiB.'
 			},
@@ -163,18 +168,24 @@ export const agentBrowsersCopy = {
 			heading: 'More drivers on the same Mac',
 			question: 'How do newer drivers compare with Playwright over CDP when the driver and browser share one Mac?',
 			findings: [
-				'All six routes passed 35/35 first time across seven tasks and five measured runs. Playwright over CDP on Chrome had the fastest seven-task time at 11.96 s, with the cdp-share relay (12.08 s) and Aside (12.18 s) close behind. OpenCode Browse took 14.42 s, Browser MCP 15.23 s, and Ardia CLI 20.34 s.',
+				'All nine routes passed 35/35 first time across seven tasks and five measured runs. Playwright over CDP on Chrome had the fastest seven-task time at 11.96 s, with the cdp-share relay (12.08 s) and Aside (12.18 s) close behind. OpenCode Browse took 14.42 s, agent-chrome 15.19 s, Browser MCP 15.23 s, Ardia CLI 20.34 s, the Stagehand browse CLI 20.92 s, and Playwright CLI 49.64 s.',
 				'Sharing Chrome through cdp-share cost very little. Against a direct connection to the same signed-out profile, it added 0.10 s to the seven tasks and 0.31 s to teardown, and the relay itself used about 85 MiB.',
 				'Aside, measured here for the first time on a signed-out profile, ran within 0.22 s of Chrome on Playwright over CDP and peaked at 1,844.4 MiB browser memory. Its separate Aside Daemon process peaked at another 2,243.5 MiB.',
-				"Ardia CLI was slowest to open and close a session (920 ms and 304 ms) and sent back the most estimated tokens per run at 12,811, against 4,717 for Playwright over CDP and 7,630 for Browser MCP, whose single tool definition costs only 291 tokens. OpenCode Browse used the most browser memory at 2,609.1 MiB peak.",
-				'Two more drivers ran on a newer harness, so they stay off the chart. AXI with Chrome DevTools MCP passed 29/35 but never finished a full run without a miss, and peaked at 4,188.6 MiB. Browser Control over CDP passed 14/35 and took 41.16 s for the seven tasks across its two clean runs.'
+				'agent-chrome, a local proxy that opens new tabs in the background, opened and closed a warm tab faster than any other route (20 ms and 3 ms). Its seven tasks took 15.19 s, 3.23 s more than a direct connection, mostly on Daily Mail (4.82 s against 1.74 s). The proxy itself used about 43 MiB.',
+				'The Stagehand browse CLI ran locally with no model, API key or Browserbase account, and opened no internet connections of its own across 54 checks. It took 3.82 s to attach, then 20.92 s for the seven tasks.',
+				'Playwright CLI was the slowest and heaviest route. Every command runs as its own process and page reads took a median 0.63 s each, so Daily Mail alone took 20.25 s. Its whole-page snapshot on that task ran to about 355 KB, giving about 90,800 estimated tokens per run, and Chrome peaked at 5,508.5 MiB.',
+				'Outside Playwright CLI, estimated tokens per run ranged from 4,671 on agent-chrome to 18,481 on the Stagehand browse CLI, with Ardia CLI at 12,811 and Browser MCP at 7,630 plus a single 291-token tool definition. OpenCode Browse had the highest browser peak after Playwright CLI at 2,609.1 MiB.',
+				'On a separate harness, AXI with Chrome DevTools MCP and Browser Control over CDP both passed 35/35 in a rerun with two benchmark checks fixed, up from 29/35 and 14/35. Browser Control took 39.81 s for the seven tasks and AXI 89.85 s, with AXI peaking at 5,282.0 MiB.'
 			],
 			caveats: [
 				'Each route had one warm-up and five measured runs, so small timing gaps are only a guide. Seven-task time counts only the tasks; whole-run time counts the full run.',
+				'Each route ran in its own session. Only cdp-share ran in matched pairs with the direct connection, so other gaps against Playwright over CDP are unpaired.',
 				"Ardia CLI ran on an isolated data folder and checked new tabs through Ardia's built-in Peek. It is a separate route from Ardia under BrowserSkill.",
-				'Token counts are benchmark estimates of driver output. OpenCode Browse has no estimate.',
-				"AXI and Browser Control used fresh signed-out profiles and different timing boundaries, so their times do not compare with the chart. AXI times stay blank because no run passed in full, and Browser Control's come from two runs. Browser Control's extension route has not run.",
-				'Playwright CLI 0.1.25 is in progress. PinchTab, mcp-chrome, Stagehand, and Midscene have no results yet.'
+				'Token counts are benchmark estimates of driver output. OpenCode Browse has no estimate, and one Stagehand run reached 365,609 after a 1.4 MB page snapshot.',
+				"agent-chrome's own launcher cannot add the macOS mock-keychain flag and fixes its ports, so its proxy ran directly in read-write mode. The proxy has no client authentication and relies on listening on loopback only.",
+				"The Stagehand browse CLI's force-stop and retry paths kill Chrome processes anywhere on the Mac whose command line contains the session name. The benchmark never used them.",
+				"AXI and Browser Control ran on their own harness with different timing boundaries, so their times do not compare with the chart. AXI's Daily Mail task re-read the page three times after navigation reset it, without repeating any action. Browser Control's extension route has not run.",
+				'PinchTab, Chrome MCP Server (mcp-chrome) and Vibium have no results yet.'
 			]
 		},
 		stage4: {
@@ -197,21 +208,37 @@ export const agentBrowsersCopy = {
 			]
 		},
 		stage4b: {
-			heading: 'Agents on the same Mac (preliminary)',
+			heading: 'Agents on the same Mac',
 			question: 'How do model-driven agents and agent frameworks do when the browser, driver, and agent all run on one Mac?',
 			findings: [
-				'With WebKit 27.2 and Playwright MCP 0.0.86, GPT 6.2 Sol, Claude Mythos 5.2, and Claude Sonnet 5.5 each passed 18/21 across three runs, 54/63 in total. All nine runs failed T3 (Daily Mail), which alone took 107 s to 562 s.',
-				'Sol on Codex was fastest at 233.1 s median whole run, ahead of Mythos (392.6 s) and Sonnet (522.7 s) on Claude Code. Median peak combined memory stayed between 1,399.9 MiB and 1,680.3 MiB.',
+				'Across 36 runs (four drivers, three models, three repeats; 252 tasks), agent-browser on Brave passed the most tasks: 52/63 first time and 62/63 with retries, at 92.1 s median per run and the lowest median memory (896.4 MiB). Its one miss was Mythos answering T2b with the option label instead of its value.',
+				'The Playwright library matched that pace at 92.2 s with the shortest task time (20.5 s median, as agents batched steps into scripts) and the smallest driver output at 427 estimated tokens per run. It passed 52/63 first time and 59/63 with retries, but had the highest median peak memory at 2,283.8 MiB.',
+				'Playwright MCP on WebKit had the best first-try score at 54/63 and cleaned up after all nine runs, but failed Daily Mail (T3) on every run and took 392.6 s median per run, over four times as long, plus 6,072 tokens of tool definitions.',
+				'browser-use, where agents wrote their own CDP helpers, was the hardest driver: 36/63 first time and 54/63 with retries at 167.0 s median per run. GPT 6.2 Sol passed 7/21 first time there.',
+				"Claude Sonnet 5.5 passed the most tasks (71/84 first time, 81/84 with retries) and Claude Mythos 5.2 was fastest at 92.7 s median per run. GPT 6.2 Sol took 216.7 s but was the only model to clean up fully after all 12 runs. Five of Mythos's misses were the same T2b slip: it chose the right option, then answered with its label instead of its value.",
 				"Skyvern 1.0.58 on Chrome passed far fewer tasks. At low effort, GPT 6.2 Sol passed 20/35 and Claude Sonnet 5.5 passed 15/35, both taking about 116 s per run end to end. Both missed T2b, T3, and T4 on every run, and Sonnet also failed every T0 by returning the page's body text instead of its heading.",
 				'Qwen3.8 Flash Next, running locally, passed 3/35 on Skyvern with most misses coming from Skyvern SDK errors.'
 			],
 			caveats: [
-				'WebKit starts inside the first task, so WebKit whole-run times include browser start-up and there is no separate cold start. Keep these times apart from the task-only driver charts.',
-				'No provider token counts were recorded for the WebKit runs. Gemini 4 Hydrogen on Antigravity is on hold because the WebKit MCP server did not load in its workspace.',
-				'Bundled Chromium with Playwright, Brave with agent-browser, and bundled Chromium with browser-use 1.0.9 passed their start-up checks. Their 36 scored runs are still to come.',
+				'Playwright MCP on WebKit ran on the original harness (aeb18006). The other three drivers ran on an amended harness (daa0e451) that adds one Chromium launch flag, --use-mock-keychain, so a hidden macOS Keychain prompt no longer stalls page loads.',
+				"With retries counts a task the agent passed after retrying. One Mythos pass on WebKit's Daily Mail after two retries was not accepted on review, because the headline it read was not confirmed as the top story.",
+				"Eleven Claude Code runs ended with a teardown hold and still count. Six left only the agent's shell in the benchmark folder; five left an empty scope folder with no live processes or open files, removed before the next run. All 12 Sol runs and all nine WebKit runs cleaned up fully.",
+				'Gemini 4 Hydrogen on Antigravity is held in all 12 slots, with no stand-in model. On WebKit its workspace never loaded the Playwright MCP tools, and on the other drivers its MCP helper held a macOS network socket that the frozen cleanup check does not allow.',
+				'WebKit starts inside the first task, so its task total includes browser start-up and it has no separate start time. Keep these times apart from the scripted driver charts.',
+				"Driver tokens are estimates of what the driver returned. agent-browser's full-page snapshots reached 458,608 in one Sol run. No provider token counts were recorded.",
 				"Skyvern used a fresh signed-out Chrome profile in a visible window. Model calls and output tokens are totals across the measured runs. Sonnet's failed warm-up T0 was waived so its measured runs could go ahead; its measured T0 failures still count.",
 				'Qwen3.8 Flash Next ran on a separate GPU machine. Four of five runs finished, and the fifth stopped early on a scope check, so treat it as a preliminary baseline.'
 			]
+		},
+		desktop: {
+			heading: 'Desktop control tools (readiness)',
+			question: 'Can desktop control tools read and capture an app window on the same Mac without new permission prompts?',
+			findings: [
+				"agent-desktop 1.4.0 is ready. It read a test window's accessibility tree, including its button and label, in 2.29 s and captured the window in 0.29 s, with no permission prompts or changes.",
+				'Cua Driver 0.73.0 is on hold. Accessibility and Screen Recording were already granted, but its running daemon only allows listed apps and refused the test window. Its allowlist was left unchanged.',
+				'Peekaboo is not installed. Homebrew offers version 4.9.10.'
+			],
+			caveats: ['One read-only probe against a synthetic test window, with no clicks, typing or scored tasks.']
 		}
 	},
 	candidates: {

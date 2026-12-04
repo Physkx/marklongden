@@ -4,6 +4,7 @@
 	import Plate from '#lib/components/Plate.svelte';
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import Candidates from '#lib/components/benchmarks/Candidates.svelte';
+	import Desktop from '#lib/components/benchmarks/Desktop.svelte';
 	import Method from '#lib/components/benchmarks/Method.svelte';
 	import Security from '#lib/components/benchmarks/Security.svelte';
 	import Stage0 from '#lib/components/benchmarks/Stage0.svelte';
@@ -130,6 +131,7 @@
 {#snippet drivers()}
 	<Stage3 />
 	<Stage3b />
+	<Desktop />
 {/snippet}
 
 {#snippet scripting()}
@@ -231,6 +233,10 @@
 		--driver-opencode-browse: #b18cf2;
 		--driver-browsermcp: #f06bc4;
 		--driver-ardia-cli: #f5c542;
+		--driver-agent-chrome: #8f9bff;
+		--driver-stagehand-browse: #c3e05a;
+		--driver-playwright-cli: #ff8f6b;
+		--driver-browser-use: #4cc3ff;
 	}
 
 	:global(:root[data-theme='light']:has(main.bench)) {
@@ -258,6 +264,10 @@
 		--driver-opencode-browse: #7546c9;
 		--driver-browsermcp: #c22a8f;
 		--driver-ardia-cli: #9a7300;
+		--driver-agent-chrome: #3f4fd0;
+		--driver-stagehand-browse: #587a0f;
+		--driver-playwright-cli: #c4481f;
+		--driver-browser-use: #0a74b0;
 	}
 
 	:global(html:has(main.bench)) {

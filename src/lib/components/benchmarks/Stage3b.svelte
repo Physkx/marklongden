@@ -112,7 +112,7 @@
 					<th scope="col" class="num">{h.warmClose}</th>
 					<th scope="col" class="num">{h.teardown}</th>
 					<th scope="col" class="num">{h.browserPeak}</th>
-					<th scope="col" class="wide">{h.misses}</th>
+					<th scope="col" class="wide">{h.earlier}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -129,7 +129,7 @@
 						<td class="num">{num(row.warmCloseMs)}</td>
 						<td class="num">{num(row.teardownS, 3)}</td>
 						<td class="num">{num(row.browserPeakRssMiB, 1)}</td>
-						<td>{row.misses}</td>
+						<td>{row.earlier}</td>
 					</tr>
 				{/each}
 			</tbody>
