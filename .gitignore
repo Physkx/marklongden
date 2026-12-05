@@ -9,6 +9,7 @@ build/
 .firecrawl/
 art/raw/
 art/frames/
+/art/archive/
 
 test-results/
 playwright-report/

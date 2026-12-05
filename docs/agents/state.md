@@ -19,6 +19,7 @@ marklongden.com publishes Mark's essays, illustrations, interactive experiments 
 ## Art pipeline
 
 - `art/raw/` and `art/frames/` are gitignored and exist only on the host that made them. The committed artefacts are the stills in `art/src/` and their bakes.
+- Unused stills from the December 2026 cleanup are backed up in the gitignored `art/archive/` on ubuntu-pcs.
 - `pnpm plates` deterministically bakes the active plates and slides from `art/src/`. An unexpected diff means a changed source or bake setting.
 - Use `pnpm films <name>`. An unscoped run fails without every raw clip, and where it runs it rewrites every MP4 with unequal bytes, because x264 is not bit-reproducible.
 - A film's framing is its plate still's framing. Recropping one means recropping both, then `pnpm plates` and `pnpm films <name>`.
@@ -31,7 +32,7 @@ marklongden.com publishes Mark's essays, illustrations, interactive experiments 
 ## Product rules
 
 - No `prefers-reduced-motion` guards anywhere. Mark removed them on purpose; do not reinstate them.
-- Keep unused stills in `art/src/` (STOP rule). Retired films stay out of `film-meta.ts` and `scripts/encode-films.mjs`.
+- Removing committed stills from `art/src/` requires explicit approval (STOP rule). Retired films stay out of `film-meta.ts` and `scripts/encode-films.mjs`.
 - The gallery holds static `<Plate>` entries only: 26 in `src/lib/content/plates.ts` (XXVI). Films stay outside it and toggle playback on a click or tap anywhere on the figure; their titles live in `film-titles.ts`.
 - Benchmark reports live under `/benchmarks/`. `src/routes/benchmarks/+layout.server.ts` disables prerendering and returns 404 outside `vite dev`, and `seoEntries` omits `/benchmarks/agent-browsers` until the benchmark is ready to publish. Each page renders figures from a typed data module and all prose from a separate copy module in `src/lib/content/benchmarks/`; chart and table labels live in `src/lib/components/benchmarks/labels.ts`. Charts use LayerChart with the `--chart-*` tokens in `src/app.css`; only the hero and images are dithered.
 - Four essay images are undithered `<img class="fig-image">`: `/fig-web-and-mind.webp`, `/fig-extreme-deep-field.webp`, `/fig-black-hole.webp` and `/fig-invention.webp`. Never move them into `art/src/`.

@@ -16,7 +16,7 @@
 ## Scope
 
 - Themed plates are baked for every gallery entry in `src/lib/content/plates.ts`, for `ouroboros`, for every page-only still in `PAGE_PLATES` (`scripts/dither-plates.mjs`, outside the gallery), and for every non-colour film in `film-meta.ts`. Gallery slides (`static/plates/source/*.webp`) are baked only for gallery entries, from `art/src/<name>-proof` when it exists. Outputs nothing uses are pruned from `static/plates/`.
-- Unused stills stay committed in `art/src/` (STOP rule); they simply are not baked.
+- The December 2026 cleanup moved unused stills to the local, gitignored `art/archive/`. Removing committed stills requires explicit approval.
 
 ## Bake
 
