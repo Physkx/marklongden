@@ -11,7 +11,7 @@
 
 - Every dither cell is `CELL` (3 CSS px) on every screen with no `devicePixelRatio` scaling, matching the plates at layout size. The camera scales the pattern; the paper grain never scales.
 - `clampCamera` clamps `scale` before `viewLeft` and `viewTop`. The upper bound is the viewport's opening span, raised to `fitScale` on extreme aspect ratios so the range cannot invert.
-- The camera world seeds through `seedFrom` on mount, reset and dissolve, so the 1280x720 grid starts empty outside the centred packet and zooming out reveals empty space around the active centre.
+- The camera world seeds through `seedFrom` on mount, reset and dissolve, so the 1280x720 grid starts empty outside the centred packet and zooming out reveals empty space around the active centre. Reset and Seed leave the current camera position and zoom level unchanged.
 - `ZOOM_WHEEL_K` (0.001625) turns a 100px wheel notch into a 15% scale step. Line and page `deltaMode` events are converted with `WHEEL_LINE_PX` (16) and `WHEEL_PAGE_PX` (800). Zoom eases toward its target with `ZOOM_ANIM_TAU` (0.12s).
 - When `measureCamera` crosses a `spanFor` breakpoint, `scale` and its target are multiplied by `nextDefault / defaultScale`, so the relative zoom and readout stay put.
 - `snapEnteredTone` sets cells that just entered the ease window to their current target tone, so a fast zoom-out does not reveal stale cells that then pop.

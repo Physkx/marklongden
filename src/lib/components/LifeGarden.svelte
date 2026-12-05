@@ -519,10 +519,6 @@
 				seedFrom(board, { packet: activePacket });
 				dissolveElapsed = 0;
 				running = true;
-				if (cameraEnabled && defaultScale > 0) {
-					recentre();
-					board.dirty = true;
-				}
 				report();
 			},
 			sow(packet) {

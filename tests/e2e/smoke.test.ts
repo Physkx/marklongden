@@ -215,3 +215,23 @@ test('the garden strip stays while the drawer is open and idles after Escape', a
 	await page.waitForTimeout(4000);
 	await expect(strip).toHaveCSS('opacity', '0');
 });
+
+test('reset and seed keep the current zoom level', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/game-of-life');
+	const zoom = page.locator('.counters div', { hasText: 'Zoom' }).locator('dd');
+	await expect(zoom).toHaveText('1.0x');
+
+	await page.mouse.move(720, 450);
+	await page.mouse.wheel(0, 600);
+	await expect(zoom).not.toHaveText('1.0x');
+	const zoomed = await zoom.textContent();
+
+	await page.getByRole('button', { name: 'Reset', exact: true }).click();
+	await expect(zoom).toHaveText(zoomed!);
+
+	await page.getByRole('button', { name: 'Seed', exact: true }).click();
+	await expect(zoom).toHaveText(zoomed!);
+	await page.getByRole('button', { name: 'Gosper Gun', exact: true }).click();
+	await expect(zoom).toHaveText(zoomed!);
+});
