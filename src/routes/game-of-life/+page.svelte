@@ -113,11 +113,11 @@
 			<h1>Game of Life</h1>
 			<dl class="counters" aria-live="off">
 				<div>
-					<dt>Generation</dt>
+					<dt>Generated</dt>
 					<dd>{generation}</dd>
 				</div>
 				<div>
-					<dt>{zoom != null ? 'World pop' : 'Population'}</dt>
+					<dt>Population</dt>
 					<dd>{population}</dd>
 				</div>
 				{#if zoom != null}
