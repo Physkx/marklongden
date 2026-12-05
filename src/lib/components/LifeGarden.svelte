@@ -39,9 +39,7 @@
 		renderDensityField,
 		resizeBoard,
 		scatter,
-		seedBoard,
 		seedFrom,
-		seedGarden,
 		snapEnteredTone,
 		sow,
 		stepBoard,
@@ -235,7 +233,7 @@
 		const measureCamera = (W: number, H: number) => {
 			if (!board) {
 				board = createLifeBoard(WORLD_COLS, WORLD_ROWS, { seed: false });
-				seedGarden(board, activePacket, initialSeed === 'soup' ? undefined : initialSeed.at);
+				seedFrom(board, initialSeed);
 				report();
 			}
 
@@ -460,8 +458,7 @@
 			if (board.dissolving) {
 				dissolveElapsed += dt;
 				if (dissolveElapsed >= DISSOLVE_TIME) {
-					if (cameraEnabled) seedBoard(board);
-					else seedFrom(board, initialSeed);
+					seedFrom(board, initialSeed);
 					dissolveElapsed = 0;
 					report();
 				}
@@ -519,8 +516,7 @@
 			},
 			reset() {
 				if (!board) return;
-				if (cameraEnabled) seedGarden(board, activePacket);
-				else seedFrom(board, { packet: activePacket });
+				seedFrom(board, { packet: activePacket });
 				dissolveElapsed = 0;
 				running = true;
 				if (cameraEnabled && defaultScale > 0) {

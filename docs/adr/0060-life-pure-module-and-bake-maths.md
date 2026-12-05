@@ -15,9 +15,8 @@
 - Runs seed `mulberry32` from `board.chain`, which `advanceChain` steps with a 32-bit LCG from `ROOT_SEED`. Every session sees the same runs and none repeats within one.
 - `hashCells` (32-bit FNV-1a) feeds a `HISTORY`-deep ring in `trackStasis`. A collision only reseeds early.
 - `brush` and `scatter` drop a rough circular patch, because a lone cell dies next generation, using `Math.random()` and leaving `touched` false so hover disturbs a run without halting the autonomous sequence.
-- `seedFrom` and `seedGarden` stamp the same cells as `sow` but leave `touched` false, so stasis still reseeds. `createBoard(cols, rows, { seed: false })` creates an empty board for callers that seed it themselves.
+- `seedFrom` stamps the same cells as `sow` on a cleared board but leaves `touched` false, so stasis still reseeds. `createBoard(cols, rows, { seed: false })` creates an empty board for callers that seed it themselves.
 - `stampPacket` places the top-left at `cx - Math.floor(w / 2)`, so odd packets align predictably: the 36x9 gun at `(20, 8)` sits at column 2, row 4.
-- `seedGarden` centres an elliptical glade on the world. A non-centred `at` can land the packet in soup; the camera branch always stamps at world centre.
 - `population` is updated incrementally by `plant`, `toggle`, `scatter` and packet stamps, and recounted by `stepBoard` and seeding.
 
 ## Browser simulation

@@ -28,10 +28,6 @@ const BLOOM_GLOW = 0.5;
 export const WORLD_COLS = 1280;
 export const WORLD_ROWS = 720;
 
-const CLEARING_A = 170;
-const CLEARING_B = 96;
-const CLEARING_FEATHER = 1.55;
-
 const DENSITY_GAIN =
 	1 + (4 * (BLOOM_GLOW * (BLOOM_REACH - 1))) / (BLOOM_REACH - BLOOM_BODY);
 
@@ -390,26 +386,19 @@ function restartRun(board: Board): void {
 	board.dirty = true;
 }
 
-function fillSoup(board: Board, densityAt: (col: number, row: number) => number): void {
+export function seedBoard(board: Board): void {
 	const rand = mulberry32(board.chain);
 	board.chain = advanceChain(board.chain);
-	const { cols, rows, cells, age } = board;
+	const { cells, age } = board;
 	let population = 0;
-	for (let row = 0; row < rows; row++) {
-		const base = row * cols;
-		for (let col = 0; col < cols; col++) {
-			const live = rand() < densityAt(col, row) ? 1 : 0;
-			cells[base + col] = live;
-			age[base + col] = live;
-			population += live;
-		}
+	for (let i = 0; i < cells.length; i++) {
+		const live = rand() < SOUP_DENSITY ? 1 : 0;
+		cells[i] = live;
+		age[i] = live;
+		population += live;
 	}
 	board.population = population;
 	restartRun(board);
-}
-
-export function seedBoard(board: Board): void {
-	fillSoup(board, () => SOUP_DENSITY);
 }
 
 export function resizeBoard(board: Board, cols: number, rows: number): void {
@@ -626,26 +615,6 @@ function placePacket(
 	board.age.fill(0);
 	board.population = 0;
 	restartRun(board);
-	stampPacket(board, packet, at);
-}
-
-function soupAt(d: number): number {
-	if (d <= 1) return 0;
-	if (d >= CLEARING_FEATHER) return SOUP_DENSITY;
-	const t = (d - 1) / (CLEARING_FEATHER - 1);
-	return SOUP_DENSITY * (t * t * (3 - 2 * t));
-}
-
-export function seedGarden(
-	board: Board,
-	packet: PacketName,
-	at?: { col: number; row: number }
-): void {
-	const cx = board.cols / 2;
-	const cy = board.rows / 2;
-	fillSoup(board, (col, row) =>
-		soupAt(Math.hypot((col - cx) / CLEARING_A, (row - cy) / CLEARING_B))
-	);
 	stampPacket(board, packet, at);
 }
 

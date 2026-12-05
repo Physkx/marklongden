@@ -5,13 +5,10 @@ import { enableLifeWasm } from '../src/lib/life-wasm.ts';
 
 import {
 	HISTORY,
-	ROOT_SEED,
-	SOUP_DENSITY,
 	STASIS_GENERATIONS,
 	WORLD_COLS,
 	WORLD_ROWS,
 	PACKETS,
-	advanceChain,
 	anchorCamera,
 	anchorFor,
 	bakeInk,
@@ -28,7 +25,6 @@ import {
 	scatter,
 	sow,
 	seedFrom,
-	seedGarden,
 	stepBoard,
 	toggle,
 	zoomAbout
@@ -688,18 +684,16 @@ test('clipped bloom does not wrap; wrapped bloom does', () => {
 	assert.equal(Object.keys(clipped.field).length, clipped.field.length);
 });
 
-test('seedGarden soups an elliptical glade around the packet and leaves touched false', () => {
-	const a = emptyBoard(WORLD_COLS, WORLD_ROWS);
-	seedGarden(a, 'acorn');
-	const b = emptyBoard(WORLD_COLS, WORLD_ROWS);
-	seedGarden(b, 'acorn');
+test('seedFrom clears the world outside the centred packet and leaves touched false', () => {
+	const board = createBoard(WORLD_COLS, WORLD_ROWS);
+	assert.ok(board.population > 1000);
+	board.touched = true;
 
-	assert.equal(a.touched, false);
-	assert.equal(a.generations, 0);
-	assert.equal(a.chain, advanceChain(ROOT_SEED));
-	assert.equal(a.chain, b.chain);
-	assert.deepEqual(a.cells, b.cells);
-	assert.deepEqual(a.age, b.age);
+	seedFrom(board, { packet: 'acorn' });
+
+	assert.equal(board.touched, false);
+	assert.equal(board.generations, 0);
+	assert.equal(board.population, 7);
 
 	const packet = new Set();
 	const rows = PACKETS.acorn.rows;
@@ -712,38 +706,8 @@ test('seedGarden soups an elliptical glade around the packet and leaves touched 
 	}
 	assert.equal(packet.size, 7);
 
-	const cx = WORLD_COLS / 2;
-	const cy = WORLD_ROWS / 2;
-	let live = 0;
-	let far = 0;
-	let farLive = 0;
-	let band = 0;
-	let bandLive = 0;
-	for (let row = 0; row < WORLD_ROWS; row++) {
-		for (let col = 0; col < WORLD_COLS; col++) {
-			const i = row * WORLD_COLS + col;
-			const cell = a.cells[i];
-			live += cell;
-			if (Math.abs(col - cx) <= 107 && Math.abs(row - cy) <= 60) {
-				assert.equal(cell, packet.has(i) ? 1 : 0, `opening view ${col},${row}`);
-			}
-			const d = Math.hypot((col - cx) / 170, (row - cy) / 96);
-			if (d <= 1) {
-				assert.equal(cell, packet.has(i) ? 1 : 0);
-			} else if (d >= 1.55) {
-				far++;
-				farLive += cell;
-			} else {
-				band++;
-				bandLive += cell;
-			}
-		}
+	for (let i = 0; i < board.cells.length; i++) {
+		assert.equal(board.cells[i], packet.has(i) ? 1 : 0);
+		assert.equal(board.age[i], packet.has(i) ? 1 : 0);
 	}
-	const farDensity = farLive / far;
-	assert.ok(farDensity > SOUP_DENSITY - 0.02);
-	assert.ok(farDensity < SOUP_DENSITY + 0.02);
-	const bandDensity = bandLive / band;
-	assert.ok(bandDensity > 0);
-	assert.ok(bandDensity < SOUP_DENSITY);
-	assert.equal(a.population, live);
 });
