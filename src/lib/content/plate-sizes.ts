@@ -38,17 +38,17 @@ export const plateSizes: Record<string, [number, number]> = {
 
 export const plateSourceSizes: Record<string, [number, number]> = {
 	'fig-aeons-proof': [1200, 676],
-	'fig-block-proof': [1200, 1083],
+	'fig-block-proof': [1200, 1082],
 	'fig-breath-proof': [1200, 1584],
-	'fig-chain-proof': [1200, 389],
+	'fig-chain-proof': [1200, 388],
 	'fig-cover-proof': [1200, 674],
 	'fig-demiurge-proof': [1200, 1258],
 	'fig-depth-proof': [1200, 602],
 	'fig-filter-proof': [1200, 792],
-	'fig-frames-proof': [1200, 1175],
+	'fig-frames-proof': [1200, 1174],
 	'fig-hands-proof': [1200, 1062],
 	'fig-ladder-proof': [1200, 1826],
-	'fig-life': [1200, 514],
+	'fig-life-proof': [1200, 514],
 	'fig-multiverse-proof': [1200, 647],
 	'fig-observer-proof': [1200, 729],
 	'fig-one-universe-proof': [1200, 1329],
@@ -59,8 +59,8 @@ export const plateSourceSizes: Record<string, [number, number]> = {
 	'fig-tuning-proof': [1200, 656],
 	'fig-tzimtzum-proof': [1200, 1210],
 	'fig-writer-proof': [1200, 1035],
-	'gallery-proof': [1200, 1227],
+	'gallery-proof': [1200, 1228],
 	'mobius-proof': [1200, 1082],
 	'staircase-proof': [1200, 958],
-	'tessellation-proof': [1200, 951]
+	'tessellation-proof': [1200, 952]
 };
