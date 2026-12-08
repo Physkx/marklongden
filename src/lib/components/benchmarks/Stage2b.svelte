@@ -61,6 +61,41 @@
 	];
 
 	const maxWall = Math.max(...stage2b.routes.map((route) => route.medianWallS));
+
+	const followUp = stage2b.followUp;
+
+	const followUpRouteRows: ChartRow[] = [...followUp.craBraveRoutes]
+		.sort((a, b) => a.medianWallS - b.medianWallS)
+		.map((route) => ({
+			id: route.route,
+			label: route.route,
+			value: route.medianWallS,
+			display: `${num(route.medianWallS, 1)} ${labels.units.seconds}`,
+			fill: route.strictPct === 100 ? accent : muted,
+			details: [
+				route.modelName,
+				`${fraction(route.strict)} ${labels.values.strict}`,
+				`Brave: ${fraction(route.braveStrict)} (${num(route.braveMedianWallS, 1)} s)`,
+				`Cra: ${fraction(route.craStrict)} (${num(route.craMedianWallS, 1)} s)`
+			]
+		}));
+
+	const maxFollowUpWall = Math.max(...followUp.craBraveRoutes.map((route) => route.medianWallS));
+
+	const terraRows: ChartRow[] = [...followUp.terraBrowsers]
+		.sort((a, b) => a.medianWallS - b.medianWallS)
+		.map((row) => ({
+			id: row.browser,
+			label: browserName(row.browser),
+			value: row.medianWallS,
+			display: `${num(row.medianWallS, 1)} ${labels.units.seconds}`,
+			note: `${fraction(row.strict)} ${labels.values.strict}`,
+			fill: browserFill(row.browser),
+			details: [
+				`${h.withRetry}: ${row.withRetry ? fraction(row.withRetry) : labels.values.notAvailable}`,
+				`${h.medianPeakRss}: ${num(row.medianPeakRssMiB, 1)} ${labels.units.mib}`
+			]
+		}));
 </script>
 
 {#snippet browserTable(table: Stage2bBrowserTable)}
@@ -220,6 +255,124 @@
 	</DataTable>
 {/snippet}
 
+{#snippet followUpTables()}
+	<DataTable caption={l.followUpBrowsersTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.browser}</th>
+				<th scope="col">{h.versions}</th>
+				<th scope="col" class="num">{h.completed}</th>
+				<th scope="col" class="num">{h.exhausted}</th>
+				<th scope="col" class="num">{h.strict}</th>
+				<th scope="col" class="num">{h.withRetry}</th>
+				<th scope="col" class="num">{h.cleanTimingN}</th>
+				<th scope="col" class="num">{h.medianWall}</th>
+				<th scope="col" class="num">{h.meanWall}</th>
+				<th scope="col" class="num">{h.medianTaskSum}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each followUp.craBraveBrowsers as row (row.browser)}
+				<tr style:--row={browserFill(row.browser)}>
+					<th scope="row">{browserName(row.browser)}</th>
+					<td>{row.versions}</td>
+					{@render resultMetrics(row)}
+				</tr>
+			{/each}
+		</tbody>
+		<tfoot>
+			<tr>
+				<th scope="row">{h.total}</th>
+				<td></td>
+				{@render resultMetrics(followUp.craBraveTotal)}
+			</tr>
+		</tfoot>
+	</DataTable>
+	<DataTable caption={l.followUpRoutesTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.route}</th>
+				<th scope="col">{h.model}</th>
+				<th scope="col" class="num">{h.strict}</th>
+				<th scope="col" class="num">{h.withRetry}</th>
+				<th scope="col" class="num">{h.medianWall}</th>
+				<th scope="col" class="num">{h.braveResult}</th>
+				<th scope="col" class="num">{h.craResult}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each followUp.craBraveRoutes as route (route.route)}
+				<tr>
+					<th scope="row">{route.route}</th>
+					<td>{route.modelName}</td>
+					<td class="num">{fraction(route.strict)}</td>
+					<td class="num">{fraction(route.withRetry)}</td>
+					<td class="num">{num(route.medianWallS, 1)}</td>
+					<td class="num">{fraction(route.braveStrict)} ({num(route.braveMedianWallS, 1)} s)</td>
+					<td class="num">{fraction(route.craStrict)} ({num(route.craMedianWallS, 1)} s)</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+	<DataTable caption={l.followUpFailuresTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.browser}</th>
+				<th scope="col">{h.route}</th>
+				<th scope="col" class="num">{h.passed}</th>
+				<th scope="col">{h.failedTasks}</th>
+				<th scope="col" class="wide">{h.note}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each followUp.failures as failure (`${failure.browser}-${failure.route}-${failure.note}`)}
+				<tr style:--row={browserFill(failure.browser)}>
+					<th scope="row">{browserName(failure.browser)}</th>
+					<td>{failure.route}</td>
+					<td class="num">{fraction(failure.passed)}</td>
+					<td>{failure.failedTasks.map(taskName).join(', ')}</td>
+					<td>{taskText(failure.note)}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+{/snippet}
+
+{#snippet terraTable()}
+	<DataTable caption={l.terraTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.browser}</th>
+				<th scope="col">{h.versions}</th>
+				<th scope="col" class="num">{h.completed}</th>
+				<th scope="col" class="num">{h.exhausted}</th>
+				<th scope="col" class="num">{h.strict}</th>
+				<th scope="col" class="num">{h.withRetry}</th>
+				<th scope="col" class="num">{h.cleanTimingN}</th>
+				<th scope="col" class="num">{h.medianWall}</th>
+				<th scope="col" class="num">{h.meanWall}</th>
+				<th scope="col" class="num">{h.medianTaskSum}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each followUp.terraBrowsers as row (row.browser)}
+				<tr style:--row={browserFill(row.browser)}>
+					<th scope="row">{browserName(row.browser)}</th>
+					<td>{row.versions}</td>
+					{@render resultMetrics(row)}
+				</tr>
+			{/each}
+		</tbody>
+		<tfoot>
+			<tr>
+				<th scope="row">{h.total}</th>
+				<td></td>
+				{@render resultMetrics(followUp.terraTotal)}
+			</tr>
+		</tfoot>
+	</DataTable>
+{/snippet}
+
 <StageSection id="stage-2b" copy={agentBrowsersCopy.stages.stage2b}>
 	<div class="browser-block">
 		<div class="block-legend">
@@ -244,6 +397,12 @@
 	</div>
 	<ChartFigure id="chart-s2b-routes" title={l.routesChart} legend={routeLegend} footnote={labels.platformNote} table={routeTables} tableLabel={labels.tablesToggle}>
 		<HBarChart rows={routeRows} domain={[0, Math.ceil(maxWall / 50) * 50]} axisLabel={l.routesAxis} axisNote={labels.preliminary} title={l.routesChart} />
+	</ChartFigure>
+	<ChartFigure id="chart-s2b-followup-routes" title={l.followUpRoutesChart} legend={routeLegend} footnote={followUp.note} table={followUpTables} tableLabel={labels.tablesToggle}>
+		<HBarChart rows={followUpRouteRows} domain={[0, Math.ceil(maxFollowUpWall / 50) * 50]} axisLabel={l.routesAxis} axisNote={labels.preliminary} title={l.followUpRoutesChart} />
+	</ChartFigure>
+	<ChartFigure id="chart-s2b-terra" title={l.terraChart} footnote={labels.platformNote} table={terraTable} tableLabel={labels.tableToggle}>
+		<HBarChart rows={terraRows} domain={[0, 150]} axisLabel={l.wallAxis} axisNote={labels.preliminary} title={l.terraChart} />
 	</ChartFigure>
 </StageSection>
 

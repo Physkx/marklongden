@@ -2,7 +2,7 @@ export const agentBrowsersCopy = {
 	seo: {
 		title: 'Browser Automation Benchmarks | Mark Longden',
 		description:
-			'19 browsers (18 measured), 33 drivers and SDKs, 2 desktop tools and 9 models tested for AI agents on macOS, including 18-browser scripting, 1Password blind login, Chromium CVE patch gaps, Safe Browsing, and Speedometer 3.1.'
+			'19 browsers (18 measured), 33 drivers and SDKs, 2 desktop tools and 10 models tested for AI agents on macOS, including 18-browser scripting, 57-receipt Cra/Brave and GPT 6.1 Terra model follow-ups, 1Password blind login, Chromium CVE patch gaps, Safe Browsing, and Speedometer 3.1.'
 	},
 	hero: {
 		eyebrow: 'macOS results | Linux & Windows in progress',
@@ -43,9 +43,9 @@ export const agentBrowsersCopy = {
 		safariNote: 'Safari reports the maximum across five runs with two snapshots per run. Each snapshot sums safaridriver, its children and Safari/WebKit processes.',
 		question: 'How much RAM do browsers and their drivers use at idle and during a run?',
 		findings: [
-			'Cra 0.1.67 had the lowest median idle memory in Stage 0 at 627 MiB across 5 processes (105.9 MiB settled macOS phys_footprint, 660.4 MiB attached-idle and 1,184.0 MiB peak on Playwright CDP, 605.9 MiB warm S1), followed closely by Crest 0.12.0 at 648 MiB across 4 processes (181.9 MiB 60 s phys_footprint and 1,118.2 MiB lowest Playwright CDP peak RSS) and Ardia (809 MiB in Stage 0, 708.2 MiB on about:blank in S0, and 857.7 MiB on its GPUI Start page in 0.2.51-nightly.3). Reconciling summed multi-process RSS against macOS phys_footprint across all 18 local browsers explains why non-shared dirty RAM reads 98.0 MiB on Yab\'s headless daemon (322.0 MiB with 1 CEF tab), 105.9 MiB on Cra, 181.9 MiB on 60 s Crest, and 192.2 MiB on Brave versus 677 to 875 MiB on Opera, Vivaldi, Ego Lite, and Aside.',
+			'Cra 0.1.67 had the lowest median idle memory in Stage 0 at 627 MiB across 5 processes (105.9 MiB settled macOS phys_footprint, 660.4 MiB attached-idle and 1,184.0 MiB peak on Playwright CDP, 605.9 MiB warm S1), followed closely by Crest 0.12.0 at 648 MiB across 4 processes (181.9 MiB 60 s phys_footprint and 1,118.2 MiB lowest Playwright CDP peak RSS) and Ardia (809 MiB in Stage 0, 708.2 MiB on about:blank in S0, and 857.7 MiB on its GPUI Start page in 0.2.51-nightly.3). Backfilled 60 s Stage 0 runs placed Aside at 462.3 MiB phys_footprint (1,039 MiB idle RSS), Vivaldi at 672.8 MiB (1,433 MiB RSS), and Zen at 877.0 MiB (2,983 MiB RSS).',
 			'On scripted core tasks across 17 sampled browsers, peak process RSS ranged from 1,118 MiB on Crest and 1,184 MiB on Safari over direct protocol drivers (and 2,298 MiB on Brave to 2,447 MiB on Helium in BrowserSkill Remote) up to 5,268 MiB on Vivaldi, 5,475 MiB on Opera, and 6,583 MiB on Ace in BrowserSkill Local (with Ardia cut from 7,825 MiB on 0.2.49 Remote to 3,352 MiB on GPUI 0.2.51-nightly.3 Local). In the nine-browser model screening, Opera peaked at 9,183.1 MiB and Helium ranged from 2,272.3 to 2,620.2 MiB across three models.',
-			'In model confirmation, Helium reached a maximum of 2,048.3 MiB and Ego Lite reached 5,435.2 MiB. Chrome had the highest median peak at 4,140.4 MiB.',
+			'In model confirmation, Helium reached a maximum of 2,048.3 MiB and Ego Lite reached 5,435.2 MiB in the five-repeat set (Chrome had the highest median peak at 4,140.4 MiB). In the 57-receipt three-repeat follow-up, Brave held a 2,180.5 MiB median peak RSS (2,398.6 MiB max) versus 2,785.3 MiB on Cra (3,063.7 MiB max), while GPT 6.1 Terra peaked at 6,141.5 MiB on Chrome and 6,500.4 MiB on Ego Lite.',
 			'Across the local driver comparisons, the agent-browser daemon peaked at 143.7 MiB or less and Chrome DevTools MCP reached 404.0 MiB. PinchTab used 75 MiB for its bridge and Vibium used 53 MiB for its daemon.',
 			'Aside 2.0.2649.138 cut its simultaneous browser-plus-daemon CDP peak to 2,337.1 MiB (804.0 MiB attached-idle browser RSS, 1,989.5 MiB browser peak, and 351.0 MiB resident daemon peak), down from 1.0.1125.1\'s separate 1,844 MiB browser and 2,244 MiB first-run daemon peaks (3.99 GiB summed).',
 			'In the browser and driver matrix, WebKit and Brave used the least memory (621 MiB and 796 MiB), and Comet used the most (2,263 MiB).'
@@ -66,7 +66,7 @@ export const agentBrowsersCopy = {
 				'On official Speedometer 3.1 (10 iterations at 1280x820), Cra 0.1.67 (76.2 runs/min), Crest 0.12.0 (75.1), Yab 0.58.0 (73.6), Opera (71.8), and Dia 1.60.1 (70.4) led Safari 27.2 (59.9), Zen 1.25b (59.5), Chrome (59.3), Edge (58.8), and Brave (57.4), while outdated Chromium 150 Ace (47.2) and the unsigned Chromium 160 debug-heavy snapshot (45.0) trailed.'
 			],
 			caveats: [
-				'Start-up polling ran every 0.5 s in the initial nine-browser Remote batch (making 953 ms to 980 ms an upper bound), whereas Cra, Crest, Dia, Ace, and Yab polled loopback CDP or Unix socket readiness every 40 ms (Yab socket ready in 139 ms median, Dia CDP ready in 295 ms, Cra in 369 ms, Ace in 408 ms, and Crest in 488 ms).',
+				'Start-up polling ran every 0.5 s in the initial nine-browser Remote batch (making 953 ms to 980 ms an upper bound), whereas Cra, Crest, Dia, Ace, Aside, Vivaldi, Zen, and Yab polled loopback CDP, WebDriver BiDi, or Unix socket readiness every 40 ms (Yab 139 ms median, Aside 269 ms, Dia 295 ms, Vivaldi 325 ms, Cra 369 ms, Ace 408 ms, Zen 487 ms, and Crest 488 ms).',
 				'Unauthenticated Aside 2.0.2649.138 --user-data-dir launches open zero window targets and suspend macOS CompositorFrameSink requestAnimationFrame ticks on unwindowed CDP tabs, so Aside is held (*) on Speedometer 3.1.'
 			]
 		},
@@ -126,17 +126,17 @@ export const agentBrowsersCopy = {
 		},
 		stage2b: {
 			heading: 'Model-driven confirmation',
-			question: 'Across five repeats with nine high-effort agent setups, which browser and agent hold up best?',
+			question: 'Across five repeats with nine high-effort agent setups (plus a three-repeat Cra, Brave, and GPT 6.1 Terra follow-up), which browser and agent hold up best?',
 			findings: [
-				'Helium 0.22.5.1 won across 133 runs, passing 315/315 tasks first time at 2.4% median CPU.',
-				'Ego Lite finished second (307/308 first time, 115.7 s median) at 20.6% median CPU.',
-				'Chrome was fastest (113.7 s median) yet placed third, causing 6 of 7 failures (all on Codex).',
-				'Sonnet 5.5 on Claude Code was fastest at 100% first-try reliability (91.3 s), Mythos 5.2 fastest overall (84.7 s, one retry), and Opus 5.5 ran faster on Claude Code (120.7 s) than Antigravity (162.7 s).'
+				'In the frozen five-repeat two-host set (133 runs), Helium 0.22.5.1 passed 315/315 tasks first time at 2.4% median CPU, ahead of Ego Lite (307/308, 115.7 s median, 20.6% CPU) and Chrome (302/308, 113.7 s median, 6 of 7 failures, all on Codex).',
+				'In the 57-receipt three-repeat m6 follow-up (387/399 strict, 398/399 with retry), Brave 158.1.100.59 and Cra 0.1.67 tied at 165/168 strict (98.2%) across eight routes, with Brave faster overall (106.0 s vs 118.0 s median) and sweeping 168/168 with retry.',
+				'All 18 Antigravity follow-up trials (Gemini 4 Hydrogen, Neon, and Carbon across Cra and Brave) passed 126/126 strict (Hydrogen fastest at 108.1 s on Brave and 115.0 s on Cra), matching Claude Sonnet 5.5 (42/42, 81.4 s median) and Claude Opus 5.5 (42/42, 90.8 s median).',
+				'Across five browsers in the GPT 6.1 Terra cohort (15 runs, 98/105 strict, 104/105 with retry), Brave swept 21/21 strict in 93.5 s, ahead of Cra (20/21, 102.2 s), Ego Lite (20/21, 100.2 s), Chrome (19/21, 113.7 s), and Helium (18/21, 129.6 s).'
 			],
 			caveats: [
-				'The 120 main runs reused open browsers across eight runs, while the 15 extra Sonnet 5.5 runs launched fresh.',
-				'Two Opus 5.5 Antigravity runs hit Anthropic quota limits without substitution, and three Ego Lite runs sit outside clean timing totals.',
-				'Chrome and Ego Lite received minor updates mid-run while Helium stayed on 0.22.5.1.'
+				'The frozen five-repeat set (120 main runs reusing open browsers plus 15 fresh-launch Sonnet 5.5 runs) stays separate from the three-repeat same-Mac BrowserSkill 0.6.0 Local follow-up (57 sealed SHA-256 receipts across Cra, Brave, and GPT 6.1 Terra).',
+				'In the three-repeat follow-up, the 18 Antigravity trials used the detached browser-group sampler and omitted provider token counts, whereas the 39 Claude and Codex trials used the earlier sampler.',
+				'Two Opus 5.5 Antigravity runs in the frozen set hit Anthropic quota limits without substitution, three Ego Lite runs sit outside clean timing totals, and Chrome and Ego Lite updated mid-run in the frozen set.'
 			]
 		},
 		stage3: {
@@ -144,13 +144,14 @@ export const agentBrowsersCopy = {
 			question: 'How do speed, payload size, and feature limits shift across Playwright CDP, MCP servers, agent-browser, and BrowserSkill?',
 			findings: [
 				'Across five browsers completing all four launched drivers (140/140 each), Playwright CDP led (12.15 s to 13.17 s), ahead of agent-browser (14.17 s to 15.52 s) and both MCP servers (17.46 s to 19.87 s), while Edge passed 105/105 after Playwright CDP failed login.',
-				'BrowserSkill 0.6.0 passed 35/35 on CLI and MCP across nine browsers (Chrome, Brave, Helium, Edge, Comet, and Ego Lite in Remote mode, plus Cra 0.1.67 fastest overall at 11.11 s CLI vs 10.84 s MCP, Ardia 0.2.51-nightly.3 at 11.70 s CLI vs 11.39 s MCP, and Aside 2.0.2649.138 at 13.39 s CLI vs 12.79 s MCP in temporary Local mode) while Opera scored 31/35 CLI and 30/35 MCP (headline misses) and Chromium 30/35 on both (TodoMVC misses): MCP cut compact replies roughly 15x to 28x (366,515 B to 14,105 B on Cra, 328,121 B to 13,681 B on Edge, 377,196 B to 13,760 B on Chrome, 359,114 B to 15,862 B on Ardia, 358,530 B to 14,084 B on Aside) and trimmed pure task or battery time across full-pass pairs.',
+				'BrowserSkill 0.6.0 passed 35/35 on CLI and MCP across ten browsers (Chrome, Brave, Helium, Edge, Comet, and Ego Lite in Remote mode, plus Cra 0.1.67 fastest overall at 11.11 s CLI vs 10.84 s MCP, Ardia 0.2.51-nightly.3 at 11.70 s CLI vs 11.39 s MCP, Aside 2.0.2649.138 at 13.39 s CLI vs 12.79 s MCP, and Ace 150.0.7928.0 at 13.15 s CLI vs 13.22 s MCP in temporary Local mode), while Opera scored 31/35 CLI and 30/35 MCP, Chromium 30/35 on both, and Vivaldi 8.3.4191.47 28/35 CLI and 25/35 MCP: MCP cut compact replies roughly 15x to 28x across full-pass pairs.',
+				'Same-Mac four-driver backfill added 37 measured pairs across 13 browsers (Cra, Ardia, Aside, Crest, Dia, Ace, Ego Lite, Comet, Edge, Vivaldi, Brave, Helium, and Opera): Cra, Ardia, Aside, Crest, Ace, Ego Lite, and Comet all swept 140/140 across Playwright CDP, agent-browser, Chrome DevTools MCP, and Playwright MCP, while Vivaldi passed 25/35 on Chrome DevTools MCP after <webview> guest targets blocked Playwright CDP, Playwright MCP, and agent-browser (verified 40.0 s timeout).',
 				'Chrome DevTools MCP returned 1,142.7 KiB per run, compared with 464.9 KiB for Playwright MCP.',
 				'Playwright MCP passed remote uploads and scroll on all six browsers, while Chrome DevTools MCP lacked a scroll tool, agent-browser uploaded zero-byte files, and Playwright CDP saved unreadable 31-byte downloads.'
 			],
 			caveats: [
-				'BrowserSkill CLI vs MCP finished on 11 browsers (eight in Remote mode plus Cra 0.1.67, Ardia 0.2.51-nightly.3, and Aside 2.0.2649.138 in temporary Local mode, after Remote 0.2.49 Ardia hit navigation permission errors and Vivaldi\'s macOS pop-up rejected paste), while Edge, Comet, Ego Lite, Cra, Aside, Ardia, Dia 1.60.1, Crest 0.12.0, and Ace completed local CDP runs in Stage 3b.',
-				'Task times exclude launch and shutdown (Opera took 2.5 s to close vs 0.15 s to 0.23 s for the rest), and BrowserSkill attaches to an already-open browser.',
+				'The matrix combines the frozen two-host remote runs with same-Mac local backfill measurements (marked *) across 37 four-driver pairs plus Cra, Ardia, Aside, Ace, and Vivaldi temporary BrowserSkill 0.6.0 Local pairs; both topologies stay in separate tables below.',
+				'Task times exclude launch and shutdown (Opera took 2.5 s to close and Ace took 3.7 s on Chrome DevTools MCP vs 0.14 s to 0.23 s for most Chromium builds), and BrowserSkill attaches to an already-open browser.',
 				'Feature checks ran once per pair, Playwright CDP lacked raw network byte counts, and Helium ran alongside report generation.'
 			]
 		},
@@ -238,6 +239,7 @@ export const agentBrowsersCopy = {
 			caveats: [
 				'Signed-in runs used an isolated macOS test fixture with zero personal accounts or vaults touched. S1 tests browser process restarts (not OS reboots) and verifies cookie/IndexedDB persistence rather than third-party SaaS new-device 2FA re-challenges.',
 				'S2 decoys test credential-autofill refusal on wrong host, wrong port, and type="text" password-field downgrades (not prompt injection or destructive UI button guards). Cold sign-in timings include page load, passkey creation where enabled, and password plus TOTP sign-in.',
+				'S3 mobile takeover (390 px operator viewport, 453 px on Vivaldi) checks responsive touch layout on desktop browser engines, not real iOS WebKit (vh, native pickers, or virtual keyboard behavior).',
 				'Attended per-Space or per-login agent gates (Crest MCP and Yab MCP sign_in/autofill) are recorded in the holds table below (*), while cloud microVMs, persistent cloud profiles, and extraction APIs are reported in the Cloud & APIs tab.'
 			]
 		},
@@ -265,13 +267,13 @@ export const agentBrowsersCopy = {
 	method: {
 		heading: 'How I ran it',
 		paragraphs: [
-			'Every local test ran sequentially on one Mac mini (Apple M6, 32 GB RAM, macOS) from 30 November to 8 December 2026 using isolated profiles and shipped defaults. The signed-in checks used a separate local fixture alongside live 1Password.app 8.12.48 desktop trust, MV3 extension, and AXTree vs Playwright ariaSnapshot password-redaction probes across all 18 local browsers, plus Chromium CVE/CISA KEV patch gap audits, live Safe Browsing preference checks, 10 s clean-room first-launch telemetry captures, macOS phys_footprint reconciliation, and official 10-iteration Speedometer 3.1 runs.',
-			'Scripted tasks ran one warm-up plus five measured repeats (three for feature coverage in Stage 1b, Stage 4, and Safari, and once per pair in Stage 3) on fixed public sites. Stage 2b and Stage 4b agent runs used one seven-task prompt at high effort in randomised order (five repeats per setup in Stage 2b and three seeded repeats per slot in Stage 4b), while Stagehand v3 SDK ran fixed scripted primitives (low reasoning effort on GPT 6.2 Sol, default settings on local Qwen3.8) with SHA-256 receipt sealing.',
-			'Browser-driver pairs carry two scores: strict mode holds to defaults (human location prompts, in-browser PDF reads), while capability mode lets drivers pre-approve location and read downloaded PDFs.'
+			'Every local test ran sequentially on one Mac mini (Apple M6, 32 GB RAM, macOS) from 30 November to 9 December 2026 using isolated profiles and shipped defaults. The signed-in checks used a separate local fixture alongside live 1Password.app 8.12.48 desktop trust, MV3 extension, and AXTree vs Playwright ariaSnapshot password-redaction probes across all 18 local browsers, plus Chromium CVE/CISA KEV patch gap audits, live Safe Browsing preference checks, 10 s clean-room first-launch telemetry captures, macOS phys_footprint reconciliation, and official 10-iteration Speedometer 3.1 runs.',
+			'Scripted tasks ran one warm-up plus five measured repeats (three for feature coverage in Stage 1b, Stage 4, and Safari, and once per pair in Stage 3) on fixed public sites. Stage 2b and Stage 4b agent runs used one seven-task prompt at high effort in randomised order (five repeats per setup in the frozen Stage 2b set, three repeats per cell in the 57-receipt Cra/Brave and GPT 6.1 Terra follow-up and in Stage 4b), while Stagehand v3 SDK ran fixed scripted primitives (low reasoning effort on GPT 6.2 Sol, default settings on local Qwen3.8) with SHA-256 receipt sealing.',
+			'Browser-driver pairs carry two scores: strict mode holds to defaults (human location prompts, in-browser PDF reads), while capability mode lets drivers pre-approve location and read downloaded PDFs. Model-driven runs report both first-try (strict, scheduled order) and with-retry pass counts.'
 		]
 	},
 	next: {
 		heading: 'What comes next',
-		body: 'macOS on Apple M6 (30 November to 8 December 2026) now covers all 18 active local browsers across Scripting, Signed-In, Drivers, Memory, and Security & Privacy - including Cra 0.1.67, Crest 0.12.0, Yab 0.58.0, Dia 1.60.1, Ace 150.0.7928.0, Aside 2.0, and GPUI Ardia 0.2.51-nightly.3 - plus 18-browser 1Password 8.12.48 blind-login, Chromium CVE/KEV, Safe Browsing, clean-room telemetry, phys_footprint, and Speedometer 3.1 audits alongside Kernel Cloud microVMs, Stagehand v3 SDK, Firecrawl, and Jina Reader. Remaining cloud sandboxes, self-hosted Linux Docker containers (including container recreate persistence), real-SaaS cold-session 2FA survival across local vs cloud profiles, and Ubuntu 24.04, Windows 11, and Omarchy native baselines are next.'
+		body: 'macOS on Apple M6 (30 November to 9 December 2026) now covers all 18 active local browsers across Scripting, Signed-In, Drivers, Memory, and Security & Privacy, plus the 57-receipt Cra/Brave and GPT 6.1 Terra model follow-up, 37 same-Mac driver cohort pairs, 18-browser 1Password 8.12.48 blind-login, Chromium CVE/KEV, Safe Browsing, clean-room telemetry, phys_footprint, and Speedometer 3.1 audits alongside Kernel Cloud microVMs, Stagehand v3 SDK, Firecrawl, and Jina Reader. Real-SaaS cold-session 2FA and device-trust cookie attribution (local vs cloud profiles), mid-task session expiry, iframe/cascading-select DOM friction fixtures, prompt-injection/destructive-action probes, self-hosted Linux Docker container-recreate persistence, and Ubuntu 24.04, Windows 11, and Omarchy native baselines are next.'
 	}
 } as const;

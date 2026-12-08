@@ -20,7 +20,7 @@ export const labels = {
 		signedInIdleChart: 'Idle memory by browser (sign-in fixture)',
 		settledRssChart: '10 s settled process RSS by browser',
 		settledFootprintChart: '10 s settled macOS physical footprint by browser',
-		stage0Footnote: '* Historical 60 s idle test across 14 browsers. The sign-in fixture below covers all 18.',
+		stage0Footnote: '* 60 s idle test across 17 browsers (Safari skipped clean-room restart to preserve open personal windows). The sign-in fixture below covers all 18.',
 		footprintTable: 'Clean-room settled physical footprint vs multi-process RSS (18 local browsers)',
 		footprintFootnote:
 			'* macOS footprint measures non-shared dirty plus compressed RAM (phys_footprint), whereas multi-process RSS counts shared Chromium framework pages once per helper process. Clean-room cold restart was skipped on Safari to preserve open personal windows.',
@@ -153,6 +153,13 @@ export const labels = {
 		routesTable: 'Model setups',
 		routeResultsTable: 'Model setup results',
 		failuresTable: 'Failed runs',
+		followUpRoutesChart: 'Cra & Brave follow-up: median total time by model setup (3 repeats)',
+		followUpBrowsersTable: 'Cra & Brave follow-up: 8 routes x 3 repeats (48 runs)',
+		followUpRoutesTable: 'Cra & Brave follow-up: results by model setup',
+		terraChart: 'GPT 6.1 Terra: median total time across five browsers (3 repeats)',
+		terraTable: 'GPT 6.1 Terra follow-up: 5 browsers x 3 repeats (15 runs)',
+		followUpFailuresTable: 'Follow-up non-strict runs (57 receipts)',
+		followUpMemoryTable: 'Cra, Brave & GPT 6.1 Terra follow-up (3 repeats): memory',
 		headers: {
 			browser: 'Browser',
 			versions: 'Versions',
@@ -177,7 +184,9 @@ export const labels = {
 			reasoning: 'Effort',
 			note: 'Note',
 			passed: 'Passed',
-			failedTasks: 'Failed tasks'
+			failedTasks: 'Failed tasks',
+			braveResult: 'Brave (3 runs)',
+			craResult: 'Cra (3 runs)'
 		}
 	},
 	stage0: {
@@ -306,7 +315,7 @@ export const labels = {
 	},
 	stage3: {
 		driversChart: 'Task time by driver',
-		bskPartialChart: 'BrowserSkill timings for Chromium and Opera',
+		bskPartialChart: 'BrowserSkill timings for Chromium, Opera, and Vivaldi',
 		bskPartialAxis: 'Median seven-task battery time (s)',
 		bskPartialFootnote: '* These BrowserSkill batteries had failed checks. Pass counts are shown for each timing.',
 		driversAxis: 'Median task time (s)',
@@ -317,7 +326,9 @@ export const labels = {
 		shutdownChart: 'Shutdown by driver',
 		shutdownAxis: 'Close the browser (ms)',
 		matrixTable: 'Driver by browser results (scored checks passed)',
-		cohortsTable: 'Driver results by browser',
+		matrixSameMacNote: '* Same-Mac local backfill run (isolated throwaway profile on the same Mac, separate from the two-host remote runs).',
+		cohortsTable: 'Two-host remote driver results by browser',
+		localCohortsTable: 'Same-Mac local four-driver backfill (37 pairs across 13 browsers)',
 		bskTable: 'BrowserSkill CLI vs MCP',
 		reasons: 'Reasons',
 		headers: {
@@ -519,10 +530,17 @@ export const labels = {
 		}
 	},
 	method: {
-		tasksTable: 'What each task tests',
+		tasksTable: 'Task list & pass criteria',
 		headers: {
+			id: 'ID',
+			group: 'Suite',
 			name: 'Task',
-			description: 'Check'
+			description: 'Pass criteria & check'
+		},
+		groups: {
+			core: 'Core',
+			coverage: 'Feature',
+			signedIn: 'Signed-In'
 		}
 	},
 	signedIn: {

@@ -196,6 +196,30 @@
 			</tfoot>
 		</DataTable>
 	{/each}
+	<DataTable caption={s2b.followUpMemoryTable}>
+		<thead>
+			<tr>
+				<th scope="col">{s2b.headers.browser}</th>
+				<th scope="col" class="num">{s2b.headers.medianRss}</th>
+				<th scope="col" class="num">{s2b.headers.medianPeakRss}</th>
+				<th scope="col" class="num">{s2b.headers.maxPeakRss}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each stage2b.followUp.craBraveBrowsers as row (row.browser)}
+				<tr style:--row={browserFill(row.browser)}>
+					<th scope="row">{browserName(row.browser)} (8 routes)</th>
+					{@render stage2bMemory(row)}
+				</tr>
+			{/each}
+			{#each stage2b.followUp.terraBrowsers as row (`terra-${row.browser}`)}
+				<tr style:--row={browserFill(row.browser)}>
+					<th scope="row">{browserName(row.browser)} (Terra)</th>
+					{@render stage2bMemory(row)}
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
 {/snippet}
 
 <StageSection id="memory" copy={copy.memory}>
@@ -211,7 +235,7 @@
 		<h3 id="memory-stage-0-heading">{heading('memory-stage-0')}</h3>
 		<div id="chart-summary-idle">
 			<ChartFigure id="chart-s0-idle-rss" title={labels.stage0.idleRssChart} footnote={l.stage0Footnote} table={idleTable}>
-				<HBarChart rows={idleRows} domain={[0, 3000]} axisLabel={labels.stage0.idleRssAxis} title={labels.stage0.idleRssChart} tickFormat={(v) => num(v)} />
+				<HBarChart rows={idleRows} domain={[0, 3200]} axisLabel={labels.stage0.idleRssAxis} title={labels.stage0.idleRssChart} tickFormat={(v) => num(v)} />
 			</ChartFigure>
 		</div>
 		<ChartFigure id="chart-signed-in-idle-rss" title={l.signedInIdleChart} footnote={labels.platformNote}>
@@ -373,6 +397,26 @@
 								<td class="num">{num(row.driverPeakRssMiB, 1)}</td>
 							</tr>
 						{/each}
+					{/each}
+				</tbody>
+			</DataTable>
+			<DataTable caption="{labels.stage3.localCohortsTable}: {labels.memoryCaption}">
+				<thead>
+					<tr>
+						<th scope="col">{s3.browser}</th>
+						<th scope="col">{s3.driver}</th>
+						<th scope="col" class="num">{s3.browserPeakRss}</th>
+						<th scope="col" class="num">{s3.driverPeakRss}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each stage3.localCohorts as row (`${row.browser}-${row.driver}`)}
+						<tr style:--row={browserFill(row.browser)}>
+							<th scope="row">{browserName(row.browser)}</th>
+							<td>{driverName(row.driver)}</td>
+							<td class="num">{num(row.browserPeakRssMiB, 1)}</td>
+							<td class="num">{num(row.driverPeakRssMiB, 1)}</td>
+						</tr>
 					{/each}
 				</tbody>
 			</DataTable>

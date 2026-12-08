@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { method } from '#lib/content/benchmarks/agent-browsers.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import DataTable from './DataTable.svelte';
 	import { coverageTasks, scriptedTasks } from './format.js';
@@ -6,7 +7,11 @@
 
 	const copy = agentBrowsersCopy.method;
 	const l = labels.method;
-	const tasks = [...scriptedTasks, ...coverageTasks];
+	const tasks = [
+		...scriptedTasks.map((task) => ({ ...task, group: l.groups.core })),
+		...coverageTasks.map((task) => ({ ...task, group: l.groups.coverage })),
+		...method.signedInTasks.map((task) => ({ ...task, group: l.groups.signedIn }))
+	];
 </script>
 
 <section class="plain-section" id="method" aria-labelledby="method-heading">
@@ -19,6 +24,8 @@
 		<DataTable caption={l.tasksTable}>
 			<thead>
 				<tr>
+					<th scope="col">{l.headers.id}</th>
+					<th scope="col">{l.headers.group}</th>
 					<th scope="col">{l.headers.name}</th>
 					<th scope="col" class="wide">{l.headers.description}</th>
 				</tr>
@@ -26,7 +33,9 @@
 			<tbody>
 				{#each tasks as task (task.id)}
 					<tr>
-						<th scope="row">{task.name}</th>
+						<th scope="row" class="mono-id">{task.id}</th>
+						<td>{task.group}</td>
+						<td>{task.name}</td>
 						<td>{task.description}</td>
 					</tr>
 				{/each}
@@ -74,5 +83,11 @@
 
 	details[open] summary {
 		margin-bottom: 0.75rem;
+	}
+
+	.mono-id {
+		font-family: var(--mono);
+		font-size: 0.78rem;
+		white-space: nowrap;
 	}
 </style>

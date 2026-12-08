@@ -45,7 +45,7 @@
 	const phaseBrowsers = [...new Set(stage3.phases.map((phase) => phase.browser))];
 
 	const bskPartialRows: ChartRow[] = stage3.bskComparisons
-		.filter(({ browser }) => browser === 'chromium' || browser === 'opera')
+		.filter(({ cli, mcp }) => cli.passed < cli.total || mcp.passed < mcp.total)
 		.flatMap(({ browser, cli, mcp }) => [
 			{ browser, driver: 'bsk-cli' as const, result: cli },
 			{ browser, driver: 'bsk-mcp' as const, result: mcp }
@@ -143,6 +143,38 @@
 			{/each}
 		</tbody>
 	</DataTable>
+	<DataTable caption={l.localCohortsTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.browser}</th>
+				<th scope="col">{h.driver}</th>
+				<th scope="col" class="num">{h.passed}</th>
+				<th scope="col" class="num">{h.taskTime}</th>
+				<th scope="col" class="num">{h.coldStart}</th>
+				<th scope="col" class="num">{h.warmStart}</th>
+				<th scope="col" class="num">{h.shutdown}</th>
+				<th scope="col" class="num">{h.medianBattery}</th>
+				<th scope="col" class="num">{h.calls}</th>
+				<th scope="col" class="num">{h.replies}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each stage3.localCohorts as row (`${row.browser}-${row.driver}`)}
+				<tr style:--row={browserFill(row.browser)}>
+					<th scope="row">{browserName(row.browser)}</th>
+					<td>{driverName(row.driver)}</td>
+					<td class="num">{row.passed}/{row.total}</td>
+					<td class="num">{num(row.taskS, 2)}</td>
+					<td class="num">{num(row.coldStartMs)}</td>
+					<td class="num">{num(row.warmStartMs)}</td>
+					<td class="num">{num(row.shutdownMs)}</td>
+					<td class="num">{num(row.medianBatteryS, 2)}</td>
+					<td class="num">{optionalNum(row.nativeTaskCalls)}</td>
+					<td class="num">{optionalNum(row.nativeTaskRepliesKiB, 1)}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
 {/snippet}
 
 <StageSection id="stage-3" copy={agentBrowsersCopy.stages.stage3}>
@@ -189,7 +221,7 @@
 							{@const cell = row.cells[driver.id]}
 							<td class="num">
 								{#if cell.status === 'measured'}
-									{cell.passed}/{cell.total}
+									{cell.passed}/{cell.total}{cell.topology === 'same-mac' ? '*' : ''}
 								{:else}
 									<StatusChip label={statusLabel[cell.status]} reason={cell.reason} note={reasonNumber.get(cell.reason)} />
 								{/if}
@@ -200,6 +232,7 @@
 			</tbody>
 		</DataTable>
 		<p class="reasons-title">{l.reasons}</p>
+		<p class="same-mac-note">{l.matrixSameMacNote}</p>
 		<ul class="reasons">
 			{#each reasons as reason, index (reason)}
 				<li id="reason-{index + 1}"><span class="fn-mark">*{index + 1}</span> {taskText(reason)}</li>
@@ -283,6 +316,12 @@
 		font-family: var(--mono);
 		font-size: 0.75rem;
 		letter-spacing: 0.04em;
+		color: var(--fg-muted);
+	}
+
+	.same-mac-note {
+		margin: 0.35rem 0 0;
+		font-size: 0.88rem;
 		color: var(--fg-muted);
 	}
 
