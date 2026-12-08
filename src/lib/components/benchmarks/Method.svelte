@@ -10,7 +10,8 @@
 	const tasks = [
 		...scriptedTasks.map((task) => ({ ...task, group: l.groups.core })),
 		...coverageTasks.map((task) => ({ ...task, group: l.groups.coverage })),
-		...method.signedInTasks.map((task) => ({ ...task, group: l.groups.signedIn }))
+		...method.signedInTasks.map((task) => ({ ...task, group: l.groups.signedIn })),
+		...method.additionTasks.map((task) => ({ ...task, group: l.groups.additions }))
 	];
 </script>
 

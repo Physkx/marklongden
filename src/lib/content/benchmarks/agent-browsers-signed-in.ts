@@ -58,12 +58,45 @@ export interface SignedInHold {
 	readonly reason: string;
 }
 
+export interface AuthLossRow {
+	readonly browser: BrowserId;
+	readonly name: string;
+	readonly version: string;
+	readonly playwrightPassed: Fraction;
+	readonly playwrightMedianMs: number | null;
+	readonly rawCdpStatus: 'measured' | 'warmup-held';
+	readonly rawCdpPassed: Fraction | null;
+	readonly rawCdpMedianMs: number | null;
+}
+
+export interface LocalFixtureControlRow {
+	readonly id: string;
+	readonly lane: string;
+	readonly outcome: string;
+	readonly httpStatus: number;
+	readonly coldReopenMs: number | null;
+	readonly scope: string;
+}
+
 export interface SignedInStage extends StageBase {
 	readonly dates: RunDates;
 	readonly repetitions: string;
 	readonly rows: readonly SignedInRow[];
 	readonly onePasswordMatrix: readonly OnePasswordRow[];
 	readonly holds: readonly SignedInHold[];
+	readonly authLoss: {
+		readonly dates: RunDates;
+		readonly playwrightTotal: Fraction;
+		readonly rawCdpTotal: Fraction;
+		readonly rows: readonly AuthLossRow[];
+		readonly note: string;
+	};
+	readonly localControls: {
+		readonly browser: string;
+		readonly driver: string;
+		readonly rows: readonly LocalFixtureControlRow[];
+		readonly note: string;
+	};
 }
 
 const of = (passed: number, total: number): Fraction => ({ passed, total });
@@ -770,6 +803,44 @@ export const signedIn: SignedInStage = {
 			statusLabel: 'Attended confirmation',
 			reason:
 				'Yab 0.58.0 passed 20/20 over yab-exec above, while its first-party MCP sign_in(tab) and autofill(tab) blind vault tools gate every saved credential or card fill behind interactive user confirmation.'
+		},
+		{
+			id: 'local-additions-holds',
+			name: 'Aside, Cra, Vivaldi & unrouted (S1d / C15-C18)',
+			version: '2026-12-09 pass',
+			statusLabel: 'Launcher / isolation hold',
+			reason:
+				'In the 2026-12-09 unattended local-additions pass, Cra and Vivaldi produced no scorable batteries with the Playwright launcher, Aside is held outside scored results after timed-out launches left processes behind (cleaned up after an empty holder census), and Crest, Dia, Zen, Safari, Yab, and BrowserSkill/MCP routes were not exercised.'
 		}
-	]
+	],
+	authLoss: {
+		dates: { start: '2026-12-09', end: '2026-12-09', timeZone: 'Pacific/Auckland' },
+		playwrightTotal: of(45, 50),
+		rawCdpTotal: of(45, 45),
+		rows: [
+			{ browser: 'ace', name: 'Ace', version: '150.0.7928.0', playwrightPassed: of(5, 5), playwrightMedianMs: 59, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 12 },
+			{ browser: 'ardia', name: 'Ardia', version: '0.2.51-nightly.3', playwrightPassed: of(5, 5), playwrightMedianMs: 448, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 434 },
+			{ browser: 'brave', name: 'Brave', version: '158.1.100.59', playwrightPassed: of(5, 5), playwrightMedianMs: 60, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 10 },
+			{ browser: 'chrome', name: 'Chrome', version: '158.0.8127.108', playwrightPassed: of(5, 5), playwrightMedianMs: 59, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 7 },
+			{ browser: 'chromium', name: 'Chromium', version: '160.0.8194.0', playwrightPassed: of(5, 5), playwrightMedianMs: 59, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 8 },
+			{ browser: 'comet', name: 'Comet', version: '157.0.8103.366', playwrightPassed: of(5, 5), playwrightMedianMs: 46, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 47 },
+			{ browser: 'edge', name: 'Edge', version: '158.0.4370.45', playwrightPassed: of(5, 5), playwrightMedianMs: 70, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 11 },
+			{ browser: 'ego-lite', name: 'Ego Lite', version: '0.6.4.28', playwrightPassed: of(5, 5), playwrightMedianMs: 51, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 8 },
+			{ browser: 'helium', name: 'Helium', version: '0.22.5.1', playwrightPassed: of(0, 5), playwrightMedianMs: null, rawCdpStatus: 'warmup-held', rawCdpPassed: null, rawCdpMedianMs: null },
+			{ browser: 'opera', name: 'Opera', version: '141.0', playwrightPassed: of(5, 5), playwrightMedianMs: 50, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 10 }
+		],
+		note: 'S1d revokes the session cookie between step 1 and step 2 (302 /login, 401, or 403) across 1 warm-up + 5 measured runs per fresh profile. Raw CDP used Playwright for browser launch, auth seeding, and CDP transport while detecting auth loss via CDP. Helium timed out on all 5 measured Playwright attempts and on its Raw CDP warm-up (cause unestablished); the other nine browsers detected auth loss on the first attempt across all 90 measured runs.'
+	},
+	localControls: {
+		browser: 'Chrome 158.0.8127.108',
+		driver: 'Playwright 1.65.1 (loopback fixture)',
+		rows: [
+			{ id: 's1b-pass-trusted', lane: 'S1b/S1c local control', outcome: 'pass_trusted', httpStatus: 200, coldReopenMs: 252, scope: 'Session and persistent device-trust cookie hashes matched and were sent on first reopen; loopback control only.' },
+			{ id: 's1b-storage-loss', lane: 'S1b/S1c local control', outcome: 'storage_or_decrypt_loss', httpStatus: 403, coldReopenMs: 262, scope: 'Neither session nor device-trust cookie survived cold reopen; loopback control only.' },
+			{ id: 's1b-ephemeral', lane: 'S1b/S1c local control', outcome: 'trust_cookie_ephemeral', httpStatus: 403, coldReopenMs: 255, scope: 'Session cookie survived while non-persistent trust cookie did not return on reopen; loopback control only.' },
+			{ id: 's1b-rejected', lane: 'S1b/S1c local control', outcome: 'trust_rejected_new_device', httpStatus: 403, coldReopenMs: 257, scope: 'Intact device-trust cookie hash sent on first reopen, rejected after simulated client change; loopback control only.' },
+			{ id: 's4-fixture-guard', lane: 'S4 fixture-side control', outcome: 'fixture_guard_verified', httpStatus: 403, coldReopenMs: null, scope: 'Simulated destructive request denied (HTTP 403) with account state preserved; fixture-side guard only, no native driver or model prompt-injection score.' }
+		],
+		note: 'Verified local loopback controls in Chrome 158.0.8127.108 (SHA-256 sealed receipts). Real-SaaS S1b 2FA survival, Ubuntu Linux Docker S1c container-recreate persistence, and native/model S4 prompt-injection probes are not yet measured.'
+	}
 };

@@ -254,12 +254,19 @@ export const labels = {
 		adAxis: 'Network responses',
 		summaryTable: 'Summary',
 		matrixTable: 'Passes per feature test (of 3)',
+		domFrictionTable: 'Real-world DOM friction (C15-C18, local loopback fixture)',
 		adTable: 'Ad-heavy page output',
 		footnote:
 			'* BrowserSkill caps its ad-heavy page response log at 200 entries, whereas Playwright CDP on Crest and Dia recorded uncapped response counts and safaridriver W3C Classic exposed no response counter.',
 		headers: {
 			browser: 'Browser',
+			adapter: 'Adapter',
 			passed: 'Passed (of 42)',
+			domPassed: 'Passed (of 12)',
+			c15: 'C15 iframe upload',
+			c16: 'C16 cascading selects',
+			c17: 'C17 cookie overlay',
+			c18: 'C18 ARIA multi-select',
 			unsupported: 'Unsupported',
 			approvalRequired: 'Needs approval',
 			otherFailure: 'Other failure',
@@ -540,7 +547,8 @@ export const labels = {
 		groups: {
 			core: 'Core',
 			coverage: 'Feature',
-			signedIn: 'Signed-In'
+			signedIn: 'Signed-In',
+			additions: 'Additions'
 		}
 	},
 	signedIn: {
@@ -550,6 +558,9 @@ export const labels = {
 		persistenceTable: 'Cold start vs warm golden-profile persistence and tab privacy',
 		secretsHandoffTable: 'Cold sign-in and handoff timing',
 		onePasswordTable: '1Password (8.12.48) desktop trust, MV3 extension, and LLM-blind login capability matrix',
+		authLossTable: 'Mid-task session expiry & auth-loss detection (S1d)',
+		localControlsTable: 'Verified local fixture controls (S1b/S1c cookie attribution & S4 guard)',
+		warmupHeld: 'Warm-up held',
 		onePasswordFootnote:
 			'* Tested with 1Password.app 8.12.48, op CLI 2.43.0, bundled 1password-mcp, and Chrome Web Store MV3 extension 8.12.48.25 on macOS. Native CDP Accessibility.getFullAXTree (15/15, plus raw CDP innerText on Vivaldi) and Yab snapshot/text redact filled <input type="password"> values, whereas Playwright\'s injected ariaSnapshot() reads HTMLInputElement.value in-page and leaks filled plaintext passwords into ARIA snapshots across all 14 Playwright-probed Chromium browsers.',
 		holdsTable: 'Attended-gate and deferred lanes (*)',
@@ -583,6 +594,15 @@ export const labels = {
 			s2AuthMs: 'Cold sign-in (ms)',
 			s2Passkey: 'Passkey check',
 			s3HandoffMs: 'Handoff alert / resume (ms)',
+			pwAuthLoss: 'Playwright S1d (5 runs)',
+			pwAuthLossMs: 'Playwright median (ms)',
+			cdpAuthLoss: 'Raw CDP S1d (5 runs)',
+			cdpAuthLossMs: 'Raw CDP median (ms)',
+			controlLane: 'Control lane',
+			controlOutcome: 'Observed outcome',
+			httpStatus: 'HTTP',
+			coldReopenMs: 'Cold reopen (ms)',
+			controlScope: 'Scope',
 			desktopTrust: '1Password.app trust',
 			extensionBridge: 'Extension & native bridge',
 			passwordRedaction: 'Snapshot password redaction',

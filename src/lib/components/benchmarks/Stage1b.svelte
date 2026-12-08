@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { stage1b, type CoverageCell } from '#lib/content/benchmarks/agent-browsers.js';
+	import { domFriction, type DomFrictionTaskResult } from '#lib/content/benchmarks/agent-browsers-stage1.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
@@ -44,6 +45,9 @@
 		if (cell.nonPass === 'needs-human') return labels.chips.needsHuman;
 		return labels.chips.fail;
 	};
+
+	const frictionLabel = (cell: DomFrictionTaskResult): string =>
+		cell.medianMs === null ? `${cell.passed}/${cell.total}` : `${cell.passed}/${cell.total} (${cell.medianMs} ms)`;
 </script>
 
 {#snippet summaryTables()}
@@ -146,6 +150,55 @@
 		{/each}
 	</div>
 	<p class="footnote">{l.footnote}</p>
+	<div class="matrix-card">
+		<DataTable id="table-s1b-dom-friction" caption={l.domFrictionTable}>
+			<thead>
+				<tr>
+					<th scope="col">{h.adapter}</th>
+					<th scope="col">{h.browser}</th>
+					<th scope="col" class="num">{h.domPassed}</th>
+					<th scope="col" class="num">{h.c15}</th>
+					<th scope="col" class="num">{h.c16}</th>
+					<th scope="col" class="num">{h.c17}</th>
+					<th scope="col" class="num">{h.c18}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each domFriction.rows as row (`${row.adapter}-${row.browser}`)}
+					<tr style:--row={browserFill(row.browser)}>
+						<th scope="row">{row.adapter === 'playwright' ? 'Playwright' : 'Raw CDP'}</th>
+						<td>{browserName(row.browser)}</td>
+						<td class="num">{row.passed}/{row.total}</td>
+						<td class="num">{frictionLabel(row.c15)}</td>
+						<td class="num">
+							{#if row.c16.passed === 0}
+								<StatusChip label="{labels.chips.fail} {row.c16.passed}/{row.c16.total}" />
+							{:else}
+								{frictionLabel(row.c16)}
+							{/if}
+						</td>
+						<td class="num">{frictionLabel(row.c17)}</td>
+						<td class="num">{frictionLabel(row.c18)}</td>
+					</tr>
+				{/each}
+			</tbody>
+			<tfoot>
+				<tr>
+					<th scope="row">Playwright total</th>
+					<td>10 browsers</td>
+					<td class="num">{domFriction.playwrightTotal.passed}/{domFriction.playwrightTotal.total}</td>
+					<td colspan="4"></td>
+				</tr>
+				<tr>
+					<th scope="row">Raw CDP total</th>
+					<td>10 browsers</td>
+					<td class="num">{domFriction.rawCdpTotal.passed}/{domFriction.rawCdpTotal.total}</td>
+					<td colspan="4"></td>
+				</tr>
+			</tfoot>
+		</DataTable>
+		<p class="footnote">{domFriction.note}</p>
+	</div>
 </StageSection>
 
 <style>

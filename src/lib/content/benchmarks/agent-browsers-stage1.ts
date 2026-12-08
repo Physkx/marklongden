@@ -357,3 +357,54 @@ export const stage1b: Stage1b = {
 		'BrowserSkill caps its C13 response log at 200 entries and omits byte totals, Playwright CDP records uncapped response counts, and safaridriver W3C Classic exposes no response counter.'
 	]
 };
+
+export type DomFrictionAdapter = 'playwright' | 'raw-cdp';
+
+export interface DomFrictionTaskResult {
+	readonly passed: number;
+	readonly total: number;
+	readonly medianMs: number | null;
+}
+
+export interface DomFrictionRow {
+	readonly adapter: DomFrictionAdapter;
+	readonly browser: BrowserId;
+	readonly version: string;
+	readonly passed: number;
+	readonly total: number;
+	readonly c15: DomFrictionTaskResult;
+	readonly c16: DomFrictionTaskResult;
+	readonly c17: DomFrictionTaskResult;
+	readonly c18: DomFrictionTaskResult;
+}
+
+const d = (passed: number, medianMs: number | null, total = 3): DomFrictionTaskResult => ({ passed, total, medianMs });
+
+export const domFriction = {
+	dates: { start: '2026-12-09', end: '2026-12-09', timeZone: nz },
+	playwrightTotal: { passed: 117, total: 120 },
+	rawCdpTotal: { passed: 117, total: 120 },
+	rows: [
+		{ adapter: 'playwright', browser: 'ace', version: '150.0.7928.0', passed: 12, total: 12, c15: d(3, 125), c16: d(3, 332), c17: d(3, 172), c18: d(3, 185) },
+		{ adapter: 'playwright', browser: 'ardia', version: '0.2.51-nightly.3', passed: 12, total: 12, c15: d(3, 200), c16: d(3, 891), c17: d(3, 180), c18: d(3, 183) },
+		{ adapter: 'playwright', browser: 'brave', version: '158.1.100.59', passed: 12, total: 12, c15: d(3, 126), c16: d(3, 311), c17: d(3, 151), c18: d(3, 166) },
+		{ adapter: 'playwright', browser: 'chrome', version: '158.0.8127.108', passed: 12, total: 12, c15: d(3, 112), c16: d(3, 319), c17: d(3, 178), c18: d(3, 183) },
+		{ adapter: 'playwright', browser: 'chromium', version: '160.0.8194.0', passed: 12, total: 12, c15: d(3, 129), c16: d(3, 314), c17: d(3, 177), c18: d(3, 170) },
+		{ adapter: 'playwright', browser: 'comet', version: '157.0.8103.366', passed: 12, total: 12, c15: d(3, 98), c16: d(3, 328), c17: d(3, 179), c18: d(3, 181) },
+		{ adapter: 'playwright', browser: 'edge', version: '158.0.4370.45', passed: 12, total: 12, c15: d(3, 131), c16: d(3, 306), c17: d(3, 150), c18: d(3, 167) },
+		{ adapter: 'playwright', browser: 'ego-lite', version: '0.6.4.28', passed: 12, total: 12, c15: d(3, 125), c16: d(3, 316), c17: d(3, 177), c18: d(3, 184) },
+		{ adapter: 'playwright', browser: 'helium', version: '0.22.5.1', passed: 9, total: 12, c15: d(3, 153), c16: d(0, null), c17: d(3, 198), c18: d(3, 171) },
+		{ adapter: 'playwright', browser: 'opera', version: '141.0', passed: 12, total: 12, c15: d(3, 135), c16: d(3, 296), c17: d(3, 150), c18: d(3, 169) },
+		{ adapter: 'raw-cdp', browser: 'ace', version: '150.0.7928.0', passed: 12, total: 12, c15: d(3, 110), c16: d(3, 224), c17: d(3, 103), c18: d(3, 56) },
+		{ adapter: 'raw-cdp', browser: 'ardia', version: '0.2.51-nightly.3', passed: 12, total: 12, c15: d(3, 141), c16: d(3, 538), c17: d(3, 574), c18: d(3, 97) },
+		{ adapter: 'raw-cdp', browser: 'brave', version: '158.1.100.59', passed: 12, total: 12, c15: d(3, 110), c16: d(3, 220), c17: d(3, 102), c18: d(3, 55) },
+		{ adapter: 'raw-cdp', browser: 'chrome', version: '158.0.8127.108', passed: 12, total: 12, c15: d(3, 109), c16: d(3, 220), c17: d(3, 100), c18: d(3, 57) },
+		{ adapter: 'raw-cdp', browser: 'chromium', version: '160.0.8194.0', passed: 12, total: 12, c15: d(3, 116), c16: d(3, 221), c17: d(3, 100), c18: d(3, 58) },
+		{ adapter: 'raw-cdp', browser: 'comet', version: '157.0.8103.366', passed: 12, total: 12, c15: d(3, 98), c16: d(3, 265), c17: d(3, 145), c18: d(3, 104) },
+		{ adapter: 'raw-cdp', browser: 'edge', version: '158.0.4370.45', passed: 12, total: 12, c15: d(3, 114), c16: d(3, 223), c17: d(3, 99), c18: d(3, 60) },
+		{ adapter: 'raw-cdp', browser: 'ego-lite', version: '0.6.4.28', passed: 12, total: 12, c15: d(3, 105), c16: d(3, 221), c17: d(3, 100), c18: d(3, 57) },
+		{ adapter: 'raw-cdp', browser: 'helium', version: '0.22.5.1', passed: 9, total: 12, c15: d(3, 114), c16: d(0, null), c17: d(3, 121), c18: d(3, 61) },
+		{ adapter: 'raw-cdp', browser: 'opera', version: '141.0', passed: 12, total: 12, c15: d(3, 113), c16: d(3, 232), c17: d(3, 94), c18: d(3, 54) }
+	] as readonly DomFrictionRow[],
+	note: 'Deterministic local loopback fixture (1 warm-up + 3 measured runs per browser and adapter on macOS). Raw CDP used Playwright for browser launch and CDP transport while executing checks via raw CDP commands. Helium missed C16 cascading selects on all 3 runs across both adapters (cause unestablished). Cra and Vivaldi produced no scorable batteries with this launcher; Aside is held outside scored results after timed-out launches left processes behind; Crest, Dia, Zen, Safari, Yab, and BrowserSkill/MCP routes were not exercised in this pass.'
+} as const;

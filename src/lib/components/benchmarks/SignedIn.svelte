@@ -6,7 +6,7 @@
 	import HBarChart from './HBarChart.svelte';
 	import StageSection from './StageSection.svelte';
 	import StatusChip from './StatusChip.svelte';
-	import { browserColour, browserFill, fraction, num, type ChartRow } from './format.js';
+	import { browserColour, browserFill, fraction, num, optionalNum, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.signedIn;
@@ -194,6 +194,82 @@
 			{/each}
 		</tbody>
 	</DataTable>
+
+	<div class="card">
+		<DataTable id="table-signed-in-s1d" caption={l.authLossTable}>
+			<thead>
+				<tr>
+					<th scope="col">{h.browser}</th>
+					<th scope="col">{h.version}</th>
+					<th scope="col" class="num">{h.pwAuthLoss}</th>
+					<th scope="col" class="num">{h.pwAuthLossMs}</th>
+					<th scope="col" class="num">{h.cdpAuthLoss}</th>
+					<th scope="col" class="num">{h.cdpAuthLossMs}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each signedIn.authLoss.rows as row (row.browser)}
+					<tr style:--row={browserColour[row.browser]}>
+						<th scope="row">{row.name}</th>
+						<td class="mono-cell">{row.version}</td>
+						<td class="num">
+							{#if row.playwrightPassed.passed === 0}
+								<StatusChip label="{labels.chips.fail} {fraction(row.playwrightPassed)}" />
+							{:else}
+								{fraction(row.playwrightPassed)}
+							{/if}
+						</td>
+						<td class="num">{optionalNum(row.playwrightMedianMs)}</td>
+						<td class="num">
+							{#if row.rawCdpStatus === 'warmup-held' || !row.rawCdpPassed}
+								<StatusChip label={l.warmupHeld} />
+							{:else}
+								{fraction(row.rawCdpPassed)}
+							{/if}
+						</td>
+						<td class="num">{optionalNum(row.rawCdpMedianMs)}</td>
+					</tr>
+				{/each}
+			</tbody>
+			<tfoot>
+				<tr>
+					<th scope="row">Total</th>
+					<td></td>
+					<td class="num">{fraction(signedIn.authLoss.playwrightTotal)}</td>
+					<td></td>
+					<td class="num">{fraction(signedIn.authLoss.rawCdpTotal)}</td>
+					<td></td>
+				</tr>
+			</tfoot>
+		</DataTable>
+		<p class="footnote">{signedIn.authLoss.note}</p>
+	</div>
+
+	<div class="card">
+		<DataTable id="table-signed-in-controls" caption={l.localControlsTable}>
+			<thead>
+				<tr>
+					<th scope="col">{h.controlLane}</th>
+					<th scope="col">{h.controlOutcome}</th>
+					<th scope="col" class="num">{h.httpStatus}</th>
+					<th scope="col" class="num">{h.coldReopenMs}</th>
+					<th scope="col" class="wide">{h.controlScope}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each signedIn.localControls.rows as row (row.id)}
+					<tr>
+						<th scope="row">{row.lane}</th>
+						<td class="mono-cell">{row.outcome}</td>
+						<td class="num">{row.httpStatus}</td>
+						<td class="num">{optionalNum(row.coldReopenMs)}</td>
+						<td>{row.scope}</td>
+					</tr>
+				{/each}
+			</tbody>
+		</DataTable>
+		<p class="footnote">{signedIn.localControls.note}</p>
+	</div>
 
 	<DataTable caption={l.holdsTable}>
 		<thead>
