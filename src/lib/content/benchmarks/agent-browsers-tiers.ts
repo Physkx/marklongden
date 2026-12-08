@@ -153,7 +153,7 @@ export const tierLists: readonly TierList[] = [
 					item('Comet', [], 'Perfect core run, but behind on Chromium updates.', '35/35 core (12.94 s)', '35/35 local CDP in 11.86 s and BSK Remote in 12.94 s (5/5 T5) on Chromium 157 (434 missing M158 fixes), with 63/100 security and 38/100 privacy.', browser('comet')),
 					item('Dia', ['dia'], 'Fast CDP - 96 ms warm sign-in, 36/42 features, but weak privacy.', '35/35 CDP (12.17 s) & 96 ms S1', 'Upgraded to 1.60.1 (Chromium 158.0.8127.108, 0 missing CVEs, 85/100 security, 32/100 privacy, built-in 1Password desktop trust), sweeping 7-task CDP (12.17 s median sum, 12.26 s series), 36/42 features, B1 to B7 (21/21), and S0 to S3 (20/20, 96.3 ms fastest S1 warm auth).', browser('dia')),
 					item('Edge', ['edge'], 'Clean local runs and strong security, paired with weak default privacy.', '35/35 core (14.64 s)', '35/35 on local CDP (11.64 s) and 7-task BrowserSkill (14.64 s, 4/5 T5), 96/100 security, and 37/100 privacy.', browser('edge')),
-					item('Ego Lite', ['ego-lite'], 'Near-perfect pass rate, but weak on security.', '307/308 strict', '115.7 s wall, 35/35 7-task scripted core (12.95 s, 5/5 T5), 45/100 security, and 32/100 privacy.', browser('ego-lite'))
+					item('Ego Lite', ['ego-lite'], 'Near-perfect pass rate, but weak on privacy and security.', '307/308 strict', '115.7 s wall, 35/35 7-task scripted core (12.95 s, 5/5 T5), 45/100 security, and 32/100 privacy.', browser('ego-lite'))
 				]
 			},
 			{
