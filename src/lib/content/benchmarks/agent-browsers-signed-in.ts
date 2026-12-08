@@ -69,6 +69,16 @@ export interface AuthLossRow {
 	readonly rawCdpMedianMs: number | null;
 }
 
+export interface AuthLossRouteRow {
+	readonly id: string;
+	readonly route: string;
+	readonly browser: BrowserId;
+	readonly name: string;
+	readonly version: string;
+	readonly passed: Fraction;
+	readonly medianMs: number;
+}
+
 export interface LocalFixtureControlRow {
 	readonly id: string;
 	readonly lane: string;
@@ -88,7 +98,10 @@ export interface SignedInStage extends StageBase {
 		readonly dates: RunDates;
 		readonly playwrightTotal: Fraction;
 		readonly rawCdpTotal: Fraction;
+		readonly webDriverBidiTotal: Fraction;
+		readonly playwrightMcpTotal: Fraction;
 		readonly rows: readonly AuthLossRow[];
+		readonly additionalRoutes: readonly AuthLossRouteRow[];
 		readonly note: string;
 	};
 	readonly localControls: {
@@ -806,17 +819,19 @@ export const signedIn: SignedInStage = {
 		},
 		{
 			id: 'local-additions-holds',
-			name: 'Aside, Cra, Vivaldi & unrouted (S1d / C15-C18)',
-			version: '2026-12-09 pass',
+			name: 'Aside, Cra, Vivaldi, Firefox & unrouted (S1d / C15-C18)',
+			version: '2026-12-09 passes',
 			statusLabel: 'Launcher / isolation hold',
 			reason:
-				'In the 2026-12-09 unattended local-additions pass, Cra and Vivaldi produced no scorable batteries with the Playwright launcher, Aside is held outside scored results after timed-out launches left processes behind (cleaned up after an empty holder census), and Crest, Dia, Zen, Safari, Yab, and BrowserSkill/MCP routes were not exercised.'
+				'In the 2026-12-09 unattended local-additions and gap-fill passes, Zen 1.25b (WebDriver BiDi) and Chrome/Brave (Playwright MCP 0.0.86) were scored separately above. Direct-CDP pilots saw Vivaldi time out on S1d and pass C16-C18 without verifying C15, while Cra could not expose its scoped CDP endpoint (both excluded as unscored). Aside is held outside scored results after timed-out launches left processes behind (cleaned up after an empty holder census), Firefox had no local application bundle available, and Crest, Dia, Safari, Yab, and BrowserSkill routes were not exercised.'
 		}
 	],
 	authLoss: {
 		dates: { start: '2026-12-09', end: '2026-12-09', timeZone: 'Pacific/Auckland' },
 		playwrightTotal: of(45, 50),
 		rawCdpTotal: of(45, 45),
+		webDriverBidiTotal: of(5, 5),
+		playwrightMcpTotal: of(10, 10),
 		rows: [
 			{ browser: 'ace', name: 'Ace', version: '150.0.7928.0', playwrightPassed: of(5, 5), playwrightMedianMs: 59, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 12 },
 			{ browser: 'ardia', name: 'Ardia', version: '0.2.51-nightly.3', playwrightPassed: of(5, 5), playwrightMedianMs: 448, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 434 },
@@ -829,7 +844,12 @@ export const signedIn: SignedInStage = {
 			{ browser: 'helium', name: 'Helium', version: '0.22.5.1', playwrightPassed: of(0, 5), playwrightMedianMs: null, rawCdpStatus: 'warmup-held', rawCdpPassed: null, rawCdpMedianMs: null },
 			{ browser: 'opera', name: 'Opera', version: '141.0', playwrightPassed: of(5, 5), playwrightMedianMs: 50, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 10 }
 		],
-		note: 'S1d revokes the session cookie between step 1 and step 2 (302 /login, 401, or 403) across 1 warm-up + 5 measured runs per fresh profile. Raw CDP used Playwright for browser launch, auth seeding, and CDP transport while detecting auth loss via CDP. Helium timed out on all 5 measured Playwright attempts and on its Raw CDP warm-up (cause unestablished); the other nine browsers detected auth loss on the first attempt across all 90 measured runs.'
+		additionalRoutes: [
+			{ id: 'bidi-zen', route: 'WebDriver BiDi', browser: 'zen', name: 'Zen', version: '1.25b', passed: of(5, 5), medianMs: 49 },
+			{ id: 'mcp-chrome', route: 'Playwright MCP 0.0.86', browser: 'chrome', name: 'Chrome', version: '158.0.8127.108', passed: of(5, 5), medianMs: 608 },
+			{ id: 'mcp-brave', route: 'Playwright MCP 0.0.86', browser: 'brave', name: 'Brave', version: '158.1.100.59', passed: of(5, 5), medianMs: 607 }
+		],
+		note: 'S1d revokes the session cookie between step 1 and step 2 (302 /login, 401, or 403) across 1 warm-up + 5 measured runs per fresh profile; each measured trial stopped after a single step-2 attempt. Raw CDP used Playwright for browser launch, auth seeding, and CDP transport while detecting auth loss via CDP. WebDriver BiDi (Zen 1.25b) and Playwright MCP 0.0.86 (Chrome, Brave) ran as scripted local-fixture adapter checks in the follow-up gap fill and keep separate per-route denominators. Helium timed out on all 5 measured Playwright attempts and on its Raw CDP warm-up; an unscored diagnostic trace showed Helium aborting the fixture POST during S1d seeding while Chrome completed it (root cause open).'
 	},
 	localControls: {
 		browser: 'Chrome 158.0.8127.108',

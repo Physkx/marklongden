@@ -48,6 +48,12 @@
 
 	const frictionLabel = (cell: DomFrictionTaskResult): string =>
 		cell.medianMs === null ? `${cell.passed}/${cell.total}` : `${cell.passed}/${cell.total} (${cell.medianMs} ms)`;
+	const adapterLabels: Record<(typeof domFriction.rows)[number]['adapter'], string> = {
+		playwright: 'Playwright',
+		'raw-cdp': 'Raw CDP',
+		'webdriver-bidi': 'WebDriver BiDi',
+		'playwright-mcp': 'Playwright MCP 0.0.86'
+	};
 </script>
 
 {#snippet summaryTables()}
@@ -166,7 +172,7 @@
 			<tbody>
 				{#each domFriction.rows as row (`${row.adapter}-${row.browser}`)}
 					<tr style:--row={browserFill(row.browser)}>
-						<th scope="row">{row.adapter === 'playwright' ? 'Playwright' : 'Raw CDP'}</th>
+						<th scope="row">{adapterLabels[row.adapter]}</th>
 						<td>{browserName(row.browser)}</td>
 						<td class="num">{row.passed}/{row.total}</td>
 						<td class="num">{frictionLabel(row.c15)}</td>
@@ -193,6 +199,18 @@
 					<th scope="row">Raw CDP total</th>
 					<td>10 browsers</td>
 					<td class="num">{domFriction.rawCdpTotal.passed}/{domFriction.rawCdpTotal.total}</td>
+					<td colspan="4"></td>
+				</tr>
+				<tr>
+					<th scope="row">WebDriver BiDi total</th>
+					<td>1 browser</td>
+					<td class="num">{domFriction.webDriverBidiTotal.passed}/{domFriction.webDriverBidiTotal.total}</td>
+					<td colspan="4"></td>
+				</tr>
+				<tr>
+					<th scope="row">Playwright MCP 0.0.86 total</th>
+					<td>2 browsers</td>
+					<td class="num">{domFriction.playwrightMcpTotal.passed}/{domFriction.playwrightMcpTotal.total}</td>
 					<td colspan="4"></td>
 				</tr>
 			</tfoot>

@@ -358,7 +358,7 @@ export const stage1b: Stage1b = {
 	]
 };
 
-export type DomFrictionAdapter = 'playwright' | 'raw-cdp';
+export type DomFrictionAdapter = 'playwright' | 'raw-cdp' | 'webdriver-bidi' | 'playwright-mcp';
 
 export interface DomFrictionTaskResult {
 	readonly passed: number;
@@ -384,6 +384,8 @@ export const domFriction = {
 	dates: { start: '2026-12-09', end: '2026-12-09', timeZone: nz },
 	playwrightTotal: { passed: 117, total: 120 },
 	rawCdpTotal: { passed: 117, total: 120 },
+	webDriverBidiTotal: { passed: 12, total: 12 },
+	playwrightMcpTotal: { passed: 24, total: 24 },
 	rows: [
 		{ adapter: 'playwright', browser: 'ace', version: '150.0.7928.0', passed: 12, total: 12, c15: d(3, 125), c16: d(3, 332), c17: d(3, 172), c18: d(3, 185) },
 		{ adapter: 'playwright', browser: 'ardia', version: '0.2.51-nightly.3', passed: 12, total: 12, c15: d(3, 200), c16: d(3, 891), c17: d(3, 180), c18: d(3, 183) },
@@ -404,7 +406,10 @@ export const domFriction = {
 		{ adapter: 'raw-cdp', browser: 'edge', version: '158.0.4370.45', passed: 12, total: 12, c15: d(3, 114), c16: d(3, 223), c17: d(3, 99), c18: d(3, 60) },
 		{ adapter: 'raw-cdp', browser: 'ego-lite', version: '0.6.4.28', passed: 12, total: 12, c15: d(3, 105), c16: d(3, 221), c17: d(3, 100), c18: d(3, 57) },
 		{ adapter: 'raw-cdp', browser: 'helium', version: '0.22.5.1', passed: 9, total: 12, c15: d(3, 114), c16: d(0, null), c17: d(3, 121), c18: d(3, 61) },
-		{ adapter: 'raw-cdp', browser: 'opera', version: '141.0', passed: 12, total: 12, c15: d(3, 113), c16: d(3, 232), c17: d(3, 94), c18: d(3, 54) }
+		{ adapter: 'raw-cdp', browser: 'opera', version: '141.0', passed: 12, total: 12, c15: d(3, 113), c16: d(3, 232), c17: d(3, 94), c18: d(3, 54) },
+		{ adapter: 'webdriver-bidi', browser: 'zen', version: '1.25b', passed: 12, total: 12, c15: d(3, 58), c16: d(3, 217), c17: d(3, 92), c18: d(3, 48) },
+		{ adapter: 'playwright-mcp', browser: 'chrome', version: '158.0.8127.108', passed: 12, total: 12, c15: d(3, 1650), c16: d(3, 1339), c17: d(3, 2658), c18: d(3, 2687) },
+		{ adapter: 'playwright-mcp', browser: 'brave', version: '158.1.100.59', passed: 12, total: 12, c15: d(3, 1656), c16: d(3, 1349), c17: d(3, 2653), c18: d(3, 2699) }
 	] as readonly DomFrictionRow[],
-	note: 'Deterministic local loopback fixture (1 warm-up + 3 measured runs per browser and adapter on macOS). Raw CDP used Playwright for browser launch and CDP transport while executing checks via raw CDP commands. Helium missed C16 cascading selects on all 3 runs across both adapters (cause unestablished). Cra and Vivaldi produced no scorable batteries with this launcher; Aside is held outside scored results after timed-out launches left processes behind; Crest, Dia, Zen, Safari, Yab, and BrowserSkill/MCP routes were not exercised in this pass.'
+	note: 'Deterministic local loopback fixture (1 warm-up + 3 measured runs per browser and route on macOS with server-side acceptance). Raw CDP used Playwright for browser launch and CDP transport while executing checks via raw CDP commands; WebDriver BiDi (Zen 1.25b) and Playwright MCP 0.0.86 (Chrome, Brave) ran as scripted local-fixture adapter checks with separate per-route denominators. Helium missed C16 across all 3 runs on Playwright and Raw CDP; an unscored diagnostic trace showed C16 dependent options loaded before Helium aborted the fixture POST while Chrome completed it (root cause open). Unscored direct-CDP pilots saw Vivaldi pass C16-C18 without verifying C15 and Cra fail to expose its scoped CDP endpoint; Aside is held outside scored results after timed-out launches left processes behind; local Firefox was unavailable; Crest, Dia, Safari, Yab, and BrowserSkill remain unexercised.'
 } as const;

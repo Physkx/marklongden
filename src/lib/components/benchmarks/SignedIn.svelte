@@ -242,6 +242,44 @@
 				</tr>
 			</tfoot>
 		</DataTable>
+		<DataTable id="table-signed-in-s1d-routes" caption={l.authLossRoutesTable}>
+			<thead>
+				<tr>
+					<th scope="col">{h.route}</th>
+					<th scope="col">{h.browser}</th>
+					<th scope="col">{h.version}</th>
+					<th scope="col" class="num">{h.routeAuthLoss}</th>
+					<th scope="col" class="num">{h.routeAuthLossMs}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each signedIn.authLoss.additionalRoutes as row (row.id)}
+					<tr style:--row={browserColour[row.browser]}>
+						<th scope="row">{row.route}</th>
+						<td>{row.name}</td>
+						<td class="mono-cell">{row.version}</td>
+						<td class="num">{fraction(row.passed)}</td>
+						<td class="num">{optionalNum(row.medianMs)}</td>
+					</tr>
+				{/each}
+			</tbody>
+			<tfoot>
+				<tr>
+					<th scope="row">WebDriver BiDi total</th>
+					<td>1 browser</td>
+					<td></td>
+					<td class="num">{fraction(signedIn.authLoss.webDriverBidiTotal)}</td>
+					<td></td>
+				</tr>
+				<tr>
+					<th scope="row">Playwright MCP 0.0.86 total</th>
+					<td>2 browsers</td>
+					<td></td>
+					<td class="num">{fraction(signedIn.authLoss.playwrightMcpTotal)}</td>
+					<td></td>
+				</tr>
+			</tfoot>
+		</DataTable>
 		<p class="footnote">{signedIn.authLoss.note}</p>
 	</div>
 

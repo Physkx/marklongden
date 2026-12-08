@@ -559,6 +559,7 @@ export const labels = {
 		secretsHandoffTable: 'Cold sign-in and handoff timing',
 		onePasswordTable: '1Password (8.12.48) desktop trust, MV3 extension, and LLM-blind login capability matrix',
 		authLossTable: 'Mid-task session expiry & auth-loss detection (S1d)',
+		authLossRoutesTable: 'Additional S1d routes (WebDriver BiDi & Playwright MCP 0.0.86)',
 		localControlsTable: 'Verified local fixture controls (S1b/S1c cookie attribution & S4 guard)',
 		warmupHeld: 'Warm-up held',
 		onePasswordFootnote:
@@ -598,6 +599,9 @@ export const labels = {
 			pwAuthLossMs: 'Playwright median (ms)',
 			cdpAuthLoss: 'Raw CDP S1d (5 runs)',
 			cdpAuthLossMs: 'Raw CDP median (ms)',
+			route: 'Route',
+			routeAuthLoss: 'S1d (5 runs)',
+			routeAuthLossMs: 'Median (ms)',
 			controlLane: 'Control lane',
 			controlOutcome: 'Observed outcome',
 			httpStatus: 'HTTP',
