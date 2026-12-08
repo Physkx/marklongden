@@ -50,7 +50,7 @@
 
 <StageSection id={desktopLane.id} copy={agentBrowsersCopy.stages.desktop}>
 	<div class="card">
-		<DataTable caption={l.table}>
+		<DataTable caption={l.table} sortable={false}>
 			<thead>
 				<tr>
 					<th scope="col">{l.headers.measure}</th>

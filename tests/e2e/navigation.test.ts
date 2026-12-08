@@ -185,6 +185,71 @@ test('the benchmark groups RAM charts and their deep links under Memory', async 
 	await expect(panel).toBeVisible();
 });
 
+test('benchmark data tables sort by clicked column headers', async ({ page }) => {
+	await page.goto('/benchmarks/agent-browsers');
+	await page.getByRole('tab', { name: 'Drivers', exact: true }).click();
+
+	const bskRegion = page.getByRole('region', { name: 'BrowserSkill CLI vs MCP' });
+	const bskTable = bskRegion.locator('table');
+	const cliMedianButton = bskTable.getByRole('button', { name: 'CLI median time (s)' });
+	const cliMedianHeader = bskTable.locator('thead th', { hasText: 'CLI median time (s)' });
+	const cliPassedButton = bskTable.getByRole('button', { name: 'CLI passed' });
+	const cliPassedHeader = bskTable.locator('thead th', { hasText: 'CLI passed' });
+	const cliDiffButton = bskTable.getByRole('button', { name: 'CLI minus MCP (s)' });
+	const rowNames = () => bskTable.locator('tbody th[scope="row"]').allTextContents();
+
+	await cliMedianButton.click();
+	await expect(cliMedianHeader).toHaveAttribute('aria-sort', 'ascending');
+	await expect(cliMedianButton).toBeFocused();
+	await expect(bskRegion.getByRole('status')).toHaveText(
+		'Sorted by CLI median time (s), ascending, 13 rows'
+	);
+	let names = await rowNames();
+	expect(names[0]?.trim()).toBe('Cra');
+	expect(names.at(-1)?.trim()).toBe('Chromium');
+
+	await cliMedianButton.click();
+	await expect(cliMedianHeader).toHaveAttribute('aria-sort', 'descending');
+	names = await rowNames();
+	expect(names[0]?.trim()).toBe('Chromium');
+	expect(names.at(-1)?.trim()).toBe('Cra');
+
+	await cliPassedButton.click();
+	await expect(cliPassedHeader).toHaveAttribute('aria-sort', 'ascending');
+	await expect(cliMedianHeader).not.toHaveAttribute('aria-sort');
+	names = await rowNames();
+	expect(names[0]?.trim()).toBe('Vivaldi');
+
+	await cliDiffButton.click();
+	names = await rowNames();
+	expect(names[0]?.trim()).toBe('Vivaldi');
+
+	const desktopRegion = page.getByRole('region', {
+		name: 'Results on the synthetic test window (median of 5 runs)'
+	});
+	await expect(desktopRegion.locator('thead button')).toHaveCount(0);
+
+	await page.getByRole('tab', { name: 'Signed-In', exact: true }).click();
+	const s1dTable = page.locator('#table-signed-in-s1d table');
+	const cdpButton = s1dTable.getByRole('button', { name: 'Raw CDP S1d (5 runs)' });
+	const s1dNames = () => s1dTable.locator('tbody th[scope="row"]').allTextContents();
+
+	await cdpButton.click();
+	expect((await s1dNames()).at(-1)?.trim()).toBe('Helium');
+	await cdpButton.click();
+	expect((await s1dNames()).at(-1)?.trim()).toBe('Helium');
+
+	await page.getByRole('tab', { name: 'Features', exact: true }).click();
+	const featuresPanel = page.getByRole('tabpanel', { name: 'Features', exact: true });
+	const featuresTable = featuresPanel.locator('table').first();
+	const nameHeader = featuresTable.locator('thead th').first();
+	await nameHeader.locator('button').click();
+	await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
+	await featuresPanel.getByRole('button', { name: /^Local Browsers\b/ }).click();
+	await expect(nameHeader).not.toHaveAttribute('aria-sort');
+	expect(await featuresTable.locator('tbody tr').count()).toBeGreaterThan(0);
+});
+
 test('Escape closes the site index and returns focus to its toggle', async ({ page }) => {
 	await page.goto(essay);
 	await indexToggle(page).focus();
