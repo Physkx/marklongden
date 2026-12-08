@@ -1,0 +1,455 @@
+<script lang="ts">
+	import { tick } from 'svelte';
+	import { tierLists, type TierItem, type TierListId } from '#lib/content/benchmarks/agent-browsers-tiers.js';
+	import DataTable from './DataTable.svelte';
+	import { taskText } from './format.js';
+	import { labels } from './labels.js';
+
+	type FilterId = TierListId | 'all';
+
+	const l = labels.tiers;
+	const h = l.headers;
+	const anchorPrefix = 'tier-';
+
+	const filters: readonly { id: FilterId; name: string }[] = [
+		{ id: 'all', name: l.all },
+		...tierLists.map((list) => ({ id: list.id, name: list.name }))
+	];
+
+	let active = $state<FilterId>('all');
+
+	const isTierListId = (value: string): value is TierListId => tierLists.some((list) => list.id === value);
+
+	async function revealListFromHash(scroll: boolean) {
+		const target = decodeURIComponent(location.hash.slice(1));
+		if (!target.startsWith(anchorPrefix)) return;
+		const id = target.slice(anchorPrefix.length);
+		if (!isTierListId(id)) return;
+		active = id;
+		if (!scroll) return;
+		await tick();
+		document.getElementById(target)?.scrollIntoView();
+	}
+
+	function followHash() {
+		const onHashChange = () => void revealListFromHash(true);
+		void revealListFromHash(false);
+		window.addEventListener('hashchange', onHashChange);
+		return () => window.removeEventListener('hashchange', onHashChange);
+	}
+</script>
+
+{#snippet card(entry: TierItem)}
+	{#if entry.logos.length}
+		<span class={['logos', entry.logos.length > 1 && 'stacked']} aria-hidden="true">
+			{#each entry.logos as logo (logo)}
+				<img src="/logos/{logo}.webp" alt="" width="128" height="128" loading="lazy" decoding="async" />
+			{/each}
+		</span>
+	{:else}
+		<span class="logos monogram" aria-hidden="true">{entry.name.charAt(0)}</span>
+	{/if}
+	<span class="item-name">
+		{#if entry.href}
+			{entry.name}
+		{:else}
+			{#each entry.parts as part, index (index)}
+				{#if part.href}<a class="part" href={part.href} target="_blank" rel="noopener noreferrer">{part.text}</a
+					>{:else}{part.text}{/if}
+			{/each}
+		{/if}
+	</span>
+	<span class="note">{taskText(entry.note)}</span>
+{/snippet}
+
+<section class="tier-lists" id="tier-lists" aria-labelledby="tier-lists-heading" {@attach followHash}>
+	<h2 id="tier-lists-heading">{l.heading}</h2>
+
+	<div class="filters" role="group" aria-label={l.filterLabel}>
+		{#each filters as filter (filter.id)}
+			<button type="button" class="pill" aria-pressed={active === filter.id} onclick={() => (active = filter.id)}
+				>{filter.name}</button
+			>
+		{/each}
+	</div>
+
+	{#each tierLists as list (list.id)}
+		<section
+			class="board"
+			id="{anchorPrefix}{list.id}"
+			aria-labelledby="{anchorPrefix}{list.id}-heading"
+			hidden={active !== 'all' && active !== list.id}
+		>
+			<header class="board-header">
+				<h3 id="{anchorPrefix}{list.id}-heading">{list.name}</h3>
+			</header>
+
+			<ol class="tiers">
+				{#each list.tiers as tier (tier.rank)}
+					<li class={['tier', `tier-${tier.rank.toLowerCase()}`]}>
+						<span class="rank">{tier.rank}</span>
+						<ul class="items">
+							{#each tier.items as entry (entry.name)}
+								<li class="item" style:--row={entry.color}>
+									{#if entry.href}
+										<a class="card linked" href={entry.href} target="_blank" rel="noopener noreferrer">
+											{@render card(entry)}
+										</a>
+									{:else}
+										<div class="card">{@render card(entry)}</div>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					</li>
+				{/each}
+			</ol>
+
+			<div class="board-footnotes">
+				<p class="board-footnote">{labels.platformNote}</p>
+				{#each list.footnotes ?? [] as footnote (footnote)}
+					<p class="board-footnote">{footnote}</p>
+				{/each}
+			</div>
+
+			<details class="tier-table">
+				<summary>{l.tableToggle}</summary>
+				<DataTable caption={list.name}>
+					<thead>
+						<tr>
+							<th scope="col">{h.tier}</th>
+							<th scope="col">{h.name}</th>
+							<th scope="col">{h.metric}</th>
+							<th scope="col" class="wide">{h.rationale}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each list.tiers as tier (tier.rank)}
+							{#each tier.items as entry (entry.name)}
+								<tr>
+									<th scope="row" class="tier-cell">{tier.rank}</th>
+									<td class="name-cell" style:--row={entry.color}>
+										{#if entry.color}<span class="swatch" aria-hidden="true"></span>{/if}{entry.name}
+									</td>
+									<td class="metric-cell">{taskText(entry.metric)}</td>
+									<td>{taskText(entry.rationale)}</td>
+								</tr>
+							{/each}
+						{/each}
+					</tbody>
+				</DataTable>
+			</details>
+		</section>
+	{/each}
+</section>
+
+<style>
+	.tier-lists {
+		display: grid;
+		gap: 1.5rem;
+	}
+
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.pill {
+		padding: 0.35rem 0.8rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		background: none;
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		letter-spacing: 0.04em;
+		color: var(--fg-muted);
+		cursor: pointer;
+		transition:
+			color 160ms ease,
+			border-color 160ms ease;
+	}
+
+	.pill:hover {
+		color: var(--fg-strong);
+		border-color: var(--border-strong);
+	}
+
+	.pill:focus-visible {
+		outline: none;
+		box-shadow: var(--focus-ring);
+	}
+
+	.pill[aria-pressed='true'] {
+		border-color: var(--accent);
+		color: var(--accent-strong);
+	}
+
+	.board {
+		display: grid;
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		background: var(--surface);
+		overflow: hidden;
+		scroll-margin-top: 4rem;
+		--table-bg: var(--surface);
+	}
+
+	.board[hidden] {
+		display: none;
+	}
+
+	.board-header {
+		padding: 1.1rem 1.25rem 1rem;
+	}
+
+	.board-header h3 {
+		font-family: var(--display);
+		font-size: 1.6rem;
+		font-weight: 600;
+		line-height: 1.2;
+		color: var(--fg-strong);
+	}
+
+	.tiers {
+		display: grid;
+		list-style: none;
+		border-top: 1px solid var(--border);
+	}
+
+	.tier {
+		display: grid;
+		grid-template-columns: 6.5rem minmax(0, 1fr);
+		border-bottom: 1px solid var(--border);
+		--rank-bg: var(--border-strong);
+		--rank-ink: var(--fg-strong);
+	}
+
+	.tier-s {
+		--rank-bg: var(--dither-4);
+		--rank-ink: var(--bg);
+	}
+
+	.tier-a {
+		--rank-bg: var(--dither-3);
+		--rank-ink: var(--bg);
+	}
+
+	.tier-b {
+		--rank-bg: var(--dither-2);
+		--rank-ink: var(--bg);
+	}
+
+	.tier-c {
+		--rank-bg: var(--dither-1);
+		--rank-ink: var(--fg-strong);
+	}
+
+	:global([data-theme='light']) .tier-b {
+		--rank-ink: var(--fg-strong);
+	}
+
+	.rank {
+		display: grid;
+		place-items: center;
+		background: var(--rank-bg);
+		font-family: var(--display);
+		font-size: 3.4rem;
+		font-weight: 700;
+		line-height: 1;
+		color: var(--rank-ink);
+	}
+
+	.items {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+		gap: 0.75rem;
+		padding: 0.9rem;
+		list-style: none;
+	}
+
+	.item {
+		display: grid;
+	}
+
+	.card {
+		display: grid;
+		justify-items: center;
+		align-content: start;
+		gap: 0.3rem;
+		padding: 1.1rem 0.8rem 1.15rem;
+		border: 1px solid transparent;
+		border-radius: 6px;
+		background: var(--surface-2);
+		text-align: center;
+	}
+
+	.linked {
+		color: inherit;
+		text-decoration: none;
+		transition:
+			border-color 220ms ease,
+			transform 220ms ease;
+	}
+
+	.linked:hover,
+	.linked:focus-visible {
+		border-color: var(--accent-soft);
+		transform: translateY(-2px);
+	}
+
+	.linked:focus-visible {
+		outline: none;
+		box-shadow: var(--focus-ring);
+	}
+
+	.logos {
+		display: flex;
+		justify-content: center;
+		height: 4rem;
+		margin-bottom: 0.6rem;
+	}
+
+	.logos img {
+		width: 4rem;
+		height: 4rem;
+		border-radius: 14px;
+		object-fit: contain;
+	}
+
+	.stacked img {
+		width: 2.75rem;
+		height: 2.75rem;
+		align-self: center;
+		margin-left: -0.85rem;
+		border-radius: 10px;
+		box-shadow: 0 0 0 3px var(--surface-2);
+		background: var(--surface-2);
+	}
+
+	.stacked img:first-child {
+		margin-left: 0;
+	}
+
+	.monogram {
+		display: grid;
+		place-items: center;
+		width: 4rem;
+		border: 1px solid color-mix(in srgb, var(--row, var(--accent)) 55%, transparent);
+		border-radius: 14px;
+		background: color-mix(in srgb, var(--row, var(--accent)) 14%, var(--surface-2));
+		font-family: var(--display);
+		font-size: 1.9rem;
+		font-weight: 600;
+		color: var(--row, var(--accent-strong));
+	}
+
+	.part {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.part:hover,
+	.part:focus-visible {
+		color: var(--accent-strong);
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
+	}
+
+	.part:focus-visible {
+		outline: none;
+		box-shadow: var(--focus-ring);
+	}
+
+	.item-name {
+		font-size: 1.08rem;
+		font-weight: 500;
+		line-height: 1.25;
+		color: var(--fg-strong);
+		text-wrap: balance;
+	}
+
+	.note {
+		font-size: 0.9rem;
+		line-height: 1.4;
+		color: var(--fg-muted);
+		text-wrap: pretty;
+	}
+
+	.swatch {
+		display: inline-block;
+		flex: none;
+		width: 0.55rem;
+		height: 0.55rem;
+		margin-right: 0.5rem;
+		border-radius: 2px;
+		background: var(--row);
+	}
+
+	.board-footnotes {
+		display: grid;
+		gap: 0.25rem;
+		padding: 0.75rem 1.25rem 0;
+	}
+
+	.board-footnote {
+		font-family: var(--mono);
+		font-variant-ligatures: none;
+		font-size: 0.78rem;
+		letter-spacing: 0.04em;
+		color: var(--fg-muted);
+	}
+
+	.tier-table {
+		padding: 0.9rem 1.25rem 1.1rem;
+	}
+
+	@media (max-width: 40rem) {
+		.tier {
+			grid-template-columns: 3.25rem minmax(0, 1fr);
+		}
+
+		.rank {
+			font-size: 2rem;
+		}
+
+		.items {
+			grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr));
+			gap: 0.5rem;
+			padding: 0.6rem;
+		}
+
+		.card {
+			padding: 0.9rem 0.6rem 1rem;
+		}
+	}
+
+	.tier-table summary {
+		cursor: pointer;
+		width: fit-content;
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		letter-spacing: 0.06em;
+		color: var(--fg-muted);
+	}
+
+	.tier-table summary:hover,
+	.tier-table summary:focus-visible {
+		color: var(--accent-strong);
+	}
+
+	.tier-table[open] summary {
+		margin-bottom: 0.75rem;
+	}
+
+	.tier-cell,
+	.metric-cell {
+		font-family: var(--mono);
+		font-size: 0.78rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.name-cell {
+		white-space: nowrap;
+	}
+</style>

@@ -1,0 +1,654 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T16:32:25+00:00",
+  "title": "Design System: marklongden.com",
+  "extensions": {
+    "colorMeta": {
+      "night-black": {
+        "role": "neutral",
+        "displayName": "Night Black",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "slate-midnight": {
+        "role": "neutral",
+        "displayName": "Slate Midnight",
+        "canonical": "#111821",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#22252a",
+          "#3d424a",
+          "#5a626c",
+          "#7b838e",
+          "#9fa6ae",
+          "#c5cad0",
+          "#eceff2"
+        ]
+      },
+      "raised-slate": {
+        "role": "neutral",
+        "displayName": "Raised Slate",
+        "canonical": "#1a2430",
+        "tonalRamp": [
+          "#090b0e",
+          "#21262b",
+          "#3b434c",
+          "#58626f",
+          "#798391",
+          "#9da6b1",
+          "#c3cad2",
+          "#ebeff3"
+        ]
+      },
+      "hairline-slate": {
+        "role": "neutral",
+        "displayName": "Hairline Slate",
+        "canonical": "#26303d",
+        "tonalRamp": [
+          "#090b0e",
+          "#21252b",
+          "#3b434c",
+          "#58626f",
+          "#798391",
+          "#9da6b1",
+          "#c4cad2",
+          "#ebeff3"
+        ]
+      },
+      "rule-slate": {
+        "role": "neutral",
+        "displayName": "Rule Slate",
+        "canonical": "#3a4756",
+        "tonalRamp": [
+          "#090b0f",
+          "#20262c",
+          "#3a434d",
+          "#566371",
+          "#778493",
+          "#9ca6b2",
+          "#c2cad3",
+          "#ebeff4"
+        ]
+      },
+      "vellum": {
+        "role": "neutral",
+        "displayName": "Vellum",
+        "canonical": "#f6f0e4",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272521",
+          "#45423b",
+          "#656158",
+          "#878278",
+          "#a8a59d",
+          "#ccc9c3",
+          "#f0eeeb"
+        ]
+      },
+      "parchment": {
+        "role": "neutral",
+        "displayName": "Parchment",
+        "canonical": "#ded5c4",
+        "tonalRamp": [
+          "#0d0b08",
+          "#28251f",
+          "#464138",
+          "#676053",
+          "#898173",
+          "#aaa499",
+          "#cdc9c1",
+          "#f1eee9"
+        ]
+      },
+      "dust": {
+        "role": "neutral",
+        "displayName": "Dust",
+        "canonical": "#948a7a",
+        "tonalRamp": [
+          "#0d0b08",
+          "#28241e",
+          "#474137",
+          "#686052",
+          "#8a8173",
+          "#aba499",
+          "#cdc8c0",
+          "#f1eee9"
+        ]
+      },
+      "colophon-brass": {
+        "role": "primary",
+        "displayName": "Colophon Brass",
+        "canonical": "#c9a86a",
+        "tonalRamp": [
+          "#100a02",
+          "#2f230a",
+          "#523f17",
+          "#785d26",
+          "#9a7e48",
+          "#b8a279",
+          "#d7c7aa",
+          "#f7eddd"
+        ]
+      },
+      "polished-brass": {
+        "role": "primary",
+        "displayName": "Polished Brass",
+        "canonical": "#e8cf9a",
+        "tonalRamp": [
+          "#0f0a03",
+          "#2d2410",
+          "#4e4020",
+          "#725e33",
+          "#948053",
+          "#b4a381",
+          "#d4c8af",
+          "#f5eee0"
+        ]
+      },
+      "tarnished-brass": {
+        "role": "primary",
+        "displayName": "Tarnished Brass",
+        "canonical": "#96763f",
+        "tonalRamp": [
+          "#100a02",
+          "#2f230d",
+          "#523e1c",
+          "#785c2c",
+          "#9a7d4d",
+          "#b8a27d",
+          "#d7c7ad",
+          "#f7edde"
+        ]
+      },
+      "umber-shadow": {
+        "role": "dither",
+        "displayName": "Umber Shadow",
+        "canonical": "#503f24",
+        "tonalRamp": [
+          "#0e0b06",
+          "#2b2418",
+          "#4c402e",
+          "#6f5f46",
+          "#918066",
+          "#b1a38f",
+          "#d1c8b9",
+          "#f3eee5"
+        ]
+      },
+      "pale-gilt": {
+        "role": "dither",
+        "displayName": "Pale Gilt",
+        "canonical": "#f0dcab",
+        "tonalRamp": [
+          "#0e0b04",
+          "#2b2412",
+          "#4c4124",
+          "#6f5f38",
+          "#918158",
+          "#b1a484",
+          "#d2c8b2",
+          "#f3eee1"
+        ]
+      },
+      "chart-brass": {
+        "role": "data",
+        "displayName": "Chart Brass",
+        "canonical": "#b8913f",
+        "tonalRamp": [
+          "#110a00",
+          "#312201",
+          "#553e03",
+          "#7c5b08",
+          "#9f7d35",
+          "#bca16e",
+          "#dac7a3",
+          "#f8edd8"
+        ]
+      },
+      "chart-slate": {
+        "role": "data",
+        "displayName": "Chart Slate",
+        "canonical": "#5a6575",
+        "tonalRamp": [
+          "#090b0f",
+          "#21252c",
+          "#3b434d",
+          "#586270",
+          "#798392",
+          "#9da6b2",
+          "#c4cad2",
+          "#ebeff4"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f4f3f1",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252524",
+          "#424241",
+          "#62615f",
+          "#838281",
+          "#a5a5a4",
+          "#c9c9c8",
+          "#efeeee"
+        ]
+      },
+      "sheet-white": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "paper-raised": {
+        "role": "neutral",
+        "displayName": "Paper Raised",
+        "canonical": "#faf9f8",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424241",
+          "#626160",
+          "#838281",
+          "#a5a5a4",
+          "#c9c9c8",
+          "#efeeee"
+        ]
+      },
+      "paper-hairline": {
+        "role": "neutral",
+        "displayName": "Paper Hairline",
+        "canonical": "#dedbd6",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262523",
+          "#43423f",
+          "#63615d",
+          "#84827e",
+          "#a7a5a1",
+          "#cac9c6",
+          "#efeeed"
+        ]
+      },
+      "paper-rule": {
+        "role": "neutral",
+        "displayName": "Paper Rule",
+        "canonical": "#b9b4ac",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#272522",
+          "#44423d",
+          "#65615a",
+          "#86827b",
+          "#a8a49f",
+          "#cbc9c5",
+          "#f0eeec"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1a1a1e",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252527",
+          "#424245",
+          "#616165",
+          "#828286",
+          "#a4a5a8",
+          "#c9c9cb",
+          "#eeeef0"
+        ]
+      },
+      "ink-body": {
+        "role": "neutral",
+        "displayName": "Ink Body",
+        "canonical": "#2f2f35",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252527",
+          "#414146",
+          "#606067",
+          "#828288",
+          "#a4a4aa",
+          "#c9c9cc",
+          "#eeeef0"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#6d6862",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#272522",
+          "#45413e",
+          "#65605b",
+          "#86817c",
+          "#a8a4a0",
+          "#cbc9c5",
+          "#f0eeec"
+        ]
+      },
+      "oxblood": {
+        "role": "primary",
+        "displayName": "Oxblood",
+        "canonical": "#7d2e2e",
+        "tonalRamp": [
+          "#160606",
+          "#3b1a19",
+          "#64302e",
+          "#914846",
+          "#b66966",
+          "#d1938f",
+          "#eabcb9",
+          "#ffe7e5"
+        ]
+      },
+      "deep-oxblood": {
+        "role": "primary",
+        "displayName": "Deep Oxblood",
+        "canonical": "#5c1f1f",
+        "tonalRamp": [
+          "#140707",
+          "#371c1b",
+          "#5f3432",
+          "#894e4b",
+          "#ae6f6b",
+          "#c99693",
+          "#e4bfbc",
+          "#ffe9e7"
+        ]
+      },
+      "faded-oxblood": {
+        "role": "primary",
+        "displayName": "Faded Oxblood",
+        "canonical": "#925454",
+        "tonalRamp": [
+          "#140707",
+          "#361d1d",
+          "#5d3535",
+          "#86504f",
+          "#aa7070",
+          "#c79796",
+          "#e2bfbe",
+          "#fee9e8"
+        ]
+      },
+      "rose-paper": {
+        "role": "dither",
+        "displayName": "Rose Paper",
+        "canonical": "#e2cfcb",
+        "tonalRamp": [
+          "#0e0a0a",
+          "#2a2322",
+          "#4a3f3d",
+          "#6c5d5a",
+          "#8e7e7b",
+          "#aea29f",
+          "#d0c7c5",
+          "#f2edec"
+        ]
+      },
+      "dusty-rose": {
+        "role": "dither",
+        "displayName": "Dusty Rose",
+        "canonical": "#bd8a85",
+        "tonalRamp": [
+          "#120808",
+          "#321f1d",
+          "#573936",
+          "#7f5551",
+          "#a27571",
+          "#bf9b97",
+          "#dcc2bf",
+          "#faeae9"
+        ]
+      },
+      "brick-oxblood": {
+        "role": "dither",
+        "displayName": "Brick Oxblood",
+        "canonical": "#944a46",
+        "tonalRamp": [
+          "#150706",
+          "#391b19",
+          "#62322f",
+          "#8d4b47",
+          "#b26c67",
+          "#cd9590",
+          "#e7beba",
+          "#ffe8e5"
+        ]
+      },
+      "chart-oxblood": {
+        "role": "data",
+        "displayName": "Chart Oxblood",
+        "canonical": "#9b3d3d",
+        "tonalRamp": [
+          "#170505",
+          "#3e1717",
+          "#692c2c",
+          "#974342",
+          "#bd6562",
+          "#d68f8c",
+          "#eebab7",
+          "#ffe6e4"
+        ]
+      },
+      "chart-stone": {
+        "role": "data",
+        "displayName": "Chart Stone",
+        "canonical": "#a8a29a",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272522",
+          "#45413d",
+          "#65605a",
+          "#87817b",
+          "#a8a49f",
+          "#ccc9c5",
+          "#f0eeec"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The home name only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Essay titles in small caps."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Essay and report section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All prose."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase eyebrows, captions, dates and dock labels."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Numeric table cells and chart values."
+      }
+    },
+    "shadows": [
+      {
+        "name": "paper-lift",
+        "value": "0 2px 24px rgba(60, 45, 20, 0.18)",
+        "purpose": "Lifts a sheet, card or panel off the ground like paper; replaces the border."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 2px var(--bg), 0 0 0 4px var(--accent-strong)",
+        "purpose": "Keyboard focus on every control."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Shared easing for dock, view transitions and state changes."
+      },
+      {
+        "name": "view-transition",
+        "value": "460ms",
+        "purpose": "Plate morph between pages."
+      },
+      {
+        "name": "dock-open",
+        "value": "340ms",
+        "purpose": "Ledger clip opening; contents rise 6px over 240ms, staggered 25ms."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "dock-stow",
+        "value": "700px"
+      },
+      {
+        "name": "dock-single-column",
+        "value": "500px"
+      },
+      {
+        "name": "dock-grow",
+        "value": "360px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Site Dock",
+      "kind": "nav",
+      "refersTo": "dock-bar",
+      "description": "Bottom-centred square ledger bar with brass registration squares; holds Menu, Back and theme controls.",
+      "html": "<nav class=\"ds-dock\"><button class=\"ds-dock-menu\" type=\"button\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M2 4h12M2 8h12M2 12h12\" stroke=\"currentColor\" stroke-width=\"1.25\"/></svg>MENU</button></nav>",
+      "css": ".ds-dock{position:relative;display:inline-grid;padding:4px;border:1px solid var(--border-strong);background:var(--surface);border-radius:0}.ds-dock::before,.ds-dock::after{content:'';position:absolute;width:5px;height:5px;background:var(--accent)}.ds-dock::before{top:-3px;left:-3px}.ds-dock::after{bottom:-3px;right:-3px}.ds-dock-menu{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border:0;background:none;color:var(--fg-strong);font-family:var(--mono);font-size:0.72rem;letter-spacing:0.26em;cursor:pointer;transition:color 200ms var(--ease-out)}.ds-dock-menu:hover{color:var(--accent-strong)}.ds-dock-menu:focus-visible{outline:none;box-shadow:var(--focus-ring)}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat chart or data card on a hairline border.",
+      "html": "<figure class=\"ds-card\"><figcaption class=\"ds-card-title\">Median total time by browser</figcaption><p class=\"ds-card-body\">Chart area</p></figure>",
+      "css": ".ds-card{margin:0;padding:1.1rem;border:1px solid var(--border);border-radius:6px;background:var(--surface)}.ds-card-title{margin-bottom:0.75rem;font-family:var(--mono);font-size:0.8rem;letter-spacing:0.02em;color:var(--fg-strong)}.ds-card-body{margin:0;font-family:var(--serif);color:var(--fg-muted)}"
+    },
+    {
+      "name": "Lifted Sheet",
+      "kind": "card",
+      "refersTo": "essay-sheet",
+      "description": "Paper sheet lifted on the warm paper shadow, no border.",
+      "html": "<article class=\"ds-sheet\"><h2 class=\"ds-sheet-title\">The Programmers of the Universe</h2><p class=\"ds-sheet-body\">Long-form reading on a lifted page.</p></article>",
+      "css": ".ds-sheet{max-width:40rem;padding:2.5rem 2rem;background:var(--surface);box-shadow:0 2px 24px rgba(60,45,20,0.18)}.ds-sheet-title{margin:0 0 1rem;font-family:var(--display);font-weight:600;font-size:2rem;line-height:1.12;letter-spacing:0.045em;font-variant:small-caps;color:var(--fg-strong)}.ds-sheet-body{margin:0;font-family:var(--serif);font-size:1.16rem;line-height:1.78;color:var(--fg)}"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "Pill marking held, unsupported or needs-human states in tables.",
+      "html": "<span class=\"ds-chip\">Unsupported 0/3</span>",
+      "css": ".ds-chip{display:inline-flex;padding:0.05rem 0.45rem;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface-2);font-family:var(--mono);font-size:0.7rem;letter-spacing:0.02em;color:var(--fg-muted);white-space:nowrap}"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Garamond tab row; selected tab turns strong with a brass underline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Summary</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Machines</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Security</button></div>",
+      "css": ".ds-tabs{display:flex;gap:1.75rem;border-bottom:1px solid var(--border)}.ds-tab{position:relative;padding:1rem 0 0.95rem;border:0;background:none;font-family:var(--serif);font-size:1.16rem;color:var(--fg-muted);cursor:pointer;transition:color 160ms ease}.ds-tab:hover,.ds-tab[aria-selected='true']{color:var(--fg-strong)}.ds-tab[aria-selected='true']::after{content:'';position:absolute;inset:auto 0 -1px;border-bottom:2px solid var(--accent)}.ds-tab:focus-visible{outline:none;box-shadow:var(--focus-ring)}"
+    },
+    {
+      "name": "Data Table",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Mono numeric cells with tabular figures, right-aligned, under hairline rows.",
+      "html": "<table class=\"ds-table\"><thead><tr><th>Browser</th><th class=\"ds-num\">Median task (s)</th></tr></thead><tbody><tr><th>Chromium</th><td class=\"ds-num\">2.39</td></tr><tr><th>Opera</th><td class=\"ds-num\">2.43</td></tr></tbody></table>",
+      "css": ".ds-table{border-collapse:collapse;font-family:var(--serif);font-size:0.85rem;color:var(--fg)}.ds-table th,.ds-table td{padding:0.4rem 0.75rem 0.4rem 0;border-bottom:1px solid var(--border);text-align:left}.ds-table thead th{font-family:var(--mono);font-size:0.7rem;font-weight:500;color:var(--fg-muted);border-bottom-color:var(--border-strong)}.ds-table tbody th{font-weight:500;color:var(--fg-strong)}.ds-num{font-family:var(--mono);font-size:0.78rem;font-variant-numeric:tabular-nums;text-align:right!important}.ds-table td.ds-num{color:var(--accent-strong)}"
+    },
+    {
+      "name": "Prose Link",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Inline link with a hairline underline that turns to the accent on hover.",
+      "html": "<p class=\"ds-prose\">Read the <a class=\"ds-link\" href=\"#\">full essay</a> tonight.</p>",
+      "css": ".ds-prose{font-family:var(--serif);font-size:1.16rem;line-height:1.78;color:var(--fg)}.ds-link{color:inherit;text-decoration:none;border-bottom:1px solid var(--border-strong);transition:border-color 200ms var(--ease-out)}.ds-link:hover{border-bottom-color:var(--accent)}.ds-link:focus-visible{outline:none;box-shadow:var(--focus-ring)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Ordered Chaos",
+    "overview": "Precise, nocturnal, emergent. The structure is strict: Garamond set with care, hairline rules, a square-cornered ledger dock, tables with tabular figures. Inside that order the work itself is allowed to run wild: dithered plates, Game of Life gardens, singularity fields and simulations that never settle. The frame holds still so the chaos inside it reads as deliberate.\n\nThe site lives at night by default. Black ground, slate surfaces and brass ink carry every route except the essays, which open as ink on paper because long reading wants a page. The light theme is not a recolour; it inverts polarity, so the dither ramp runs from paper to oxblood and inverted panels take the whole alternate palette.\n\nDepth works like layered paper. Most surfaces sit flat on a hairline rule, and when a sheet needs to come forward it lifts on a soft, warm shadow instead of a heavier border.",
+    "keyCharacteristics": [
+      "Five-stop dither ramp shared by every renderer, plate bake and film.",
+      "Garamond for voice, JetBrains Mono for metadata and data, nothing else.",
+      "Brass is the only accent on dark; oxblood is the only accent on paper.",
+      "Square or near-square corners; pills only for small status chips.",
+      "Theme chosen per route, then by the reader; never by the OS."
+    ],
+    "rules": [
+      {
+        "name": "The One Ramp Rule",
+        "body": "Every dithered surface reads its five stops from `src/app.css`. No renderer, plate or film carries its own palette.",
+        "section": "colors"
+      },
+      {
+        "name": "The Single Accent Rule",
+        "body": "Each theme has one accent family. Brass never appears on paper and oxblood never appears at night.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Is Metadata Rule",
+        "body": "JetBrains Mono is for dates, labels, captions, numbers and code. Prose and headings stay in Garamond.",
+        "section": "typography"
+      },
+      {
+        "name": "The Self-Hosted Rule",
+        "body": "Fonts are variable WOFF2 files under `static/fonts`. A replaced font ships under a new filename, because `/fonts/*` is cached as immutable for a year.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Lift Rule",
+        "body": "A lifted sheet uses the paper shadow or a border, never both stacked as a ghost card.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do take every colour from the theme tokens so `.invert` and `[data-force-dark]` subtrees recolour for free.",
+      "Do keep the dither cell at 3px and the ramp at five stops on every rendered surface.",
+      "Do set numbers in JetBrains Mono with tabular figures, right-aligned.",
+      "Do give every chart a data table.",
+      "Do keep benchmark and report pages on the main system: Garamond type, Colophon Brass, and the slate surfaces over Night Black."
+    ],
+    "donts": [
+      "Don't style `body` or `html` from a route component; preloading a route's stylesheet would repaint whichever page is open.",
+      "Don't pick the theme from `prefers-color-scheme`.",
+      "Don't add `prefers-reduced-motion` guards; they were removed on purpose.",
+      "Don't smooth or anti-alias dithered art.",
+      "Don't introduce a third typeface or a second accent family.",
+      "Don't add a page header bar; navigation belongs to the dock."
+    ]
+  }
+}

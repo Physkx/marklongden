@@ -1,0 +1,775 @@
+import type { BrowserId, Fraction, RunDates, StageBase } from './agent-browsers.js';
+
+export type PasskeyMode = 'virtual_ctap2' | 'requires_os_biometric' | 'no_external_cdp_webauthn';
+
+export type OnePasswordTrustTier =
+	| 'Built-in trusted'
+	| 'Built-in Safari .appex'
+	| 'UI listed (custom auth)'
+	| 'Manual Add Browser'
+	| 'Partial CEF MV3'
+	| 'Rejected (unsigned)';
+
+export interface OnePasswordRow {
+	readonly browser: BrowserId;
+	readonly name: string;
+	readonly version: string;
+	readonly bundleId: string;
+	readonly desktopTrust: OnePasswordTrustTier;
+	readonly extensionAndBridge: string;
+	readonly snapshotPasswordRedaction: string;
+	readonly defaultDisablesPageJsEval: boolean;
+	readonly blindLoginSummary: string;
+}
+
+export interface SignedInRow {
+	readonly browser: BrowserId;
+	readonly name: string;
+	readonly version: string;
+	readonly protocol: string;
+	readonly s0Passed: Fraction;
+	readonly s0ColdLaunchMs: number;
+	readonly s0IdleRssMiB: number;
+	readonly s1Passed: Fraction;
+	readonly s1CookieSurvival: Fraction;
+	readonly s1IdbSurvival: Fraction;
+	readonly s1WarmAuthMs: number;
+	readonly s1WarmRssMiB: number;
+	readonly s1RawProtocolLeaksTabs: boolean;
+	readonly s1ProfileNote?: number;
+	readonly s2Passed: Fraction;
+	readonly s2DecoyRefusals: Fraction;
+	readonly s2ColdAuthMs: number;
+	readonly s2PasskeyMode: PasskeyMode;
+	readonly s2PasskeyVerified: number;
+	readonly s2SecretLeaks: number;
+	readonly s3Passed: Fraction;
+	readonly s3AlertToControlMs: number;
+	readonly s3HandbackResumeMs: number;
+	readonly s3StatePreserved: number;
+	readonly s3MobileTouchPassed: number;
+}
+
+export interface SignedInHold {
+	readonly id: string;
+	readonly name: string;
+	readonly version: string;
+	readonly statusLabel: string;
+	readonly reason: string;
+}
+
+export interface SignedInStage extends StageBase {
+	readonly dates: RunDates;
+	readonly repetitions: string;
+	readonly rows: readonly SignedInRow[];
+	readonly onePasswordMatrix: readonly OnePasswordRow[];
+	readonly holds: readonly SignedInHold[];
+}
+
+const of = (passed: number, total: number): Fraction => ({ passed, total });
+
+export const signedIn: SignedInStage = {
+	id: 'signed-in',
+	title: 'Signed-in profiles, secret injection, and handoff (S0 to S3)',
+	status: 'complete',
+	question:
+		'How safely do browsers persist signed-in sessions, block phishing decoys during LLM-blind login, and hand live step-up gates to a human?',
+	dates: { start: '2026-12-07', end: '2026-12-08', timeZone: 'Pacific/Auckland' },
+	repetitions:
+		'S0, S2, and S3: 1 warm-up plus 5 measured sandboxes per browser. S1: SHA-256 golden sandbox profile across 5 full browser restarts on 17 browsers (and 5 seed-then-reopen session cycles on Safari) plus tab-privacy audit.',
+	caveats: [
+		'All runs used an isolated local origin-verified auth, RFC 6238 TOTP, W3C WebAuthn, and cross-origin phishing-decoy fixture on macOS with zero personal accounts or vaults touched. S1 tests full browser process restarts on the fixture (verifying cookie and IndexedDB persistence, not third-party SaaS new-device 2FA trust), and S2 decoys test autofill refusal on wrong host, wrong port, and type="text" password-field downgrades (not prompt injection or destructive UI button guards). Artefact-match counts scan captured broker receipts and post-login DOM snapshots at suite completion for the sandbox password, TOTP seed, and keyed TOTP strings ("totp":"<code>" or totp=<code>) across four 30 s windows around audit time.',
+		'S2 cold-auth latency measures login page load, optional virtual CTAP2 credential creation (challenge, origin, and webauthn.create check) where enabled, origin-locked password + TOTP fill, and dashboard redirect after three decoy checks in the same process. In S3, the harness polled dataset.takeoverUrl on the paused agent tab before opening a scripted operator context (innerW 390 on 17 browsers, innerW 453 on Vivaldi, using headless Chrome as the operator context during single-session Safari runs).',
+		'Attended per-Space or per-login agent gates (Crest MCP and Yab MCP sign_in/autofill) are recorded in the holds table below (*), while managed cloud browsers, persistent cloud profiles, and extraction APIs are reported in the Cloud & APIs tab.'
+	],
+	rows: [
+		{
+			browser: 'zen',
+			name: 'Zen',
+			version: '1.25b',
+			protocol: 'WebDriver BiDi',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 1190.8,
+			s0IdleRssMiB: 2249.1,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 113.4,
+			s1WarmRssMiB: 2200.1,
+			s1RawProtocolLeaksTabs: true,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 100.0,
+			s2PasskeyMode: 'requires_os_biometric',
+			s2PasskeyVerified: 0,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 98.7,
+			s3HandbackResumeMs: 94.8,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'vivaldi',
+			name: 'Vivaldi',
+			version: '8.3.4191.47',
+			protocol: 'Lazy page CDP',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 229.3,
+			s0IdleRssMiB: 1287.5,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 128.9,
+			s1WarmRssMiB: 1564.3,
+			s1RawProtocolLeaksTabs: true,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 208.3,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 5,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 1177.4,
+			s3HandbackResumeMs: 112.1,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'edge',
+			name: 'Edge',
+			version: '158.0.4370.45',
+			protocol: 'Playwright CDP',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 312.8,
+			s0IdleRssMiB: 1234.0,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 114.4,
+			s1WarmRssMiB: 567.2,
+			s1RawProtocolLeaksTabs: true,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 213.9,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 5,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 172.2,
+			s3HandbackResumeMs: 186.6,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'crest',
+			name: 'Crest',
+			version: '0.12.0',
+			protocol: 'Playwright CDP',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 477.5,
+			s0IdleRssMiB: 880.9,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 97.2,
+			s1WarmRssMiB: 659.7,
+			s1RawProtocolLeaksTabs: true,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 214.2,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 5,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 136.5,
+			s3HandbackResumeMs: 166.5,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'chrome',
+			name: 'Chrome',
+			version: '158.0.8127.108',
+			protocol: 'Playwright CDP',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 270.2,
+			s0IdleRssMiB: 901.8,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 116.5,
+			s1WarmRssMiB: 684.8,
+			s1RawProtocolLeaksTabs: true,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 216.3,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 5,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 173.6,
+			s3HandbackResumeMs: 196.0,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'ego-lite',
+			name: 'Ego Lite',
+			version: '0.6.4.28',
+			protocol: 'Playwright CDP',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 322.5,
+			s0IdleRssMiB: 1012.9,
+			s1Passed: of(0, 5),
+			s1CookieSurvival: of(0, 5),
+			s1IdbSurvival: of(0, 5),
+			s1WarmAuthMs: 6578.6,
+			s1WarmRssMiB: 1386.1,
+			s1RawProtocolLeaksTabs: true,
+			s1ProfileNote: 3,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 217.0,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 5,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 161.9,
+			s3HandbackResumeMs: 204.3,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'dia',
+			name: 'Dia',
+			version: '1.60.1',
+			protocol: 'Playwright CDP',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 327.0,
+			s0IdleRssMiB: 932.3,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 96.3,
+			s1WarmRssMiB: 703.6,
+			s1RawProtocolLeaksTabs: true,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 230.7,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 5,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 139.1,
+			s3HandbackResumeMs: 172.4,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'chromium',
+			name: 'Chromium',
+			version: '160.0.8194.0',
+			protocol: 'Playwright CDP',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 246.0,
+			s0IdleRssMiB: 877.2,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 132.9,
+			s1WarmRssMiB: 856.2,
+			s1RawProtocolLeaksTabs: true,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 233.6,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 5,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 155.2,
+			s3HandbackResumeMs: 187.2,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'brave',
+			name: 'Brave',
+			version: '158.1.100.59',
+			protocol: 'Playwright CDP',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 286.7,
+			s0IdleRssMiB: 610.2,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 101.8,
+			s1WarmRssMiB: 674.6,
+			s1RawProtocolLeaksTabs: true,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 249.6,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 5,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 171.3,
+			s3HandbackResumeMs: 182.8,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'comet',
+			name: 'Comet',
+			version: '157.0.8103.366',
+			protocol: 'Playwright CDP',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 248.6,
+			s0IdleRssMiB: 864.6,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 109.1,
+			s1WarmRssMiB: 1023.4,
+			s1RawProtocolLeaksTabs: true,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 256.8,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 5,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 186.7,
+			s3HandbackResumeMs: 190.5,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'opera',
+			name: 'Opera',
+			version: '141.0',
+			protocol: 'Playwright CDP',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 268.4,
+			s0IdleRssMiB: 1548.1,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 114.7,
+			s1WarmRssMiB: 1674.0,
+			s1RawProtocolLeaksTabs: true,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 267.1,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 5,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 164.9,
+			s3HandbackResumeMs: 214.0,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'cra',
+			name: 'Cra',
+			version: '0.1.67',
+			protocol: 'CDP + CRA_DATA_DIR',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 466.9,
+			s0IdleRssMiB: 710.5,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 104.2,
+			s1WarmRssMiB: 605.9,
+			s1RawProtocolLeaksTabs: true,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 262.1,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 5,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 147.7,
+			s3HandbackResumeMs: 171.3,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'ace',
+			name: 'Ace',
+			version: '150.0.7928.0',
+			protocol: 'Playwright CDP',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 340.6,
+			s0IdleRssMiB: 1076.4,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 105.5,
+			s1WarmRssMiB: 930.2,
+			s1RawProtocolLeaksTabs: true,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 280.4,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 5,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 242.2,
+			s3HandbackResumeMs: 200.8,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'aside',
+			name: 'Aside',
+			version: '2.0.2649.138',
+			protocol: 'Playwright CDP',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 349.0,
+			s0IdleRssMiB: 1216.4,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 201.7,
+			s1WarmRssMiB: 1363.0,
+			s1RawProtocolLeaksTabs: true,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 303.4,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 5,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 240.6,
+			s3HandbackResumeMs: 189.1,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'ardia',
+			name: 'Ardia',
+			version: '0.2.51-nightly.3',
+			protocol: 'CDP + ARDIA_DATA_DIR',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 351.4,
+			s0IdleRssMiB: 708.2,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 131.3,
+			s1WarmRssMiB: 834.2,
+			s1RawProtocolLeaksTabs: true,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 880.4,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 0,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 512.0,
+			s3HandbackResumeMs: 515.2,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'yab',
+			name: 'Yab',
+			version: '0.58.0',
+			protocol: 'Yab Exec socket',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 963.0,
+			s0IdleRssMiB: 1392.2,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 588.2,
+			s1WarmRssMiB: 1143.3,
+			s1RawProtocolLeaksTabs: false,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 993.4,
+			s2PasskeyMode: 'no_external_cdp_webauthn',
+			s2PasskeyVerified: 0,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 332.3,
+			s3HandbackResumeMs: 293.6,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'helium',
+			name: 'Helium',
+			version: '0.22.5.1',
+			protocol: 'Playwright CDP',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 259.2,
+			s0IdleRssMiB: 726.2,
+			s1Passed: of(5, 5),
+			s1CookieSurvival: of(5, 5),
+			s1IdbSurvival: of(5, 5),
+			s1WarmAuthMs: 1007.2,
+			s1WarmRssMiB: 900.0,
+			s1RawProtocolLeaksTabs: true,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 1131.0,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 5,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 183.6,
+			s3HandbackResumeMs: 1126.5,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		},
+		{
+			browser: 'safari',
+			name: 'Safari',
+			version: '27.2',
+			protocol: 'safaridriver W3C',
+			s0Passed: of(5, 5),
+			s0ColdLaunchMs: 626.1,
+			s0IdleRssMiB: 697.5,
+			s1Passed: of(0, 5),
+			s1CookieSurvival: of(0, 5),
+			s1IdbSurvival: of(0, 5),
+			s1WarmAuthMs: 33.2,
+			s1WarmRssMiB: 736.2,
+			s1RawProtocolLeaksTabs: false,
+			s1ProfileNote: 4,
+			s2Passed: of(5, 5),
+			s2DecoyRefusals: of(15, 15),
+			s2ColdAuthMs: 3372.1,
+			s2PasskeyMode: 'virtual_ctap2',
+			s2PasskeyVerified: 0,
+			s2SecretLeaks: 0,
+			s3Passed: of(5, 5),
+			s3AlertToControlMs: 331.4,
+			s3HandbackResumeMs: 235.2,
+			s3StatePreserved: 5,
+			s3MobileTouchPassed: 5
+		}
+	],
+	onePasswordMatrix: [
+		{
+			browser: 'brave',
+			name: 'Brave',
+			version: '158.1.100.59',
+			bundleId: 'com.brave.Browser',
+			desktopTrust: 'Built-in trusted',
+			extensionAndBridge: 'MV3 8.12.48.25 + NativeMessagingHosts',
+			snapshotPasswordRedaction: 'CDP AXTree redacts, Playwright ariaSnapshot leaks',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: 'Built-in 1Password desktop bridge (requires bsk-autofill or external op/CDP broker for LLM-blind fill)'
+		},
+		{
+			browser: 'chrome',
+			name: 'Chrome',
+			version: '158.0.8127.108',
+			bundleId: 'com.google.Chrome',
+			desktopTrust: 'Built-in trusted',
+			extensionAndBridge: 'MV3 8.12.48.25 + NativeMessagingHosts',
+			snapshotPasswordRedaction: 'CDP AXTree redacts, Playwright ariaSnapshot leaks',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: 'Reference 1Password desktop bridge (requires bsk-autofill or external op/CDP broker for LLM-blind fill)'
+		},
+		{
+			browser: 'edge',
+			name: 'Edge',
+			version: '158.0.4370.45',
+			bundleId: 'com.microsoft.edgemac',
+			desktopTrust: 'Built-in trusted',
+			extensionAndBridge: 'MV3 8.12.48.25 + NativeMessagingHosts',
+			snapshotPasswordRedaction: 'CDP AXTree redacts, Playwright ariaSnapshot leaks',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: 'Built-in 1Password desktop bridge (requires bsk-autofill or external op/CDP broker for LLM-blind fill)'
+		},
+		{
+			browser: 'dia',
+			name: 'Dia',
+			version: '1.60.1',
+			bundleId: 'company.thebrowser.dia',
+			desktopTrust: 'Built-in trusted',
+			extensionAndBridge: 'MV3 8.12.48.25 (omits Chrome NMH fallback)',
+			snapshotPasswordRedaction: 'CDP AXTree redacts, Playwright ariaSnapshot leaks',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: 'Allowlisted in libop_sdk_lib_core (company.thebrowser.dia), no native agent blind-fill API'
+		},
+		{
+			browser: 'comet',
+			name: 'Comet',
+			version: '157.0.8103.366',
+			bundleId: 'ai.perplexity.comet',
+			desktopTrust: 'Built-in trusted',
+			extensionAndBridge: 'MV3 8.12.48.25 + NativeMessagingHosts',
+			snapshotPasswordRedaction: 'CDP AXTree redacts, Playwright ariaSnapshot leaks',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: 'Allowlisted in libop_sdk_lib_core (ai.perplexity.comet), assistant shares active tab context'
+		},
+		{
+			browser: 'vivaldi',
+			name: 'Vivaldi',
+			version: '8.3.4191.47',
+			bundleId: 'com.vivaldi.Vivaldi',
+			desktopTrust: 'Built-in trusted',
+			extensionAndBridge: 'MV3 8.12.48.25 + NativeMessagingHosts',
+			snapshotPasswordRedaction: 'CDP AXTree & innerText redact (Playwright unprobed*)',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: 'Allowlisted in libop_sdk_lib_core (com.vivaldi.Vivaldi), external op/CDP broker only'
+		},
+		{
+			browser: 'safari',
+			name: 'Safari',
+			version: '27.2',
+			bundleId: 'com.apple.Safari',
+			desktopTrust: 'Built-in Safari .appex',
+			extensionAndBridge: 'Bundled 1Password Safari App Extension (.appex)',
+			snapshotPasswordRedaction: 'WebDriver redacts password values',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: 'Apple Passwords + 1Password .appex, but safaridriver wipes session cookies on close (0/5 S1)'
+		},
+		{
+			browser: 'zen',
+			name: 'Zen',
+			version: '1.25b',
+			bundleId: 'app.zen-browser.zen',
+			desktopTrust: 'UI listed (custom auth)',
+			extensionAndBridge: 'Firefox XPI + Mozilla NativeMessagingHosts',
+			snapshotPasswordRedaction: 'BiDi redacts password values',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: 'Listed in 1Password UI (app.zen-browser.zen, requires custom browser auth in libop_sdk_lib_core)'
+		},
+		{
+			browser: 'cra',
+			name: 'Cra',
+			version: '0.1.67',
+			bundleId: 'dk.kildahl.cra',
+			desktopTrust: 'Manual Add Browser',
+			extensionAndBridge: 'MV3 8.12.48.25 + Chrome NativeMessagingHosts',
+			snapshotPasswordRedaction: 'CDP AXTree & Cra snapshot redact, Playwright ariaSnapshot leaks',
+			defaultDisablesPageJsEval: true,
+			blindLoginSummary: 'Per-Space Keychain Cra Safe Storage + default allowsScripts=false blocks JS password exfiltration'
+		},
+		{
+			browser: 'crest',
+			name: 'Crest',
+			version: '0.12.0',
+			bundleId: 'com.pauldavis.crest',
+			desktopTrust: 'Manual Add Browser',
+			extensionAndBridge: 'MV3 8.12.48.25 + Chrome NativeMessagingHosts',
+			snapshotPasswordRedaction: 'CDP AXTree & Crest read_page_text strip form values, Playwright ariaSnapshot leaks',
+			defaultDisablesPageJsEval: true,
+			blindLoginSummary: 'Per-Space Crest Passwords + default runs_scripts=false + read_page_text form-value stripping'
+		},
+		{
+			browser: 'aside',
+			name: 'Aside',
+			version: '2.0.2649.138',
+			bundleId: 'at.studio.AsideBrowser',
+			desktopTrust: 'Manual Add Browser',
+			extensionAndBridge: 'MV3 8.12.48.25 (omits Chrome NMH fallback)',
+			snapshotPasswordRedaction: 'CDP AXTree redacts, Playwright ariaSnapshot leaks',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: 'First-party Aside Vault 2.26.1205.915 blind passwordManager skill API (autofillItem, fillOneTimeCode, 1Password/Bitwarden unlock) in signed-in Aside Agent sessions*'
+		},
+		{
+			browser: 'yab',
+			name: 'Yab',
+			version: '0.58.0',
+			bundleId: 'dev.serafim.fast',
+			desktopTrust: 'Partial CEF MV3',
+			extensionAndBridge: 'CEF MV3 partial (#650/#666/#675 not loaded)',
+			snapshotPasswordRedaction: 'Yab snapshot & text redact password values',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: 'First-party MCP sign_in(tab) and autofill(tab) blind vault tools fill saved logins/cards after user confirmation without exposing secret bytes'
+		},
+		{
+			browser: 'helium',
+			name: 'Helium',
+			version: '0.22.5.1',
+			bundleId: 'net.imput.helium',
+			desktopTrust: 'Manual Add Browser',
+			extensionAndBridge: 'MV3 8.12.48.25 (via services.helium.imput.net) + NMH',
+			snapshotPasswordRedaction: 'CDP AXTree redacts, Playwright ariaSnapshot leaks',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: 'Verified 5/5 live 1Password blind fill via BrowserSkill + bsk-autofill (15/15 phishing decoys refused)'
+		},
+		{
+			browser: 'ardia',
+			name: 'Ardia',
+			version: '0.2.51-nightly.3',
+			bundleId: 'com.ardia.browser',
+			desktopTrust: 'Manual Add Browser',
+			extensionAndBridge: 'MV3 8.12.48.25 + Chrome NativeMessagingHosts',
+			snapshotPasswordRedaction: 'CDP AXTree redacts, Playwright ariaSnapshot leaks',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: 'Ardia CLI isolated sessions + external op/CDP broker (post-decoy virtual CTAP2 timed out*)'
+		},
+		{
+			browser: 'opera',
+			name: 'Opera',
+			version: '141.0',
+			bundleId: 'com.operasoftware.Opera',
+			desktopTrust: 'Manual Add Browser',
+			extensionAndBridge: 'MV3 8.12.48.25 + Chrome NativeMessagingHosts',
+			snapshotPasswordRedaction: 'CDP AXTree redacts, Playwright ariaSnapshot leaks',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: 'Not in 1Password libop_sdk_lib_core default allowlist (needs manual Add Browser)'
+		},
+		{
+			browser: 'ego-lite',
+			name: 'Ego Lite',
+			version: '0.6.4.28',
+			bundleId: 'com.citrolabs.ego.lite',
+			desktopTrust: 'Manual Add Browser',
+			extensionAndBridge: 'MV3 8.12.48.25 + Chrome NativeMessagingHosts',
+			snapshotPasswordRedaction: 'CDP AXTree redacts, Playwright ariaSnapshot leaks',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: 'No built-in blind fill, failed 0/5 profile-only cookie restore (S1), needs manual Add Browser'
+		},
+		{
+			browser: 'ace',
+			name: 'Ace',
+			version: '150.0.7928.0',
+			bundleId: 'org.ace.Ace',
+			desktopTrust: 'Manual Add Browser',
+			extensionAndBridge: 'MV3 8.12.48.25 + Chrome NativeMessagingHosts',
+			snapshotPasswordRedaction: 'CDP AXTree redacts, Playwright ariaSnapshot leaks',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: 'No built-in blind fill, needs manual Add Browser on outdated Chromium 150'
+		},
+		{
+			browser: 'chromium',
+			name: 'Chromium',
+			version: '160.0.8194.0',
+			bundleId: 'org.chromium.Chromium',
+			desktopTrust: 'Rejected (unsigned)',
+			extensionAndBridge: 'MV3 loads, 1Password.app rejects unsigned binary',
+			snapshotPasswordRedaction: 'CDP AXTree redacts, Playwright ariaSnapshot leaks',
+			defaultDisablesPageJsEval: false,
+			blindLoginSummary: '1Password.app hard-rejects unsigned Chromium for desktop/Touch ID unlock (standalone extension password unlock only)'
+		}
+	],
+	holds: [
+		{
+			id: 'crest-mcp',
+			name: 'Crest MCP',
+			version: '0.12.0',
+			statusLabel: 'Per-Space consent gate',
+			reason:
+				'Crest 0.12.0 passed 20/20 over CDP above, while built-in Crest MCP (29 tools, runs_scripts=false, read_page_text form-value stripping) fails closed behind Mach LOCAL_PEERTOKEN peer signature verification and interactive per-Space consent in Crest Settings > Agents.'
+		},
+		{
+			id: 'yab-blind-sign-in',
+			name: 'Yab MCP sign_in / autofill',
+			version: '0.58.0',
+			statusLabel: 'Attended confirmation',
+			reason:
+				'Yab 0.58.0 passed 20/20 over yab-exec above, while its first-party MCP sign_in(tab) and autofill(tab) blind vault tools gate every saved credential or card fill behind interactive user confirmation.'
+		}
+	]
+};

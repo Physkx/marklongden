@@ -1,0 +1,47 @@
+{
+  "name": "marklongden",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite build && wrangler dev",
+    "check": "pnpm run weeds && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "verify": "pnpm run check && pnpm run test:unit && pnpm run test:seo",
+    "weeds": "node scripts/weed-ratchet.mjs && pnpm run lint:comments",
+    "weeds:update": "node scripts/weed-ratchet.mjs --update",
+    "lint:comments": "node scripts/lint-comments.mjs",
+    "test:unit": "node --test tests/life.test.mjs tests/hypergraph.test.mjs tests/theme.test.mjs tests/plates.test.mjs tests/droste.test.mjs",
+    "render:rewriting": "node scripts/render-rewriting.mjs",
+    "render:droste": "node scripts/render-droste.mjs",
+    "render:tribar": "node scripts/render-tribar.mjs",
+    "test:seo": "vite build && node --test tests/seo-output.test.mjs",
+    "deploy": "vite build && wrangler deploy",
+    "plates": "node scripts/dither-plates.mjs",
+    "films": "node scripts/encode-films.mjs",
+    "og": "node scripts/generate-og-images.mjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@sveltejs/adapter-cloudflare": "^8.0.1",
+    "@sveltejs/kit": "^3.1.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "sharp": "^0.35.5",
+    "svelte": "^5.57.2",
+    "svelte-check": "^4.7.7",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.5",
+    "wrangler": "^4.169.0"
+  },
+  "dependencies": {
+    "layerchart": "^2.14.0"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=26.13.0 <27.0.0"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  }
+}
