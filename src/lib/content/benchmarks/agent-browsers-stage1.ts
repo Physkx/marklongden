@@ -350,7 +350,8 @@ export const stage1b: Stage1b = {
 		'Ace 150.0.7928.0, Dia 1.60.1, and Zen 1.25b tied at 36/42 feature passes, ahead of Aside 2.0.2649.138 and Cra 0.1.67 (33/42) and GPUI Ardia 0.2.51-nightly.3 and Crest 0.12.0 (32/42).',
 		'Only Zen 1.25b (1.58 s via Gecko pdf.js) and Yab 0.58.0 (0.56 s via yab-exec) extracted readable text from the in-browser PDF check (3/3).',
 		'BrowserSkill Local unlocked file upload and isolated download on Ace and Aside, lifting Remote mode\'s 30/42 ceiling.',
-		'Built-in ad blockers cut weather-page responses from BrowserSkill\'s 200-entry cap (and 379 uncapped on Dia) down to 41 on Helium and 10 on GPUI Ardia 0.2.51-nightly.3.'
+		'Built-in ad blockers cut weather-page responses from BrowserSkill\'s 200-entry cap (and 379 uncapped on Dia) down to 41 on Helium and 10 on GPUI Ardia 0.2.51-nightly.3.',
+		'A targeted 2026-12-09 retest on Ardia 0.2.51-nightly.4 (12 opportunities in BrowserSkill 0.6.0 Local) fixed C09 isolated download to 3/3 (322,035 B saved), while C02 scored 1/3, C11 geolocation still required a person (0/3), and C12 PDF text remained unreadable (0/3); the 42-trial 0.2.51-nightly.3 baseline above stays intact.'
 	],
 	caveats: [
 		'One macOS machine, shipped browser defaults, and three measured runs per check after one warm-up.',
@@ -358,7 +359,15 @@ export const stage1b: Stage1b = {
 	]
 };
 
-export type DomFrictionAdapter = 'playwright' | 'raw-cdp' | 'webdriver-bidi' | 'playwright-mcp';
+export type DomFrictionAdapter =
+	| 'playwright'
+	| 'raw-cdp'
+	| 'webdriver-bidi'
+	| 'playwright-mcp'
+	| 'playwright-cdp'
+	| 'playwright-headful'
+	| 'safaridriver'
+	| 'yab-exec';
 
 export interface DomFrictionTaskResult {
 	readonly passed: number;
@@ -368,7 +377,7 @@ export interface DomFrictionTaskResult {
 
 export interface DomFrictionRow {
 	readonly adapter: DomFrictionAdapter;
-	readonly browser: BrowserId;
+	readonly browser: BrowserId | 'firefox';
 	readonly version: string;
 	readonly passed: number;
 	readonly total: number;
@@ -381,10 +390,10 @@ export interface DomFrictionRow {
 const d = (passed: number, medianMs: number | null, total = 3): DomFrictionTaskResult => ({ passed, total, medianMs });
 
 export const domFriction = {
-	dates: { start: '2026-12-09', end: '2026-12-09', timeZone: nz },
+	dates: { start: '2026-12-09', end: '2026-12-10', timeZone: nz },
 	playwrightTotal: { passed: 117, total: 120 },
-	rawCdpTotal: { passed: 117, total: 120 },
-	webDriverBidiTotal: { passed: 12, total: 12 },
+	rawCdpTotal: { passed: 126, total: 132 },
+	webDriverBidiTotal: { passed: 24, total: 24 },
 	playwrightMcpTotal: { passed: 24, total: 24 },
 	rows: [
 		{ adapter: 'playwright', browser: 'ace', version: '150.0.7928.0', passed: 12, total: 12, c15: d(3, 125), c16: d(3, 332), c17: d(3, 172), c18: d(3, 185) },
@@ -407,9 +416,18 @@ export const domFriction = {
 		{ adapter: 'raw-cdp', browser: 'ego-lite', version: '0.6.4.28', passed: 12, total: 12, c15: d(3, 105), c16: d(3, 221), c17: d(3, 100), c18: d(3, 57) },
 		{ adapter: 'raw-cdp', browser: 'helium', version: '0.22.5.1', passed: 9, total: 12, c15: d(3, 114), c16: d(0, null), c17: d(3, 121), c18: d(3, 61) },
 		{ adapter: 'raw-cdp', browser: 'opera', version: '141.0', passed: 12, total: 12, c15: d(3, 113), c16: d(3, 232), c17: d(3, 94), c18: d(3, 54) },
+		{ adapter: 'raw-cdp', browser: 'vivaldi', version: '8.3.4191.47', passed: 9, total: 12, c15: d(0, null), c16: d(3, 247), c17: d(3, 107), c18: d(3, 100) },
 		{ adapter: 'webdriver-bidi', browser: 'zen', version: '1.25b', passed: 12, total: 12, c15: d(3, 58), c16: d(3, 217), c17: d(3, 92), c18: d(3, 48) },
+		{ adapter: 'webdriver-bidi', browser: 'firefox', version: '161.0.1', passed: 12, total: 12, c15: d(3, 59), c16: d(3, 216), c17: d(3, 91), c18: d(3, 49) },
 		{ adapter: 'playwright-mcp', browser: 'chrome', version: '158.0.8127.108', passed: 12, total: 12, c15: d(3, 1650), c16: d(3, 1339), c17: d(3, 2658), c18: d(3, 2687) },
-		{ adapter: 'playwright-mcp', browser: 'brave', version: '158.1.100.59', passed: 12, total: 12, c15: d(3, 1656), c16: d(3, 1349), c17: d(3, 2653), c18: d(3, 2699) }
+		{ adapter: 'playwright-mcp', browser: 'brave', version: '158.1.100.59', passed: 12, total: 12, c15: d(3, 1656), c16: d(3, 1349), c17: d(3, 2653), c18: d(3, 2699) },
+		{ adapter: 'playwright-cdp', browser: 'cra', version: '0.1.67', passed: 12, total: 12, c15: d(3, 143), c16: d(3, 302), c17: d(3, 153), c18: d(3, 168) },
+		{ adapter: 'playwright-cdp', browser: 'crest', version: '0.12.0', passed: 12, total: 12, c15: d(3, 119), c16: d(3, 324), c17: d(3, 180), c18: d(3, 194) },
+		{ adapter: 'playwright-cdp', browser: 'dia', version: '1.60.1', passed: 12, total: 12, c15: d(3, 120), c16: d(3, 325), c17: d(3, 176), c18: d(3, 178) },
+		{ adapter: 'playwright-cdp', browser: 'aside', version: '2.0.2649.138', passed: 12, total: 12, c15: d(3, 170), c16: d(3, 346), c17: d(3, 167), c18: d(3, 208) },
+		{ adapter: 'safaridriver', browser: 'safari', version: '27.2', passed: 12, total: 12, c15: d(3, 161), c16: d(3, 263), c17: d(3, 105), c18: d(3, 109) },
+		{ adapter: 'yab-exec', browser: 'yab', version: '0.58.0', passed: 12, total: 12, c15: d(3, 1587), c16: d(3, 711), c17: d(3, 567), c18: d(3, 546) },
+		{ adapter: 'playwright-headful', browser: 'helium', version: '0.22.5.1', passed: 12, total: 12, c15: d(3, 158), c16: d(3, 1338), c17: d(3, 169), c18: d(3, 183) }
 	] as readonly DomFrictionRow[],
-	note: 'Local test page, 1 warm-up and 3 measured runs per browser and route. Zen (WebDriver BiDi) and Chrome and Brave (Playwright MCP) ran as later follow-up checks. Helium failed the cascading-select check in all 3 runs on Playwright and Raw CDP (root cause open). Aside is held after timed-out launches, and Crest, Dia, Safari, Yab, and BrowserSkill were not run.'
+	note: 'Local test page, 1 warm-up and 3 measured runs per browser and route. Helium 0.22.5.1 failed C16 in --headless mode because Helium cancels top-level formSubmissionPost navigations (net::ERR_ABORTED, canceled: true) regardless of proxy or HTTPS-upgrade flags; running headful passes 12/12. Vivaldi 8.3.4191.47 passed C16-C18 over Raw CDP direct page targets while missing C15 iframe upload.'
 } as const;

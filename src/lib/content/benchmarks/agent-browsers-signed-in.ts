@@ -72,7 +72,7 @@ export interface AuthLossRow {
 export interface AuthLossRouteRow {
 	readonly id: string;
 	readonly route: string;
-	readonly browser: BrowserId;
+	readonly browser: BrowserId | 'firefox';
 	readonly name: string;
 	readonly version: string;
 	readonly passed: Fraction;
@@ -819,18 +819,18 @@ export const signedIn: SignedInStage = {
 		},
 		{
 			id: 'local-additions-holds',
-			name: 'Aside, Cra, Vivaldi, Firefox & unrouted (S1d / C15-C18)',
-			version: '2026-12-09 passes',
-			statusLabel: 'Launcher / isolation hold',
+			name: 'Vivaldi S1d & BrowserSkill (S1d / C15-C18)',
+			version: '2026-12-10 gap-fill',
+			statusLabel: 'Partial / unrouted',
 			reason:
-				'In the 2026-12-09 unattended local-additions and gap-fill passes, Zen 1.25b (WebDriver BiDi) and Chrome/Brave (Playwright MCP 0.0.86) were scored separately above. Direct-CDP pilots saw Vivaldi time out on S1d and pass C16-C18 without verifying C15, while Cra could not expose its scoped CDP endpoint (both excluded as unscored). Aside is held outside scored results after timed-out launches left processes behind (cleaned up after an empty holder census), Firefox had no local application bundle available, and Crest, Dia, Safari, Yab, and BrowserSkill routes were not exercised.'
+				'The 2026-12-10 m6 gap-fill completed S1d and C15-C18 for Cra 0.1.67, Crest 0.12.0, Dia 1.60.1, Aside 2.0.2649.138 (Playwright over CDP), Firefox 161.0.1 (WebDriver BiDi), Safari 27.2 (safaridriver), Yab 0.58.0 (Yab Exec CLI), and headful Helium 0.22.5.1 (all 5/5 S1d and 12/12 C15-C18). Vivaldi 8.3.4191.47 scored 9/12 on C15-C18 over Raw CDP (missing C15 iframe upload) while its S1d warm-up timed out on Runtime.evaluate in Vivaldi\'s webview target; BrowserSkill S1d/C15-C18 routes were not exercised.'
 		}
 	],
 	authLoss: {
-		dates: { start: '2026-12-09', end: '2026-12-09', timeZone: 'Pacific/Auckland' },
+		dates: { start: '2026-12-09', end: '2026-12-10', timeZone: 'Pacific/Auckland' },
 		playwrightTotal: of(45, 50),
 		rawCdpTotal: of(45, 45),
-		webDriverBidiTotal: of(5, 5),
+		webDriverBidiTotal: of(10, 10),
 		playwrightMcpTotal: of(10, 10),
 		rows: [
 			{ browser: 'ace', name: 'Ace', version: '150.0.7928.0', playwrightPassed: of(5, 5), playwrightMedianMs: 59, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 12 },
@@ -846,10 +846,18 @@ export const signedIn: SignedInStage = {
 		],
 		additionalRoutes: [
 			{ id: 'bidi-zen', route: 'WebDriver BiDi', browser: 'zen', name: 'Zen', version: '1.25b', passed: of(5, 5), medianMs: 49 },
+			{ id: 'bidi-firefox', route: 'WebDriver BiDi', browser: 'firefox', name: 'Firefox', version: '161.0.1', passed: of(5, 5), medianMs: 49 },
 			{ id: 'mcp-chrome', route: 'Playwright MCP 0.0.86', browser: 'chrome', name: 'Chrome', version: '158.0.8127.108', passed: of(5, 5), medianMs: 608 },
-			{ id: 'mcp-brave', route: 'Playwright MCP 0.0.86', browser: 'brave', name: 'Brave', version: '158.1.100.59', passed: of(5, 5), medianMs: 607 }
+			{ id: 'mcp-brave', route: 'Playwright MCP 0.0.86', browser: 'brave', name: 'Brave', version: '158.1.100.59', passed: of(5, 5), medianMs: 607 },
+			{ id: 'cdp-cra', route: 'Playwright over CDP', browser: 'cra', name: 'Cra', version: '0.1.67', passed: of(5, 5), medianMs: 70 },
+			{ id: 'cdp-crest', route: 'Playwright over CDP', browser: 'crest', name: 'Crest', version: '0.12.0', passed: of(5, 5), medianMs: 47 },
+			{ id: 'cdp-dia', route: 'Playwright over CDP', browser: 'dia', name: 'Dia', version: '1.60.1', passed: of(5, 5), medianMs: 48 },
+			{ id: 'cdp-aside', route: 'Playwright over CDP', browser: 'aside', name: 'Aside', version: '2.0.2649.138', passed: of(5, 5), medianMs: 51 },
+			{ id: 'webdriver-safari', route: 'safaridriver W3C WebDriver', browser: 'safari', name: 'Safari', version: '27.2', passed: of(5, 5), medianMs: 25 },
+			{ id: 'yab-exec', route: 'Yab Exec CLI', browser: 'yab', name: 'Yab', version: '0.58.0', passed: of(5, 5), medianMs: 121 },
+			{ id: 'playwright-headful-helium', route: 'Playwright (headful)', browser: 'helium', name: 'Helium', version: '0.22.5.1', passed: of(5, 5), medianMs: 940 }
 		],
-		note: 'The test revokes the session cookie mid-task, across 1 warm-up and 5 measured runs per fresh profile. Zen (WebDriver BiDi) and Chrome and Brave (Playwright MCP) ran as later follow-up checks. Helium timed out on all 5 Playwright runs and its Raw CDP warm-up (root cause open).'
+		note: 'The test revokes the session cookie mid-task, across 1 warm-up and 5 measured runs per fresh profile. Root-cause diagnosis on Helium 0.22.5.1 showed --headless cancels top-level formSubmissionPost navigations (net::ERR_ABORTED, canceled: true) and reloads the current URL regardless of proxy or HTTPS-upgrade flags, while headful Helium passes 5/5. Vivaldi 8.3.4191.47 timed out during S1d warm-up on Raw CDP.'
 	},
 	localControls: {
 		browser: 'Chrome 158.0.8127.108',

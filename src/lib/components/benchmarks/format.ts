@@ -3,7 +3,8 @@ import { labels } from './labels.js';
 
 const browserNames = new Map(browsers.map((browser) => [browser.id, browser.name]));
 
-export const browserName = (id: BrowserId): string => browserNames.get(id) ?? id;
+export const browserName = (id: BrowserId | 'firefox'): string =>
+	id === 'firefox' ? 'Firefox' : (browserNames.get(id) ?? id);
 
 const coreTasks = [...method.ordinaryTasks, ...method.extraCoreTasks];
 const taskNames = new Map([...coreTasks, ...method.coverageTasks].map(({ id, name }) => [id, name]));
@@ -81,6 +82,7 @@ export const browserColour: Readonly<Record<string, string>> = {
 	dia: 'var(--browser-dia)',
 	edge: 'var(--browser-edge)',
 	'ego-lite': 'var(--browser-ego-lite)',
+	firefox: 'var(--browser-firefox)',
 	helium: 'var(--browser-helium)',
 	opera: 'var(--browser-opera)',
 	vivaldi: 'var(--browser-vivaldi)',

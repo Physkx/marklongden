@@ -280,7 +280,7 @@
 			<tfoot>
 				<tr>
 					<th scope="row">WebDriver BiDi total</th>
-					<td>1 browser</td>
+					<td>2 browsers</td>
 					<td></td>
 					<td class="num">{fraction(signedIn.authLoss.webDriverBidiTotal)}</td>
 					<td></td>

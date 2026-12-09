@@ -52,7 +52,11 @@
 		playwright: 'Playwright',
 		'raw-cdp': 'Raw CDP',
 		'webdriver-bidi': 'WebDriver BiDi',
-		'playwright-mcp': 'Playwright MCP 0.0.86'
+		'playwright-mcp': 'Playwright MCP 0.0.86',
+		'playwright-cdp': 'Playwright over CDP',
+		'playwright-headful': 'Playwright (headful)',
+		safaridriver: 'safaridriver W3C',
+		'yab-exec': 'Yab Exec CLI'
 	};
 </script>
 
@@ -175,7 +179,13 @@
 						<th scope="row">{adapterLabels[row.adapter]}</th>
 						<td>{browserName(row.browser)}</td>
 						<td class="num">{row.passed}/{row.total}</td>
-						<td class="num">{frictionLabel(row.c15)}</td>
+						<td class="num">
+							{#if row.c15.passed === 0}
+								<StatusChip label="{labels.chips.fail} {row.c15.passed}/{row.c15.total}" />
+							{:else}
+								{frictionLabel(row.c15)}
+							{/if}
+						</td>
 						<td class="num">
 							{#if row.c16.passed === 0}
 								<StatusChip label="{labels.chips.fail} {row.c16.passed}/{row.c16.total}" />
@@ -197,13 +207,13 @@
 				</tr>
 				<tr>
 					<th scope="row">Raw CDP total</th>
-					<td>10 browsers</td>
+					<td>11 browsers</td>
 					<td class="num">{domFriction.rawCdpTotal.passed}/{domFriction.rawCdpTotal.total}</td>
 					<td colspan="4"></td>
 				</tr>
 				<tr>
 					<th scope="row">WebDriver BiDi total</th>
-					<td>1 browser</td>
+					<td>2 browsers</td>
 					<td class="num">{domFriction.webDriverBidiTotal.passed}/{domFriction.webDriverBidiTotal.total}</td>
 					<td colspan="4"></td>
 				</tr>

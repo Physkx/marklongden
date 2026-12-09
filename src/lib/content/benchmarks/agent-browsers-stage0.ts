@@ -139,7 +139,7 @@ export const speedometer31: Speedometer31Stage = {
 			score: null,
 			confidence: null,
 			wallS: null,
-			note: 'Fresh signed-out Aside 2.0.2649.138 --user-data-dir launches open 0 window targets and suspend macOS CompositorFrameSink requestAnimationFrame ticks on unwindowed Target.createTarget tabs*'
+			note: 'Fresh signed-out Aside 2.0.2649.138 --user-data-dir launches open 0 window targets and suspend macOS CompositorFrameSink rAF ticks on unwindowed Target.createTarget tabs; passing Speedometer 3.1 directly on the CLI restores 60 Hz rAF and runs through TodoMVC and Editor-TipTap before stalling on Charts-chartjs*'
 		}
 	]
 };

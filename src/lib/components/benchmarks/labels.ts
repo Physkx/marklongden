@@ -585,7 +585,7 @@ export const labels = {
 		secretsHandoffTable: 'Cold sign-in and handoff timing',
 		onePasswordTable: '1Password (8.12.48) desktop trust, MV3 extension, and LLM-blind login capability matrix',
 		authLossTable: 'Mid-task session expiry & auth-loss detection (S1d)',
-		authLossRoutesTable: 'Additional S1d routes (WebDriver BiDi & Playwright MCP 0.0.86)',
+		authLossRoutesTable: 'Additional S1d routes (BiDi, Playwright MCP, CDP, safaridriver, Yab & headful Helium)',
 		localControlsTable: 'Verified local fixture controls (S1b/S1c cookie attribution & S4 guard)',
 		warmupHeld: 'Warm-up held',
 		onePasswordFootnote:
