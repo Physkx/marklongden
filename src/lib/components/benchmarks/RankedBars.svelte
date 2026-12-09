@@ -16,7 +16,9 @@
 		return Math.ceil(value / half) * half;
 	};
 
-	const domain = $derived<[number, number]>(domainProp ?? [0, niceCeiling(Math.max(...rows.map((row) => row.value)))]);
+	const domain = $derived<[number, number]>(domainProp ?? [0, niceCeiling(Math.max(...rows.map((row) => Math.max(row.value, row.inner ?? 0))))]);
+
+	const layered = $derived(rows.some((row) => row.inner !== undefined));
 
 	const share = (value: number): number => Math.min(1, Math.max(0, (value - domain[0]) / (domain[1] - domain[0])));
 
@@ -42,12 +44,17 @@
 				<span class="note">{row.note}</span>
 			{/if}
 			<span
-				class={['track', mark === 'dot' && 'is-dot']}
+				class={['track', mark === 'dot' && 'is-dot', layered && 'has-inner']}
 				style:--w={share(row.value)}
+				style:--i={row.inner === undefined ? 0 : share(row.inner)}
+				style:--end={share(Math.max(row.value, row.inner ?? 0))}
 				style:--s={row.start === undefined ? 0 : share(row.start)}
 				style:--fill={row.fill}
 			>
 				<span class="bar" aria-hidden="true"></span>
+				{#if row.inner !== undefined}
+					<span class="inner" aria-hidden="true"></span>
+				{/if}
 				<span class="value">{row.display}</span>
 			</span>
 			{#if row.details?.length}
@@ -150,10 +157,24 @@
 		box-shadow: 0 0 0 2px var(--surface);
 	}
 
+	.has-inner .bar {
+		background: color-mix(in oklab, var(--fill) 32%, transparent);
+		box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fill) 60%, transparent);
+	}
+
+	.inner {
+		position: absolute;
+		inset-block: 0.12rem;
+		left: 0;
+		width: max(0.5rem, calc(var(--i) * 100%));
+		border-radius: 999px;
+		background: var(--fill);
+	}
+
 	.value {
 		position: absolute;
 		top: 50%;
-		left: calc(var(--w) * 100% + 0.55rem);
+		left: calc(var(--end, var(--w)) * 100% + 0.55rem);
 		transform: translateY(-50%);
 		font-size: 0.76rem;
 		font-variant-numeric: tabular-nums;

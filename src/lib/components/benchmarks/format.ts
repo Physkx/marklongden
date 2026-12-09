@@ -107,6 +107,7 @@ export type ChartRow = {
 	label: string;
 	value: number;
 	start?: number;
+	inner?: number;
 	display: string;
 	note?: string;
 	fill: string;

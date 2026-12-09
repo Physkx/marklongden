@@ -34,7 +34,9 @@ export const agentBrowsersCopy = {
 			{ text: ' the most capable for shared/remote browsing. ' },
 			{ text: 'Sonnet 5.5', emphasis: 'pick' },
 			{ text: ' scored as the best LLM for driving your browser out of the models tested so far, with ' },
-			{ text: 'GPT 6.2 Terra & Sol', emphasis: 'pick' },
+			{ text: 'GPT 6.1 Terra', emphasis: 'pick' },
+			{ text: ' and ' },
+			{ text: 'Claude Opus 5.5', emphasis: 'pick' },
 			{ text: ' close behind.' }
 		] as readonly { readonly text: string; readonly emphasis?: 'pick' | 'metric' }[]
 	},

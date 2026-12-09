@@ -577,9 +577,11 @@ export const labels = {
 		}
 	},
 	signedIn: {
-		authChart: 'Cold sign-in time by browser',
-		authAxis: 'Median cold sign-in time (ms)',
-		authFootnote: '* Local macOS test site. Times include page load, password and TOTP login, and passkey setup where enabled.',
+		authChart: 'Sign-in time by browser',
+		authWarm: 'Warm: saved session',
+		authCold: 'Cold: full login',
+		authAxis: 'Median warm / cold (ms)',
+		authFootnote: '* Local macOS test site. Warm reopens a saved session after a restart. Cold includes page load, password and TOTP login, and passkey setup where enabled.',
 		persistenceTable: 'Cold start vs warm golden-profile persistence and tab privacy',
 		secretsHandoffTable: 'Cold sign-in and handoff timing',
 		onePasswordTable: '1Password (8.12.48) desktop trust, MV3 extension, and LLM-blind login capability matrix',
@@ -598,6 +600,7 @@ export const labels = {
 		noVirtualPasskey: 'Passkeys skipped (OS biometrics)',
 		noCdpPasskey: 'Passkeys skipped (unsupported)',
 		ignoredProfileFlag: '0/5 warm restore',
+		warmFailed: 'Warm restore failed',
 		failedWarmShort: '0/5',
 		unprobed: 'Unprobed',
 		protocolFootnote:

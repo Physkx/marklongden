@@ -6,7 +6,7 @@
 	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import StatusChip from './StatusChip.svelte';
-	import { browserColour, browserFill, fraction, num, optionalNum, type ChartRow } from './format.js';
+	import { browserColour, browserFill, fraction, num, optionalNum, type ChartRow, type LegendItem } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.signedIn;
@@ -19,27 +19,39 @@
 	const sortedByAuth = $derived([...signedIn.rows].sort((a, b) => a.s2ColdAuthMs - b.s2ColdAuthMs));
 
 	const authChartRows = $derived<readonly ChartRow[]>(
-		sortedByAuth.map((row) => ({
-			id: row.browser,
-			label: row.name,
-			value: row.s2ColdAuthMs,
-			display: `${num(row.s2ColdAuthMs, 1)} ${labels.units.ms}`,
-			note:
+		sortedByAuth.map((row) => {
+			const warm = row.s1Passed.passed > 0 ? row.s1WarmAuthMs : undefined;
+			const passkeys =
 				row.s2PasskeyMode === 'virtual_ctap2'
 					? `${row.s2PasskeyVerified}/${row.s2Passed.total} passkeys verified`
-					: skippedPasskeyLabel(row.s2PasskeyMode),
-			fill: browserFill(row.browser),
-			details: [
-				row.s1Passed.passed > 0
-					? `${h.s1WarmMs}: ${num(row.s1WarmAuthMs, 1)} ${labels.units.ms}`
-					: `${h.s1WarmMs}: ${num(row.s1WarmAuthMs, 1)} ${labels.units.ms} (${l.ignoredProfileFlag})`
-			]
-		}))
+					: skippedPasskeyLabel(row.s2PasskeyMode);
+			return {
+				id: row.browser,
+				label: row.name,
+				value: row.s2ColdAuthMs,
+				inner: warm,
+				display:
+					warm === undefined
+						? `${num(row.s2ColdAuthMs, 1)} ${labels.units.ms}`
+						: `${num(warm, 1)} / ${num(row.s2ColdAuthMs, 1)} ${labels.units.ms}`,
+				note: warm === undefined ? `${l.warmFailed}, ${passkeys}` : passkeys,
+				fill: browserFill(row.browser),
+				details: [
+					`${h.s1WarmMs}: ${num(row.s1WarmAuthMs, 1)} ${labels.units.ms}${warm === undefined ? ` (${l.ignoredProfileFlag})` : ''}`,
+					`${h.s2AuthMs}: ${num(row.s2ColdAuthMs, 1)} ${labels.units.ms}`
+				]
+			};
+		})
 	);
+
+	const authLegend: LegendItem[] = [
+		{ label: l.authWarm, fill: 'var(--fg)' },
+		{ label: l.authCold, fill: 'color-mix(in oklab, var(--fg) 32%, transparent)' }
+	];
 </script>
 
 <StageSection id={signedIn.id} copy={copy.stages.signedIn}>
-	<ChartFigure id="signed-in-auth-chart" title={l.authChart} subtitle={`${l.authAxis}, ${labels.preliminary.toLowerCase()}`} footnote={l.authFootnote}>
+	<ChartFigure id="signed-in-auth-chart" title={l.authChart} subtitle={`${l.authAxis}, ${labels.preliminary.toLowerCase()}`} legend={authLegend} footnote={l.authFootnote}>
 		<RankedBars rows={authChartRows} title={l.authChart} />
 		{#snippet table()}
 			<DataTable caption={l.authChart}>
@@ -47,6 +59,7 @@
 					<tr>
 						<th scope="col">{h.browser}</th>
 						<th scope="col">{h.driver}</th>
+						<th scope="col" class="num">{h.s1WarmMs}</th>
 						<th scope="col" class="num">{h.s2AuthMs}</th>
 						<th scope="col">{h.s2Passkey}</th>
 					</tr>
@@ -56,6 +69,7 @@
 						<tr style:--row={browserColour[row.browser]}>
 							<th scope="row">{row.name}</th>
 							<td class="mono-cell">{row.protocol}</td>
+							<td class="num">{num(row.s1WarmAuthMs, 1)}{row.s1Passed.passed > 0 ? '' : '*'}</td>
 							<td class="num">{num(row.s2ColdAuthMs, 1)}</td>
 							<td>
 								{#if row.s2PasskeyMode === 'virtual_ctap2' && row.s2PasskeyVerified > 0}

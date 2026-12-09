@@ -15,4 +15,5 @@ Where one chart answers a question better than several, the report combines them
 - Visible prose stays short and plain. Full detail, version strings, holds and footnote reasons live in the "Show data table" dropdowns under each chart, where verbosity is acceptable.
 - The repeated macOS-only chart footnote is dropped from the charts in scope, because the page hero already says the results are macOS only.
 - Colours come from the existing driver, browser and chart tokens, and type stays on the existing mono and serif faces. Winner emphasis uses `--accent` against `--chart-muted`.
+- A row can carry an `inner` value drawn as a solid bar over a translucent outer bar. Sign-in time uses it: solid is warm (saved session), translucent is cold (full login), and a row with a failed warm restore shows only the translucent cold bar.
 - The Summary, Features and Data tabs are unchanged by this layout.
