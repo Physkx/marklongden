@@ -7,6 +7,7 @@
 	type Props = {
 		id: string;
 		title: string;
+		subtitle?: string;
 		legend?: readonly LegendItem[];
 		footnote?: string;
 		children: Snippet;
@@ -14,11 +15,18 @@
 		tableLabel?: string;
 	};
 
-	let { id, title, legend, footnote, children, table, tableLabel = labels.tableToggle }: Props = $props();
+	let { id, title, subtitle, legend, footnote, children, table, tableLabel = labels.tableToggle }: Props = $props();
 </script>
 
 <figure class="chart-figure" {id}>
-	<figcaption class="chart-title">{title}</figcaption>
+	{#if subtitle}
+		<figcaption class="chart-head">
+			<span class="chart-title">{title}</span>
+			<span class="chart-subtitle">{subtitle}</span>
+		</figcaption>
+	{:else}
+		<figcaption class="chart-title">{title}</figcaption>
+	{/if}
 	{#if legend}
 		<Legend items={legend} />
 	{/if}
@@ -50,6 +58,27 @@
 		line-height: 1.45;
 		letter-spacing: 0.02em;
 		color: var(--fg-strong);
+	}
+
+	.chart-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.2rem 0.8rem;
+		margin-bottom: 1rem;
+	}
+
+	.chart-head .chart-title {
+		margin-bottom: 0;
+		font-size: 0.95rem;
+		font-weight: 500;
+	}
+
+	.chart-subtitle {
+		font-family: var(--mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.02em;
+		color: var(--fg-muted);
 	}
 
 	.chart-footnote {

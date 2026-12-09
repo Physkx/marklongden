@@ -4,7 +4,7 @@
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
-	import HBarChart from './HBarChart.svelte';
+	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import { taskText, accent, driverFill, fraction, muted, num, optionalNum, taskName, type ChartRow, type LegendItem } from './format.js';
 	import { labels } from './labels.js';
@@ -193,12 +193,12 @@
 {/snippet}
 
 <StageSection id="stage-4b" copy={agentBrowsersCopy.stages.stage4b}>
-	<ChartFigure id="chart-s4b-pass" title={l.passChart} legend={driverLegend} footnote={labels.platformNote} table={driverTables} tableLabel={labels.tablesToggle}>
-		<HBarChart rows={passRows} domain={[0, 100]} axisLabel={l.passAxis} title={l.passChart} />
+	<ChartFigure id="chart-s4b-pass" title={l.passChart} subtitle={l.passAxis} legend={driverLegend} table={driverTables} tableLabel={labels.tablesToggle}>
+		<RankedBars rows={passRows} domain={[0, 100]} title={l.passChart} />
 	</ChartFigure>
 
-	<ChartFigure id="chart-s4b-cells" title={l.cellChart} legend={driverLegend} footnote={labels.platformNote} table={cellTable}>
-		<HBarChart rows={cellRows} axisLabel={l.cellAxis} title={l.cellChart} />
+	<ChartFigure id="chart-s4b-cells" title={l.cellChart} subtitle={l.cellAxis} legend={driverLegend} table={cellTable}>
+		<RankedBars rows={cellRows} title={l.cellChart} />
 	</ChartFigure>
 
 	<div class="card">
@@ -256,8 +256,8 @@
 		</DataTable>
 	</div>
 
-	<ChartFigure id="chart-s4b-skyvern" title={l.skyvernChart} legend={skyvernLegend} footnote={labels.platformNote} table={skyvernTable}>
-		<HBarChart rows={skyvernChart} axisLabel={l.skyvernAxis} title={l.skyvernChart} />
+	<ChartFigure id="chart-s4b-skyvern" title={l.skyvernChart} subtitle={l.skyvernAxis} legend={skyvernLegend} table={skyvernTable}>
+		<RankedBars rows={skyvernChart} title={l.skyvernChart} />
 	</ChartFigure>
 </StageSection>
 

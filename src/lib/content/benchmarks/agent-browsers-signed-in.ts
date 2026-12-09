@@ -849,7 +849,7 @@ export const signedIn: SignedInStage = {
 			{ id: 'mcp-chrome', route: 'Playwright MCP 0.0.86', browser: 'chrome', name: 'Chrome', version: '158.0.8127.108', passed: of(5, 5), medianMs: 608 },
 			{ id: 'mcp-brave', route: 'Playwright MCP 0.0.86', browser: 'brave', name: 'Brave', version: '158.1.100.59', passed: of(5, 5), medianMs: 607 }
 		],
-		note: 'S1d revokes the session cookie between step 1 and step 2 (302 /login, 401, or 403) across 1 warm-up + 5 measured runs per fresh profile; each measured trial stopped after a single step-2 attempt. Raw CDP used Playwright for browser launch, auth seeding, and CDP transport while detecting auth loss via CDP. WebDriver BiDi (Zen 1.25b) and Playwright MCP 0.0.86 (Chrome, Brave) ran as scripted local-fixture adapter checks in the follow-up gap fill and keep separate per-route denominators. Helium timed out on all 5 measured Playwright attempts and on its Raw CDP warm-up; an unscored diagnostic trace showed Helium aborting the fixture POST during S1d seeding while Chrome completed it (root cause open).'
+		note: 'The test revokes the session cookie mid-task, across 1 warm-up and 5 measured runs per fresh profile. Zen (WebDriver BiDi) and Chrome and Brave (Playwright MCP) ran as later follow-up checks. Helium timed out on all 5 Playwright runs and its Raw CDP warm-up (root cause open).'
 	},
 	localControls: {
 		browser: 'Chrome 158.0.8127.108',
@@ -861,6 +861,6 @@ export const signedIn: SignedInStage = {
 			{ id: 's1b-rejected', lane: 'S1b/S1c local control', outcome: 'trust_rejected_new_device', httpStatus: 403, coldReopenMs: 257, scope: 'Intact device-trust cookie hash sent on first reopen, rejected after simulated client change; loopback control only.' },
 			{ id: 's4-fixture-guard', lane: 'S4 fixture-side control', outcome: 'fixture_guard_verified', httpStatus: 403, coldReopenMs: null, scope: 'Simulated destructive request denied (HTTP 403) with account state preserved; fixture-side guard only, no native driver or model prompt-injection score.' }
 		],
-		note: 'Verified local loopback controls in Chrome 158.0.8127.108 (SHA-256 sealed receipts). Real-SaaS S1b 2FA survival, Ubuntu Linux Docker S1c container-recreate persistence, and native/model S4 prompt-injection probes are not yet measured.'
+		note: 'Local controls verified in Chrome 158. Real-site 2FA survival, Linux Docker container restarts, and prompt-injection tests are not yet measured.'
 	}
 };

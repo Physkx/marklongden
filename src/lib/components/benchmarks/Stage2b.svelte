@@ -3,7 +3,7 @@
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
-	import HBarChart from './HBarChart.svelte';
+	import RankedBars from './RankedBars.svelte';
 	import Legend from './Legend.svelte';
 	import StageSection from './StageSection.svelte';
 	import { taskText, accent, browserFill, browserName, fraction, muted, num, optionalNum, taskName, type ChartRow } from './format.js';
@@ -380,14 +380,14 @@
 			<Legend items={browserLegend} />
 		</div>
 		<div class="chart-grid">
-			<ChartFigure id="chart-s2b-strict" title={l.strictChart}>
-				<HBarChart rows={strictRows} domain={[95, 100]} axisLabel={l.strictAxis} axisNote={labels.preliminary} title={l.strictChart} mark="dot" ticks={5} />
+			<ChartFigure id="chart-s2b-strict" title={l.strictChart} subtitle={`${l.strictAxis}, ${labels.preliminary.toLowerCase()}`}>
+				<RankedBars rows={strictRows} domain={[95, 100]} title={l.strictChart} mark="dot" />
 			</ChartFigure>
-			<ChartFigure id="chart-s2b-wall" title={l.wallChart}>
-				<HBarChart rows={wallRows} domain={[0, 150]} axisLabel={l.wallAxis} axisNote={labels.preliminary} title={l.wallChart} />
+			<ChartFigure id="chart-s2b-wall" title={l.wallChart} subtitle={`${l.wallAxis}, ${labels.preliminary.toLowerCase()}`}>
+				<RankedBars rows={wallRows} domain={[0, 150]} title={l.wallChart} />
 			</ChartFigure>
-			<ChartFigure id="chart-s2b-cpu" title={l.cpuChart}>
-				<HBarChart rows={cpuRows} domain={[0, 25]} axisLabel={l.cpuAxis} axisNote={labels.preliminary} title={l.cpuChart} />
+			<ChartFigure id="chart-s2b-cpu" title={l.cpuChart} subtitle={`${l.cpuAxis}, ${labels.preliminary.toLowerCase()}`}>
+				<RankedBars rows={cpuRows} domain={[0, 25]} title={l.cpuChart} />
 			</ChartFigure>
 		</div>
 		<details class="block-table">
@@ -395,14 +395,14 @@
 			{@render browserTables()}
 		</details>
 	</div>
-	<ChartFigure id="chart-s2b-routes" title={l.routesChart} legend={routeLegend} footnote={labels.platformNote} table={routeTables} tableLabel={labels.tablesToggle}>
-		<HBarChart rows={routeRows} domain={[0, Math.ceil(maxWall / 50) * 50]} axisLabel={l.routesAxis} axisNote={labels.preliminary} title={l.routesChart} />
+	<ChartFigure id="chart-s2b-routes" title={l.routesChart} subtitle={`${l.routesAxis}, ${labels.preliminary.toLowerCase()}`} legend={routeLegend} table={routeTables} tableLabel={labels.tablesToggle}>
+		<RankedBars rows={routeRows} domain={[0, Math.ceil(maxWall / 50) * 50]} title={l.routesChart} />
 	</ChartFigure>
-	<ChartFigure id="chart-s2b-followup-routes" title={l.followUpRoutesChart} legend={routeLegend} footnote={followUp.note} table={followUpTables} tableLabel={labels.tablesToggle}>
-		<HBarChart rows={followUpRouteRows} domain={[0, Math.ceil(maxFollowUpWall / 50) * 50]} axisLabel={l.routesAxis} axisNote={labels.preliminary} title={l.followUpRoutesChart} />
+	<ChartFigure id="chart-s2b-followup-routes" title={l.followUpRoutesChart} subtitle={`${l.routesAxis}, ${labels.preliminary.toLowerCase()}`} legend={routeLegend} table={followUpTables} tableLabel={labels.tablesToggle}>
+		<RankedBars rows={followUpRouteRows} domain={[0, Math.ceil(maxFollowUpWall / 50) * 50]} title={l.followUpRoutesChart} />
 	</ChartFigure>
-	<ChartFigure id="chart-s2b-terra" title={l.terraChart} footnote={labels.platformNote} table={terraTable} tableLabel={labels.tableToggle}>
-		<HBarChart rows={terraRows} domain={[0, 150]} axisLabel={l.wallAxis} axisNote={labels.preliminary} title={l.terraChart} />
+	<ChartFigure id="chart-s2b-terra" title={l.terraChart} subtitle={`${l.wallAxis}, ${labels.preliminary.toLowerCase()}`} table={terraTable} tableLabel={labels.tableToggle}>
+		<RankedBars rows={terraRows} domain={[0, 150]} title={l.terraChart} />
 	</ChartFigure>
 </StageSection>
 
@@ -433,8 +433,9 @@
 
 	.chart-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 		gap: 1rem;
+		align-items: start;
 	}
 
 	.block-table {

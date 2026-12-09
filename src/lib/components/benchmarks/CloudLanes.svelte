@@ -3,7 +3,7 @@
 	import { cloudLanes } from '#lib/content/benchmarks/agent-browsers-cloud.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
-	import HBarChart from './HBarChart.svelte';
+	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import StatusChip from './StatusChip.svelte';
 	import { taskText, fraction, num, type ChartRow } from './format.js';
@@ -36,8 +36,8 @@
 </script>
 
 <StageSection id={cloudLanes.id} copy={copy.stages.cloudApis}>
-	<ChartFigure id="cloud-lanes-speed-chart" title={l.speedChart} footnote={l.speedFootnote}>
-		<HBarChart rows={executionChartRows} axisLabel={l.speedAxis} axisNote={labels.preliminary} title={l.speedChart} />
+	<ChartFigure id="cloud-lanes-speed-chart" title={l.speedChart} subtitle={`${l.speedAxis}, ${labels.preliminary.toLowerCase()}`} footnote={l.speedFootnote}>
+		<RankedBars rows={executionChartRows} title={l.speedChart} />
 		{#snippet table()}
 			<DataTable caption={l.speedChart}>
 				<thead>

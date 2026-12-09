@@ -188,6 +188,7 @@ test('the benchmark groups RAM charts and their deep links under Memory', async 
 test('benchmark data tables sort by clicked column headers', async ({ page }) => {
 	await page.goto('/benchmarks/agent-browsers');
 	await page.getByRole('tab', { name: 'Drivers', exact: true }).click();
+	await page.locator('#chart-s3-bsk summary').click();
 
 	const bskRegion = page.getByRole('region', { name: 'BrowserSkill CLI vs MCP' });
 	const bskTable = bskRegion.locator('table');
@@ -224,6 +225,7 @@ test('benchmark data tables sort by clicked column headers', async ({ page }) =>
 	names = await rowNames();
 	expect(names[0]?.trim()).toBe('Vivaldi');
 
+	await page.locator('#chart-desktop-duel summary').click();
 	const desktopRegion = page.getByRole('region', {
 		name: 'Results on the synthetic test window (median of 5 runs)'
 	});

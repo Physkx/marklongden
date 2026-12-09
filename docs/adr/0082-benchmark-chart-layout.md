@@ -1,0 +1,18 @@
+# Benchmark chart layout
+
+The benchmark report's visible charts use a leaderboard layout: each chart is a card whose title and unit subtitle share one line, and each row puts the label above a pill-shaped bar with the value printed at the bar's end. `RankedBars.svelte` renders these rows as an HTML list instead of an axis chart, and shows a rank column only when its caller passes `ranked`, because only the caller knows that rows are sorted best first. Related cards sit side by side in an `auto-fit` grid so a reader can compare them across one row.
+
+Where one chart answers a question better than several, the report combines them. `FrontierPlot.svelte` plots two measures against each other, draws the best-trade-off staircase, fades beaten points, and places labels with leader lines away from dots and the staircase. It carries Speed vs output size on the Drivers tab and Security vs privacy on the Security & Privacy tab. The Drivers tab also uses a pass grid for which drivers ran on which browsers, a ranked table with inline bars for every local route, and a head-to-head chart for the two desktop tools.
+
+## Considered options
+
+- Restyling `HBarChart.svelte` in place: rejected because the Data tab uses it and was out of scope for this pass, so it keeps the axis layout.
+- A dot strip of every browser and driver time: rejected after review because overlapping dots were hard to read. The Drivers tab ranks drivers by their median across browsers and lists per-browser times in each row's hover detail and the data tables.
+- A dumbbell of BrowserSkill CLI against MCP: rejected because the gaps are a few tenths of a second and the dots overlapped. Separate CLI and MCP cards with a shared domain read better.
+
+## Details
+
+- Visible prose stays short and plain. Full detail, version strings, holds and footnote reasons live in the "Show data table" dropdowns under each chart, where verbosity is acceptable.
+- The repeated macOS-only chart footnote is dropped from the charts in scope, because the page hero already says the results are macOS only.
+- Colours come from the existing driver, browser and chart tokens, and type stays on the existing mono and serif faces. Winner emphasis uses `--accent` against `--chart-muted`.
+- The Summary, Features and Data tabs are unchanged by this layout.

@@ -3,28 +3,29 @@
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
-	import HBarChart from './HBarChart.svelte';
+	import FrontierPlot, { type FrontierPoint } from './FrontierPlot.svelte';
 	import StageSection from './StageSection.svelte';
-	import { browserFill, browserName, num, type ChartRow } from './format.js';
+	import { browserFill, browserName, num } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.security;
 	const h = l.headers;
 
-	const toChartRows = <Id extends string>(rows: readonly RubricRow<Id>[]): ChartRow[] =>
-		rows
-			.flatMap((row) => (row.supportedMax === null ? [] : [{ browser: row.browser, score: row.supportedMax }]))
-			.sort((a, b) => b.score - a.score || browserName(a.browser).localeCompare(browserName(b.browser)))
-			.map(({ browser, score }) => ({
-				id: browser,
-				label: browserName(browser),
-				value: score,
-				display: String(score),
-				fill: browserFill(browser)
-			}));
-
-	const securityRows = toChartRows(security.scorecard);
-	const privacyRows = toChartRows(security.privacyScorecard);
+	const privacyByBrowser = new Map(security.privacyScorecard.map((row) => [row.browser, row.supportedMax]));
+	const scorePoints: FrontierPoint[] = security.scorecard.flatMap((row) => {
+		const privacy = privacyByBrowser.get(row.browser);
+		if (row.supportedMax === null || privacy === null || privacy === undefined) return [];
+		return [
+			{
+				id: row.browser,
+				label: browserName(row.browser),
+				x: privacy,
+				y: row.supportedMax,
+				fill: browserFill(row.browser),
+				details: [`${l.scatterY}: ${row.supportedMax}`, `${l.scatterX}: ${privacy}`]
+			}
+		];
+	});
 
 	const cell = (score: ScoreCell): string => (score === 'n/a' ? labels.values.notAvailable : String(score.verified));
 	const totalText = <Id extends string>(row: RubricRow<Id>): string =>
@@ -83,6 +84,11 @@
 	</DataTable>
 {/snippet}
 
+{#snippet scoreTables()}
+	{@render securityTables()}
+	{@render privacyTable()}
+{/snippet}
+
 {#snippet privacyTable()}
 	<DataTable id="table-priv-score" caption={l.privacyScorecardTable}>
 		<thead>
@@ -109,14 +115,24 @@
 {/snippet}
 
 <StageSection id="security" copy={agentBrowsersCopy.stages.security}>
-	<div class="split-charts">
-		<ChartFigure id="chart-sec-score" title={l.securityChart} table={securityTables} tableLabel={labels.tablesToggle}>
-			<HBarChart rows={securityRows} domain={[0, 100]} axisLabel={l.scoreAxis} title={l.securityChart} ticks={5} />
-		</ChartFigure>
-		<ChartFigure id="chart-priv-score" title={l.privacyChart} table={privacyTable} tableLabel={labels.tableToggle}>
-			<HBarChart rows={privacyRows} domain={[0, 100]} axisLabel={l.scoreAxis} title={l.privacyChart} ticks={5} />
-		</ChartFigure>
-	</div>
+	<ChartFigure id="chart-sec-score" title={l.scatterChart} subtitle={l.scatterSubtitle} table={scoreTables} tableLabel={labels.tablesToggle}>
+		<FrontierPlot
+			points={scorePoints}
+			title={l.scatterChart}
+			xLabel={l.scatterX}
+			yLabel={l.scatterY}
+			xBetter="high"
+			yBetter="high"
+			xDomain={[15, 100]}
+			yDomain={[35, 100]}
+			xTicks={[20, 40, 60, 80, 100]}
+			yTicks={[40, 60, 80, 100]}
+			betterLabel={labels.stage3b.better}
+			frontierLabel={labels.stage3b.frontierLine}
+			fadedLabel={labels.stage3b.frontierFaded}
+			height={460}
+		/>
+	</ChartFigure>
 
 	<div class="card">
 		<DataTable id="table-sec-empirical" caption={l.empiricalTable}>
@@ -166,10 +182,6 @@
 </StageSection>
 
 <style>
-	.split-charts {
-		display: grid;
-		gap: 1.5rem;
-	}
 
 	.card {
 		padding: 1.1rem 1.1rem 0.5rem;

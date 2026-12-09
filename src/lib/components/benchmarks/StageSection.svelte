@@ -36,14 +36,16 @@
 			{/each}
 		</ul>
 	</div>
-	<div class="stage-caveats">
-		<h3>{labels.sectionParts.caveats}</h3>
-		<ul>
-			{#each copy.caveats as caveat (caveat)}
-				<li>{caveat}</li>
-			{/each}
-		</ul>
-	</div>
+	{#if copy.caveats.length}
+		<div class="stage-caveats">
+			<h3>{labels.sectionParts.caveats}</h3>
+			<ul>
+				{#each copy.caveats as caveat (caveat)}
+					<li>{caveat}</li>
+				{/each}
+			</ul>
+		</div>
+	{/if}
 </section>
 
 <style>

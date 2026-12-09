@@ -3,7 +3,7 @@
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
-	import HBarChart from './HBarChart.svelte';
+	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import { browserFill, browserName, fraction, median, muted, num, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
@@ -100,7 +100,7 @@
 {/snippet}
 
 <StageSection id="stage-2a" copy={agentBrowsersCopy.stages.stage2a}>
-	<ChartFigure id="chart-s2a-task-sum" title={l.taskSumChart} footnote={labels.platformNote} {legend} {table}>
-		<HBarChart rows={taskSumRows} axisLabel={l.taskSumAxis} title={l.taskSumChart} ticks={5} />
+	<ChartFigure id="chart-s2a-task-sum" title={l.taskSumChart} subtitle={l.taskSumAxis} {legend} {table}>
+		<RankedBars rows={taskSumRows} title={l.taskSumChart} />
 	</ChartFigure>
 </StageSection>

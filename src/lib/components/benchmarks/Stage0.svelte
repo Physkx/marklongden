@@ -3,7 +3,7 @@
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
-	import HBarChart from './HBarChart.svelte';
+	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import { browserFill, browserName, num, optionalNum, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
@@ -53,8 +53,8 @@
 {/snippet}
 
 <StageSection id="stage-0" copy={agentBrowsersCopy.stages.stage0}>
-	<ChartFigure id="chart-s0-speedometer" title={l.speedometerChart} table={speedometerTable}>
-		<HBarChart rows={speedometerChartRows} domain={[0, 85]} axisLabel={l.speedometerAxis} title={l.speedometerChart} ticks={5} />
+	<ChartFigure id="chart-s0-speedometer" title={l.speedometerChart} subtitle={l.speedometerAxis} table={speedometerTable}>
+		<RankedBars rows={speedometerChartRows} domain={[0, 85]} title={l.speedometerChart} />
 	</ChartFigure>
 
 	<div class="card">

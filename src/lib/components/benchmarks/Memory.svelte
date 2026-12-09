@@ -5,7 +5,7 @@
 	import { agentBrowsersCopy as copy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
-	import HBarChart from './HBarChart.svelte';
+	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import { browserColour, browserFill, browserName, driverFill, num, optionalNum, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
@@ -234,18 +234,18 @@
 	<section class="workload" id="memory-stage-0" aria-labelledby="memory-stage-0-heading">
 		<h3 id="memory-stage-0-heading">{heading('memory-stage-0')}</h3>
 		<div id="chart-summary-idle">
-			<ChartFigure id="chart-s0-idle-rss" title={labels.stage0.idleRssChart} footnote={l.stage0Footnote} table={idleTable}>
-				<HBarChart rows={idleRows} domain={[0, 3200]} axisLabel={labels.stage0.idleRssAxis} title={labels.stage0.idleRssChart} tickFormat={(v) => num(v)} />
+			<ChartFigure id="chart-s0-idle-rss" title={labels.stage0.idleRssChart} subtitle={labels.stage0.idleRssAxis} footnote={l.stage0Footnote} table={idleTable}>
+				<RankedBars rows={idleRows} domain={[0, 3200]} title={labels.stage0.idleRssChart} />
 			</ChartFigure>
 		</div>
-		<ChartFigure id="chart-signed-in-idle-rss" title={l.signedInIdleChart} footnote={labels.platformNote}>
-			<HBarChart rows={signedInIdleRows} axisLabel={labels.stage0.idleRssAxis} title={l.signedInIdleChart} tickFormat={(v) => num(v)} />
+		<ChartFigure id="chart-signed-in-idle-rss" title={l.signedInIdleChart} subtitle={labels.stage0.idleRssAxis}>
+			<RankedBars rows={signedInIdleRows} title={l.signedInIdleChart} />
 		</ChartFigure>
-		<ChartFigure id="chart-settled-rss" title={l.settledRssChart}>
-			<HBarChart rows={settledRssRows} axisLabel={l.headers.settledRss} title={l.settledRssChart} tickFormat={(v) => num(v)} />
+		<ChartFigure id="chart-settled-rss" title={l.settledRssChart} subtitle={l.headers.settledRss}>
+			<RankedBars rows={settledRssRows} title={l.settledRssChart} />
 		</ChartFigure>
-		<ChartFigure id="chart-settled-footprint" title={l.settledFootprintChart} footnote={l.footprintFootnote}>
-			<HBarChart rows={settledFootprintRows} axisLabel={l.headers.settledFootprint} title={l.settledFootprintChart} tickFormat={(v) => num(v)} />
+		<ChartFigure id="chart-settled-footprint" title={l.settledFootprintChart} subtitle={l.headers.settledFootprint} footnote={l.footprintFootnote}>
+			<RankedBars rows={settledFootprintRows} title={l.settledFootprintChart} />
 		</ChartFigure>
 		<div class="card">
 			<DataTable id="table-memory-footprint" caption={l.footprintTable}>
@@ -303,8 +303,8 @@
 
 	<section class="workload" id="memory-stage-1" aria-labelledby="memory-stage-1-heading">
 		<h3 id="memory-stage-1-heading">{heading('memory-stage-1')}</h3>
-		<ChartFigure id="chart-s1-peak-ram" title={s1.peakRamChart} footnote={labels.platformNote} table={peakRamTable}>
-			<HBarChart rows={peakRamRows} domain={[0, 8000]} axisLabel={s1.peakRamAxis} title={s1.peakRamChart} tickFormat={(v) => num(v)} />
+		<ChartFigure id="chart-s1-peak-ram" title={s1.peakRamChart} subtitle={s1.peakRamAxis} table={peakRamTable}>
+			<RankedBars rows={peakRamRows} domain={[0, 8000]} title={s1.peakRamChart} />
 		</ChartFigure>
 	</section>
 
@@ -342,8 +342,8 @@
 
 	<section class="workload" id="memory-stage-2b" aria-labelledby="memory-stage-2b-heading">
 		<h3 id="memory-stage-2b-heading">{heading('memory-stage-2b')}</h3>
-		<ChartFigure id="chart-s2b-peak-rss" title={s2b.peakRssChart} footnote={labels.platformNote} table={peakRssTables} tableLabel={labels.tablesToggle}>
-			<HBarChart rows={peakRssRows} domain={[0, 4500]} ticks={3} axisLabel={s2b.peakRssAxis} title={s2b.peakRssChart} tickFormat={(v) => num(v)} />
+		<ChartFigure id="chart-s2b-peak-rss" title={s2b.peakRssChart} subtitle={s2b.peakRssAxis} table={peakRssTables} tableLabel={labels.tablesToggle}>
+			<RankedBars rows={peakRssRows} domain={[0, 4500]} title={s2b.peakRssChart} />
 		</ChartFigure>
 	</section>
 

@@ -4,7 +4,7 @@
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
-	import HBarChart from './HBarChart.svelte';
+	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import StatusChip from './StatusChip.svelte';
 	import { browserFill, browserName, coverageTasks, optionalNum, seconds, type ChartRow } from './format.js';
@@ -114,11 +114,11 @@
 
 <StageSection id="stage-1b" copy={agentBrowsersCopy.stages.stage1b}>
 	<div class="pair">
-		<ChartFigure id="chart-s1b-coverage" title={l.coverageChart} table={summaryTables}>
-			<HBarChart rows={coverageRows} domain={[0, coverageTasks.length * stage1b.run.measuredPerTask]} axisLabel={l.coverageAxis} title={l.coverageChart} ticks={6} />
+		<ChartFigure id="chart-s1b-coverage" title={l.coverageChart} subtitle={l.coverageAxis} table={summaryTables}>
+			<RankedBars rows={coverageRows} domain={[0, coverageTasks.length * stage1b.run.measuredPerTask]} title={l.coverageChart} />
 		</ChartFigure>
-		<ChartFigure id="chart-s1b-ad-responses" title={l.adChart} table={adTable}>
-			<HBarChart rows={adRows} domain={[0, 400]} axisLabel={l.adAxis} title={l.adChart} />
+		<ChartFigure id="chart-s1b-ad-responses" title={l.adChart} subtitle={l.adAxis} table={adTable}>
+			<RankedBars rows={adRows} domain={[0, 400]} title={l.adChart} />
 		</ChartFigure>
 	</div>
 	<div class="matrix-card">

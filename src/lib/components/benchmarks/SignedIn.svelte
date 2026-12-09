@@ -3,7 +3,7 @@
 	import { signedIn, type PasskeyMode } from '#lib/content/benchmarks/agent-browsers-signed-in.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
-	import HBarChart from './HBarChart.svelte';
+	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import StatusChip from './StatusChip.svelte';
 	import { browserColour, browserFill, fraction, num, optionalNum, type ChartRow } from './format.js';
@@ -39,8 +39,8 @@
 </script>
 
 <StageSection id={signedIn.id} copy={copy.stages.signedIn}>
-	<ChartFigure id="signed-in-auth-chart" title={l.authChart} footnote={l.authFootnote}>
-		<HBarChart rows={authChartRows} axisLabel={l.authAxis} axisNote={labels.preliminary} title={l.authChart} />
+	<ChartFigure id="signed-in-auth-chart" title={l.authChart} subtitle={`${l.authAxis}, ${labels.preliminary.toLowerCase()}`} footnote={l.authFootnote}>
+		<RankedBars rows={authChartRows} title={l.authChart} />
 		{#snippet table()}
 			<DataTable caption={l.authChart}>
 				<thead>
