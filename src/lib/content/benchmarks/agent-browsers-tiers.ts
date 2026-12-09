@@ -47,10 +47,10 @@ const productLinks: Readonly<Record<string, string>> = {
 	'Aside REPL CLI': 'https://aside.com/',
 	'Brave': 'https://brave.com/',
 	'Browser MCP': 'https://browsermcp.io/',
-	'Browser Use***': 'https://browser-use.com/',
+	'Browser Use**': 'https://browser-use.com/',
 	'browser-use': 'https://github.com/browser-use/browser-use',
-	'Browserbase***': 'https://www.browserbase.com/',
-	'Browserless***': 'https://www.browserless.io/',
+	'Browserbase**': 'https://www.browserbase.com/',
+	'Browserless**': 'https://www.browserless.io/',
 	'BrowserSkill': 'https://github.com/Tencent/BrowserSkill',
 	'BrowserSkill CLI': 'https://github.com/Tencent/BrowserSkill',
 	'BrowserSkill MCP': 'https://github.com/Tencent/BrowserSkill',
@@ -71,8 +71,8 @@ const productLinks: Readonly<Record<string, string>> = {
 	'Edge': 'https://www.microsoft.com/edge',
 	'Ego Lite': 'https://lite.ego.app/',
 	'Helium': 'https://helium.computer/',
-	'Hyperbrowser***': 'https://www.hyperbrowser.ai/',
-	'Kernel***': 'https://www.kernel.sh/',
+	'Hyperbrowser**': 'https://www.hyperbrowser.ai/',
+	'Kernel**': 'https://www.kernel.sh/',
 	'OpenCode Browse': 'https://github.com/anomalyco/browse',
 	'Opera': 'https://www.opera.com/',
 	'Orca Browser': 'https://orca.dev/',
@@ -123,8 +123,8 @@ export const tierLists: readonly TierList[] = [
 		id: 'overall-browser',
 		name: 'Overall Agent Browser',
 		footnotes: [
-			'Before you ask "But where is Firefox??" It\'s coming..',
-			'*** Cloud browser'
+			'** Cloud browser',
+			'Firefox and other Gecko and WebKit browser testing is still in progress.'
 		],
 		tiers: [
 			{
@@ -141,14 +141,14 @@ export const tierLists: readonly TierList[] = [
 					item('Aside', ['aside'], 'Built-in vault, CLI, MCP and subagents.', '35/35 CDP (12.40 s) & 20/20 S0-S3', 'Aside 2.0.2649.138 swept CDP (12.40 s), BSK Local core (35/35 in 13.28 s, 33/42 features), Aside MCP (13.43 s), Aside REPL (14.42 s), aside exec (21/21 in 34.30 s), and S0 to S3 (20/20), with 72/100 security and 47/100 privacy.', browser('aside')),
 					item('Crest', ['crest'], 'Low memory, zero vendor telemetry, and fail-closed per-Space MCP with JS off.', '13.18 s CDP & 648 MiB idle', 'Open-source Chromium 158.0.8127.108 + WebKit (71/100 security with Safe Browsing off by default, 71/100 privacy, 0 Crest telemetry hosts, 181.9 MiB 60 s phys_footprint, 75.1 Speedometer 3.1) sweeping 7-task CDP (35/35 in 13.18 s, 32/42 features, 1,118.2 MiB lowest CDP peak RSS) and 20/20 S0 to S3 (97.2 ms S1).', browser('crest')),
 					item('Helium', ['helium'], 'Best privacy score, but ungoogled Chromium introduces security concerns.', '315/315 strict (96/100 priv)', '96/100 privacy, 315/315 model tasks, and 35/35 7-task scripted core (12.45 s, 5/5 T5). Security scored 52/100: Safe Browsing compiled out, resurrected MV2 loading forked imputnet/uBlock as a privileged Component Extension from components.helium.computer, and consent-gated dummy updater fallback.', browser('helium')),
-					item('Kernel***', ['kernel'], 'CAPTCHA solving, remote live view and official 1Password injection.', '35/35 cloud (58/76)', '44.82 s 7-task cloud microVM ($0.08/100 modelled*), 5/5 persistent profiles, 5/5 live 1Password Managed Auth (plus Cloudflare login), and LiveURL.', driver('kernel-cloud'))
+					item('Kernel**', ['kernel'], 'CAPTCHA solving, remote live view and official 1Password injection.', '35/35 cloud (58/76)', '44.82 s 7-task cloud microVM ($0.08/100 modelled*), 5/5 persistent profiles, 5/5 live 1Password Managed Auth (plus Cloudflare login), and LiveURL.', driver('kernel-cloud'))
 				]
 			},
 			{
 				rank: 'B',
 				items: [
-					item('Browser Use***', ['browser-use'], 'Low-cost cloud CDP, 1Password and CAPTCHA solving.', '55/76 (doc audit*)', '$0.06/hr stealth cloud CDP with residential proxies ($5/GB), 1Password connector, CAPTCHA solver, and LiveURL (live tasks not yet measured*).'),
-					item('Browserbase***', ['browserbase'], '1Password autofill and live view, though only an hour free.', '55/76 (doc audit*)', 'Cloud CDP with official 1Password autofill, live takeover, stealth, and saved contexts (1 hr/mo free cap, live tasks not yet measured*).'),
+					item('Browser Use**', ['browser-use'], 'Low-cost cloud CDP, 1Password and CAPTCHA solving.', '55/76 (doc audit*)', '$0.06/hr stealth cloud CDP with residential proxies ($5/GB), 1Password connector, CAPTCHA solver, and LiveURL (live tasks not yet measured*).'),
+					item('Browserbase**', ['browserbase'], '1Password autofill and live view, though only an hour free.', '55/76 (doc audit*)', 'Cloud CDP with official 1Password autofill, live takeover, stealth, and saved contexts (1 hr/mo free cap, live tasks not yet measured*).'),
 					item('Chrome', ['chrome'], 'Reliable, but stock Chrome ads drove 6 of 7 navigation failures.', '302/308 strict', '113.7 s wall, 6 of the 7 Stage 2b misses (all on Codex), 35/35 7-task scripted core (12.85 s, 4/5 T5), 91/100 security, and 41/100 privacy.', browser('chrome')),
 					item('Comet', [], 'Perfect core run, but behind on Chromium updates.', '35/35 core (12.94 s)', '35/35 local CDP in 11.86 s and BSK Remote in 12.94 s (5/5 T5) on Chromium 157 (434 missing M158 fixes), with 63/100 security and 38/100 privacy.', browser('comet')),
 					item('Dia', ['dia'], 'Fast CDP - 96 ms warm sign-in, 36/42 features, but weak privacy.', '35/35 CDP (12.17 s) & 96 ms S1', 'Upgraded to 1.60.1 (Chromium 158.0.8127.108, 0 missing CVEs, 85/100 security, 32/100 privacy, built-in 1Password desktop trust), sweeping 7-task CDP (12.17 s median sum, 12.26 s series), 36/42 features, B1 to B7 (21/21), and S0 to S3 (20/20, 96.3 ms fastest S1 warm auth).', browser('dia')),
@@ -159,9 +159,9 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'C',
 				items: [
-					item('Browserless***', ['browserless'], 'Touch-friendly live view, but self-hosting needs Enterprise.', '53/76 (doc audit*)', 'Hosted CDP/REST browser platform with mobile touch LiveURL and stealth, paid units and Enterprise-only self-hosting (live tasks not yet measured*).'),
+					item('Browserless**', ['browserless'], 'Touch-friendly live view, but self-hosting needs Enterprise.', '53/76 (doc audit*)', 'Hosted CDP/REST browser platform with mobile touch LiveURL and stealth, paid units and Enterprise-only self-hosting (live tasks not yet measured*).'),
 					item('Chromium', ['chromium'], 'Perfect core run, but unsigned and never auto-updates.', '35/35 core (15.64 s)', '35/35 local CDP in 11.65 s and BSK Remote in 15.64 s (5/5 T5), but an unsigned snapshot with no auto-update (42/100 security, 55/100 privacy).', browser('chromium')),
-					item('Hyperbrowser***', ['hyperbrowser'], 'Stealth cloud browser with live view, no password vault.', '54/76 (doc audit*)', 'Managed stealth cloud browsers with liveUrl takeover, CAPTCHA solver, and MCP, paid-only with no vault integration (live tasks not yet measured*).'),
+					item('Hyperbrowser**', ['hyperbrowser'], 'Stealth cloud browser with live view, no password vault.', '54/76 (doc audit*)', 'Managed stealth cloud browsers with liveUrl takeover, CAPTCHA solver, and MCP, paid-only with no vault integration (live tasks not yet measured*).'),
 					item('Safari', ['safari'], 'Clean WebDriver run, but no CDP or extension support.', '35/35 WebDriver (12.36 s)', '35/35 7-task safaridriver (12.36 s median sum, 12.85 s series, 30/42 features), 92/100 security, 77/100 privacy, and fresh-session cookie isolation (0/5 S1), with no CDP or BrowserSkill extension.', browser('webkit')),
 					item('Yab', ['yab'], 'Zero-schema CLI and blind sign_in, but hundreds of Chromium fixes behind.', '44/100 sec (229-737 CVEs)', 'Swept Yab Exec CLI (35/35 in 18.35 s median sum, 347 tokens, 21/42 features including 3/3 PDF text), Yab MCP (18.92 s), and S0 to S3 (20/20, 0 personal-tab leak), but Stable yab.dmg and appcast.json remain frozen on 0.51.0 (CEF 156.0.8078.48, 737+ missing fixes + wild KEV CVE-2026-125350), tested 0.58.0 misses 229-230 fixes (21-22 Critical) with no CEF patch schedule (#341) and no Safe Browsing, and GUI launches send a non-opt-out first-name stamp.', browser('yab')),
 					item('Zen', ['zen'], 'Native Firefox-engine automation that tied 36/42 features, including PDF text.', '31/35 BiDi & 36/42 features', 'Native Gecko WebDriver BiDi (12.45 s 7-task median sum, 36/42 features including 3/3 in-browser PDF text via pdf.js) with 88/100 security, 84/100 privacy, and 4 T2a login misses.', browser('zen'))
@@ -246,7 +246,7 @@ export const tierLists: readonly TierList[] = [
 	{
 		id: 'signed-in-copilot',
 		name: 'Signed-In Profile & Shared Remote Handoff',
-		footnotes: ['*** Cloud browser'],
+		footnotes: ['** Cloud browser'],
 		tiers: [
 			{
 				rank: 'S',
@@ -258,7 +258,7 @@ export const tierLists: readonly TierList[] = [
 					item('Aside', ['aside'], 'Swept all signed-in checks, built in Vault bundles a blind skill API.', '20/20 S0-S3 (202 ms S1)', 'Aside 2.0.2649.138 passed 5/5 across full-HOME (201.7 ms), in-place (191.8 ms), and profile-only (207.5 ms) S1 restarts plus S2 and S3, and bundles Aside Vault 2.26.1205.915 with a documented passwordManager skill API for signed-in non-incognito sessions (probed absent in incognito repl, signed-in autofill unexercised*).', browser('aside')),
 					item('Cra', ['cra'], 'Swept all signed-in checks in 104 ms warm sign-in with clean isolation.', '20/20 S0-S3 (104 ms S1)', 'Cra 0.1.67 passed 20/20 across S0 to S3 (104.2 ms CRA_DATA_DIR warm auth, 15/15 phishing decoys refused, 5/5 virtual CTAP2 passkeys, 147.7 ms S3 alert) plus verified clean=true windowless cookie isolation.', browser('cra')),
 					item('Crest', ['crest'], '97 ms warm sign-in, per-Space profiles, MCP strips form values with JS off.', '20/20 S0-S3 (97 ms S1)', 'Crest 0.12.0 passed 20/20 across S0 to S3 (97.2 ms S1 warm auth, 15/15 phishing decoys refused, 5/5 virtual CTAP2 passkeys), while Crest MCP strips form field values with runs_scripts=false behind per-Space consent (*).', browser('crest')),
-					item('Kernel***', ['kernel'], 'Fast cloud browsers with saved profiles and managed 1Password logins.', '58/76 rubric (35/35 cloud)', '440.3 ms POST /browsers header response plus 1,269.5 ms connectOverCDP, 5/5 persistent cloud profiles, 5/5 live 1Password Managed Auth (plus Cloudflare login), headful live-view URL field, and documented $5/mo credit.', driver('kernel-cloud')),
+					item('Kernel**', ['kernel'], 'Fast cloud browsers with saved profiles and managed 1Password logins.', '58/76 rubric (35/35 cloud)', '440.3 ms POST /browsers header response plus 1,269.5 ms connectOverCDP, 5/5 persistent cloud profiles, 5/5 live 1Password Managed Auth (plus Cloudflare login), headful live-view URL field, and documented $5/mo credit.', driver('kernel-cloud')),
 					item('Orca Browser', ['orca'], 'Watch sessions on desktop or phone, but tied to the Orca app.', '57/76', 'Desktop plus iOS and Android session view, bound to the Orca app.'),
 					item('Playwriter', ['playwriter'], 'Real Chrome with handoff cards, but it takes the whole browser.', '57/76', 'Real Chrome over a tunnel with handoff cards, but whole-browser scope.'),
 					item('Yab', ['yab'], 'No CDP tab leak, plus user-confirmed blind sign_in and autofill MCP tools.', '20/20 S0-S3 (0 tab leak)', 'Yab 0.58.0 passed 20/20 across S0 to S3 without exposing personal tabs over a CDP /json/list port and ships native user-confirmed sign_in(tab) and autofill(tab) blind vault tools.', browser('yab'))
@@ -267,17 +267,17 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'B',
 				items: [
-					item('Browser Use***', ['browser-use'], 'Cheap stealth browsers with CAPTCHA solving.', '55/76', '$0.06/hr stealth CDP with a 1Password connector and CAPTCHA solving.'),
-					item('Browserbase***', ['browserbase'], 'Official 1Password autofill, but only an hour a month free.', '55/76', 'Official 1Password agentic autofill and live view, with a 1 hr/mo free cap.'),
+					item('Browser Use**', ['browser-use'], 'Cheap stealth browsers with CAPTCHA solving.', '55/76', '$0.06/hr stealth CDP with a 1Password connector and CAPTCHA solving.'),
+					item('Browserbase**', ['browserbase'], 'Official 1Password autofill, but only an hour a month free.', '55/76', 'Official 1Password agentic autofill and live view, with a 1 hr/mo free cap.'),
 					item('easi.run', ['easi-run'], 'Self-hosted Chrome per agent with one-click takeover.', '56/76', 'Self-hosted Linux Chrome per agent with one-click takeover.')
 				]
 			},
 			{
 				rank: 'C',
 				items: [
-					item('Browserless***', ['browserless'], 'Touch-friendly live view, but self-hosting is Enterprise-only.', '53/76', 'Mobile touch LiveURL, with self-hosting on Enterprise only.'),
+					item('Browserless**', ['browserless'], 'Touch-friendly live view, but self-hosting is Enterprise-only.', '53/76', 'Mobile touch LiveURL, with self-hosting on Enterprise only.'),
 					item('Chrome + Playwright extension', ['chrome'], 'Local only, so co-piloting needs a remote desktop.', '55/76', 'Local desktop only, so co-piloting needs a remote desktop.', browser('chrome')),
-					item('Hyperbrowser***', ['hyperbrowser'], 'Cloud stealth with a live takeover link.', '54/76', 'Cloud stealth with liveUrl takeover.'),
+					item('Hyperbrowser**', ['hyperbrowser'], 'Cloud stealth with a live takeover link.', '54/76', 'Cloud stealth with liveUrl takeover.'),
 					item('Steel', ['steel'], 'Open source and self-hostable, but its debug link has no auth.', '52/76', 'Apache-2.0 Docker CDP, but an unauthenticated debugUrl.')
 				]
 			}
