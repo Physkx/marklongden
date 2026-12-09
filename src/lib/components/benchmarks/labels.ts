@@ -564,7 +564,6 @@ export const labels = {
 	method: {
 		tasksTable: 'Task list & pass criteria',
 		headers: {
-			id: 'ID',
 			group: 'Suite',
 			name: 'Task',
 			description: 'Pass criteria & check'

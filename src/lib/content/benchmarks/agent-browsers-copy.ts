@@ -2,7 +2,7 @@ export const agentBrowsersCopy = {
 	seo: {
 		title: 'Browser Automation Benchmarks | Mark Longden',
 		description:
-			'19 browsers (18 measured), 33 drivers and SDKs, 2 desktop tools and 10 models tested for AI agents on macOS, including 18-browser scripting, 57-receipt Cra/Brave and GPT 6.1 Terra model follow-ups, 1Password blind login, Chromium CVE patch gaps, Safe Browsing, and Speedometer 3.1.'
+			'18 browsers, 33 drivers and SDKs, 2 desktop tools and 10 models tested for AI agents on macOS, including 18-browser scripting, 57-receipt Cra/Brave and GPT 6.1 Terra model follow-ups, 1Password blind login, Chromium CVE patch gaps, Safe Browsing, and Speedometer 3.1.'
 	},
 	hero: {
 		eyebrow: 'macOS results | Linux & Windows in progress',
@@ -111,7 +111,7 @@ export const agentBrowsersCopy = {
 				'In 10 s first-launch network captures, Helium contacted 0 external hosts and Crest contacted only 2 Chromium updater hosts. Yab\'s headless daemon made 0 requests, but every GUI launch sends a non-opt-out ping with a persistent install ID and your Mac account first name. Comet phoned Datadog and Sentry (63 security, 38 privacy), Ego Lite phoned Sentry (45 security, 32 privacy), Ace made 9 requests to browser.ace.ai, and Opera hit 11 proxy hosts plus 7 direct bypass hosts (60 security, 25 privacy).'
 			],
 			caveats: [
-				'Scores cover all 18 active local browsers on two separate 100-point scales (Atlas is discontinued).',
+				'Scores cover all 18 local browsers on two separate 100-point scales.',
 				'Fresh profiles had not finished downloading Safe Browsing blocklists within 2.5 s of launch, so Safe Browsing defaults were checked directly in each browser\'s runtime settings where exposed.'
 			]
 		},
@@ -251,8 +251,8 @@ export const agentBrowsersCopy = {
 		}
 	},
 	candidates: {
-		heading: 'Nineteen browsers tracked, eighteen measured',
-		body: 'I tracked 19 macOS browsers and marked every blocker with an asterisk (*). All 18 active local browsers have scripted, feature, signed-in, 1Password, security, privacy, and network measurements, leaving only discontinued Atlas unmeasured. Thirteen ran through BrowserSkill (eight Remote plus Cra, Ardia, Aside, Ace, and Vivaldi in Local mode), while five ran over their native protocols: Crest (Playwright CDP, 35/35 in 13.18 s, Crest MCP held behind user consent*), Dia (Playwright CDP, 35/35 in 12.17 s, 96.3 ms warm sign-in), Safari (safaridriver, 35/35 in 12.36 s), Zen (WebDriver BiDi, 31/35 in 12.45 s, 3/3 PDF text), and Yab (Yab Exec CLI, 35/35 in 18.35 s, 3/3 PDF text, 0 personal-tab leak).'
+		heading: 'Eighteen browsers measured',
+		body: 'I measured 18 macOS browsers and marked every blocker with an asterisk (*). All 18 have scripted, feature, signed-in, 1Password, security, privacy, and network measurements. Thirteen ran through BrowserSkill (eight Remote plus Cra, Ardia, Aside, Ace, and Vivaldi in Local mode), while five ran over their native protocols: Crest (Playwright CDP, 35/35 in 13.18 s, Crest MCP held behind user consent*), Dia (Playwright CDP, 35/35 in 12.17 s, 96.3 ms warm sign-in), Safari (safaridriver, 35/35 in 12.36 s), Zen (WebDriver BiDi, 31/35 in 12.45 s, 3/3 PDF text), and Yab (Yab Exec CLI, 35/35 in 18.35 s, 3/3 PDF text, 0 personal-tab leak).'
 	},
 	method: {
 		heading: 'How I ran it',
@@ -264,6 +264,6 @@ export const agentBrowsersCopy = {
 	},
 	next: {
 		heading: 'What comes next',
-		body: 'macOS results now cover all 18 active local browsers across Scripting, Signed-In, Drivers, Memory, and Security & Privacy, alongside the Cra, Brave, and GPT 6.1 Terra model follow-up, same-Mac driver runs, mid-task session expiry and DOM edge cases, 1Password blind login, security audits, Speedometer 3.1, Kernel Cloud, Stagehand v3, Firecrawl, and Jina Reader. Next up: real-SaaS 2FA persistence, Linux Docker container restarts, prompt-injection tests, interactive Crest and Yab MCP gates, and native baselines on Ubuntu 24.04, Windows 11, and Omarchy.'
+		body: 'macOS results now cover all 18 local browsers across Scripting, Signed-In, Drivers, Memory, and Security & Privacy, alongside the Cra, Brave, and GPT 6.1 Terra model follow-up, same-Mac driver runs, mid-task session expiry and DOM edge cases, 1Password blind login, security audits, Speedometer 3.1, Kernel Cloud, Stagehand v3, Firecrawl, and Jina Reader. Next up: real-SaaS 2FA persistence, Linux Docker container restarts, prompt-injection tests, interactive Crest and Yab MCP gates, and native baselines on Ubuntu 24.04, Windows 11, and Omarchy.'
 	}
 } as const;

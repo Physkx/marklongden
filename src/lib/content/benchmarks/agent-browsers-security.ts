@@ -140,7 +140,6 @@ export const security: Security = {
 		{ browser: 'yab', cells: { engine: s(5), threats: s(4), supply: s(8), updates: s(6), isolation: s(9), enterprise: s(2), signing: s(10) }, supportedMin: 44, supportedMax: 44 },
 		{ browser: 'ace', cells: { engine: s(0), threats: s(13), supply: s(11), updates: s(7), isolation: s(6), enterprise: s(0), signing: s(6) }, supportedMin: 43, supportedMax: 43 },
 		{ browser: 'chromium', cells: { engine: s(10), threats: s(0), supply: s(10), updates: s(0), isolation: s(8), enterprise: s(10), signing: s(4) }, supportedMin: 42, supportedMax: 42 },
-		{ browser: 'atlas', cells: { engine: 'n/a', threats: 'n/a', supply: 'n/a', updates: 'n/a', isolation: 'n/a', enterprise: 'n/a', signing: 'n/a' }, supportedMin: null, supportedMax: null }
 	],
 	privacyCategories: [
 		{
@@ -205,7 +204,6 @@ export const security: Security = {
 		{ browser: 'ego-lite', cells: { trackers: s(2), fingerprint: s(13), aiPrivacy: s(5), telemetry: s(8), networkProxy: s(2), profileScope: s(2) }, supportedMin: 32, supportedMax: 32 },
 		{ browser: 'ace', cells: { trackers: s(2), fingerprint: s(10), aiPrivacy: s(6), telemetry: s(6), networkProxy: s(2), profileScope: s(3) }, supportedMin: 29, supportedMax: 29 },
 		{ browser: 'opera', cells: { trackers: s(2), fingerprint: s(10), aiPrivacy: s(10), telemetry: s(0), networkProxy: s(0), profileScope: s(3) }, supportedMin: 25, supportedMax: 25 },
-		{ browser: 'atlas', cells: { trackers: 'n/a', fingerprint: 'n/a', aiPrivacy: 'n/a', telemetry: 'n/a', networkProxy: 'n/a', profileScope: 'n/a' }, supportedMin: null, supportedMax: null }
 	],
 	empiricalAudit: [
 		{ browser: 'cra', detectedEngine: 'Chromium 159.0.8154.74', missingSecurityFixes: 0, missingCriticalFixes: 0, exploitedInWildMissing: false, missingWildCves: [], safeBrowsingState: 'On (safebrowsing.enabled)', launchHosts10s: 4, directBypassEndpoints: 0, telemetrySummary: 'Google component updater only (daily random install-ID ping opt-out)' },
@@ -246,7 +244,6 @@ export const security: Security = {
 		{ browser: 'yab', evidence: 'Apache-2.0 open-source 0.58.0 (44/100 security, 63/100 privacy): Yab\'s public Stable download (yetanotherbrowser.com/yab.dmg) and default Stable/Beta appcast.json feed remain frozen on 0.51.0 (CEF 156.0.8078.48, missing 737+ Chrome Desktop Stable fixes, 40+ Critical fixes, and wild KEV CVE-2026-125350), while even tested 0.58.0 / Nightly 0.59.0 (CEF 158.0.8127.89, reporting .36 on navigator.userAgent) misses 229 to 230 security fixes (21 to 22 Critical), documents no CEF patch schedule yet (issue #341), verifies Spotify CEF tarballs by SHA-1, omits Safe Browsing, breaks 1Password MV3, and sends a non-opt-out POST /api/invites/stamp with your Mac account first name at every GUI launch.' },
 		{ browser: 'ace', evidence: 'Signed and notarised 150.0.7928.0 shipping on Chromium 150.0.7928.0 - eight major milestones behind Chrome 158 Stable, missing 2,274 Chrome security fixes including 103 Critical fixes and 3 actively exploited CISA KEV 0-days (CVE-2026-85046, CVE-2026-87491, and CVE-2026-125350), while making 9 first-launch requests to browser.ace.ai plus mtalk.google.com.' },
 		{ browser: 'chromium', evidence: '160.0.8194.0 unsigned development snapshot rejected by Gatekeeper (and by 1Password.app desktop Touch ID verification), with no Google Safe Browsing API keys and no auto-update channel.' },
-		{ browser: 'atlas', evidence: 'Discontinued by the vendor and left out of scoring.' }
 	],
 	observations: [
 		'Auditing detected Chromium builds against Google Chrome Stable security advisories and CISA KEV separated 0-gap builds (Cra 159.0.8154.74, Aside 159.0.8154.59, Chrome 158.0.8127.108, Crest 158.0.8127.108, Dia 158.0.8127.108, Ardia 158.0.8127.107, and unsigned Chromium 160) from pre-1 December M158 point builds (229 to 230 fixes), Yab (229 to 230 missing fixes and 21 to 22 Critical fixes on tested 0.58.0 / Nightly 0.59.0 CEF 158, while yetanotherbrowser.com/yab.dmg and Stable/Beta appcast.json still serve 0.51.0 on CEF 156.0.8078.48 missing 737+ fixes, 40+ Critical fixes, and wild KEV CVE-2026-125350, with issue #341 confirming no CEF patch schedule), Comet on M157 (434 fixes, 0 wild 0-days), Vivaldi on Extended M156 (737 fixes, 1 KEV unless backported*), and Ace on M150 (2,274 missing fixes, 103 Critical, and 3 unpatched CISA KEV wild 0-days).',
@@ -257,8 +254,8 @@ export const security: Security = {
 		'BrowserLeaks reported WebRTC support and a public IP address across all 41 Stage 1c checks, with zero local IP or mDNS leaks, whereas only WebKit hid the public IP over WebRTC.'
 	],
 	caveats: [
-		'Security and privacy are scored on separate 100-point rubrics across all 18 active local browsers so privacy-only de-Googling cannot mask missing phishing feeds, disabled Safe Browsing defaults, lagging engine milestones, custom MV2 component forks, or consent-gated updaters.',
+		'Security and privacy are scored on separate 100-point rubrics across all 18 local browsers so privacy-only de-Googling cannot mask missing phishing feeds, disabled Safe Browsing defaults, lagging engine milestones, custom MV2 component forks, or consent-gated updaters.',
 		'Missing Chrome security fix counts compare each Chromium build against upstream Chrome Stable release security announcements through 8 December 2026 (non-Chromium Safari WebKit and Zen Gecko follow Apple and Mozilla advisories).',
-		'Each cell shows verified points, and a zero means a confirmed gap in the tested or installed browser version. Atlas is discontinued and left out of scoring.'
+		'Each cell shows verified points, and a zero means a confirmed gap in the tested or installed browser version.'
 	]
 };

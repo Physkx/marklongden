@@ -52,7 +52,6 @@ export type BrowserId =
 	| 'comet'
 	| 'vivaldi'
 	| 'safari'
-	| 'atlas'
 	| 'aside'
 	| 'cra'
 	| 'crest'
@@ -489,7 +488,6 @@ export const browsers: readonly BrowserInfo[] = [
 	{ id: 'comet', name: 'Comet', testedVersion: '157.0.8103.366', engine: 'Chromium 157', measured: true },
 	{ id: 'vivaldi', name: 'Vivaldi', testedVersion: '8.3.4191.47', engine: 'Chromium 156 extended-support base', measured: true },
 	{ id: 'safari', name: 'Safari', testedVersion: '27.2', engine: 'WebKit', measured: true },
-	{ id: 'atlas', name: 'Atlas', testedVersion: null, engine: 'Chromium', measured: false },
 	{ id: 'aside', name: 'Aside', testedVersion: '2.0.2649.138', engine: 'Chromium 159.0.8154.59', measured: true },
 	{ id: 'cra', name: 'Cra', testedVersion: '0.1.67', engine: 'Chromium 159.0.8154.74', measured: true },
 	{ id: 'crest', name: 'Crest', testedVersion: '0.12.0', engine: 'Chromium 158.0.8127.108 + WebKit', measured: true },
@@ -1223,7 +1221,6 @@ export const stage4: Stage4 = {
 export const candidates: readonly Candidate[] = [
 	{ browser: 'vivaldi', version: '8.3.4191.47', reason: 'macOS extension pop-up rejected paste during BrowserSkill Remote pairing, and Vivaldi\'s extension-hosted window.html shell exposes unattached guest targets that stall Playwright connectOverCDP newPage() - tested locally via BrowserSkill trust-local, Vivaldi scored 28/35 core (18.28 s, 10 fallbacks) and 27/42 features (23/42 on Chrome DevTools MCP, 20/20 on S0 to S3 via lazy CDP).' },
 	{ browser: 'safari', version: '27.2', reason: 'BrowserSkill has no Safari WebExtension build - once Allow remote automation was enabled in Safari Settings, safaridriver passed 35/35 in 12.85 s (Stage 3b), 30/42 across C01 to C14, and 15/20 on S0 to S3 (fresh safaridriver sessions redirected S1 to /login across 5/5 restarts).' },
-	{ browser: 'atlas', version: null, reason: 'Retired by OpenAI on 2026-08-09 before benchmarking began.' },
 	{ browser: 'aside', version: '2.0.2649.138', reason: 'Excluded from the original two-host BrowserSkill Remote screen after inheriting an active Aside Daemon session - re-tested on 2.0.2649.138, Aside passed 35/35 signed out on Playwright CDP (12.40 s), 35/35 on Aside MCP (13.43 s) and Aside REPL CLI (14.42 s), 21/21 on Aside exec (34.30 s), 40/40 core and 33/42 coverage in temporary BrowserSkill Local (35/35 CLI vs MCP), and 20/20 across S0 to S3.' },
 	{ browser: 'cra', version: '0.1.67', reason: 'Added after the frozen 1 to 2 December two-host Remote screen - tested locally on 0.1.67 (Chromium 159.0.8154.74, isolated via CRA_DATA_DIR), Cra idled at 627 MiB in Stage 0 (105.9 MiB phys_footprint, 76.2 Speedometer 3.1), swept 35/35 on Playwright CDP (11.86 s), 35/35 on native Cra MCP (16.47 s) and Cra CLI (16.80 s) with allowsScripts=false, 40/40 core and 33/42 coverage in temporary BrowserSkill Local (35/35 CLI in 11.11 s vs MCP in 10.84 s), 21/21 across B1 to B7 (58% AdBlockTest), and 20/20 across S0 to S3 (104.2 ms S1 warm auth).' },
 	{ browser: 'crest', version: '0.12.0', reason: 'Added in Wave 2 - open-source macOS Swift + Chromium 158.0.8127.108 + WebKit browser idled at 648 MiB in Stage 0 (181.9 MiB 60 s phys_footprint, 75.1 Speedometer 3.1, 0 Crest telemetry hosts), rejected BrowserSkill session start (chrome.windows.create: Browser windows not allowed), swept 35/35 on Playwright CDP (13.18 s median sum / 13.59 s series, 32/42 features, 1,118.2 MiB lowest CDP peak RSS), 21/21 across B1 to B7, and 20/20 across S0 to S3 (97.2 ms S1 warm auth), while Crest MCP (29 tools, 4,598 schema tokens, runs_scripts=false, form-value stripping) fails closed behind interactive per-Space consent (*).' },
