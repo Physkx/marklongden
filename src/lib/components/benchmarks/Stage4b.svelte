@@ -4,6 +4,7 @@
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
+	import Board, { type BoardCell, type BoardColumn, type BoardRow } from './Board.svelte';
 	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import { taskText, accent, driverFill, fraction, muted, num, optionalNum, taskName, type ChartRow, type LegendItem } from './format.js';
@@ -22,34 +23,55 @@
 	const drivers = new Map(stage4b.drivers.map((row) => [row.id, row]));
 	const models = new Map(stage4b.models.map((row) => [row.id, row]));
 
-	const passRows: ChartRow[] = [...stage4b.drivers]
+	const modelIds = stage4b.models.filter((row) => row.strict !== null).map((row) => row.id);
+	const gridColumns: BoardColumn[] = [
+		{ id: 'all-strict', label: l.firstTry, group: l.allModels, better: 'high' },
+		{ id: 'all-time', label: l.wholeRun, group: l.allModels, better: 'low', bar: true },
+		...modelIds.map((id): BoardColumn => ({ id, label: models.get(id)?.model ?? id, group: l.byModel, better: 'low' }))
+	];
+	const strictCell = (value: Fraction): BoardCell => ({
+		value: pct(value),
+		display: `${num(pct(value), 1)}${labels.units.percent}`,
+		sub: fraction(value)
+	});
+	const gridRows: BoardRow[] = [...stage4b.drivers]
 		.sort((a, b) => pct(b.strict) - pct(a.strict) || pct(b.withRetry) - pct(a.withRetry))
 		.map((row) => ({
 			id: row.id,
 			label: row.driverName,
-			value: pct(row.strict),
-			display: `${num(pct(row.strict), 1)}${labels.units.percent}`,
-			note: row.browser,
+			sub: row.browser,
+			swatch: driverFill(row.driver),
 			fill: driverFill(row.driver),
-			details: [`${h.strict}: ${fraction(row.strict)}`, `${h.withRetry}: ${fraction(row.withRetry)}`, `${h.wholeRun}: ${num(row.medianWholeRunS, 1)}`]
+			cells: {
+				'all-strict': strictCell(row.strict),
+				'all-time': { value: row.medianWholeRunS, display: num(row.medianWholeRunS, 1) },
+				...Object.fromEntries(
+					modelIds.map((model) => {
+						const cell = stage4b.cells.find((item) => item.row === row.id && item.model === model);
+						return [model, cell ? { value: cell.medianWholeRunS, display: num(cell.medianWholeRunS, 1), sub: `${fraction(cell.strict)} ${labels.values.strict}` } : null];
+					})
+				)
+			}
 		}));
-
-	const driverLegend: LegendItem[] = stage4b.drivers.map((row) => ({ label: row.driverName, fill: driverFill(row.driver) }));
-
-	const cells = [...stage4b.cells].sort((a, b) => a.medianWholeRunS - b.medianWholeRunS);
-
-	const cellRows: ChartRow[] = cells.map((cell) => {
-		const driver = drivers.get(cell.row);
-		return {
-			id: `${cell.row}-${cell.model}`,
-			label: models.get(cell.model)?.model ?? cell.model,
-			value: cell.medianWholeRunS,
-			display: seconds(cell.medianWholeRunS),
-			note: driver?.driverName,
-			fill: driverFill(driver?.driver ?? ''),
-			details: [`${h.strict}: ${fraction(cell.strict)}`, `${h.withRetry}: ${fraction(cell.withRetry)}`]
-		};
-	});
+	const gridFooter: BoardRow = {
+		id: 'all',
+		label: l.allDrivers,
+		cells: {
+			'all-strict': { display: '' },
+			'all-time': { display: '' },
+			...Object.fromEntries(
+				modelIds.map((id) => {
+					const model = models.get(id);
+					return [
+						id,
+						model?.medianWholeRunS != null && model.strict
+							? { display: num(model.medianWholeRunS, 1), sub: `${fraction(model.strict)} ${labels.values.strict}` }
+							: null
+					];
+				})
+			)
+		}
+	};
 
 	const skyvernRows = [...stage4b.skyvern.rows].sort((a, b) => a.medianEndToEndS - b.medianEndToEndS);
 
@@ -192,69 +214,65 @@
 	</DataTable>
 {/snippet}
 
+{#snippet gridTables()}
+	{@render driverTables()}
+	{@render cellTable()}
+	<DataTable caption={l.modelTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.model}</th>
+				<th scope="col">{h.harnessApp}</th>
+				<th scope="col" class="num">{h.runs}</th>
+				<th scope="col" class="num">{h.strict}</th>
+				<th scope="col" class="num">{h.withRetry}</th>
+				<th scope="col" class="num">{h.wholeRun}</th>
+				<th scope="col" class="num">{h.taskTotal}</th>
+				<th scope="col" class="num">{h.cleanTeardowns}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each stage4b.models as row (row.id)}
+				<tr>
+					<th scope="row">{row.model}</th>
+					<td>{row.app}</td>
+					<td class="num">{fraction(row.runs)}</td>
+					<td class="num">{row.strict ? fraction(row.strict) : `${l.held}1`}</td>
+					<td class="num">{optionalFraction(row.withRetry)}</td>
+					<td class="num">{optionalNum(row.medianWholeRunS, 3)}</td>
+					<td class="num">{optionalNum(row.medianTaskTotalS, 3)}</td>
+					<td class="num">{optionalFraction(row.cleanTeardowns)}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+
+	<DataTable caption={l.holdTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.hold}</th>
+				<th scope="col" class="num">{h.slots}</th>
+				<th scope="col" class="wide">{h.holdWhere}</th>
+				<th scope="col" class="wide">{h.outcome}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each stage4b.holds as row (row.id)}
+				<tr>
+					<th scope="row">{row.label}</th>
+					<td class="num">{row.runs}</td>
+					<td>{row.where}</td>
+					<td>{taskText(row.outcome)}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+{/snippet}
+
 <StageSection id="stage-4b" copy={agentBrowsersCopy.stages.stage4b}>
-	<ChartFigure id="chart-s4b-pass" title={l.passChart} subtitle={l.passAxis} legend={driverLegend} table={driverTables} tableLabel={labels.tablesToggle}>
-		<RankedBars rows={passRows} domain={[0, 100]} title={l.passChart} />
+	<ChartFigure id="chart-s4b-pass" title={l.gridChart} subtitle={l.gridSubtitle} table={gridTables} tableLabel={labels.tablesToggle}>
+		<Board caption={l.gridChart} rowHeader={h.driver} columns={gridColumns} rows={gridRows} footer={gridFooter} />
+		<p class="footnote">{l.hydrogenFootnote.replace(/^\*1 /, '')}</p>
 	</ChartFigure>
-
-	<ChartFigure id="chart-s4b-cells" title={l.cellChart} subtitle={l.cellAxis} legend={driverLegend} table={cellTable}>
-		<RankedBars rows={cellRows} title={l.cellChart} />
-	</ChartFigure>
-
-	<div class="card">
-		<DataTable caption={l.modelTable}>
-			<thead>
-				<tr>
-					<th scope="col">{h.model}</th>
-					<th scope="col">{h.harnessApp}</th>
-					<th scope="col" class="num">{h.runs}</th>
-					<th scope="col" class="num">{h.strict}</th>
-					<th scope="col" class="num">{h.withRetry}</th>
-					<th scope="col" class="num">{h.wholeRun}</th>
-					<th scope="col" class="num">{h.taskTotal}</th>
-					<th scope="col" class="num">{h.cleanTeardowns}</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each stage4b.models as row (row.id)}
-					<tr>
-						<th scope="row">{row.model}</th>
-						<td>{row.app}</td>
-						<td class="num">{fraction(row.runs)}</td>
-						<td class="num">{row.strict ? fraction(row.strict) : `${l.held}1`}</td>
-						<td class="num">{optionalFraction(row.withRetry)}</td>
-						<td class="num">{optionalNum(row.medianWholeRunS, 3)}</td>
-						<td class="num">{optionalNum(row.medianTaskTotalS, 3)}</td>
-						<td class="num">{optionalFraction(row.cleanTeardowns)}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</DataTable>
-		<p class="footnote">{l.hydrogenFootnote}</p>
-	</div>
-
-	<div class="card">
-		<DataTable caption={l.holdTable}>
-			<thead>
-				<tr>
-					<th scope="col">{h.hold}</th>
-					<th scope="col" class="num">{h.slots}</th>
-					<th scope="col" class="wide">{h.holdWhere}</th>
-					<th scope="col" class="wide">{h.outcome}</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each stage4b.holds as row (row.id)}
-					<tr>
-						<th scope="row">{row.label}</th>
-						<td class="num">{row.runs}</td>
-						<td>{row.where}</td>
-						<td>{taskText(row.outcome)}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</DataTable>
-	</div>
 
 	<ChartFigure id="chart-s4b-skyvern" title={l.skyvernChart} subtitle={l.skyvernAxis} legend={skyvernLegend} table={skyvernTable}>
 		<RankedBars rows={skyvernChart} title={l.skyvernChart} />
@@ -262,13 +280,6 @@
 </StageSection>
 
 <style>
-	.card {
-		padding: 1.1rem 1.1rem 0.5rem;
-		border: 1px solid var(--border);
-		border-radius: 6px;
-		background: var(--surface);
-	}
-
 	.footnote {
 		margin: 0.25rem 0 0.6rem;
 		font-size: 0.88rem;

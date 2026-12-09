@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { stage2b, type Stage2bBrowserRow, type Stage2bBrowserTable } from '#lib/content/benchmarks/agent-browsers.js';
+	import { stage2b, type Fraction, type Stage2bBrowserRow, type Stage2bBrowserTable } from '#lib/content/benchmarks/agent-browsers.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
-	import RankedBars from './RankedBars.svelte';
-	import Legend from './Legend.svelte';
+	import Board, { type BoardCell, type BoardColumn, type BoardRow } from './Board.svelte';
 	import StageSection from './StageSection.svelte';
 	import { taskText, accent, browserFill, browserName, fraction, muted, num, optionalNum, taskName, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
@@ -13,89 +12,85 @@
 	const h = l.headers;
 	const combined = stage2b.browserTables.find((table) => table.id === 'combined') ?? stage2b.browserTables[0];
 
-	const browserRows = (
-		value: (row: Stage2bBrowserRow) => number,
-		display: (row: Stage2bBrowserRow) => string
-	): ChartRow[] =>
-		combined.rows.map((row) => ({
-			id: row.browser,
-			label: browserName(row.browser),
-			value: value(row),
-			display: display(row),
-			fill: browserFill(row.browser),
-			details: [`${fraction(row.strict)} ${labels.values.strict}`, `${row.completed} ${h.completed.toLowerCase()}`]
-		}));
+	const followUp = stage2b.followUp;
+	const preliminary = labels.preliminary;
 
-	const strictRows = browserRows(
-		(row) => row.strictPct,
-		(row) => `${num(row.strictPct, 1)}${labels.units.percent}`
-	);
-	const wallRows = browserRows(
-		(row) => row.medianWallS,
-		(row) => `${num(row.medianWallS, 1)} ${labels.units.seconds}`
-	);
-	const cpuRows = browserRows(
-		(row) => row.medianCpuPct,
-		(row) => `${num(row.medianCpuPct, 1)}${labels.units.percent}`
-	);
+	const pctCell = (pct: number, strict: Fraction): BoardCell => ({
+		value: pct,
+		display: `${num(pct, 1)}${labels.units.percent}`,
+		sub: fraction(strict)
+	});
+	const timeCell = (seconds: number): BoardCell => ({ value: seconds, display: num(seconds, 1) });
 
-	const browserLegend = combined.rows.map((row) => ({
-		label: browserName(row.browser),
-		fill: browserFill(row.browser)
-	}));
+	const browserIds = [...new Set([...combined.rows, ...followUp.craBraveBrowsers, ...followUp.terraBrowsers].map((row) => row.browser))];
+	const byBrowser = (rows: readonly Stage2bBrowserRow[]) => new Map(rows.map((row) => [row.browser, row]));
+	const mainBrowsers = byBrowser(combined.rows);
+	const followUpBrowsers = byBrowser(followUp.craBraveBrowsers);
+	const terraBrowsers = byBrowser(followUp.terraBrowsers);
 
-	const routeRows: ChartRow[] = [...stage2b.routes]
-		.sort((a, b) => a.medianWallS - b.medianWallS)
-		.map((route) => ({
-			id: route.route,
-			label: route.route,
-			value: route.medianWallS,
-			display: `${num(route.medianWallS, 1)} ${labels.units.seconds}`,
-			fill: route.strictPct === 100 ? accent : muted,
-			details: [route.modelName, `${fraction(route.strict)} ${labels.values.strict}`, `${fraction(route.withRetry)} ${h.withRetry.toLowerCase()}`, `${h.cleanTimingN}: ${route.cleanTimingN}`]
-		}));
-
-	const routeLegend = [
-		{ label: labels.legend.allPassed, fill: accent },
-		{ label: labels.legend.someMissed, fill: muted }
+	const browserColumns: BoardColumn[] = [
+		{ id: 'main-strict', label: l.firstTry, group: l.mainGroup, better: 'high' },
+		{ id: 'main-time', label: l.time, group: l.mainGroup, better: 'low', bar: true },
+		{ id: 'main-cpu', label: l.cpu, group: l.mainGroup, better: 'low' },
+		{ id: 'follow-strict', label: l.firstTry, group: l.followUpGroup, better: 'high' },
+		{ id: 'follow-time', label: l.time, group: l.followUpGroup, better: 'low', bar: true },
+		{ id: 'terra-strict', label: l.firstTry, group: l.terraGroup, better: 'high' },
+		{ id: 'terra-time', label: l.time, group: l.terraGroup, better: 'low', bar: true }
 	];
 
-	const maxWall = Math.max(...stage2b.routes.map((route) => route.medianWallS));
+	const browserBoardRows: BoardRow[] = browserIds.map((browser) => {
+		const main = mainBrowsers.get(browser);
+		const follow = followUpBrowsers.get(browser);
+		const terra = terraBrowsers.get(browser);
+		return {
+			id: browser,
+			label: browserName(browser),
+			swatch: browserFill(browser),
+			fill: browserFill(browser),
+			cells: {
+				'main-strict': main ? pctCell(main.strictPct, main.strict) : null,
+				'main-time': main ? timeCell(main.medianWallS) : null,
+				'main-cpu': main ? { value: main.medianCpuPct, display: `${num(main.medianCpuPct, 1)}${labels.units.percent}` } : null,
+				'follow-strict': follow ? pctCell(follow.strictPct, follow.strict) : null,
+				'follow-time': follow ? timeCell(follow.medianWallS) : null,
+				'terra-strict': terra ? pctCell(terra.strictPct, terra.strict) : null,
+				'terra-time': terra ? timeCell(terra.medianWallS) : null
+			}
+		};
+	});
 
-	const followUp = stage2b.followUp;
+	const mainRoutes = new Map(stage2b.routes.map((route) => [route.route, route]));
+	const followUpRoutes = new Map(followUp.craBraveRoutes.map((route) => [route.route, route]));
+	const setupNames = [
+		...[...stage2b.routes].sort((a, b) => a.medianWallS - b.medianWallS).map((route) => route.route),
+		...[...followUp.craBraveRoutes]
+			.filter((route) => !mainRoutes.has(route.route))
+			.sort((a, b) => a.medianWallS - b.medianWallS)
+			.map((route) => route.route)
+	];
 
-	const followUpRouteRows: ChartRow[] = [...followUp.craBraveRoutes]
-		.sort((a, b) => a.medianWallS - b.medianWallS)
-		.map((route) => ({
-			id: route.route,
-			label: route.route,
-			value: route.medianWallS,
-			display: `${num(route.medianWallS, 1)} ${labels.units.seconds}`,
-			fill: route.strictPct === 100 ? accent : muted,
-			details: [
-				route.modelName,
-				`${fraction(route.strict)} ${labels.values.strict}`,
-				`Brave: ${fraction(route.braveStrict)} (${num(route.braveMedianWallS, 1)} s)`,
-				`Cra: ${fraction(route.craStrict)} (${num(route.craMedianWallS, 1)} s)`
-			]
-		}));
+	const setupColumns: BoardColumn[] = [
+		{ id: 'main-strict', label: l.firstTry, group: l.mainGroup, better: 'high' },
+		{ id: 'main-time', label: l.time, group: l.mainGroup, better: 'low', bar: true },
+		{ id: 'follow-strict', label: l.firstTry, group: l.followUpGroup, better: 'high' },
+		{ id: 'follow-time', label: l.time, group: l.followUpGroup, better: 'low', bar: true }
+	];
 
-	const maxFollowUpWall = Math.max(...followUp.craBraveRoutes.map((route) => route.medianWallS));
-
-	const terraRows: ChartRow[] = [...followUp.terraBrowsers]
-		.sort((a, b) => a.medianWallS - b.medianWallS)
-		.map((row) => ({
-			id: row.browser,
-			label: browserName(row.browser),
-			value: row.medianWallS,
-			display: `${num(row.medianWallS, 1)} ${labels.units.seconds}`,
-			note: `${fraction(row.strict)} ${labels.values.strict}`,
-			fill: browserFill(row.browser),
-			details: [
-				`${h.withRetry}: ${row.withRetry ? fraction(row.withRetry) : labels.values.notAvailable}`,
-				`${h.medianPeakRss}: ${num(row.medianPeakRssMiB, 1)} ${labels.units.mib}`
-			]
-		}));
+	const setupBoardRows: BoardRow[] = setupNames.map((name) => {
+		const main = mainRoutes.get(name);
+		const follow = followUpRoutes.get(name);
+		return {
+			id: name,
+			label: name,
+			sub: (main ?? follow)?.modelName,
+			cells: {
+				'main-strict': main ? pctCell(main.strictPct, main.strict) : null,
+				'main-time': main ? timeCell(main.medianWallS) : null,
+				'follow-strict': follow ? pctCell(follow.strictPct, follow.strict) : null,
+				'follow-time': follow ? timeCell(follow.medianWallS) : null
+			}
+		};
+	});
 </script>
 
 {#snippet browserTable(table: Stage2bBrowserTable)}
@@ -170,6 +165,16 @@
 {#snippet cpuMetrics(row: Omit<Stage2bBrowserRow, 'browser' | 'versions'>)}
 	<td class="num">{num(row.medianCpuPct, 1)}</td>
 	<td class="num">{num(row.maxCpuPct, 1)}</td>
+{/snippet}
+
+{#snippet browserBoardTables()}
+	{@render browserTables()}
+	{@render terraTable()}
+{/snippet}
+
+{#snippet setupBoardTables()}
+	{@render routeTables()}
+	{@render followUpTables()}
 {/snippet}
 
 {#snippet browserTables()}
@@ -374,92 +379,10 @@
 {/snippet}
 
 <StageSection id="stage-2b" copy={agentBrowsersCopy.stages.stage2b}>
-	<div class="browser-block">
-		<div class="block-legend">
-			<span class="block-legend-label">{l.browserLegend}</span>
-			<Legend items={browserLegend} />
-		</div>
-		<div class="chart-grid">
-			<ChartFigure id="chart-s2b-strict" title={l.strictChart} subtitle={`${l.strictAxis}, ${labels.preliminary.toLowerCase()}`}>
-				<RankedBars rows={strictRows} domain={[95, 100]} title={l.strictChart} mark="dot" />
-			</ChartFigure>
-			<ChartFigure id="chart-s2b-wall" title={l.wallChart} subtitle={`${l.wallAxis}, ${labels.preliminary.toLowerCase()}`}>
-				<RankedBars rows={wallRows} domain={[0, 150]} title={l.wallChart} />
-			</ChartFigure>
-			<ChartFigure id="chart-s2b-cpu" title={l.cpuChart} subtitle={`${l.cpuAxis}, ${labels.preliminary.toLowerCase()}`}>
-				<RankedBars rows={cpuRows} domain={[0, 25]} title={l.cpuChart} />
-			</ChartFigure>
-		</div>
-		<details class="block-table">
-			<summary>{labels.tablesToggle}</summary>
-			{@render browserTables()}
-		</details>
-	</div>
-	<ChartFigure id="chart-s2b-routes" title={l.routesChart} subtitle={`${l.routesAxis}, ${labels.preliminary.toLowerCase()}`} legend={routeLegend} table={routeTables} tableLabel={labels.tablesToggle}>
-		<RankedBars rows={routeRows} domain={[0, Math.ceil(maxWall / 50) * 50]} title={l.routesChart} />
+	<ChartFigure id="chart-s2b-browsers" title={l.browserBoard} subtitle={preliminary} table={browserBoardTables} tableLabel={labels.tablesToggle}>
+		<Board caption={l.browserBoard} rowHeader={h.browser} columns={browserColumns} rows={browserBoardRows} />
 	</ChartFigure>
-	<ChartFigure id="chart-s2b-followup-routes" title={l.followUpRoutesChart} subtitle={`${l.routesAxis}, ${labels.preliminary.toLowerCase()}`} legend={routeLegend} table={followUpTables} tableLabel={labels.tablesToggle}>
-		<RankedBars rows={followUpRouteRows} domain={[0, Math.ceil(maxFollowUpWall / 50) * 50]} title={l.followUpRoutesChart} />
-	</ChartFigure>
-	<ChartFigure id="chart-s2b-terra" title={l.terraChart} subtitle={`${l.wallAxis}, ${labels.preliminary.toLowerCase()}`} table={terraTable} tableLabel={labels.tableToggle}>
-		<RankedBars rows={terraRows} domain={[0, 150]} title={l.terraChart} />
+	<ChartFigure id="chart-s2b-routes" title={l.setupBoard} subtitle={preliminary} table={setupBoardTables} tableLabel={labels.tablesToggle}>
+		<Board caption={l.setupBoard} rowHeader={l.setupHeader} columns={setupColumns} rows={setupBoardRows} />
 	</ChartFigure>
 </StageSection>
-
-<style>
-	.browser-block {
-		display: grid;
-		gap: 1rem;
-	}
-
-	.block-legend {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.25rem 1rem;
-	}
-
-	.block-legend-label {
-		font-family: var(--mono);
-		font-size: 0.72rem;
-		letter-spacing: 0.18em;
-		text-transform: uppercase;
-		color: var(--fg-muted);
-	}
-
-	.block-legend :global(.legend) {
-		margin-bottom: 0;
-	}
-
-	.chart-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-		gap: 1rem;
-		align-items: start;
-	}
-
-	.block-table {
-		padding: 0.6rem 1.1rem;
-		border: 1px solid var(--border);
-		border-radius: 6px;
-		background: var(--surface);
-	}
-
-	.block-table summary {
-		cursor: pointer;
-		width: fit-content;
-		font-family: var(--mono);
-		font-size: 0.75rem;
-		letter-spacing: 0.06em;
-		color: var(--fg-muted);
-	}
-
-	.block-table summary:hover,
-	.block-table summary:focus-visible {
-		color: var(--accent-strong);
-	}
-
-	.block-table[open] summary {
-		margin-bottom: 0.75rem;
-	}
-</style>

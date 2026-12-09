@@ -16,4 +16,5 @@ Where one chart answers a question better than several, the report combines them
 - The repeated macOS-only chart footnote is dropped from the charts in scope, because the page hero already says the results are macOS only.
 - Colours come from the existing driver, browser and chart tokens, and type stays on the existing mono and serif faces. Winner emphasis uses `--accent` against `--chart-muted`.
 - A row can carry an `inner` value drawn as a solid bar over a translucent outer bar. Sign-in time uses it: solid is warm (saved session), translucent is cold (full login), and a row with a failed warm restore shows only the translucent cold bar.
+- `Board.svelte` is the leaderboard table for results that span several groups of runs: optional column groups, inline bars, a tinted best cell per column, and "Not run" where a group did not cover a row. The Models tab uses it to merge per-browser cards with the Terra chart, the two model-setup time charts, and the driver pass-rate and driver-by-model charts with the per-model totals.
 - The Summary, Features and Data tabs are unchanged by this layout.
