@@ -106,6 +106,9 @@
 			</ol>
 
 			<div class="board-footnotes">
+				{#each list.leadingFootnotes ?? [] as footnote (footnote)}
+					<p class="board-footnote">{footnote}</p>
+				{/each}
 				<p class="board-footnote">{labels.platformNote}</p>
 				{#each list.footnotes ?? [] as footnote (footnote)}
 					<p class="board-footnote">{footnote}</p>

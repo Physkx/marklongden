@@ -32,7 +32,7 @@ export const agentBrowsersCopy = {
 			{ text: ' was the standout local driver, with ' },
 			{ text: 'Tencent BrowserSkill', emphasis: 'pick' },
 			{ text: ' the most capable for shared/remote browsing. ' },
-			{ text: 'Sonnet 5.5', emphasis: 'pick' },
+			{ text: 'Claude Sonnet 5.5', emphasis: 'pick' },
 			{ text: ' scored as the best LLM for driving your browser out of the models tested so far, with ' },
 			{ text: 'GPT 6.1 Terra', emphasis: 'pick' },
 			{ text: ' and ' },

@@ -91,7 +91,7 @@ export const labels = {
 	tableToggle: 'Show data table',
 	tablesToggle: 'Show data tables',
 	preliminary: 'Preliminary',
-	platformNote: '* macOS results only. Windows, Ubuntu, Omarchy, and local model testing is in progress.',
+	platformNote: '** macOS results only. Windows, Ubuntu, Omarchy, and local model testing is in progress.',
 	resultsCaption: 'tasks and time',
 	memoryCaption: 'memory',
 	cpuCaption: 'CPU',
