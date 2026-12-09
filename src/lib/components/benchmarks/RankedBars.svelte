@@ -22,6 +22,8 @@
 
 	const share = (value: number): number => Math.min(1, Math.max(0, (value - domain[0]) / (domain[1] - domain[0])));
 
+	const noteChars = $derived(Math.max(0, ...rows.map((row) => row.note?.length ?? 0)));
+
 	const ranks = $derived.by(() => {
 		const result: string[] = [];
 		rows.forEach((row, index) => {
@@ -33,7 +35,7 @@
 	});
 </script>
 
-<ol class={['ranked', !ranked && 'unranked']} aria-label={title}>
+<ol class={['ranked', !ranked && 'unranked', noteChars > 0 && 'noted']} style:--note-chars={noteChars} aria-label={title}>
 	{#each rows as row, index (row.id)}
 		<li class="row">
 			{#if ranked}
@@ -95,6 +97,27 @@
 		grid-template-areas:
 			'label note'
 			'track track';
+	}
+
+	@media (min-width: 640px) {
+		.noted .row {
+			grid-template-columns: 2.1rem minmax(0, 1fr) calc(var(--note-chars) * 0.42rem + 0.75rem);
+			grid-template-areas:
+				'rank label note'
+				'rank track note';
+		}
+
+		.noted.unranked .row {
+			grid-template-columns: minmax(0, 1fr) calc(var(--note-chars) * 0.42rem + 0.75rem);
+			grid-template-areas:
+				'label note'
+				'track note';
+		}
+
+		.noted .note {
+			align-self: center;
+			text-align: right;
+		}
 	}
 
 	.rank {
