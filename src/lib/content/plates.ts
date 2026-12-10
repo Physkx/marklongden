@@ -73,7 +73,7 @@ const gallerySelection: GallerySelection[] = [
 	},
 	{
 		name: 'fig-hands',
-		title: 'M.C. Escher’s Drawing Hands',
+		title: 'M.C. Eschers Drawing Hands',
 		line: 'Each hand draws the hand that draws it, closing creator and creation into one act.'
 	},
 	{
@@ -129,7 +129,7 @@ const gallerySelection: GallerySelection[] = [
 	{
 		name: 'fig-thought',
 		title: 'Two Pictures of Thought',
-		line: "Wolfram's rewriting universe on the left, Penrose's bounded formal system on the right."
+		line: "Wolframs rewriting universe on the left, Penroses bounded formal system on the right."
 	},
 	{
 		name: 'fig-writer',

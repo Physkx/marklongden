@@ -349,8 +349,8 @@ export const stage1b: Stage1b = {
 	findings: [
 		'Ace 150.0.7928.0, Dia 1.60.1, and Zen 1.25b tied at 36/42 feature passes, ahead of Aside 2.0.2649.138 and Cra 0.1.67 (33/42) and GPUI Ardia 0.2.51-nightly.3 and Crest 0.12.0 (32/42).',
 		'Only Zen 1.25b (1.58 s via Gecko pdf.js) and Yab 0.58.0 (0.56 s via yab-exec) extracted readable text from the in-browser PDF check (3/3).',
-		'BrowserSkill Local unlocked file upload and isolated download on Ace and Aside, lifting Remote mode\'s 30/42 ceiling.',
-		'Built-in ad blockers cut weather-page responses from BrowserSkill\'s 200-entry cap (and 379 uncapped on Dia) down to 41 on Helium and 10 on GPUI Ardia 0.2.51-nightly.3.',
+		'BrowserSkill Local unlocked file upload and isolated download on Ace and Aside, lifting Remote modes 30/42 ceiling.',
+		'Built-in ad blockers cut weather-page responses from BrowserSkills 200-entry cap (and 379 uncapped on Dia) down to 41 on Helium and 10 on GPUI Ardia 0.2.51-nightly.3.',
 		'A targeted 2026-12-09 retest on Ardia 0.2.51-nightly.4 (12 opportunities in BrowserSkill 0.6.0 Local) fixed C09 isolated download to 3/3 (322,035 B saved), while C02 scored 1/3, C11 geolocation still required a person (0/3), and C12 PDF text remained unreadable (0/3); the 42-trial 0.2.51-nightly.3 baseline above stays intact.'
 	],
 	caveats: [

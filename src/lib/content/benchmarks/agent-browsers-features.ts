@@ -579,7 +579,7 @@ export const solutions: readonly Solution[] = [
 		botVerification: '5/5 T5 BSK*, EFF strong, nearly-unique FP',
 		secretInjection: 'Cookies / profile',
 		summary: 'Open-source GPUI Chromium 158.0.8127.107 browser (0.2.51-nightly.3, Helium base, 87/100 privacy, 60/100 security) sweeping 35/35 on BrowserSkill MCP (11.39 s), BrowserSkill CLI (11.70 s), Playwright CDP (13.54 s), and native Ardia CLI 0.7.0 (20.60 s), 40/40 core and 32/42 features in BSK Local (with a targeted 0.2.51-nightly.4 retest fixing C09 isolated download to 3/3), and 131.3 ms S1 warm auth (down from 1,010.8 ms on 0.2.49).',
-		tradeoff: 'Inherits Helium\'s Safe-Browsing-free ungoogled-chromium base (60/100 security), requires ARDIA_DATA_DIR for isolated profiles, ran T5 in a normal session under unpacked BSK Local, and timed out on post-decoy S2 virtual CTAP2 registration (5/5 password + TOTP control in 880.4 ms).*',
+		tradeoff: 'Inherits Heliums Safe-Browsing-free ungoogled-chromium base (60/100 security), requires ARDIA_DATA_DIR for isolated profiles, ran T5 in a normal session under unpacked BSK Local, and timed out on post-decoy S2 virtual CTAP2 registration (5/5 password + TOTP control in 880.4 ms).*',
 		color: 'var(--browser-ardia)'
 	},
 	{
@@ -659,7 +659,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '11.86 s 7-task, 233 ms start',
 		botVerification: '5/5 T5, blocks trackers',
 		secretInjection: '1Password partner*',
-		summary: "Perplexity's assistant Chromium and official 1Password agentic autofill partner, passing 40/40 in Stage 1 and 35/35 on local CDP.",
+		summary: "Perplexitys assistant Chromium and official 1Password agentic autofill partner, passing 40/40 in Stage 1 and 35/35 on local CDP.",
 		tradeoff: 'Trails on Chromium 157 (63/100 security) and sends active tab context to its assistant (38/100 privacy).',
 		color: 'var(--browser-comet)'
 	},
@@ -703,7 +703,7 @@ export const solutions: readonly Solution[] = [
 		takeoverMobile: 'Native desktop*',
 		fileIsolation: 'Fresh session (C09 iso unsupported)*',
 		testedStatus: 'Measured',
-		summary: "Apple's bundled WebKit 27.2 browser (92/100 security, 77/100 privacy*), passing 35/35 in 12.85 s, 30/42 across C01 to C14, and 15/20 on S0 to S3 over safaridriver.",
+		summary: "Apples bundled WebKit 27.2 browser (92/100 security, 77/100 privacy*), passing 35/35 in 12.85 s, 30/42 across C01 to C14, and 15/20 on S0 to S3 over safaridriver.",
 		tradeoff: 'No CDP or BrowserSkill extension*, fresh safaridriver sessions redirected S1 to /login across 5/5 restarts, and C08 and C09 file I/O failed or lacked isolated capture.',
 		color: 'var(--browser-webkit)'
 	},
@@ -717,7 +717,7 @@ export const solutions: readonly Solution[] = [
 		botVerification: 'Normal scan, 0.9 v3, allows ads',
 		secretInjection: '1Password built-in*',
 		testedStatus: 'Measured',
-		summary: "The Browser Company's AI-native Chromium 158.0.8127.108 browser (1.60.1, 0 missing CVEs, 85/100 security, built-in 1Password desktop trust, 70.4 Speedometer 3.1), sweeping 35/35 on Playwright CDP (12.26 s), 21/21 on B1 to B7, and 20/20 on S0 to S3 (96.3 ms fastest S1 warm auth).",
+		summary: "The Browser Companys AI-native Chromium 158.0.8127.108 browser (1.60.1, 0 missing CVEs, 85/100 security, built-in 1Password desktop trust, 70.4 Speedometer 3.1), sweeping 35/35 on Playwright CDP (12.26 s), 21/21 on B1 to B7, and 20/20 on S0 to S3 (96.3 ms fastest S1 warm auth).",
 		tradeoff: 'Scores 32/100 on privacy (allows ad trackers by default and documents proactive AI features that transmit page context) and omits the Chrome NativeMessagingHosts fallback path.*',
 		color: 'var(--browser-dia)'
 	},
@@ -759,7 +759,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '17.46 s 7-task',
 		tokenDiet: '~7,000/task + 6,072 schema',
 		botVerification: 'Robot flagged (visible CDP)',
-		summary: "Microsoft's cross-engine MCP server and the only measured MCP to hit 42/42 capability on both WebKit and Firefox.",
+		summary: "Microsofts cross-engine MCP server and the only measured MCP to hit 42/42 capability on both WebKit and Firefox.",
 		tradeoff: 'Loads 6,072 tool-definition tokens up front and failed Daily Mail on WebKit in Stage 4b.',
 		color: 'var(--driver-playwright-mcp)'
 	},
@@ -772,7 +772,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '18.21 s 7-task',
 		tokenDiet: '~9,200/task + 8,102 schema',
 		botVerification: 'Robot flagged (visible CDP)',
-		summary: "Google's official Puppeteer and DevTools MCP/CLI with performance traces, network inspection, and lazy per-page attachment.",
+		summary: "Googles official Puppeteer and DevTools MCP/CLI with performance traces, network inspection, and lazy per-page attachment.",
 		tradeoff: '8,102 schema tokens, ~1.1 MB replies per run, telemetry on unless disabled, and no scroll tool.',
 		color: 'var(--driver-chrome-devtools-mcp)'
 	},
@@ -808,7 +808,7 @@ export const solutions: readonly Solution[] = [
 		interfaces: ['CLI', 'Extension'],
 		fastLatency: '14.42 s 7-task, 17.35 s full',
 		tokenDiet: 'Minimal CLI stdout',
-		summary: "OpenCode's MV3 extension, loopback relay, and CLI driving Chrome at 35/35 first try in 14.42 s.",
+		summary: "OpenCodes MV3 extension, loopback relay, and CLI driving Chrome at 35/35 first try in 14.42 s.",
 		tradeoff: 'Bound to its custom extension relay rather than exposing a standard MCP server.',
 		color: 'var(--driver-opencode-browse)'
 	},
@@ -860,7 +860,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '20.92 s 7-task, 27.66 s full',
 		tokenDiet: 'High (up to 365k spike)',
 		botVerification: 'Standard CDP',
-		summary: "Browserbase's standalone browse CLI run offline against local Chrome at zero cloud spend, passing 35/35.",
+		summary: "Browserbases standalone browse CLI run offline against local Chrome at zero cloud spend, passing 35/35.",
 		tradeoff: 'Hit a 1.4 MB (365k-token) snapshot spike on heavy DOMs, and --force can kill Chrome host-wide.',
 		color: 'var(--driver-stagehand-browse)'
 	},
@@ -873,7 +873,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '49.64 s 7-task',
 		tokenDiet: '90,828 out / 0 schema',
 		botVerification: 'Standard CDP',
-		summary: "Microsoft's CLI + Skills package attaching to Chrome over CDP and passing 35/35 first try.",
+		summary: "Microsofts CLI + Skills package attaching to Chrome over CDP and passing 35/35 first try.",
 		tradeoff: 'Per-call process spawns and 500 ms settle waits pushed runs to 49.64 s and 90.8k tokens.',
 		color: 'var(--driver-playwright-cli)'
 	},
@@ -886,7 +886,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '20.60 s 7-task, 575 ms open',
 		tokenDiet: '16,250 out / 0 schema',
 		fileIsolation: 'Local I/O + ARDIA_DATA_DIR',
-		summary: "Ardia's native control socket and Command Line 0.7.0 plugin driving GPUI Ardia 0.2.51-nightly.3 across 35/35 measured tasks in 20.60 s while keeping agent tabs out of the visible sidebar (575 ms warm open vs 920 ms on 0.2.49).",
+		summary: "Ardias native control socket and Command Line 0.7.0 plugin driving GPUI Ardia 0.2.51-nightly.3 across 35/35 measured tasks in 20.60 s while keeping agent tabs out of the visible sidebar (575 ms warm open vs 920 ms on 0.2.49).",
 		tradeoff: 'Works exclusively with Ardia and emitted 65.1 KB (16,250 est. tokens) per battery (unscored warm-up passed 4/7 while migrating the 0.2.49 session layout).',
 		color: 'var(--driver-ardia-cli)'
 	},
@@ -907,7 +907,7 @@ export const solutions: readonly Solution[] = [
 		takeoverMobile: 'Native desktop',
 		fileIsolation: 'Dedicated agent profile',
 		testedStatus: 'Measured',
-		summary: "Aside 2.0's bundled CLI (1.26.1126.1735) exposing a 4-tool stdio MCP server (35/35 in 13.43 s on an empty agent profile, 734 response tokens plus 2,390 schema tokens) and a zero-schema incognito Playwright-style REPL CLI (35/35 in 14.42 s, 552 stdout tokens).",
+		summary: "Aside 2.0s bundled CLI (1.26.1126.1735) exposing a 4-tool stdio MCP server (35/35 in 13.43 s on an empty agent profile, 734 response tokens plus 2,390 schema tokens) and a zero-schema incognito Playwright-style REPL CLI (35/35 in 14.42 s, 552 stdout tokens).",
 		tradeoff: 'Coupled to a running Aside 2.0 instance, and CLI incognito repl omits the Aside Vault passwordManager global.',
 		color: 'var(--driver-aside-mcp)'
 	},
@@ -928,7 +928,7 @@ export const solutions: readonly Solution[] = [
 		takeoverMobile: 'Native Cmd+. pill',
 		fileIsolation: 'Upload, dl, PDF & clean=true',
 		testedStatus: 'Measured',
-		summary: "Cra 0.1.67's built-in 34-tool stdio MCP bridge (Cra --mcp, 35/35 in 16.47 s, 25.4 ms background tab open) and zero-schema command line (Cra --cli --json, 35/35 in 16.80 s, 829-token cra skill), both completing every task with arbitrary page JS disabled (allowsScripts=false) and passing native file upload, windowless download, PDF export, and clean=true isolated windowless tabs.",
+		summary: "Cra 0.1.67s built-in 34-tool stdio MCP bridge (Cra --mcp, 35/35 in 16.47 s, 25.4 ms background tab open) and zero-schema command line (Cra --cli --json, 35/35 in 16.80 s, 829-token cra skill), both completing every task with arbitrary page JS disabled (allowsScripts=false) and passing native file upload, windowless download, PDF export, and clean=true isolated windowless tabs.",
 		tradeoff: 'macOS and Cra only, carries 7,906 default MCP schema tokens across 34 tools, and returns inline base64 JPEG bytes on MCP page_screenshot calls (50,281 wire tokens vs 15,521 file-backed CLI tokens).',
 		color: 'var(--driver-cra-mcp)'
 	},
@@ -949,7 +949,7 @@ export const solutions: readonly Solution[] = [
 		takeoverMobile: 'Native handoff / ask',
 		fileIsolation: '0 CDP tab leak + local I/O',
 		testedStatus: 'Measured',
-		summary: "Yab 0.58.0's zero-schema JavaScript-batch command line (yab exec --json, 35/35 in 18.37 s, 85 ms cold socket launch, 347 stdout tokens, 1,785-token yab skill) and 79-tool stdio MCP server (yab mcp, 35/35 in 18.92 s), including user-confirmed sign_in(tab), autofill(tab), and handoff tools.",
+		summary: "Yab 0.58.0s zero-schema JavaScript-batch command line (yab exec --json, 35/35 in 18.37 s, 85 ms cold socket launch, 347 stdout tokens, 1,785-token yab skill) and 79-tool stdio MCP server (yab mcp, 35/35 in 18.92 s), including user-confirmed sign_in(tab), autofill(tab), and handoff tools.",
 		tradeoff: 'macOS and Yab only, warm CEF tab opens take 742 to 762 ms, and Yab MCP loads 16,176 initial schema tokens across 79 tools plus 45,894 response tokens per seven-task battery.',
 		color: 'var(--driver-yab-exec)'
 	},
@@ -970,7 +970,7 @@ export const solutions: readonly Solution[] = [
 		takeoverMobile: 'Native desktop',
 		fileIsolation: 'Per-Space consent + form strip',
 		testedStatus: 'On hold*',
-		summary: "Crest 0.12.0's built-in 29-tool stdio MCP bridge (4,598 schema tokens / 18,392 B) with runs_scripts=false by default, read_page_text form-value stripping, and Mach LOCAL_PEERTOKEN peer signature verification over com.pauldavis.crest.sock.",
+		summary: "Crest 0.12.0s built-in 29-tool stdio MCP bridge (4,598 schema tokens / 18,392 B) with runs_scripts=false by default, read_page_text form-value stripping, and Mach LOCAL_PEERTOKEN peer signature verification over com.pauldavis.crest.sock.",
 		tradeoff: 'Fails closed until a human explicitly approves the calling agent binary per Space in Crest Settings > Agents.*',
 		color: 'var(--driver-crest-mcp)'
 	},
@@ -1022,7 +1022,7 @@ export const solutions: readonly Solution[] = [
 		tokenDiet: '3,344 out / 0 schema',
 		botVerification: 'Standard CDP / BiDi',
 		captchaHandling: 'None*',
-		summary: "Google's Node CDP and BiDi library passing 35/35 in 12.88 s.",
+		summary: "Googles Node CDP and BiDi library passing 35/35 in 12.88 s.",
 		tradeoff: 'Chromium and Firefox only, with no built-in semantic @ref snapshot format for LLMs.',
 		color: 'var(--driver-puppeteer)'
 	},
@@ -1106,7 +1106,7 @@ export const solutions: readonly Solution[] = [
 		takeoverMobile: 'None*',
 		fileIsolation: 'Local 0700 profile (I/O unprobed)*',
 		testedStatus: 'Measured',
-		summary: "Browserbase's TypeScript SDK (v3.7.4) passing 25/35 with GPT 6.2 Sol at low effort (65.99 s, $14.50/100 modelled*) and 18/35 with zero-spend local Qwen3.8 Flash Next (257.93 s).",
+		summary: "Browserbases TypeScript SDK (v3.7.4) passing 25/35 with GPT 6.2 Sol at low effort (65.99 s, $14.50/100 modelled*) and 18/35 with zero-spend local Qwen3.8 Flash Next (257.93 s).",
 		tradeoff: 'SDK-wide battery totals reached 59,172 to 64,784 median prompt tokens across seven tasks, and strict selfHeal=false missed T2c and T3 on Sol (and multi-step T4 timeouts on Qwen).',
 		color: 'var(--driver-stagehand-sdk)'
 	},
@@ -1127,7 +1127,7 @@ export const solutions: readonly Solution[] = [
 		takeoverMobile: 'Native desktop',
 		fileIsolation: 'Dedicated agent profile',
 		testedStatus: 'Measured',
-		summary: "Aside 2.0's built-in autonomous subagent loop (aside exec), sweeping 21/21 across 3 measured seven-task runs (34.30 s median, 32.56 to 40.00 s) on an empty dedicated agent profile (bundled Aside Vault passwordManager is documented for signed-in non-incognito sessions and unexercised in this signed-out battery*).",
+		summary: "Aside 2.0s built-in autonomous subagent loop (aside exec), sweeping 21/21 across 3 measured seven-task runs (34.30 s median, 32.56 to 40.00 s) on an empty dedicated agent profile (bundled Aside Vault passwordManager is documented for signed-in non-incognito sessions and unexercised in this signed-out battery*).",
 		tradeoff: 'aside exec --json omits provider token usage and cost telemetry*, and --incognito without --profile requires a pre-opened incognito window.',
 		color: 'var(--driver-aside-exec)'
 	},

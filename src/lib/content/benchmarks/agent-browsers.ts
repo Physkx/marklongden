@@ -759,8 +759,8 @@ export const stage2b: Stage2b = {
 		note: 'Three repeats per cell on the same Mac over temporary BrowserSkill 0.6.0 Local (57 sealed SHA-256 receipts, 387/399 strict, 398/399 with retry). The 18 Antigravity trials used the detached browser-group sampler and omitted provider token counts, whereas the 39 Claude and Codex trials used the earlier sampler. Kept separate from the frozen five-repeat two-host set above.'
 	},
 	caveats: [
-		'The Sonnet follow-up started a fresh browser for every run, while the main set kept each browser open across eight runs in a row. Speed and reliability compare directly; Sonnet\'s lower memory comes from those fresh launches rather than lower browser memory use.',
-		'Two Opus / Antigravity runs hit quota: Antigravity\'s third-party Anthropic quota ran out in repetition 5. Zero tasks were attempted, with no swap-in or paid overage.',
+		'The Sonnet follow-up started a fresh browser for every run, while the main set kept each browser open across eight runs in a row. Speed and reliability compare directly; Sonnets lower memory comes from those fresh launches rather than lower browser memory use.',
+		'Two Opus / Antigravity runs hit quota: Antigravitys third-party Anthropic quota ran out in repetition 5. Zero tasks were attempted, with no swap-in or paid overage.',
 		'All 7 first-try failures came from four runs: two Sol / Codex and one Astra / Codex on Chrome, plus one Mythos / Claude on Ego Lite that passed on retry.',
 		'Total run time includes model thinking time between tasks. Some runs bundled each task into one shell script, so task totals and total times differ by setup.',
 		'Clean timing leaves out three runs: two with overlapping sessions and one whose time could only be approximated from its log.',
@@ -806,10 +806,10 @@ export const stage3: Stage3 = {
 		{ browser: 'ardia', cells: { 'playwright-cdp': m(35, 35, 'same-mac'), 'playwright-mcp': m(35, 35, 'same-mac'), 'chrome-devtools-mcp': m(35, 35, 'same-mac'), 'agent-browser': m(35, 35, 'same-mac'), 'bsk-cli': m(35, 35, 'same-mac'), 'bsk-mcp': m(35, 35, 'same-mac') } },
 		{ browser: 'cra', cells: { 'playwright-cdp': m(35, 35, 'same-mac'), 'playwright-mcp': m(35, 35, 'same-mac'), 'chrome-devtools-mcp': m(35, 35, 'same-mac'), 'agent-browser': m(35, 35, 'same-mac'), 'bsk-cli': m(35, 35, 'same-mac'), 'bsk-mcp': m(35, 35, 'same-mac') } },
 		{ browser: 'aside', cells: { 'playwright-cdp': m(35, 35, 'same-mac'), 'playwright-mcp': m(35, 35, 'same-mac'), 'chrome-devtools-mcp': m(35, 35, 'same-mac'), 'agent-browser': m(35, 35, 'same-mac'), 'bsk-cli': m(35, 35, 'same-mac'), 'bsk-mcp': m(35, 35, 'same-mac') } },
-		{ browser: 'crest', cells: { 'playwright-cdp': m(35, 35, 'same-mac'), 'playwright-mcp': m(35, 35, 'same-mac'), 'chrome-devtools-mcp': m(35, 35, 'same-mac'), 'agent-browser': m(35, 35, 'same-mac'), 'bsk-cli': { status: 'incompatible', reason: 'Crest\'s AppKit window host rejects chrome.windows.create during BrowserSkill session start.' }, 'bsk-mcp': { status: 'incompatible', reason: 'Crest\'s AppKit window host rejects chrome.windows.create during BrowserSkill session start.' } } },
+		{ browser: 'crest', cells: { 'playwright-cdp': m(35, 35, 'same-mac'), 'playwright-mcp': m(35, 35, 'same-mac'), 'chrome-devtools-mcp': m(35, 35, 'same-mac'), 'agent-browser': m(35, 35, 'same-mac'), 'bsk-cli': { status: 'incompatible', reason: 'Crests AppKit window host rejects chrome.windows.create during BrowserSkill session start.' }, 'bsk-mcp': { status: 'incompatible', reason: 'Crests AppKit window host rejects chrome.windows.create during BrowserSkill session start.' } } },
 		{ browser: 'dia', cells: { 'playwright-cdp': m(35, 35, 'same-mac'), 'playwright-mcp': m(35, 35, 'same-mac'), 'chrome-devtools-mcp': m(34, 35, 'same-mac'), 'agent-browser': m(33, 35, 'same-mac'), 'bsk-cli': { status: 'ineligible', reason: 'Signed-out Dia targets open at 0x0 without an active window under BrowserSkill (scored 9/42 in Local smoke).' }, 'bsk-mcp': { status: 'ineligible', reason: 'Signed-out Dia targets open at 0x0 without an active window under BrowserSkill (scored 9/42 in Local smoke).' } } },
 		{ browser: 'ace', cells: { 'playwright-cdp': m(35, 35, 'same-mac'), 'playwright-mcp': m(35, 35, 'same-mac'), 'chrome-devtools-mcp': m(35, 35, 'same-mac'), 'agent-browser': m(35, 35, 'same-mac'), 'bsk-cli': m(35, 35, 'same-mac'), 'bsk-mcp': m(35, 35, 'same-mac') } },
-		{ browser: 'vivaldi', cells: { 'playwright-cdp': { status: 'incompatible', reason: 'Vivaldi\'s extension-hosted window.html shell exposes unattached <webview> guest targets that stall Playwright connectOverCDP newPage().' }, 'playwright-mcp': { status: 'incompatible', reason: 'Stalls on browser_tabs new over CDP due to Vivaldi\'s unattached <webview> guest targets.' }, 'chrome-devtools-mcp': m(25, 35, 'same-mac'), 'agent-browser': { status: 'incompatible', reason: 'Verified 40,022 ms timeout on tab new over CDP due to Vivaldi\'s unattached <webview> guest targets.' }, 'bsk-cli': m(28, 35, 'same-mac'), 'bsk-mcp': m(25, 35, 'same-mac') } }
+		{ browser: 'vivaldi', cells: { 'playwright-cdp': { status: 'incompatible', reason: 'Vivaldis extension-hosted window.html shell exposes unattached <webview> guest targets that stall Playwright connectOverCDP newPage().' }, 'playwright-mcp': { status: 'incompatible', reason: 'Stalls on browser_tabs new over CDP due to Vivaldis unattached <webview> guest targets.' }, 'chrome-devtools-mcp': m(25, 35, 'same-mac'), 'agent-browser': { status: 'incompatible', reason: 'Verified 40,022 ms timeout on tab new over CDP due to Vivaldis unattached <webview> guest targets.' }, 'bsk-cli': m(28, 35, 'same-mac'), 'bsk-mcp': m(25, 35, 'same-mac') } }
 	],
 	cohorts: [
 		{
@@ -969,7 +969,7 @@ export const stage3: Stage3 = {
 			cli: { passed: 35, total: 35, medianBatteryS: 14.459, minBatteryS: 13.53, maxBatteryS: 14.61, taskMedianS: tt(0.23, 1.13, 1.2, 0.54, 5.63, 4.67, 1.02), nativeTaskRepliesB: 392463, compactTaskRepliesB: 388484, t1SyncCompactB: 155996 },
 			mcp: { passed: 35, total: 35, medianBatteryS: 14.164, minBatteryS: 13.47, maxBatteryS: 14.56, taskMedianS: tt(0.22, 1.11, 1.19, 0.51, 5.64, 4.56, 0.95), nativeTaskRepliesB: 13883, compactTaskRepliesB: 13883, t1SyncCompactB: 555 },
 			medianPairedCliMinusMcpS: 0.157,
-			pairedRange: '0.298 s in CLI\'s favour to 0.907 s in MCP\'s favour'
+			pairedRange: '0.298 s in CLIs favour to 0.907 s in MCPs favour'
 		},
 		{
 			browser: 'helium',
@@ -977,7 +977,7 @@ export const stage3: Stage3 = {
 			cli: { passed: 35, total: 35, medianBatteryS: 13.49, minBatteryS: 13.36, maxBatteryS: 13.52, taskMedianS: tt(0.22, 0.94, 1.17, 0.49, 5.61, 4.12, 0.94), nativeTaskRepliesB: 390313, compactTaskRepliesB: 386375, t1SyncCompactB: 155995 },
 			mcp: { passed: 35, total: 35, medianBatteryS: 13.249, minBatteryS: 13.2, maxBatteryS: 13.85, taskMedianS: tt(0.2, 0.93, 1.14, 0.47, 5.55, 4.08, 0.89), nativeTaskRepliesB: 13738, compactTaskRepliesB: 13738, t1SyncCompactB: 555 },
 			medianPairedCliMinusMcpS: 0.24,
-			pairedRange: '0.483 s in CLI\'s favour to 0.330 s in MCP\'s favour'
+			pairedRange: '0.483 s in CLIs favour to 0.330 s in MCPs favour'
 		},
 		{
 			browser: 'comet',
@@ -985,7 +985,7 @@ export const stage3: Stage3 = {
 			cli: { passed: 35, total: 35, medianBatteryS: 14.256, minBatteryS: 13.87, maxBatteryS: 15.14, taskMedianS: tt(0.38, 1.35, 1.34, 0.63, 5.77, 3.67, 1.16), nativeTaskRepliesB: 392236, compactTaskRepliesB: 388298, t1SyncCompactB: 155996 },
 			mcp: { passed: 35, total: 35, medianBatteryS: 13.865, minBatteryS: 13.7, maxBatteryS: 14.96, taskMedianS: tt(0.35, 1.38, 1.32, 0.59, 5.74, 3.39, 1.09), nativeTaskRepliesB: 13740, compactTaskRepliesB: 13740, t1SyncCompactB: 555 },
 			medianPairedCliMinusMcpS: 0.212,
-			pairedRange: '0.404 s in CLI\'s favour to 1.274 s in MCP\'s favour'
+			pairedRange: '0.404 s in CLIs favour to 1.274 s in MCPs favour'
 		},
 		{
 			browser: 'ego-lite',
@@ -993,7 +993,7 @@ export const stage3: Stage3 = {
 			cli: { passed: 35, total: 35, medianBatteryS: 13.108, minBatteryS: 12.85, maxBatteryS: 13.4, taskMedianS: tt(0.25, 0.93, 1.21, 0.52, 5.62, 3.69, 1.0), nativeTaskRepliesB: 388508, compactTaskRepliesB: 384570, t1SyncCompactB: 155997 },
 			mcp: { passed: 35, total: 35, medianBatteryS: 12.928, minBatteryS: 12.82, maxBatteryS: 13.69, taskMedianS: tt(0.23, 0.91, 1.17, 0.49, 5.56, 3.67, 0.91), nativeTaskRepliesB: 13792, compactTaskRepliesB: 13792, t1SyncCompactB: 556 },
 			medianPairedCliMinusMcpS: 0.039,
-			pairedRange: '0.824 s in CLI\'s favour to 0.496 s in MCP\'s favour'
+			pairedRange: '0.824 s in CLIs favour to 0.496 s in MCPs favour'
 		},
 		{
 			browser: 'edge',
@@ -1001,7 +1001,7 @@ export const stage3: Stage3 = {
 			cli: { passed: 35, total: 35, medianBatteryS: 13.054, minBatteryS: 12.24, maxBatteryS: 13.33, taskMedianS: tt(0.22, 0.95, 1.19, 0.49, 6.34, 2.79, 1.03), nativeTaskRepliesB: 332059, compactTaskRepliesB: 328121, t1SyncCompactB: 156229 },
 			mcp: { passed: 35, total: 35, medianBatteryS: 12.836, minBatteryS: 11.9, maxBatteryS: 14.0, taskMedianS: tt(0.19, 0.88, 1.17, 0.47, 6.33, 2.74, 0.94), nativeTaskRepliesB: 13681, compactTaskRepliesB: 13681, t1SyncCompactB: 555 },
 			medianPairedCliMinusMcpS: -0.199,
-			pairedRange: '0.915 s in CLI\'s favour to 1.010 s in MCP\'s favour'
+			pairedRange: '0.915 s in CLIs favour to 1.010 s in MCPs favour'
 		},
 		{
 			browser: 'opera',
@@ -1009,7 +1009,7 @@ export const stage3: Stage3 = {
 			cli: { passed: 31, total: 35, medianBatteryS: 12.996, minBatteryS: 12.93, maxBatteryS: 14.39, taskMedianS: { T0: 0.25, T1: 0.96, T2a: 1.25, T2b: 0.52, T2c: 6.32, T3: 2.62, T4: 1.0 }, nativeTaskRepliesB: 179238, compactTaskRepliesB: 175880, t1SyncCompactB: 156230 },
 			mcp: { passed: 30, total: 35, medianBatteryS: 12.838, minBatteryS: 12.21, maxBatteryS: 14.15, taskMedianS: { T0: 0.21, T1: 0.94, T2a: 1.24, T2b: 0.48, T2c: 6.42, T3: null, T4: 1.01 }, nativeTaskRepliesB: 11567, compactTaskRepliesB: 11567, t1SyncCompactB: 557 },
 			medianPairedCliMinusMcpS: 0.159,
-			pairedRange: '1.215 s in CLI\'s favour to 1.613 s in MCP\'s favour',
+			pairedRange: '1.215 s in CLIs favour to 1.613 s in MCPs favour',
 			note: 'Opera missed T3 (Daily Mail) in 4/5 CLI runs and 5/5 MCP runs.'
 		},
 		{
@@ -1018,7 +1018,7 @@ export const stage3: Stage3 = {
 			cli: { passed: 30, total: 35, medianBatteryS: 29.458, minBatteryS: 29.15, maxBatteryS: 46.98, taskMedianS: { T0: 0.21, T1: 0.92, T2a: 6.34, T2b: 0.49, T2c: 11.29, T3: 4.7, T4: null }, nativeTaskRepliesB: 349169, compactTaskRepliesB: 345383, t1SyncCompactB: 175878 },
 			mcp: { passed: 30, total: 35, medianBatteryS: 28.797, minBatteryS: 27.79, maxBatteryS: 34.93, taskMedianS: { T0: 0.17, T1: 0.89, T2a: 6.34, T2b: 0.46, T2c: 11.18, T3: 4.36, T4: null }, nativeTaskRepliesB: 13609, compactTaskRepliesB: 13609, t1SyncCompactB: 556 },
 			medianPairedCliMinusMcpS: 0.948,
-			pairedRange: '5.778 s in CLI\'s favour to 17.806 s in MCP\'s favour',
+			pairedRange: '5.778 s in CLIs favour to 17.806 s in MCPs favour',
 			note: 'Chromium missed T4 (TodoMVC) in 5/5 runs on both CLI and MCP.'
 		},
 		{
@@ -1027,7 +1027,7 @@ export const stage3: Stage3 = {
 			cli: { passed: 35, total: 35, medianBatteryS: 11.701, minBatteryS: 11.584, maxBatteryS: 12.928, taskMedianS: tt(0.177, 0.925, 1.112, 0.44, 5.534, 2.551, 0.912), nativeTaskRepliesB: 363208, compactTaskRepliesB: 359114, t1SyncCompactB: null },
 			mcp: { passed: 35, total: 35, medianBatteryS: 11.391, minBatteryS: 11.326, maxBatteryS: 12.217, taskMedianS: tt(0.141, 0.946, 1.083, 0.418, 5.498, 2.523, 0.818), nativeTaskRepliesB: 382835, compactTaskRepliesB: 15862, t1SyncCompactB: null },
 			medianPairedCliMinusMcpS: 0.258,
-			pairedRange: '0.516 s in CLI\'s favour to 1.308 s in MCP\'s favour',
+			pairedRange: '0.516 s in CLIs favour to 1.308 s in MCPs favour',
 			note: 'Ardia 0.2.51-nightly.3 ran in temporary BrowserSkill 0.6.0 Local mode via ARDIA_DATA_DIR on the same Mac (10,643 MCP tool-definition tokens across 11 grouped tools, uninstalled after testing), resolving the 0.2.49 Remote navigation permission errors.'
 		},
 		{
@@ -1036,7 +1036,7 @@ export const stage3: Stage3 = {
 			cli: { passed: 35, total: 35, medianBatteryS: 13.393, minBatteryS: 12.852, maxBatteryS: 14.209, taskMedianS: tt(0.325, 1.088, 1.283, 0.557, 5.629, 3.435, 1.101), nativeTaskRepliesB: 362497, compactTaskRepliesB: 358530, t1SyncCompactB: null },
 			mcp: { passed: 35, total: 35, medianBatteryS: 12.788, minBatteryS: 12.342, maxBatteryS: 14.735, taskMedianS: tt(0.249, 1.115, 1.215, 0.486, 5.627, 3.086, 0.966), nativeTaskRepliesB: 344501, compactTaskRepliesB: 14084, t1SyncCompactB: null },
 			medianPairedCliMinusMcpS: 0.73,
-			pairedRange: '1.883 s in CLI\'s favour to 1.051 s in MCP\'s favour',
+			pairedRange: '1.883 s in CLIs favour to 1.051 s in MCPs favour',
 			note: 'Aside 2.0.2649.138 ran in temporary BrowserSkill 0.6.0 Local mode on the same Mac (10,643 MCP tool-definition tokens across 11 grouped tools, uninstalled after testing).'
 		},
 		{
@@ -1045,7 +1045,7 @@ export const stage3: Stage3 = {
 			cli: { passed: 35, total: 35, medianBatteryS: 11.107, minBatteryS: 11.058, maxBatteryS: 11.507, taskMedianS: tt(0.164, 0.709, 1.117, 0.422, 5.496, 2.203, 0.924), nativeTaskRepliesB: 370484, compactTaskRepliesB: 366515, t1SyncCompactB: null },
 			mcp: { passed: 35, total: 35, medianBatteryS: 10.841, minBatteryS: 10.402, maxBatteryS: 11.336, taskMedianS: tt(0.139, 0.68, 1.059, 0.401, 5.485, 2.185, 0.876), nativeTaskRepliesB: 371378, compactTaskRepliesB: 14105, t1SyncCompactB: null },
 			medianPairedCliMinusMcpS: 0.231,
-			pairedRange: '0.229 s in CLI\'s favour to 0.732 s in MCP\'s favour',
+			pairedRange: '0.229 s in CLIs favour to 0.732 s in MCPs favour',
 			note: 'Cra 0.1.67 ran in temporary BrowserSkill 0.6.0 Local mode via CRA_DATA_DIR/Extensions/browserskill on the same Mac (10,643 MCP tool-definition tokens across 11 grouped tools, uninstalled after testing), recording the fastest paired CLI (11.11 s) and MCP (10.84 s) batteries.'
 		},
 		{
@@ -1054,7 +1054,7 @@ export const stage3: Stage3 = {
 			cli: { passed: 35, total: 35, medianBatteryS: 13.151, minBatteryS: 12.369, maxBatteryS: 30.538, taskMedianS: tt(0.195, 0.951, 1.144, 0.455, 5.552, 3.376, 0.968), nativeTaskRepliesB: 323814, compactTaskRepliesB: 319847, t1SyncCompactB: 156217 },
 			mcp: { passed: 35, total: 35, medianBatteryS: 13.216, minBatteryS: 12.841, maxBatteryS: 22.004, taskMedianS: tt(0.172, 0.905, 1.1, 0.429, 5.505, 4.401, 0.855), nativeTaskRepliesB: 325894, compactTaskRepliesB: 14143, t1SyncCompactB: 554 },
 			medianPairedCliMinusMcpS: -0.065,
-			pairedRange: '9.635 s in CLI\'s favour to 10.723 s in MCP\'s favour',
+			pairedRange: '9.635 s in CLIs favour to 10.723 s in MCPs favour',
 			note: 'Ace 150.0.7928.0 ran in temporary BrowserSkill 0.6.0 Local mode on the same Mac (10,643 MCP tool-definition tokens across 11 grouped tools, uninstalled after testing).'
 		},
 		{
@@ -1063,7 +1063,7 @@ export const stage3: Stage3 = {
 			cli: { passed: 28, total: 35, medianBatteryS: 22.118, minBatteryS: 19.29, maxBatteryS: 22.521, taskMedianS: tt(2.743, 3.706, 1.235, 0.569, 8.106, 4.58, 0.977), nativeTaskRepliesB: 324630, compactTaskRepliesB: 320847, t1SyncCompactB: 156220 },
 			mcp: { passed: 25, total: 35, medianBatteryS: 24.298, minBatteryS: 20.552, maxBatteryS: 28.932, taskMedianS: { T0: 2.709, T1: 3.369, T2a: null, T2b: 2.993, T2c: 8.057, T3: 4.536, T4: null }, nativeTaskRepliesB: 323239, compactTaskRepliesB: 14540, t1SyncCompactB: 556 },
 			medianPairedCliMinusMcpS: -2.18,
-			pairedRange: '9.642 s in CLI\'s favour to 1.024 s in CLI\'s favour',
+			pairedRange: '9.642 s in CLIs favour to 1.024 s in CLIs favour',
 			note: 'Vivaldi 8.3.4191.47 ran in temporary BrowserSkill 0.6.0 Local mode on the same Mac (missing 7/35 CLI checks and 10/35 MCP checks including all 5 T2a and T4 MCP runs).'
 		}
 	],
@@ -1076,7 +1076,7 @@ export const stage3: Stage3 = {
 				{ driver: 'playwright-mcp', passed: 35, total: 35, medianBatteryS: 20.43 },
 				{ driver: 'agent-browser', passed: 34, total: 35, medianBatteryS: 16.06 }
 			],
-			note: "Replaced by the matched four-driver Chrome run. The agent-browser miss was a headline snapshot error at 512,002 bytes, right at the test runner's 512,000-byte output limit; later runs raised that limit to 8 MiB."
+			note: "Replaced by the matched four-driver Chrome run. The agent-browser miss was a headline snapshot error at 512,002 bytes, right at the test runners 512,000-byte output limit; later runs raised that limit to 8 MiB."
 		}
 	],
 	capabilityPilot: {
@@ -1114,7 +1114,7 @@ export const stage3: Stage3 = {
 		'Playwright over CDP returns library objects rather than raw text, so its response sizes are unavailable. Other drivers return responses in different formats.',
 		'BrowserSkill MCP responses were about 27 times smaller than CLI responses on Chrome, mostly because of the page sync step.',
 		'Browser and driver memory figures are medians of the peak memory recorded across runs.',
-		'Safari\'s Remote Automation status was unconfirmed during Stage 3 (later recorded off in the S0 to S3 v1 probe before passing 35/35 in Stage 3b once enabled), while Zen lacked geckodriver (later passing 31/35 over native WebDriver BiDi).'
+		'Safaris Remote Automation status was unconfirmed during Stage 3 (later recorded off in the S0 to S3 v1 probe before passing 35/35 in Stage 3b once enabled), while Zen lacked geckodriver (later passing 31/35 over native WebDriver BiDi).'
 	]
 };
 
@@ -1219,7 +1219,7 @@ export const stage4: Stage4 = {
 };
 
 export const candidates: readonly Candidate[] = [
-	{ browser: 'vivaldi', version: '8.3.4191.47', reason: 'macOS extension pop-up rejected paste during BrowserSkill Remote pairing, and Vivaldi\'s extension-hosted window.html shell exposes unattached guest targets that stall Playwright connectOverCDP newPage() - tested locally via BrowserSkill trust-local, Vivaldi scored 28/35 core (18.28 s, 10 fallbacks) and 27/42 features (23/42 on Chrome DevTools MCP, 20/20 on S0 to S3 via lazy CDP).' },
+	{ browser: 'vivaldi', version: '8.3.4191.47', reason: 'macOS extension pop-up rejected paste during BrowserSkill Remote pairing, and Vivaldis extension-hosted window.html shell exposes unattached guest targets that stall Playwright connectOverCDP newPage() - tested locally via BrowserSkill trust-local, Vivaldi scored 28/35 core (18.28 s, 10 fallbacks) and 27/42 features (23/42 on Chrome DevTools MCP, 20/20 on S0 to S3 via lazy CDP).' },
 	{ browser: 'safari', version: '27.2', reason: 'BrowserSkill has no Safari WebExtension build - once Allow remote automation was enabled in Safari Settings, safaridriver passed 35/35 in 12.85 s (Stage 3b), 30/42 across C01 to C14, and 15/20 on S0 to S3 (fresh safaridriver sessions redirected S1 to /login across 5/5 restarts).' },
 	{ browser: 'aside', version: '2.0.2649.138', reason: 'Excluded from the original two-host BrowserSkill Remote screen after inheriting an active Aside Daemon session - re-tested on 2.0.2649.138, Aside passed 35/35 signed out on Playwright CDP (12.40 s), 35/35 on Aside MCP (13.43 s) and Aside REPL CLI (14.42 s), 21/21 on Aside exec (34.30 s), 40/40 core and 33/42 coverage in temporary BrowserSkill Local (35/35 CLI vs MCP), and 20/20 across S0 to S3.' },
 	{ browser: 'cra', version: '0.1.67', reason: 'Added after the frozen 1 to 2 December two-host Remote screen - tested locally on 0.1.67 (Chromium 159.0.8154.74, isolated via CRA_DATA_DIR), Cra idled at 627 MiB in Stage 0 (105.9 MiB phys_footprint, 76.2 Speedometer 3.1), swept 35/35 on Playwright CDP (11.86 s), 35/35 on native Cra MCP (16.47 s) and Cra CLI (16.80 s) with allowsScripts=false, 40/40 core and 33/42 coverage in temporary BrowserSkill Local (35/35 CLI in 11.11 s vs MCP in 10.84 s), 21/21 across B1 to B7 (58% AdBlockTest), and 20/20 across S0 to S3 (104.2 ms S1 warm auth).' },

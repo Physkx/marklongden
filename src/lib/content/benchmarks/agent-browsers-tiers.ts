@@ -201,13 +201,13 @@ export const tierLists: readonly TierList[] = [
 					item('Browser MCP', ['browsermcp'], 'A tiny tool footprint for an MCP.', '15.23 s', 'Only 291 tool-definition tokens.', driver('browsermcp')),
 					item('BrowserSkill CLI', ['browserskill'], 'Fast, with no tool definitions to load.', '10.77-15.64 s', '35/35 across 11 Stage 1 browsers (7 Remote plus Cra at 10.77 s, Ardia 0.2.51-nightly.3 at 11.67 s, Ace at 12.79 s, and Aside 2.0 at 13.28 s Local 7-task median sum) with zero tool-definition tokens.', driver('bsk-cli')),
 					item('cdp-share', [], 'Shares a browser at almost no speed cost.', '12.08 s', 'Only +0.10 s relay overhead.', driver('cdp-share')),
-					item('Cra CLI', ['cra'], 'Zero-schema built-in CLI over Cra\'s local Unix socket with page JS off.', '16.80 s 7-task', '35/35 on Cra 0.1.67 with allowsScripts=false and zero schema tokens (15,521 stdout tokens, 829-token cra skill).', driver('cra-cli')),
+					item('Cra CLI', ['cra'], 'Zero-schema built-in CLI over Cras local Unix socket with page JS off.', '16.80 s 7-task', '35/35 on Cra 0.1.67 with allowsScripts=false and zero schema tokens (15,521 stdout tokens, 829-token cra skill).', driver('cra-cli')),
 					item('Cra MCP', ['cra'], 'Built-in local MCP with page JS and history search off by default.', '16.47 s 7-task', '35/35 on Cra 0.1.67 with allowsScripts=false (25.4 ms background tab open, 7,906 default schema tokens, 15,259 text output tokens).', driver('cra-mcp')),
 					item('Patchright', ['patchright'], 'Fast stealth-patched Playwright with low token use.', '12.15 s 7-task', '3,476 tokens per run.', driver('patchright')),
 					item('Puppeteer', ['puppeteer'], 'Passed all seven scripted tasks across five repeats.', '12.88 s', '3,344 estimated tokens.', driver('puppeteer')),
 					item('safaridriver (W3C)', ['safari'], 'Perfect Safari run once Remote Automation is on.', '12.85 s on Safari', '35/35 tasks and 862 estimated W3C JSON tokens once Remote Automation is toggled.', driver('safaridriver')),
 					item('Vibium', ['vibium'], 'Drives Chrome over WebDriver BiDi.', '14.64 s BiDi', '35/35 scripted tasks.', driver('vibium')),
-					item('Yab Exec CLI', ['yab'], 'Zero-schema CLI over Yab\'s Unix socket with tiny 347-token replies.', '18.37 s 7-task', '35/35 on Yab 0.58.0 with 347 stdout tokens, zero tool schema (1,785-token yab skill), 85 ms cold socket launch, and 3/3 in-browser PDF text extraction.', driver('yab-exec')),
+					item('Yab Exec CLI', ['yab'], 'Zero-schema CLI over Yabs Unix socket with tiny 347-token replies.', '18.37 s 7-task', '35/35 on Yab 0.58.0 with 347 stdout tokens, zero tool schema (1,785-token yab skill), 85 ms cold socket launch, and 3/3 in-browser PDF text extraction.', driver('yab-exec')),
 					item('Zendriver', ['zendriver'], 'Pure async CDP with no WebDriver binary to manage.', '12.59 s', 'Pure async CDP with no WebDriver binary.', driver('zendriver'))
 				]
 			},
@@ -358,7 +358,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'A',
 				items: [
-					item('Claude Opus 5.5', ['claude'], 'Fast perfect run, but twice Sonnet\'s price for no benefit.', '105/105 first try (120.7 s)', '105/105 in the five-repeat Claude Code set (120.7 s median), 42/42 on Cra and Brave (90.8 s, 63.1 s lowest task total), 91/91 through Antigravity before its quota ran out, and 63/63 ordinary tasks in nine-browser screening, at $4/$20 per million tokens (twice Sonnet).'),
+					item('Claude Opus 5.5', ['claude'], 'Fast perfect run, but twice Sonnets price for no benefit.', '105/105 first try (120.7 s)', '105/105 in the five-repeat Claude Code set (120.7 s median), 42/42 on Cra and Brave (90.8 s, 63.1 s lowest task total), 91/91 through Antigravity before its quota ran out, and 63/63 ordinary tasks in nine-browser screening, at $4/$20 per million tokens (twice Sonnet).'),
 					item('Gemini 4 Hydrogen', ['antigravity'], 'Preliminary rank, testing still in progress.', '105/105 first try (124.6 s)', '105/105 in the five-repeat set (124.6 s) and 42/42 on Cra and Brave (113.4 s, 108.1 s on Brave), with same-Mac runs untested after two harness holds (rerun pending).'),
 					item('GPT 6.1 Terra', ['codex'], 'Seven first-try fails, recovered fine, fast.', '98/105 first try (104 retry)', '98/105 first try across five browsers (104/105 with retry), sweeping Brave 21/21 in 93.5 s but trailing on Helium (18/21, 129.6 s), and Cra T2a was the only unrecovered miss in all 57 follow-up runs.')
 				]
@@ -366,7 +366,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'B',
 				items: [
-					item('Claude Mythos 5.2', ['claude'], 'Fastest overall, but four times Sonnet\'s price.', '84.7 s (104/105 first try)', '104/105 first try and 105/105 with retry in the five-repeat set (fastest at 84.7 s median), and the fastest same-Mac model (92.7 s), but only 64/84 first try there (76/84 with retries), at $8/$40 per million tokens (four times Sonnet) with access limited to verified organisations.'),
+					item('Claude Mythos 5.2', ['claude'], 'Fastest overall, but four times Sonnets price.', '84.7 s (104/105 first try)', '104/105 first try and 105/105 with retry in the five-repeat set (fastest at 84.7 s median), and the fastest same-Mac model (92.7 s), but only 64/84 first try there (76/84 with retries), at $8/$40 per million tokens (four times Sonnet) with access limited to verified organisations.'),
 					item('Gemini 4 Neon', ['antigravity'], 'Passed everything, but slow.', '105/105 first try (204.7 s)', '105/105 in the five-repeat set (204.7 s), 42/42 on Cra and Brave (163.8 s), and 63/63 ordinary tasks in nine-browser screening, though Antigravity reported no token counts.'),
 					item('GPT 6.1 Sol', ['codex'], 'Fast, surprisingly better than Sol 6.2 at tool calling in Codex.', 'Preliminary', 'Fast in Codex with fewer tool-calling issues than GPT 6.2 Sol; full benchmark table figures pending.')
 				]
@@ -374,7 +374,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'C',
 				items: [
-					item('Gemini 4 Carbon', ['antigravity'], 'No misses, slowest by far.', '105/105 first try (290.0 s)', '105/105 in the five-repeat set (290.0 s median, 277.5 s task total) and 42/42 on Cra and Brave (214.7 s), two to three times Sonnet\'s run time.'),
+					item('Gemini 4 Carbon', ['antigravity'], 'No misses, slowest by far.', '105/105 first try (290.0 s)', '105/105 in the five-repeat set (290.0 s median, 277.5 s task total) and 42/42 on Cra and Brave (214.7 s), two to three times Sonnets run time.'),
 					item('GPT 6.2 Astra', ['codex'], 'Fast, one Chrome failure. Too expensive for this task.', '104/105 first try (98.9 s)', '104/105 in the five-repeat set (98.9 s, one Chrome T4 element not found), 41/42 first try and 42/42 with retry on Cra and Brave (118.2 s), and the only screening miss (Daily Mail on Opera).'),
 					item('GPT 6.2 Sol', ['codex'], 'Most first-try misses, all Codex tool calling issues; recovers on retry. Fast.', '100/105 first try (89.4 s)', '100/105 in the five-repeat set (5 Chrome misses), 38/42 first try and 42/42 with retry on Cra and Brave (181.5 s), and 59/84 same-Mac (72/84 with retries, 216.7 s), though it was the only model to close cleanly in all 12 same-Mac runs and led Skyvern (20/35) and Stagehand (25/35).'),
 					item('Qwen4 35B A3B', ['qwen'], 'OpenCode harness, preliminary rank, testing still in progress.', 'In progress', 'Preliminary C-tier rank via the OpenCode harness; testing is still in progress.')
@@ -460,7 +460,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'B',
 				items: [
-					item('Ardia', ['ardia'], 'Native adblocker and open source, fast updates, but no Safe Browsing.', '60/100', 'Signed, notarised 0.2.51-nightly.3 on Chromium 158.0.8127.107 (0 missing CVEs) inheriting ungoogled-chromium without Safe Browsing, using a native adblocker instead of Helium\'s component uBlock fork.', browser('ardia')),
+					item('Ardia', ['ardia'], 'Native adblocker and open source, fast updates, but no Safe Browsing.', '60/100', 'Signed, notarised 0.2.51-nightly.3 on Chromium 158.0.8127.107 (0 missing CVEs) inheriting ungoogled-chromium without Safe Browsing, using a native adblocker instead of Heliums component uBlock fork.', browser('ardia')),
 					item('Aside', ['aside'], 'Chromium 159 with Safe Browsing and fail-closed Computer Use, no MDM.', '72/100', 'Signed 2.0.2649.138 on Chromium 159.0.8154.59 (0 missing CVEs) with Safe Browsing defaults and fail-closed Computer Use, closed source with no public MDM docs.', browser('aside')),
 					item('Crest', ['crest'], 'Open-source Chromium 158 and fail-closed MCP, but Safe Browsing ships off.', '71/100', 'Signed, notarised open-source 0.12.0 on Chromium 158.0.8127.108 + WebKit (0 missing CVEs) with Mach peer-verified per-Space MCP (runs_scripts=false, form-value stripping), held back because safebrowsing.enabled ships disabled by default.', browser('crest')),
 					item('Dia', ['dia'], 'Current Chromium with Safe Browsing and MDM, offset by AI tab context.', '85/100', 'Signed, notarised 1.60.1 on Chromium 158.0.8127.108 (0 missing CVEs) with Safe Browsing, built-in 1Password trust, and MDM keys, offset by proactive AI tab-context exposure (closed source).', browser('dia'))

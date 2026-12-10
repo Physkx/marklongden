@@ -823,7 +823,7 @@ export const signedIn: SignedInStage = {
 			version: '2026-12-10 gap-fill',
 			statusLabel: 'Partial / unrouted',
 			reason:
-				'The 2026-12-10 m6 gap-fill completed S1d and C15-C18 for Cra 0.1.67, Crest 0.12.0, Dia 1.60.1, Aside 2.0.2649.138 (Playwright over CDP), Firefox 161.0.1 (WebDriver BiDi), Safari 27.2 (safaridriver), Yab 0.58.0 (Yab Exec CLI), and headful Helium 0.22.5.1 (all 5/5 S1d and 12/12 C15-C18). Vivaldi 8.3.4191.47 scored 9/12 on C15-C18 over Raw CDP (missing C15 iframe upload) while its S1d warm-up timed out on Runtime.evaluate in Vivaldi\'s webview target; BrowserSkill S1d/C15-C18 routes were not exercised.'
+				'The 2026-12-10 m6 gap-fill completed S1d and C15-C18 for Cra 0.1.67, Crest 0.12.0, Dia 1.60.1, Aside 2.0.2649.138 (Playwright over CDP), Firefox 161.0.1 (WebDriver BiDi), Safari 27.2 (safaridriver), Yab 0.58.0 (Yab Exec CLI), and headful Helium 0.22.5.1 (all 5/5 S1d and 12/12 C15-C18). Vivaldi 8.3.4191.47 scored 9/12 on C15-C18 over Raw CDP (missing C15 iframe upload) while its S1d warm-up timed out on Runtime.evaluate in Vivaldis webview target; BrowserSkill S1d/C15-C18 routes were not exercised.'
 		}
 	],
 	authLoss: {
