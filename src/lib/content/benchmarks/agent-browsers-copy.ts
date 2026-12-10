@@ -43,19 +43,19 @@ export const agentBrowsersCopy = {
 				useCase: 'Best general browser for external agent drivers',
 				pick: 'Brave',
 				detail:
-					'Top security (98/100) and strong privacy (88/100) with built-in 1Password trust, 35/35 core tasks in 12.50 s, 62/63 same-Mac agent-browser runs (92.1 s), and 2,180.5 MiB median peak RAM.'
+					'Top security (98/100) and strong privacy (88/100) with built-in 1Password trust, 35/35 core tasks in 12.50 s, 62/63 same-Mac agent-browser runs (92.1 s), and 2,180.5 MB median peak RAM.'
 			},
 			{
 				useCase: 'Best native agentic browser (built-in MCP and CLI)',
 				pick: 'Cra or Aside 2.0',
 				detail:
-					'Cra idles lowest at 627 MiB, leads BrowserSkill core (35/35 in 10.77 s) and Speedometer 3.1 (76.2 runs/min), and ships built-in MCP/CLI with page JS off by default. Aside 2.0 adds a built-in subagent that swept 21/21 tasks in 34.30 s, plus a 4-tool MCP (13.43 s) and REPL CLI (14.42 s).'
+					'Cra idles lowest at 627 MB, leads BrowserSkill core (35/35 in 10.77 s) and Speedometer 3.1 (76.2 runs/min), and ships built-in MCP/CLI with page JS off by default. Aside 2.0 adds a built-in subagent that swept 21/21 tasks in 34.30 s, plus a 4-tool MCP (13.43 s) and REPL CLI (14.42 s).'
 			},
 			{
 				useCase: 'Best local driver and MCP',
 				pick: 'Playwright library, Vercel agent-browser, or BrowserSkill MCP',
 				detail:
-					'Playwright library / CDP is fastest and leanest (11.64 to 13.59 s, 427 agent tokens, zero schema) when you are happy to build higher-level helpers. Vercel agent-browser led local agent runs on Brave (62/63 in 92.1 s, daemon at 143.7 MiB or less), while Tencent BrowserSkill MCP swept 35/35 across 9 browsers (10.84 s on Cra) and cut CLI reply sizes 15x to 28x.'
+					'Playwright library / CDP is fastest and leanest (11.64 to 13.59 s, 427 agent tokens, zero schema) when you are happy to build higher-level helpers. Vercel agent-browser led local agent runs on Brave (62/63 in 92.1 s, daemon at 143.7 MB or less), while Tencent BrowserSkill MCP swept 35/35 across 9 browsers (10.84 s on Cra) and cut CLI reply sizes 15x to 28x.'
 			},
 			{
 				useCase: 'Best signed-in and 1Password setup',
@@ -82,13 +82,13 @@ export const agentBrowsersCopy = {
 				id: 'best-browser-for-coding-agents',
 				question: 'Which browser should I give to Claude Code, Codex, or Antigravity?',
 				answer:
-					'Give them Brave if you drive the browser through an external tool, or Cra or Aside 2.0 if you want built-in MCP and CLI support. Brave topped security at 98/100, scored 88/100 on privacy, swept 35/35 scripted core tasks in 12.50 s, and led same-Mac agent-browser runs at 62/63. Cra idled lowest at 627 MiB and led BrowserSkill core at 10.77 s with page JavaScript off by default.'
+					'Give them Brave if you drive the browser through an external tool, or Cra or Aside 2.0 if you want built-in MCP and CLI support. Brave topped security at 98/100, scored 88/100 on privacy, swept 35/35 scripted core tasks in 12.50 s, and led same-Mac agent-browser runs at 62/63. Cra idled lowest at 627 MB and led BrowserSkill core at 10.77 s with page JavaScript off by default.'
 			},
 			{
 				id: 'playwright-mcp-vs-chrome-devtools-mcp-vs-agent-browser',
 				question: 'Is Playwright MCP, Chrome DevTools MCP, or Vercel agent-browser better for AI agents?',
 				answer:
-					'Vercel agent-browser is the best local pick of the three. On Brave it led same-Mac agent runs at 62/63 with retries in 92.1 s with its daemon at 143.7 MiB or less, though it uploaded zero-byte files in scripted checks. Playwright MCP passed remote uploads and scroll across six browsers, but carries 6,072 schema tokens. Chrome DevTools MCP carries 8,102 schema tokens, returned 1,142.7 KiB per run, and lacked a scroll tool.'
+					'Vercel agent-browser is the best local pick of the three. On Brave it led same-Mac agent runs at 62/63 with retries in 92.1 s with its daemon at 143.7 MB or less, though it uploaded zero-byte files in scripted checks. Playwright MCP passed remote uploads and scroll across six browsers, but carries 6,072 schema tokens. Chrome DevTools MCP carries 8,102 schema tokens, returned 1,142.7 KiB per run, and lacked a scroll tool.'
 			},
 			{
 				id: '1password-blind-agent-login',
@@ -100,13 +100,13 @@ export const agentBrowsersCopy = {
 				id: 'lowest-ram-browser-parallel-agents',
 				question: 'Which browser uses the least RAM when running parallel AI agents?',
 				answer:
-					'Cra used the least idle RAM at 627 MiB, ahead of Crest at 648 MiB and Ardia at 809 MiB, while Zen idled at 2,983 MiB. On scripted tasks, Crest peaked lowest at 1,118 MiB. Under model-driven load, Helium peaked at 2,048.3 MiB and Brave held a 2,180.5 MiB median peak versus 2,785.3 MiB on Cra and 4,140.4 MiB median on Chrome.'
+					'Cra used the least idle RAM at 627 MB, ahead of Crest at 648 MB and Ardia at 809 MB, while Zen idled at 2,983 MB. On scripted tasks, Crest peaked lowest at 1,118 MB. Under model-driven load, Helium peaked at 2,048.3 MB and Brave held a 2,180.5 MB median peak versus 2,785.3 MB on Cra and 4,140.4 MB median on Chrome.'
 			},
 			{
 				id: 'why-stock-chrome-failed-model-runs',
 				question: 'Why did stock Chrome fail more model-driven runs than Brave or Helium?',
 				answer:
-					'Stock Chrome lets ads and trackers through by default, hitting BrowserSkill\'s 200-response cap on the weather page versus 42 on Brave and 41 on Helium. Those ads drove 6 of the 7 navigation failures in five-repeat model confirmation (302/308, all on Codex), while Helium passed 315/315 first time. Chrome also hit the highest median peak RAM (4,140.4 MiB) and trailed Brave 19/21 to 21/21 under GPT 6.1 Terra.'
+					'Stock Chrome lets ads and trackers through by default, hitting BrowserSkill\'s 200-response cap on the weather page versus 42 on Brave and 41 on Helium. Those ads drove 6 of the 7 navigation failures in five-repeat model confirmation (302/308, all on Codex), while Helium passed 315/315 first time. Chrome also hit the highest median peak RAM (4,140.4 MB) and trailed Brave 19/21 to 21/21 under GPT 6.1 Terra.'
 			},
 			{
 				id: 'are-new-ai-browsers-safe-for-work',
@@ -121,16 +121,16 @@ export const agentBrowsersCopy = {
 		safariNote: 'Safari reports the highest memory reading across five runs, summing safaridriver and Safari/WebKit processes.',
 		question: 'How much RAM do browsers and their drivers use at idle and during a run?',
 		findings: [
-			'Cra had the lowest median idle memory at 627 MiB across 5 processes (105.9 MiB settled macOS memory footprint), followed closely by Crest at 648 MiB across 4 processes (181.9 MiB footprint) and Ardia at 809 MiB. Aside used 1,039 MiB idle memory (462.3 MiB footprint), Vivaldi used 1,433 MiB (672.8 MiB footprint), and Zen used 2,983 MiB (877.0 MiB footprint).',
-			'On scripted core tasks across 17 sampled browsers, peak memory ranged from 1,118 MiB on Crest and 1,184 MiB on Safari over direct drivers up to 5,475 MiB on Opera and 6,583 MiB on Ace in BrowserSkill Local. Ardia dropped from 7,825 MiB on 0.2.49 Remote to 3,352 MiB on 0.2.51-nightly.3 Local. In the nine-browser model screening, Opera peaked at 9,183.1 MiB while Helium stayed between 2,272.3 and 2,620.2 MiB.',
-			'In model confirmation, Helium peaked at 2,048.3 MiB while Ego Lite hit 5,435.2 MiB and Chrome had the highest median peak at 4,140.4 MiB. In the three-repeat follow-up, Brave held a 2,180.5 MiB median peak versus 2,785.3 MiB on Cra, while GPT 6.1 Terra peaked at 6,141.5 MiB on Chrome and 6,500.4 MiB on Ego Lite.',
-			'Among local drivers, the agent-browser daemon peaked at 143.7 MiB or less, Chrome DevTools MCP reached 404.0 MiB, PinchTab used 75 MiB, and Vibium used 53 MiB.',
-			'Aside 2.0 cut its combined browser-and-daemon peak to 2,337.1 MiB, down from 1.0s separate 1,844 MiB browser and 2,244 MiB first-run daemon peaks (3.99 GiB combined).',
-			'In the browser and driver matrix, WebKit and Brave used the least memory (621 MiB and 796 MiB), and Comet used the most (2,263 MiB).'
+			'Cra had the lowest median idle memory at 627 MB across 5 processes (105.9 MB settled macOS memory footprint), followed closely by Crest at 648 MB across 4 processes (181.9 MB footprint) and Ardia at 809 MB. Aside used 1,039 MB idle memory (462.3 MB footprint), Vivaldi used 1,433 MB (672.8 MB footprint), and Zen used 2,983 MB (877.0 MB footprint).',
+			'On scripted core tasks across 17 sampled browsers, peak memory ranged from 1,118 MB on Crest and 1,184 MB on Safari over direct drivers up to 5,475 MB on Opera and 6,583 MB on Ace in BrowserSkill Local. Ardia dropped from 7,825 MB on 0.2.49 Remote to 3,352 MB on 0.2.51-nightly.3 Local. In the nine-browser model screening, Opera peaked at 9,183.1 MB while Helium stayed between 2,272.3 and 2,620.2 MB.',
+			'In model confirmation, Helium peaked at 2,048.3 MB while Ego Lite hit 5,435.2 MB and Chrome had the highest median peak at 4,140.4 MB. In the three-repeat follow-up, Brave held a 2,180.5 MB median peak versus 2,785.3 MB on Cra, while GPT 6.1 Terra peaked at 6,141.5 MB on Chrome and 6,500.4 MB on Ego Lite.',
+			'Among local drivers, the agent-browser daemon peaked at 143.7 MB or less, Chrome DevTools MCP reached 404.0 MB, PinchTab used 75 MB, and Vibium used 53 MB.',
+			'Aside 2.0 cut its combined browser-and-daemon peak to 2,337.1 MB, down from 1.0s separate 1,844 MB browser and 2,244 MB first-run daemon peaks (3.99 GiB combined).',
+			'In the browser and driver matrix, WebKit and Brave used the least memory (621 MB and 796 MB), and Comet used the most (2,263 MB).'
 		],
 		caveats: [
 			'Process memory sums every browser process and can count shared pages more than once. An open Ego Lite window may have warmed the macOS file cache.',
-			'Comet stopped reporting memory after start-up in the nine-browser screening. Main confirmation runs reused open browsers, whereas the Sonnet follow-up started fresh each time (1,373.1 MiB median).',
+			'Comet stopped reporting memory after start-up in the nine-browser screening. Main confirmation runs reused open browsers, whereas the Sonnet follow-up started fresh each time (1,373.1 MB median).',
 			'In the browser and driver matrix, browser processes went unmatched in 205 of 1,656 task runs.',
 			'Desktop tools report peak memory at exit.'
 		]
@@ -140,7 +140,7 @@ export const agentBrowsersCopy = {
 			heading: 'Browser setup, install size, and Speedometer 3.1',
 			question: 'How much disk space does each browser take, how fast does it start, and how does it score on Speedometer 3.1?',
 			findings: [
-				'Helium had the smallest install at 353 MiB, ahead of Chromium (378 MiB), Ardia (407 MiB), and Cra (410 MiB), while Dia took 1,323 MiB and Chrome took 1,486 MiB.',
+				'Helium had the smallest install at 353 MB, ahead of Chromium (378 MB), Ardia (407 MB), and Cra (410 MB), while Dia took 1,323 MB and Chrome took 1,486 MB.',
 				'On Speedometer 3.1, Cra led at 76.2 runs/min ahead of Crest (75.1), Yab (73.6), Opera (71.8), and Dia (70.4). Safari (59.9), Zen (59.5), Chrome (59.3), Edge (58.8), and Brave (57.4) sat in the middle, while Ace on Chromium 150 (47.2) and the unsigned Chromium snapshot (45.0) trailed.'
 			],
 			caveats: [
@@ -241,7 +241,7 @@ export const agentBrowsersCopy = {
 			],
 			caveats: [
 				'Zendriver disables Chrome site isolation by default, agent-chrome listens unauthenticated locally, and PinchTab and Stagehand force-stops kill matching Chrome processes machine-wide.',
-				'Interceptor 2.1.20 (macOS-only, Elastic-2.0) requests 28 Chrome permissions and injects 2.2 MB of MAIN-world scripts (2,502.5 MiB peak Chrome RSS); in WebSocket fallback without the system Native Messaging manifest, periodic connectNative retries aborted in-flight commands, and plain interceptor type without --secret logged plaintext passwords to daemon.log.'
+				'Interceptor 2.1.20 (macOS-only, Elastic-2.0) requests 28 Chrome permissions and injects 2.2 MB of MAIN-world scripts (2,502.5 MB peak Chrome RSS); in WebSocket fallback without the system Native Messaging manifest, periodic connectNative retries aborted in-flight commands, and plain interceptor type without --secret logged plaintext passwords to daemon.log.'
 			]
 		},
 		stage4: {
@@ -289,10 +289,10 @@ export const agentBrowsersCopy = {
 			findings: [
 				'Interceptor 2.1.20 (interceptor-bridge) led on action latency (37.8 ms windows, 57.4 ms screenshot, 126.8 ms click, 36.3 ms typing, 108.1 ms checkbox) with zero retries and was the only tool to select Option 2 in the pop-up menu (5/5 in 603.3 ms).',
 				'Peekaboo read the window tree fastest (66 ms vs 97 ms on Interceptor and 2,294 ms on agent-desktop), while agent-desktop used the fewest tree tokens (564 vs 967 on Interceptor and 2,112 on Peekaboo).',
-				'agent-desktop ran with zero retries and the lowest memory (15.2 MiB); Peekaboo retried in 3/5 runs and neither agent-desktop nor Peekaboo applied the pop-up menu pick.'
+				'agent-desktop ran with zero retries and the lowest memory (15.2 MB); Peekaboo retried in 3/5 runs and neither agent-desktop nor Peekaboo applied the pop-up menu pick.'
 			],
 			caveats: [
-				'Interceptor macos_tree included the global macOS Apple menu bar (Recent Items and user full name, 79 nodes / 967 tokens) inside the app tree, and its 43.3 MiB standalone daemon runs alongside the 56.6 MiB bridge.'
+				'Interceptor macos_tree included the global macOS Apple menu bar (Recent Items and user full name, 79 nodes / 967 tokens) inside the app tree, and its 43.3 MB standalone daemon runs alongside the 56.6 MB bridge.'
 			]
 		},
 		signedIn: {

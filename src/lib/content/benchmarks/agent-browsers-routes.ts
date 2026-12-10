@@ -142,7 +142,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		tabLabelKey: 'memory',
 		seoTitle: 'AI Agent Browser RAM Benchmarks: Idle & Peak Memory',
 		seoDescription:
-			'Idle and peak RAM for 18 macOS browsers and drivers. Cra idles at 627 MiB, Zen uses 2,983 MiB, Helium peaks at 2,048.3 MiB, and Opera hits 9,183.1 MiB.',
+			'Idle and peak RAM for 18 macOS browsers and drivers. Cra idles at 627 MB, Zen uses 2,983 MB, Helium peaks at 2,048.3 MB, and Opera hits 9,183.1 MB.',
 		h1: 'Browser and Driver RAM Benchmarks',
 		heroSummary:
 			'How much RAM do 18 browsers and their local drivers use at idle and under peak agent load?',

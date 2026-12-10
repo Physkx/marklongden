@@ -521,7 +521,7 @@ export const solutions: readonly Solution[] = [
 		secretInjection: 'Keychain + JS off',
 		takeoverMobile: 'Native Cmd+. pill*',
 		fileIsolation: '5/5 S1, clean=true + native PDF/dl',
-		summary: 'MIT open-source Swift + Chromium 159.0.8154.74 macOS browser (0.1.67, 87/100 security, 75/100 privacy, 627 MiB lowest Stage 0 idle RSS, 105.9 MiB phys_footprint, 76.2 top Speedometer 3.1) sweeping 35/35 on BrowserSkill MCP (10.84 s), BrowserSkill CLI (11.11 s), Playwright CDP (11.86 s), and hardened allowsScripts=false native Cra MCP (16.47 s) and Cra CLI (16.80 s), plus 20/20 on S0 to S3 (104.2 ms S1 warm auth).',
+		summary: 'MIT open-source Swift + Chromium 159.0.8154.74 macOS browser (0.1.67, 87/100 security, 75/100 privacy, 627 MB lowest Stage 0 idle RSS, 105.9 MB phys_footprint, 76.2 top Speedometer 3.1) sweeping 35/35 on BrowserSkill MCP (10.84 s), BrowserSkill CLI (11.11 s), Playwright CDP (11.86 s), and hardened allowsScripts=false native Cra MCP (16.47 s) and Cra CLI (16.80 s), plus 20/20 on S0 to S3 (104.2 ms S1 warm auth).',
 		tradeoff: 'macOS only, requires manual Add Browser in 1Password.app, bridges only AuthServerAllowlist from MDM, sends an opt-out daily random install-ID ping by default, and scored 33/42 under BrowserSkill Local (though native Cra MCP/CLI passed windowless download and PDF export).*',
 		color: 'var(--browser-cra)'
 	},
@@ -536,7 +536,7 @@ export const solutions: readonly Solution[] = [
 		botVerification: 'Normal scan, 0.9 v3, 0 pings',
 		secretInjection: 'Crest Vault + JS off*',
 		fileIsolation: '5/5 S1, per-Space profiles',
-		summary: 'Open-source macOS Swift + Chromium 158.0.8127.108 + WebKit browser (0.12.0, 0 missing CVEs, 0 Crest telemetry hosts, 648 MiB Stage 0 idle RSS, 181.9 MiB 60 s phys_footprint, 75.1 Speedometer 3.1) sweeping 35/35 on Playwright CDP (13.59 s, 1,118.2 MiB lowest CDP peak RSS), 21/21 on B1 to B7, and 20/20 on S0 to S3 (97.2 ms S1 warm auth).',
+		summary: 'Open-source macOS Swift + Chromium 158.0.8127.108 + WebKit browser (0.12.0, 0 missing CVEs, 0 Crest telemetry hosts, 648 MB Stage 0 idle RSS, 181.9 MB 60 s phys_footprint, 75.1 Speedometer 3.1) sweeping 35/35 on Playwright CDP (13.59 s, 1,118.2 MB lowest CDP peak RSS), 21/21 on B1 to B7, and 20/20 on S0 to S3 (97.2 ms S1 warm auth).',
 		tradeoff: 'Ships safebrowsing.enabled disabled by default (71/100 security), needs manual Add Browser in 1Password.app, blocks 5.4% on AdBlockTest before custom filter lists (71/100 privacy), and gates its 29-tool Crest MCP behind interactive per-Space consent.*',
 		color: 'var(--browser-crest)'
 	},
@@ -552,7 +552,7 @@ export const solutions: readonly Solution[] = [
 		secretInjection: 'Yab sign_in (confirm)*',
 		remoteAccess: 'Local Unix socket only',
 		fileIsolation: '5/5 S1, 0 CDP tab leak',
-		summary: 'Apache-2.0 open-source macOS browser (0.58.0, embedded CEF 158.0.8127.89 [UA .36] + WebKit, 98.0 MiB daemon / 322.0 MiB 1-tab phys_footprint, 73.6 Speedometer 3.1, 44/100 security, 63/100 privacy) sweeping 35/35 on zero-schema Yab Exec CLI (18.37 s, 347 tokens) and Yab MCP (18.92 s) plus 20/20 on S0 to S3 with zero /json/list personal-tab exposure and native blind sign_in(tab) / autofill(tab) tools.',
+		summary: 'Apache-2.0 open-source macOS browser (0.58.0, embedded CEF 158.0.8127.89 [UA .36] + WebKit, 98.0 MB daemon / 322.0 MB 1-tab phys_footprint, 73.6 Speedometer 3.1, 44/100 security, 63/100 privacy) sweeping 35/35 on zero-schema Yab Exec CLI (18.37 s, 347 tokens) and Yab MCP (18.92 s) plus 20/20 on S0 to S3 with zero /json/list personal-tab exposure and native blind sign_in(tab) / autofill(tab) tools.',
 		tradeoff: 'Public Stable download and appcast.json remain frozen on 0.51.0 (CEF 156.0.8078.48, missing 737+ fixes and wild KEV CVE-2026-125350), even 0.58.0 misses 229 to 230 fixes (21 to 22 Critical) with no CEF patch schedule (#341), SHA-1 CEF tarball checks, and no Safe Browsing, partial CEF MV3 skips 1Password, and GUI launches send a non-opt-out POST /api/invites/stamp with your Mac account first name.*',
 		color: 'var(--browser-yab)'
 	},

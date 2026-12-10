@@ -108,7 +108,7 @@ export const stage0: Stage0 = {
 		'Idle memory adds up each browser process separately, so shared memory can be counted more than once. The Memory tab also reconciles macOS phys_footprint across all 18 local browsers.',
 		'This run did not isolate why Opera and Comet used more idle memory.',
 		'Another Ego Lite window was already open during testing, so its fresh starts may have used already-cached files in macOS.',
-		'Ardia 0.2.49 ignored --user-data-dir without ARDIA_DATA_DIR and ran from its default profile in the Remote BrowserSkill batch - re-tested locally with ARDIA_DATA_DIR on GPUI rebuild 0.2.51-nightly.3 (445 MiB bundle, 3/3 starts CDP-ready in 147.9 ms median), Ardia idled at 857.7 MiB across 60 s on its Start page (1,030.8 MiB peak, 0.1% CPU, 6 processes) and 708.2 MiB on about:blank in S0.'
+		'Ardia 0.2.49 ignored --user-data-dir without ARDIA_DATA_DIR and ran from its default profile in the Remote BrowserSkill batch - re-tested locally with ARDIA_DATA_DIR on GPUI rebuild 0.2.51-nightly.3 (445 MB bundle, 3/3 starts CDP-ready in 147.9 ms median), Ardia idled at 857.7 MB across 60 s on its Start page (1,030.8 MB peak, 0.1% CPU, 6 processes) and 708.2 MB on about:blank in S0.'
 	]
 };
 
@@ -149,23 +149,23 @@ export const settledFootprints: SettledFootprintStage = {
 	dates: { start: '2026-12-08', end: '2026-12-10', timeZone: nz },
 	windowS: 10,
 	rows: [
-		{ browser: 'safari', version: '27.2', settledPhysFootprintMiB: 90.0, settledRssMiB: 279.7, processes: 6, stage0Footprint60sMiB: 86.9, note: 'Clean-room cold restarts via safaridriver (90.0 MiB at 10 s, 86.9 MiB at 60 s via footprint, 0 unsolicited outbound sockets across 10 s)' },
-		{ browser: 'yab', version: '0.58.0', settledPhysFootprintMiB: 98.0, settledRssMiB: 195.9, processes: 1, stage0Footprint60sMiB: 322.0, note: 'Headless Yab daemon before opening a CEF tab (322.0 MiB across 7 processes with 1 open about:blank CEF tab over 60 s)' },
+		{ browser: 'safari', version: '27.2', settledPhysFootprintMiB: 90.0, settledRssMiB: 279.7, processes: 6, stage0Footprint60sMiB: 86.9, note: 'Clean-room cold restarts via safaridriver (90.0 MB at 10 s, 86.9 MB at 60 s via footprint, 0 unsolicited outbound sockets across 10 s)' },
+		{ browser: 'yab', version: '0.58.0', settledPhysFootprintMiB: 98.0, settledRssMiB: 195.9, processes: 1, stage0Footprint60sMiB: 322.0, note: 'Headless Yab daemon before opening a CEF tab (322.0 MB across 7 processes with 1 open about:blank CEF tab over 60 s)' },
 		{ browser: 'cra', version: '0.1.67', settledPhysFootprintMiB: 105.9, settledRssMiB: 658.3, processes: 5, stage0Footprint60sMiB: null, note: null },
 		{ browser: 'brave', version: '158.1.100.59', settledPhysFootprintMiB: 192.2, settledRssMiB: 604.8, processes: 6, stage0Footprint60sMiB: null, note: null },
 		{ browser: 'chrome', version: '158.0.8127.108', settledPhysFootprintMiB: 272.0, settledRssMiB: 1101.0, processes: 12, stage0Footprint60sMiB: null, note: null },
 		{ browser: 'chromium', version: '160.0.8194.0', settledPhysFootprintMiB: 280.5, settledRssMiB: 954.0, processes: 10, stage0Footprint60sMiB: null, note: null },
-		{ browser: 'dia', version: '1.60.1', settledPhysFootprintMiB: 296.1, settledRssMiB: 788.2, processes: 8, stage0Footprint60sMiB: 387.7, note: '387.7 MiB median across 3 x 60 s Stage 0 runs (10 processes)' },
+		{ browser: 'dia', version: '1.60.1', settledPhysFootprintMiB: 296.1, settledRssMiB: 788.2, processes: 8, stage0Footprint60sMiB: 387.7, note: '387.7 MB median across 3 x 60 s Stage 0 runs (10 processes)' },
 		{ browser: 'edge', version: '158.0.4370.45', settledPhysFootprintMiB: 301.8, settledRssMiB: 1214.2, processes: 14, stage0Footprint60sMiB: null, note: null },
-		{ browser: 'ace', version: '150.0.7928.0', settledPhysFootprintMiB: 325.0, settledRssMiB: 1043.4, processes: 8, stage0Footprint60sMiB: 318.0, note: '318.0 MiB median across 3 x 60 s Stage 0 runs' },
+		{ browser: 'ace', version: '150.0.7928.0', settledPhysFootprintMiB: 325.0, settledRssMiB: 1043.4, processes: 8, stage0Footprint60sMiB: 318.0, note: '318.0 MB median across 3 x 60 s Stage 0 runs' },
 		{ browser: 'helium', version: '0.22.5.1', settledPhysFootprintMiB: 347.0, settledRssMiB: 779.3, processes: 7, stage0Footprint60sMiB: null, note: null },
-		{ browser: 'crest', version: '0.12.0', settledPhysFootprintMiB: 414.1, settledRssMiB: 954.9, processes: 7, stage0Footprint60sMiB: 181.9, note: '181.9 MiB median across 3 x 60 s Stage 0 runs once initial helper processes settled to 4' },
+		{ browser: 'crest', version: '0.12.0', settledPhysFootprintMiB: 414.1, settledRssMiB: 954.9, processes: 7, stage0Footprint60sMiB: 181.9, note: '181.9 MB median across 3 x 60 s Stage 0 runs once initial helper processes settled to 4' },
 		{ browser: 'ardia', version: '0.2.51-nightly.3', settledPhysFootprintMiB: 479.0, settledRssMiB: 981.6, processes: 7, stage0Footprint60sMiB: null, note: null },
 		{ browser: 'comet', version: '157.0.8103.366', settledPhysFootprintMiB: 562.8, settledRssMiB: 1451.1, processes: 13, stage0Footprint60sMiB: null, note: null },
-		{ browser: 'zen', version: '1.25b', settledPhysFootprintMiB: 667.0, settledRssMiB: 2913.8, processes: 11, stage0Footprint60sMiB: 877.0, note: '877.0 MiB median across 3 x 60 s Stage 0 runs (12 processes)' },
+		{ browser: 'zen', version: '1.25b', settledPhysFootprintMiB: 667.0, settledRssMiB: 2913.8, processes: 11, stage0Footprint60sMiB: 877.0, note: '877.0 MB median across 3 x 60 s Stage 0 runs (12 processes)' },
 		{ browser: 'opera', version: '141.0', settledPhysFootprintMiB: 677.0, settledRssMiB: 2183.0, processes: 16, stage0Footprint60sMiB: null, note: null },
-		{ browser: 'vivaldi', version: '8.3.4191.47', settledPhysFootprintMiB: 726.0, settledRssMiB: 1443.7, processes: 7, stage0Footprint60sMiB: 672.8, note: '672.8 MiB median across 3 x 60 s Stage 0 runs (8 processes)' },
+		{ browser: 'vivaldi', version: '8.3.4191.47', settledPhysFootprintMiB: 726.0, settledRssMiB: 1443.7, processes: 7, stage0Footprint60sMiB: 672.8, note: '672.8 MB median across 3 x 60 s Stage 0 runs (8 processes)' },
 		{ browser: 'ego-lite', version: '0.6.4.28', settledPhysFootprintMiB: 813.4, settledRssMiB: 1347.5, processes: 7, stage0Footprint60sMiB: null, note: null },
-		{ browser: 'aside', version: '2.0.2649.138', settledPhysFootprintMiB: 875.0, settledRssMiB: 1350.4, processes: 11, stage0Footprint60sMiB: 462.3, note: '462.3 MiB median across 3 x 60 s Stage 0 runs (9 processes)' }
+		{ browser: 'aside', version: '2.0.2649.138', settledPhysFootprintMiB: 875.0, settledRssMiB: 1350.4, processes: 11, stage0Footprint60sMiB: 462.3, note: '462.3 MB median across 3 x 60 s Stage 0 runs (9 processes)' }
 	]
 };
