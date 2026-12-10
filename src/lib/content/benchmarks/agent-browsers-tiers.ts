@@ -4,6 +4,7 @@ export type TierListId =
 	| 'local-drivers'
 	| 'signed-in-copilot'
 	| 'token-diet'
+	| 'models'
 	| 'privacy'
 	| 'security'
 	| 'stealth-privacy';
@@ -337,6 +338,47 @@ export const tierLists: readonly TierList[] = [
 					item('Playwright CLI', ['playwright'], 'Whole-page snapshots cost about 90k tokens a run.', '90,828 scripted tok/run', 'Driven by a 355 KB Daily Mail snapshot.', driver('playwright-cli')),
 					item('Stagehand browse CLI', ['stagehand'], 'Heavy, and one snapshot hit 365k tokens.', '18,481 scripted tok/run', 'Median 7-task run, though one snapshot spiked to 365k tokens.', driver('stagehand-browse')),
 					item('Yab MCP', ['yab'], '79 initial tools plus 45.9k response tokens across seven tasks.', '45,894 scripted tok/run', 'Plus 16,176 initial tool-definition tokens across 79 tools (62,070 total).', driver('yab-mcp'))
+				]
+			}
+		]
+	},
+	{
+		id: 'models',
+		name: 'Models',
+		tiers: [
+			{
+				rank: 'S',
+				items: [
+					item('Claude Opus 5.5', [], 'Never missed a task in any set, a step slower than Sonnet.', '105/105 first try (120.7 s)', '105/105 in the five-repeat Claude Code set (120.7 s median), 42/42 on Cra and Brave (90.8 s, 63.1 s lowest task total), 91/91 through Antigravity before its quota ran out, and 63/63 ordinary tasks in nine-browser screening.'),
+					item('Claude Sonnet 5.5', [], 'Fastest perfect run, and the most passes with everything on one Mac.', '105/105 first try (91.3 s)', '105/105 first try with a fresh browser per run (91.3 s median), 42/42 on Cra and Brave (81.4 s, fastest follow-up), and the most same-Mac passes (81/84 with retries, 104.7 s), though low-effort Skyvern managed only 15/35.')
+				]
+			},
+			{
+				rank: 'A',
+				items: [
+					item('Claude Mythos 5.2', [], 'Fastest model overall, with one first-try miss.', '84.7 s (104/105 first try)', '104/105 first try and 105/105 with retry in the five-repeat set (fastest at 84.7 s median), and the fastest same-Mac model (92.7 s), but only 64/84 first try there (76/84 with retries).'),
+					item('Gemini 4 Hydrogen', [], 'Perfect over BrowserSkill, but held from every same-Mac driver run.', '105/105 first try (124.6 s)', '105/105 in the five-repeat set (124.6 s) and 42/42 on Cra and Brave (113.4 s, 108.1 s on Brave), but held across all 12 same-Mac slots after MCP and cleanup failures.'),
+					item('GPT 6.1 Terra', [], 'Swept Brave, but missed 7 first tries across five browsers.', '98/105 first try (104 retry)', '98/105 first try across five browsers (104/105 with retry), sweeping Brave 21/21 in 93.5 s but trailing on Helium (18/21, 129.6 s), and Cra T2a was the only unrecovered miss in all 57 follow-up runs.'),
+					item('GPT 6.2 Astra', [], 'Fast and near-perfect, with one Chrome miss.', '104/105 first try (98.9 s)', '104/105 in the five-repeat set (98.9 s, one Chrome T4 element not found), 41/42 first try and 42/42 with retry on Cra and Brave (118.2 s), and the only screening miss (Daily Mail on Opera).')
+				]
+			},
+			{
+				rank: 'B',
+				items: [
+					item('Gemini 4 Carbon', [], 'Never missed, but the slowest model by far.', '105/105 first try (290.0 s)', '105/105 in the five-repeat set (290.0 s median, 277.5 s task total) and 42/42 on Cra and Brave (214.7 s), two to three times Sonnet\'s run time.'),
+					item('Gemini 4 Neon', [], 'Never missed, but slow thinking doubled run times.', '105/105 first try (204.7 s)', '105/105 in the five-repeat set (204.7 s), 42/42 on Cra and Brave (163.8 s), and 63/63 ordinary tasks in nine-browser screening, though Antigravity reported no token counts.')
+				]
+			},
+			{
+				rank: 'C',
+				items: [
+					item('GPT 6.2 Sol', [], 'Recovers on retry and closes cleanly, but the most first-try misses.', '100/105 first try (89.4 s)', '100/105 in the five-repeat set (5 Chrome misses), 38/42 first try and 42/42 with retry on Cra and Brave (181.5 s), and 59/84 same-Mac (72/84 with retries, 216.7 s), though it was the only model to close cleanly in all 12 same-Mac runs and led Skyvern (20/35) and Stagehand (25/35).')
+				]
+			},
+			{
+				rank: 'D',
+				items: [
+					item('Qwen3.8 Flash Next', [], 'Zero spend on local hardware, but failed most agent tasks.', '18/35 Stagehand (257.93 s)', '18/35 on Stagehand v3 SDK (257.93 s) and 3/35 on Skyvern (preliminary, 4/5 runs), both running locally with no cloud spend.')
 				]
 			}
 		]
