@@ -193,7 +193,7 @@ export const agentBrowsersCopy = {
 			],
 			caveats: [
 				'WebKit included start-up in task one; the other three setups bypassed macOS Keychain prompts.',
-				'Gemini 4 Hydrogen is held across all 12 slots after MCP and cleanup failures.'
+				'Gemini 4 Hydrogen is untested across all 12 slots: two harness holds stopped it before any task ran, and a rerun is pending.'
 			]
 		},
 		extensions: {
