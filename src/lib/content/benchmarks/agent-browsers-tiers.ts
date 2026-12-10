@@ -375,7 +375,7 @@ export const tierLists: readonly TierList[] = [
 				rank: 'C',
 				items: [
 					item('Gemini 4 Carbon', ['antigravity'], 'No misses, slowest by far.', '105/105 first try (290.0 s)', '105/105 in the five-repeat set (290.0 s median, 277.5 s task total) and 42/42 on Cra and Brave (214.7 s), two to three times Sonnet\'s run time.'),
-					item('GPT 6.2 Sol', ['codex'], 'Most first-try misses, all Codex tool calling issues; recovers on retry.', '100/105 first try (89.4 s)', '100/105 in the five-repeat set (5 Chrome misses), 38/42 first try and 42/42 with retry on Cra and Brave (181.5 s), and 59/84 same-Mac (72/84 with retries, 216.7 s), though it was the only model to close cleanly in all 12 same-Mac runs and led Skyvern (20/35) and Stagehand (25/35).'),
+					item('GPT 6.2 Sol', ['codex'], 'Most first-try misses, all Codex tool calling issues; recovers on retry. Fast.', '100/105 first try (89.4 s)', '100/105 in the five-repeat set (5 Chrome misses), 38/42 first try and 42/42 with retry on Cra and Brave (181.5 s), and 59/84 same-Mac (72/84 with retries, 216.7 s), though it was the only model to close cleanly in all 12 same-Mac runs and led Skyvern (20/35) and Stagehand (25/35).'),
 					item('Qwen4 35B A3B', ['qwen'], 'OpenCode harness, preliminary rank, testing still in progress.', 'In progress', 'Preliminary C-tier rank via the OpenCode harness; testing is still in progress.')
 				]
 			},
