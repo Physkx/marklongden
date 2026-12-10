@@ -133,7 +133,7 @@
 {/snippet}
 
 {#snippet memoryPanel()}
-	<span id="panel-browsers"></span>
+	<span id="panel-browsers" class="panel-anchor"></span>
 	<Memory />
 {/snippet}
 
@@ -165,7 +165,7 @@
 		{/each}
 	</ul>
 	<Stage4 />
-	<span id="panel-features"></span>
+	<span id="panel-features" class="panel-anchor"></span>
 	<Features />
 {/snippet}
 
@@ -506,7 +506,13 @@
 		border-bottom: 2px solid var(--accent);
 	}
 
-	.panel-body > :global(:first-child) {
+	.panel-anchor {
+		display: block;
+		height: 0;
+	}
+
+	.panel-body > :global(:first-child:not(.panel-anchor)),
+	.panel-body > :global(.panel-anchor:first-child + *) {
 		padding-top: 2.5rem;
 	}
 
