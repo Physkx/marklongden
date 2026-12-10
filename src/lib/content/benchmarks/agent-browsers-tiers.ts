@@ -368,7 +368,7 @@ export const tierLists: readonly TierList[] = [
 				items: [
 					item('Claude Mythos 5.2', ['claude'], 'Fastest overall, but four times Sonnets price.', '84.7 s (104/105 first try)', '104/105 first try and 105/105 with retry in the five-repeat set (fastest at 84.7 s median), and the fastest same-Mac model (92.7 s), but only 64/84 first try there (76/84 with retries), at $8/$40 per million tokens (four times Sonnet) with access limited to verified organisations.'),
 					item('Gemini 4 Neon', ['antigravity'], 'Passed everything, but slow.', '105/105 first try (204.7 s)', '105/105 in the five-repeat set (204.7 s), 42/42 on Cra and Brave (163.8 s), and 63/63 ordinary tasks in nine-browser screening, though Antigravity reported no token counts.'),
-					item('GPT 6.1 Sol', ['codex'], 'Fast, surprisingly better than Sol 6.2 at tool calling in Codex.', 'Preliminary', 'Fast in Codex with fewer tool-calling issues than GPT 6.2 Sol; full benchmark table figures pending.')
+					item('GPT 6.1 Sol', ['codex'], 'Fast, surprisingly better than Sol 6.2 at tool calling.', 'Preliminary', 'Fast in Codex with fewer tool-calling issues than GPT 6.2 Sol; full benchmark table figures pending.')
 				]
 			},
 			{
