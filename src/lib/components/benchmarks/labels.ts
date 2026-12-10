@@ -75,7 +75,7 @@ export const labels = {
 	tiers: {
 		heading: 'Tier lists',
 		filterLabel: 'Choose a tier list',
-		all: 'All tier lists',
+		all: 'ALL TIER LISTS',
 		tableToggle: 'Show data',
 		headers: {
 			tier: 'Tier',

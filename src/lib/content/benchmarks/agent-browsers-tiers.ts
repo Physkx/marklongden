@@ -37,6 +37,7 @@ export interface TierList {
 	readonly leadingFootnotes?: readonly string[];
 	readonly footnotes?: readonly string[];
 	readonly omitPlatformNote?: boolean;
+	readonly omitFilterPill?: boolean;
 	readonly tiers: readonly Tier[];
 }
 
@@ -128,6 +129,7 @@ export const tierLists: readonly TierList[] = [
 		id: 'overall-browser',
 		name: 'Overall',
 		heading: 'Best Browsers to give your AI Agent',
+		omitFilterPill: true,
 		leadingFootnotes: ['* Cloud browser'],
 		footnotes: ['Firefox and other Gecko and WebKit browser testing is still in progress.'],
 		tiers: [
@@ -496,7 +498,7 @@ export const tierLists: readonly TierList[] = [
 	},
 	{
 		id: 'stealth-privacy',
-		name: 'Stealth & Bot-Verification',
+		name: 'Stealth',
 		heading: 'Best Agent Browsers for Passing Bot Checks',
 		tiers: [
 			{

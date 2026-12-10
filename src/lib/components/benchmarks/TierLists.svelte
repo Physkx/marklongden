@@ -13,7 +13,7 @@
 
 	const filters: readonly { id: FilterId; name: string }[] = [
 		{ id: 'all', name: l.all },
-		...tierLists.map((list) => ({ id: list.id, name: list.name }))
+		...tierLists.filter((list) => !list.omitFilterPill).map((list) => ({ id: list.id, name: list.name }))
 	];
 
 	let active = $state<FilterId>('all');
