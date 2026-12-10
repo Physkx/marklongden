@@ -9,7 +9,6 @@
 	import { labels } from '#lib/components/benchmarks/labels.js';
 	import { agentBrowsersCopy as copy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import {
-		agentBrowsersMarkdownPath,
 		agentBrowsersPublished,
 		agentBrowsersRoot,
 		agentBrowsersRoutes,
@@ -86,8 +85,6 @@
 					<span
 						>Published <time datetime={agentBrowsersPublished}>{formatFullDate(agentBrowsersPublished)}</time></span
 					>
-					<span class="meta-sep" aria-hidden="true">&middot;</span>
-					<a href={resolve(agentBrowsersMarkdownPath)}>Markdown</a>
 				</p>
 			</div>
 			<div class="hero-art">
@@ -126,8 +123,6 @@
 				<ul>
 					<li><a href={resolve('/')}>Home</a></li>
 					<li><a href={resolve('/blog/programmers-of-the-universe')}>The Programmers of the Universe</a></li>
-					<li><a href={resolve(agentBrowsersMarkdownPath)}>Markdown Mirror</a></li>
-					<li><a href={resolve('/llms.txt')}>LLMs.txt</a></li>
 				</ul>
 			</nav>
 		</div>

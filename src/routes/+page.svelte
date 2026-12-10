@@ -297,10 +297,6 @@
 				<span class="footer-label" id="footer-benchmarks">Benchmarks</span>
 				<a class="middle" href={resolve('/benchmarks/agent-browsers')}>Best Browsers for AI Agents</a>
 			</div>
-			<div class="footer-group" role="group" aria-labelledby="footer-feeds">
-				<span class="footer-label" id="footer-feeds">Feeds</span>
-				<a class="middle" href={resolve('/llms.txt')}>LLMs.txt</a>
-			</div>
 		</nav>
 	</div>
 	<div class="wordmark" aria-hidden="true" data-dock-clear>Mark Longden</div>
