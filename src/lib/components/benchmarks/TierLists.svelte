@@ -81,7 +81,7 @@
 			hidden={active !== 'all' && active !== list.id}
 		>
 			<header class="board-header">
-				<h3 id="{anchorPrefix}{list.id}-heading">{list.name}</h3>
+				<h3 id="{anchorPrefix}{list.id}-heading">{list.heading ?? list.name}</h3>
 			</header>
 
 			<ol class="tiers">
@@ -119,7 +119,7 @@
 
 			<details class="tier-table">
 				<summary>{l.tableToggle}</summary>
-				<DataTable caption={list.name}>
+				<DataTable caption={list.heading ?? list.name}>
 					<thead>
 						<tr>
 							<th scope="col">{h.tier}</th>

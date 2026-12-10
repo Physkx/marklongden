@@ -33,6 +33,7 @@ export interface Tier {
 export interface TierList {
 	readonly id: TierListId;
 	readonly name: string;
+	readonly heading?: string;
 	readonly leadingFootnotes?: readonly string[];
 	readonly footnotes?: readonly string[];
 	readonly omitPlatformNote?: boolean;
@@ -346,6 +347,7 @@ export const tierLists: readonly TierList[] = [
 	{
 		id: 'models',
 		name: 'Models',
+		heading: 'Best Models to drive your Browser',
 		leadingFootnotes: ['* Models are scored on capability driving a browser, performance, and price. High reasoning and standard speed, native harness.'],
 		omitPlatformNote: true,
 		tiers: [
