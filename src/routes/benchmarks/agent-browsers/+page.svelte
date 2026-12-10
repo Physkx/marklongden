@@ -36,7 +36,6 @@
 		{ id: 'scripting', label: labels.tabs.scripting },
 		{ id: 'signed-in', label: labels.tabs.signedIn },
 		{ id: 'cloud-apis', label: labels.tabs.cloudApis },
-		{ id: 'features', label: labels.tabs.features },
 		{ id: 'controls', label: labels.tabs.controls },
 		{ id: 'machines', label: labels.tabs.machines }
 	] as const;
@@ -124,10 +123,6 @@
 	<Summary />
 {/snippet}
 
-{#snippet featuresPanel()}
-	<Features />
-{/snippet}
-
 {#snippet signedInPanel()}
 	<TierLists ids={['signed-in-copilot']} />
 	<SignedIn />
@@ -170,6 +165,8 @@
 		{/each}
 	</ul>
 	<Stage4 />
+	<span id="panel-features"></span>
+	<Features />
 {/snippet}
 
 {#snippet security()}
@@ -219,7 +216,6 @@
 
 	<div class="body" bind:this={panels} {@attach syncTabs}>
 		{@render panel('summary', summary)}
-		{@render panel('features', featuresPanel)}
 		{@render panel('signed-in', signedInPanel)}
 		{@render panel('cloud-apis', cloudApisPanel)}
 		{@render panel('memory', memoryPanel)}

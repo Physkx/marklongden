@@ -240,6 +240,8 @@
 	.features {
 		display: grid;
 		gap: 1.5rem;
+		padding-top: 4.5rem;
+		scroll-margin-top: 1rem;
 	}
 
 	.features-header {

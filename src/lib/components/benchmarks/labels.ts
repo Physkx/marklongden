@@ -3,7 +3,6 @@ export const labels = {
 	tabs: {
 		label: 'Benchmark results',
 		summary: 'Summary',
-		features: 'Features',
 		signedIn: 'Signed-In',
 		cloudApis: 'Cloud & APIs',
 		memory: 'Memory',

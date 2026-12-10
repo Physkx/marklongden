@@ -241,13 +241,15 @@ test('benchmark data tables sort by clicked column headers', async ({ page }) =>
 	await cdpButton.click();
 	expect((await s1dNames()).at(-1)?.trim()).toBe('Helium');
 
-	await page.getByRole('tab', { name: 'Features', exact: true }).click();
-	const featuresPanel = page.getByRole('tabpanel', { name: 'Features', exact: true });
-	const featuresTable = featuresPanel.locator('table').first();
+	await expect(page.getByRole('tab', { name: 'Features', exact: true })).toHaveCount(0);
+	await page.getByRole('tab', { name: 'Data', exact: true }).click();
+	const dataPanel = page.getByRole('tabpanel', { name: 'Data', exact: true });
+	const featuresSection = dataPanel.locator('#features');
+	const featuresTable = featuresSection.locator('table').first();
 	const nameHeader = featuresTable.locator('thead th').first();
 	await nameHeader.locator('button').click();
 	await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
-	await featuresPanel.getByRole('button', { name: /^Local Browsers\b/ }).click();
+	await featuresSection.getByRole('button', { name: /^Local Browsers\b/ }).click();
 	await expect(nameHeader).not.toHaveAttribute('aria-sort');
 	expect(await featuresTable.locator('tbody tr').count()).toBeGreaterThan(0);
 });
