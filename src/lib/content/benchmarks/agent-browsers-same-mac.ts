@@ -302,7 +302,7 @@ export const stage4b: Stage4b = {
 	title: 'Agents on the same Mac',
 	status: 'partial',
 	question: 'How do model-driven agents do when the browser, driver and agent all run on one Mac?',
-	dates: { start: '2026-12-04', end: '2026-12-05', timeZone: nz },
+	dates: { start: '2026-12-04', end: '2026-12-11', timeZone: nz },
 	harnesses: { original: 'Original aeb18006', amended: 'Amended daa0e451' },
 	drivers: [
 		{ id: 'A', driver: 'playwright-cdp', driverName: 'Playwright library', driverVersion: '1.65.2', browser: 'Bundled Chromium', browserVersion: '159.0.8154.6', harness: 'amended', strict: of(52, 63), withRetry: of(59, 63), medianWholeRunS: 92.213, medianTaskTotalS: 20.46, medianStartMs: 435, medianTeardownS: 0.118, medianRssMiB: 1215.2, medianPeakRssMiB: 2283.8, driverTokens: 427, toolTokens: null, cleanTeardowns: of(5, 9), taskPasses: { T0: tp(8, 9), T1: tp(5, 8), T2a: tp(6, 8), T2b: tp(7, 7), T2c: tp(9, 9), T3: tp(8, 9), T4: tp(9, 9) } },
@@ -314,27 +314,29 @@ export const stage4b: Stage4b = {
 		{ id: 'sonnet', model: 'Claude Sonnet 5.5', app: 'Claude Code', runs: of(12, 12), strict: of(71, 84), withRetry: of(81, 84), medianWholeRunS: 104.681, medianTaskTotalS: 41.996, cleanTeardowns: of(5, 12) },
 		{ id: 'mythos', model: 'Claude Mythos 5.2', app: 'Claude Code', runs: of(12, 12), strict: of(64, 84), withRetry: of(76, 84), medianWholeRunS: 92.684, medianTaskTotalS: 38.518, cleanTeardowns: of(8, 12) },
 		{ id: 'sol', model: 'GPT 6.2 Sol', app: 'Codex', runs: of(12, 12), strict: of(59, 84), withRetry: of(72, 84), medianWholeRunS: 216.674, medianTaskTotalS: 104.657, cleanTeardowns: of(12, 12) },
-		{ id: 'hydrogen', model: 'Gemini 4 Hydrogen', app: 'Antigravity', runs: of(0, 12), strict: null, withRetry: null, medianWholeRunS: null, medianTaskTotalS: null, cleanTeardowns: null }
+		{ id: 'hydrogen', model: 'Gemini 4 Hydrogen', app: 'Antigravity', runs: of(12, 12), strict: of(69, 84), withRetry: of(77, 84), medianWholeRunS: 178.815, medianTaskTotalS: 40.599, cleanTeardowns: of(12, 12) }
 	],
 	cells: [
 		{ row: 'A', model: 'sonnet', strict: of(19, 21), withRetry: of(21, 21), medianWholeRunS: 54.383, teardownHolds: 3 },
 		{ row: 'A', model: 'mythos', strict: of(19, 21), withRetry: of(19, 21), medianWholeRunS: 85.049, teardownHolds: 1 },
 		{ row: 'A', model: 'sol', strict: of(14, 21), withRetry: of(19, 21), medianWholeRunS: 172.303, teardownHolds: 0 },
+		{ row: 'A', model: 'hydrogen', strict: of(21, 21), withRetry: of(21, 21), medianWholeRunS: 112.977, teardownHolds: 0 },
 		{ row: 'B', model: 'sonnet', strict: of(18, 21), withRetry: of(18, 21), medianWholeRunS: 522.692, teardownHolds: 0 },
 		{ row: 'B', model: 'mythos', strict: of(18, 21), withRetry: of(18, 21), medianWholeRunS: 392.63, teardownHolds: 0 },
 		{ row: 'B', model: 'sol', strict: of(18, 21), withRetry: of(18, 21), medianWholeRunS: 233.061, teardownHolds: 0 },
+		{ row: 'B', model: 'hydrogen', strict: of(16, 21), withRetry: of(16, 21), medianWholeRunS: 365.063, teardownHolds: 0 },
 		{ row: 'C', model: 'sonnet', strict: of(19, 21), withRetry: of(21, 21), medianWholeRunS: 67.071, teardownHolds: 1 },
 		{ row: 'C', model: 'mythos', strict: of(13, 21), withRetry: of(20, 21), medianWholeRunS: 92.115, teardownHolds: 1 },
 		{ row: 'C', model: 'sol', strict: of(20, 21), withRetry: of(21, 21), medianWholeRunS: 133.641, teardownHolds: 0 },
+		{ row: 'C', model: 'hydrogen', strict: of(20, 21), withRetry: of(20, 21), medianWholeRunS: 119.03, teardownHolds: 0 },
 		{ row: 'D', model: 'sonnet', strict: of(15, 21), withRetry: of(21, 21), medianWholeRunS: 124.859, teardownHolds: 3 },
 		{ row: 'D', model: 'mythos', strict: of(14, 21), withRetry: of(19, 21), medianWholeRunS: 93.155, teardownHolds: 2 },
-		{ row: 'D', model: 'sol', strict: of(7, 21), withRetry: of(14, 21), medianWholeRunS: 305.24, teardownHolds: 0 }
+		{ row: 'D', model: 'sol', strict: of(7, 21), withRetry: of(14, 21), medianWholeRunS: 305.24, teardownHolds: 0 },
+		{ row: 'D', model: 'hydrogen', strict: of(12, 21), withRetry: of(20, 21), medianWholeRunS: 206.882, teardownHolds: 0 }
 	],
 	holds: [
 		{ id: 'workspace-shell', label: 'Shell still in folder', runs: 6, where: 'Playwright library: Mythos run 3. agent-browser: Sonnet and Mythos run 1. browser-use: Mythos runs 2 and 3, Sonnet run 3.', outcome: 'Browser and scope fully removed. Scored.' },
-		{ id: 'empty-scope', label: 'Empty scope folder', runs: 5, where: 'Playwright library: Sonnet runs 1 to 3. browser-use: Sonnet runs 1 and 2.', outcome: 'No live processes or open files. Folder removed and a clean check passed before the next run. Scored.' },
-		{ id: 'hydrogen-mcp', label: 'Hydrogen: no MCP tools', runs: 3, where: 'Playwright MCP on WebKit: runs 1 to 3.', outcome: 'Not run. No stand-in model.' },
-		{ id: 'hydrogen-socket', label: 'Hydrogen: network socket', runs: 9, where: 'Playwright library, agent-browser and browser-use: runs 1 to 3.', outcome: 'Not run. The frozen cleanup check stayed unchanged. No stand-in model.' }
+		{ id: 'empty-scope', label: 'Empty scope folder', runs: 5, where: 'Playwright library: Sonnet runs 1 to 3. browser-use: Sonnet runs 1 and 2.', outcome: 'No live processes or open files. Folder removed and a clean check passed before the next run. Scored.' }
 	],
 	skyvern: {
 		version: '1.0.58',

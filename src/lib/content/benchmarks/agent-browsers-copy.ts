@@ -188,12 +188,12 @@ export const agentBrowsersCopy = {
 			findings: [
 				'Across 36 runs, agent-browser on Brave led at 62/63 with retries (52/63 first-try, 92.1 s), while Playwright library matched its pace (92.2 s, 427 tokens) at 59/63.',
 				'Playwright MCP on WebKit led first-try passes (54/63) but failed Daily Mail every run (392.6 s), while browser-use trailed at 36/63 first-try (54/63 with retries, 167.0 s).',
-				'Sonnet 5.5 passed the most tasks (81/84 with retries), Mythos 5.2 was fastest (92.7 s), and Sol (216.7 s) was the only model to close cleanly in all 12 runs.',
+				'Sonnet 5.5 passed the most tasks (81/84 with retries) and Mythos 5.2 was fastest (92.7 s). Gemini 4 Hydrogen came second (77/84, 178.8 s) with the only perfect cell, 21/21 on Playwright library, and closed cleanly in all 12 runs, as did Sol (216.7 s).',
 				'Skyvern on Chrome trailed at low effort: Sol passed 20/35, Sonnet 5.5 passed 15/35, and local Qwen3.8 Flash Next passed 3/35.'
 			],
 			caveats: [
 				'WebKit included start-up in task one; the other three setups bypassed macOS Keychain prompts.',
-				'Gemini 4 Hydrogen is untested across all 12 slots: two harness holds stopped it before any task ran, and a rerun is pending.'
+				'Gemini 4 Hydrogen ran six days after the other models, once two harness holds were fixed.'
 			]
 		},
 		extensions: {

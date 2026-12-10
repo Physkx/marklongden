@@ -440,7 +440,7 @@ export const labels = {
 		skyvernTable: 'Skyvern by model',
 		withRetry: 'With retries',
 		held: 'Held*',
-		hydrogenFootnote: '*1 Gemini 4 Hydrogen is untested across all 12 slots after two harness holds: Antigravity did not load the WebKit MCP tools (3), and the cleanup check rejected a macOS system socket (9).',
+		hydrogenFootnote: '*1 Gemini 4 Hydrogen ran on 10 and 11 December, after fixes for two harness holds: Antigravity now loads the WebKit MCP tools, and the cleanup check accepts a macOS network socket. Driver totals cover the other three models.',
 		webkitFootnote: '*2 WebKit failed 8 Daily Mail runs outright plus 1 unverified retry.',
 		headers: {
 			driver: 'Driver',
