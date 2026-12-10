@@ -356,7 +356,7 @@ export const tierLists: readonly TierList[] = [
 				rank: 'A',
 				items: [
 					item('Claude Opus 5.5', ['claude'], 'No misses, 2x Sonnet\'s price.', '105/105 first try (120.7 s)', '105/105 in the five-repeat Claude Code set (120.7 s median), 42/42 on Cra and Brave (90.8 s, 63.1 s lowest task total), 91/91 through Antigravity before its quota ran out, and 63/63 ordinary tasks in nine-browser screening, at $4/$20 per million tokens (twice Sonnet).'),
-					item('Gemini 4 Hydrogen', ['antigravity'], 'Perfect; same-Mac untested (harness hold).', '105/105 first try (124.6 s)', '105/105 in the five-repeat set (124.6 s) and 42/42 on Cra and Brave (113.4 s, 108.1 s on Brave), with same-Mac runs untested after two harness holds (rerun pending).'),
+					item('Gemini 4 Hydrogen', ['antigravity'], 'Preliminary rank, testing still in progress.', '105/105 first try (124.6 s)', '105/105 in the five-repeat set (124.6 s) and 42/42 on Cra and Brave (113.4 s, 108.1 s on Brave), with same-Mac runs untested after two harness holds (rerun pending).'),
 					item('GPT 6.1 Terra', ['codex'], 'Swept Brave; 7 first-try misses.', '98/105 first try (104 retry)', '98/105 first try across five browsers (104/105 with retry), sweeping Brave 21/21 in 93.5 s but trailing on Helium (18/21, 129.6 s), and Cra T2a was the only unrecovered miss in all 57 follow-up runs.'),
 					item('GPT 6.2 Astra', ['codex'], 'Fast, one Chrome miss.', '104/105 first try (98.9 s)', '104/105 in the five-repeat set (98.9 s, one Chrome T4 element not found), 41/42 first try and 42/42 with retry on Cra and Brave (118.2 s), and the only screening miss (Daily Mail on Opera).')
 				]
@@ -372,7 +372,8 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'C',
 				items: [
-					item('GPT 6.2 Sol', ['codex'], 'Most first-try misses; recovers on retry.', '100/105 first try (89.4 s)', '100/105 in the five-repeat set (5 Chrome misses), 38/42 first try and 42/42 with retry on Cra and Brave (181.5 s), and 59/84 same-Mac (72/84 with retries, 216.7 s), though it was the only model to close cleanly in all 12 same-Mac runs and led Skyvern (20/35) and Stagehand (25/35).')
+					item('GPT 6.2 Sol', ['codex'], 'Most first-try misses; recovers on retry.', '100/105 first try (89.4 s)', '100/105 in the five-repeat set (5 Chrome misses), 38/42 first try and 42/42 with retry on Cra and Brave (181.5 s), and 59/84 same-Mac (72/84 with retries, 216.7 s), though it was the only model to close cleanly in all 12 same-Mac runs and led Skyvern (20/35) and Stagehand (25/35).'),
+					item('Qwen4 35B A3B', ['qwen'], 'OpenCode harness, preliminary rank, testing still in progress.', 'In progress', 'Preliminary C-tier rank via the OpenCode harness; testing is still in progress.')
 				]
 			},
 			{
