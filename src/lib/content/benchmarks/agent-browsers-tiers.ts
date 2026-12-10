@@ -502,7 +502,6 @@ export const tierLists: readonly TierList[] = [
 				rank: 'A',
 				items: [
 					item('Comet + BrowserSkill', [], 'Passed every Cloudflare check and blocked most trackers.', '5/5 Cloudflare T5', 'Normal BrowserScan, 61% AdBlockTest and EFF strong.', browser('comet')),
-					item('Ego Lite + BrowserSkill', ['ego-lite'], 'Passed every Cloudflare check, but blocks no trackers.', '5/5 Cloudflare T5', 'Normal BrowserScan and 0 Sannysoft fails, but no tracker blocking.', browser('ego-lite')),
 					item('Patchright / Zendriver / Scrapling', ['patchright', 'zendriver', 'scrapling'], 'Stealth-patched libraries that hide the usual automation leaks.', '35/35 tasks', 'Stealth-patched CDP and Nodriver libraries that avoid standard WebDriver leaks.')
 				]
 			},
@@ -511,6 +510,7 @@ export const tierLists: readonly TierList[] = [
 				items: [
 					item('Ardia + BrowserSkill', ['ardia'], 'Strong EFF tracker blocking, failed incognito Cloudflare challenge.', 'EFF strong', 'Strong EFF summary (nearly unique fingerprint on 0.2.51-nightly.3, randomised on 0.2.49 Remote) and 40/40 core on 0.2.51-nightly.3 Local (11.63 s), though T5 used normal-session fallback (and left incognito on 0.2.49 Remote).', browser('ardia')),
 					item('Chrome / Edge / Chromium / Aside 2.0 + BrowserSkill', ['chrome', 'edge', 'chromium', 'aside'], 'Pass Cloudflare and bot scans, but let trackers through.', '4-5/5 Cloudflare T5', 'Normal BrowserScan, 0 Sannysoft fails, and 0.9 reCAPTCHA (Aside 2.0 cleared 5/5 T5 in Local normal-session fallback), with trackers allowed.', browser('chrome')),
+					item('Ego Lite + BrowserSkill', ['ego-lite'], 'Passed every Cloudflare check, but blocks no trackers.', '5/5 Cloudflare T5', 'Normal BrowserScan and 0 Sannysoft fails, but no tracker blocking.', browser('ego-lite')),
 					item('WebKit (Playwright)', ['webkit'], 'The only engine that hides your public IP, yet still flagged as a robot.', 'WebRTC IP hidden', 'The only engine hiding the public IP, but flagged Robot under automation.', browser('webkit'))
 				]
 			},
