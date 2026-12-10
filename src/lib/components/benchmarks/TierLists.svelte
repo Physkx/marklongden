@@ -109,7 +109,9 @@
 				{#each list.leadingFootnotes ?? [] as footnote (footnote)}
 					<p class="board-footnote">{footnote}</p>
 				{/each}
-				<p class="board-footnote">{labels.platformNote}</p>
+				{#if !list.omitPlatformNote}
+					<p class="board-footnote">{labels.platformNote}</p>
+				{/if}
 				{#each list.footnotes ?? [] as footnote (footnote)}
 					<p class="board-footnote">{footnote}</p>
 				{/each}
