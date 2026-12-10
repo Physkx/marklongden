@@ -40,7 +40,7 @@ export const agentBrowsersCopy = {
 		useCasePicksHeading: 'Quick picks by workload',
 		useCasePicks: [
 			{
-				useCase: 'Best general browser for external agent drivers',
+				useCase: 'Best browser for external agent drivers',
 				pick: 'Brave',
 				detail:
 					'Top security (98/100) and strong privacy (88/100) with built-in 1Password trust, 35/35 core tasks in 12.50 s, 62/63 same-Mac agent-browser runs (92.1 s), and 2,180.5 MB median peak RAM.'
@@ -64,7 +64,7 @@ export const agentBrowsersCopy = {
 					'Tencent BrowserSkill with bsk-autofill topped the handoff rubric (65/76), passing 5/5 live 1Password logins (24.21 s median), refusing 15/15 phishing decoys, and leaking 0 credentials. In the cloud, Kernel Managed Auth passed 5/5 demo logins (27.23 s median), authenticated 0/3 unlisted decoy domains, and signed into Cloudflare in 44.68 s.'
 			},
 			{
-				useCase: 'Best cloud browser and read-only API',
+				useCase: 'Best cloud browser and API',
 				pick: 'Kernel Cloud (interactive) or Jina Reader (read and PDF)',
 				detail:
 					'Kernel Cloud microVMs swept 35/35 interactive tasks in 44.82 s median ($0.08 modelled per 100 runs at $0.06/hr list rate), survived 5/5 synthetic cold-VM profile reboots, and returned a live-view URL in 575.9 ms. For stateless pages and PDFs, Jina Reader swept 20/20 tasks in 4.71 s median for free (20 requests/min).'
