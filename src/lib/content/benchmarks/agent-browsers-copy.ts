@@ -17,11 +17,11 @@ export const agentBrowsersCopy = {
 		],
 		recommendationsHeading: 'Recommendations',
 		recommendations: [
-			{ text: 'To pair a general browser with an external agent driver, I recommend ' },
+			{ text: 'For a traditional browser, I recommend ' },
 			{ text: 'Brave', emphasis: 'pick' },
-			{ text: ' - it is also my pick alongside ' },
+			{ text: ' or ' },
 			{ text: 'Firefox', emphasis: 'pick' },
-			{ text: ' for everyday human browsing. For a purpose-built agentic browser, I recommend ' },
+			{ text: '. For an agent first browser, I recommend ' },
 			{ text: 'Cra', emphasis: 'pick' },
 			{ text: ' or ' },
 			{ text: 'Aside', emphasis: 'pick' },
@@ -102,19 +102,19 @@ export const agentBrowsersCopy = {
 				id: 'lowest-ram-browser-parallel-agents',
 				question: 'Which browser uses the least RAM when running parallel AI agents?',
 				answer:
-					'Cra used the least idle RAM at 627 MiB (105.9 MiB settled macOS footprint), ahead of Crest at 648 MiB and Ardia at 809 MiB, while Zen idled at 2,983 MiB. On scripted tasks, Crest peaked lowest at 1,118 MiB. Under model-driven load, Helium peaked at 2,048.3 MiB and Brave held a 2,180.5 MiB median peak versus 2,785.3 MiB on Cra and 4,140.4 MiB median on Chrome.'
+					'Cra used the least idle RAM at 627 MiB, ahead of Crest at 648 MiB and Ardia at 809 MiB, while Zen idled at 2,983 MiB. On scripted tasks, Crest peaked lowest at 1,118 MiB. Under model-driven load, Helium peaked at 2,048.3 MiB and Brave held a 2,180.5 MiB median peak versus 2,785.3 MiB on Cra and 4,140.4 MiB median on Chrome.'
 			},
 			{
 				id: 'why-stock-chrome-failed-model-runs',
 				question: 'Why did stock Chrome fail more model-driven runs than Brave or Helium?',
 				answer:
-					'Stock Chrome lets ads and trackers through by default, hitting BrowserSkill\'s 200-response cap on the weather page versus 42 on Brave and 41 on Helium. Those ads drove 6 of the 7 navigation failures in five-repeat model confirmation (302/308, all on Codex), while Helium passed 315/315 first time. Chrome also hit the highest median peak RAM (4,140.4 MiB), trailed Brave 19/21 to 21/21 under GPT 6.1 Terra, and auto-updated mid-run.'
+					'Stock Chrome lets ads and trackers through by default, hitting BrowserSkill\'s 200-response cap on the weather page versus 42 on Brave and 41 on Helium. Those ads drove 6 of the 7 navigation failures in five-repeat model confirmation (302/308, all on Codex), while Helium passed 315/315 first time. Chrome also hit the highest median peak RAM (4,140.4 MiB) and trailed Brave 19/21 to 21/21 under GPT 6.1 Terra.'
 			},
 			{
 				id: 'are-new-ai-browsers-safe-for-work',
-				question: 'Are new AI browsers like Ace, Yab, Helium, and Comet safe to run on a work machine?',
+				question: 'Are new AI browsers like Ace, Yab, and Comet safe to run on a work machine?',
 				answer:
-					'Not without isolation - all four carried material security or patch gaps. Ace ran Chromium 150, missing 2,274 fixes including 103 critical and 3 actively exploited flaws (43/100 security). Yab\'s public 0.51.0 build missed 737+ fixes and an exploited flaw with no Safe Browsing (44/100). Helium scored 52/100 with Safe Browsing stripped and updates gated behind opt-in. Comet sat on Chromium 157 (434 missing fixes, 63/100) and phoned Datadog and Sentry.'
+					'Not without isolation - all three carried material security or patch gaps. Ace ran Chromium 150, missing 2,274 fixes including 103 critical and 3 actively exploited flaws (43/100 security). Yab\'s public 0.51.0 build missed 737+ fixes and an exploited flaw with no Safe Browsing (44/100). Comet sat on Chromium 157 (434 missing fixes, 63/100) and phoned Datadog and Sentry.'
 			}
 		]
 	},
