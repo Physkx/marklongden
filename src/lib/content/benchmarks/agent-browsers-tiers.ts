@@ -358,7 +358,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'A',
 				items: [
-					item('Claude Opus 5.5', ['claude'], 'Fast and perfect run, but twice Sonnet\'s price for no benefit.', '105/105 first try (120.7 s)', '105/105 in the five-repeat Claude Code set (120.7 s median), 42/42 on Cra and Brave (90.8 s, 63.1 s lowest task total), 91/91 through Antigravity before its quota ran out, and 63/63 ordinary tasks in nine-browser screening, at $4/$20 per million tokens (twice Sonnet).'),
+					item('Claude Opus 5.5', ['claude'], 'Fast perfect run, but twice Sonnet\'s price for no benefit.', '105/105 first try (120.7 s)', '105/105 in the five-repeat Claude Code set (120.7 s median), 42/42 on Cra and Brave (90.8 s, 63.1 s lowest task total), 91/91 through Antigravity before its quota ran out, and 63/63 ordinary tasks in nine-browser screening, at $4/$20 per million tokens (twice Sonnet).'),
 					item('Gemini 4 Hydrogen', ['antigravity'], 'Preliminary rank, testing still in progress.', '105/105 first try (124.6 s)', '105/105 in the five-repeat set (124.6 s) and 42/42 on Cra and Brave (113.4 s, 108.1 s on Brave), with same-Mac runs untested after two harness holds (rerun pending).'),
 					item('GPT 6.1 Terra', ['codex'], 'Seven first-try fails, recovered fine, fast.', '98/105 first try (104 retry)', '98/105 first try across five browsers (104/105 with retry), sweeping Brave 21/21 in 93.5 s but trailing on Helium (18/21, 129.6 s), and Cra T2a was the only unrecovered miss in all 57 follow-up runs.')
 				]
