@@ -380,7 +380,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'D',
 				items: [
-					item('Qwen3.8 Flash Next', ['qwen'], 'Local and free, failed most tasks.', '18/35 Stagehand (257.93 s)', '18/35 on Stagehand v3 SDK (257.93 s) and 3/35 on Skyvern (preliminary, 4/5 runs), both running locally with no cloud spend.')
+					item('Qwen3.8 Flash Next', ['qwen'], 'DGX Spark, OpenCode harness. Failed most tasks.', '18/35 Stagehand (257.93 s)', '18/35 on Stagehand v3 SDK (257.93 s) and 3/35 on Skyvern (preliminary, 4/5 runs), both running locally with no cloud spend.')
 				]
 			}
 		]
