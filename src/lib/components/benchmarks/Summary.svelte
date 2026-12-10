@@ -21,8 +21,7 @@
 		</p>
 	</aside>
 
-	<section class="use-cases" id="use-case-picks" aria-labelledby="use-case-picks-heading">
-		<h2 id="use-case-picks-heading">{agentBrowsersCopy.summary.useCasePicksHeading}</h2>
+	<section class="use-cases" id="use-case-picks" aria-label={agentBrowsersCopy.summary.useCasePicksHeading}>
 		<ul class="use-case-grid">
 			{#each agentBrowsersCopy.summary.useCasePicks as pick (pick.useCase)}
 				<li class="use-case">
@@ -134,7 +133,6 @@
 		scroll-margin-top: 4rem;
 	}
 
-	.use-cases h2,
 	.faq h2 {
 		padding-bottom: 0.9rem;
 		border-bottom: 1px solid var(--border);
