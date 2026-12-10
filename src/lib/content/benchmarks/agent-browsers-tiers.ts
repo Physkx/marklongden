@@ -127,7 +127,7 @@ export const tierLists: readonly TierList[] = [
 	{
 		id: 'overall-browser',
 		name: 'Overall',
-		heading: 'Best Browsers to give your AI Agent',
+		heading: 'Best Browsers to Give your AI Agent',
 		leadingFootnotes: ['* Cloud browser'],
 		footnotes: ['Firefox and other Gecko and WebKit browser testing is still in progress.'],
 		tiers: [
@@ -351,7 +351,7 @@ export const tierLists: readonly TierList[] = [
 	{
 		id: 'models',
 		name: 'Models',
-		heading: 'Best Models to drive your Browser',
+		heading: 'Best Models to Drive your Browser',
 		leadingFootnotes: ['* Models are scored on capability driving a browser, performance, and price. High reasoning and standard speed, native harness.'],
 		omitPlatformNote: true,
 		tiers: [
