@@ -158,13 +158,14 @@ export const agentBrowsersCopy = {
 			heading: 'More drivers on the same Mac',
 			question: 'How do other local drivers compare with Playwright over CDP?',
 			findings: [
-				'Thirty-one of 32 local routes swept 35/35, led by Playwright CDP on Edge (11.64 s), while Zen passed 31/35 over WebDriver BiDi.',
+				'Thirty-one of 33 local routes swept 35/35, led by Playwright CDP on Edge (11.64 s), while Interceptor CLI (17.75 s, 34/35 active-tab parity; 25/35 in default background-tab mode) and Zen (31/35 over WebDriver BiDi) each dropped tasks.',
 				'Scripting libraries finished within 2 s of Playwright, while local proxies like Vibium (14.64 s) and PinchTab (15.89 s) ran 2 s to 4 s slower.',
 				'Built-in drivers all swept 35/35, including Aside MCP (13.43 s), Cra MCP (16.47 s), Yab Exec CLI (18.37 s), and Ardia CLI (20.60 s).',
 				'Playwright CLI trailed at 49.64 s (90,800 tokens), and Crest MCP stays on hold (*) behind interactive user approval.'
 			],
 			caveats: [
-				'Zendriver disables Chrome site isolation by default, agent-chrome listens unauthenticated locally, and PinchTab and Stagehand force-stops kill matching Chrome processes machine-wide.'
+				'Zendriver disables Chrome site isolation by default, agent-chrome listens unauthenticated locally, and PinchTab and Stagehand force-stops kill matching Chrome processes machine-wide.',
+				'Interceptor 2.1.20 (macOS-only, Elastic-2.0) requests 28 Chrome permissions and injects 2.2 MB of MAIN-world scripts (2,502.5 MiB peak Chrome RSS); in WebSocket fallback without the system Native Messaging manifest, periodic connectNative retries aborted in-flight commands, and plain interceptor type without --secret logged plaintext passwords to daemon.log.'
 			]
 		},
 		stage4: {
@@ -210,10 +211,13 @@ export const agentBrowsersCopy = {
 			heading: 'Desktop control tools',
 			question: 'How fast do desktop tools drive a Mac window?',
 			findings: [
-				'Peekaboo read the tree faster (66 ms vs 2,294 ms), while agent-desktop used fewer tokens (564 vs 2,112).',
-				'agent-desktop acted faster (39 ms typing vs 375 ms) with zero retries; Peekaboo retried in 3/5 runs and neither handled background pop-up menus.'
+				'Interceptor 2.1.20 (interceptor-bridge) led on action latency (37.8 ms windows, 57.4 ms screenshot, 126.8 ms click, 36.3 ms typing, 108.1 ms checkbox) with zero retries and was the only tool to select Option 2 in the pop-up menu (5/5 in 603.3 ms).',
+				'Peekaboo read the window tree fastest (66 ms vs 97 ms on Interceptor and 2,294 ms on agent-desktop), while agent-desktop used the fewest tree tokens (564 vs 967 on Interceptor and 2,112 on Peekaboo).',
+				'agent-desktop ran with zero retries and the lowest memory (15.2 MiB); Peekaboo retried in 3/5 runs and neither agent-desktop nor Peekaboo applied the pop-up menu pick.'
 			],
-			caveats: []
+			caveats: [
+				'Interceptor macos_tree included the global macOS Apple menu bar (Recent Items and user full name, 79 nodes / 967 tokens) inside the app tree, and its 43.3 MiB standalone daemon runs alongside the 56.6 MiB bridge.'
+			]
 		},
 		signedIn: {
 			heading: 'Signed-in profiles, 1Password & blind secret injection, and handoff',

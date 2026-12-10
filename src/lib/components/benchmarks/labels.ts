@@ -499,13 +499,14 @@ export const labels = {
 	},
 	desktop: {
 		table: 'Results on the synthetic test window (median of 5 runs)',
-		compareChart: 'Head to head',
+		compareChart: 'Tool comparison',
 		compareSubtitle: 'Median of 5 runs, shorter bar wins',
 		holdsTable: 'Desktop tools on hold',
 		agentHoldsTable: 'Agent apps on hold',
 		popup: {
 			refused: 'Refused',
-			notApplied: 'Not applied'
+			notApplied: 'Not applied',
+			selected: 'Selected (5/5)'
 		},
 		measures: {
 			passed: 'Passed',

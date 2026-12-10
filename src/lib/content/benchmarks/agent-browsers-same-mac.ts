@@ -27,7 +27,8 @@ export type SameMacDriverId =
 	| 'cra-mcp'
 	| 'cra-cli'
 	| 'yab-exec'
-	| 'yab-mcp';
+	| 'yab-mcp'
+	| 'interceptor';
 
 export interface SameMacDriverRow {
 	readonly id: string;
@@ -197,7 +198,7 @@ export interface Stage4b extends StageBase {
 	};
 }
 
-export type DesktopPopupResult = 'refused' | 'notApplied';
+export type DesktopPopupResult = 'refused' | 'notApplied' | 'selected';
 
 export interface DesktopToolRow {
 	readonly id: string;
@@ -231,7 +232,7 @@ export const stage3b: Stage3b = {
 	title: 'More drivers on the same Mac',
 	status: 'partial',
 	question: 'How do newer drivers compare with Playwright over CDP when the driver and browser share one Mac?',
-	dates: { start: '2026-12-04', end: '2026-12-08', timeZone: nz },
+	dates: { start: '2026-12-04', end: '2026-12-10', timeZone: nz },
 	runs: '1 warm-up and 5 measured runs per route, seven tasks each',
 	rows: [
 		{ id: 'playwright-cdp-ardia', driver: 'playwright-cdp', driverName: 'Playwright over CDP', driverVersion: '1.65.1', browser: 'ardia', browserVersion: '0.2.51-nightly.3', passed: of(35, 35), taskSeriesS: 13.54, wholeRunS: 15.702, coldLaunchMs: 265, warmOpenMs: 11, warmCloseMs: 2, teardownS: 0.247, browserPeakRssMiB: 1888.0, idleRssMiB: 832.0, estimatedTokens: 4947, taskMedianS: tt(0.106, 0.992, 2.808, 0.31, 5.749, 2.853, 0.189), note: 'Ardia 0.2.51-nightly.3 (GPUI build 150 on Chromium 158.0.8127.107, isolated via ARDIA_DATA_DIR) passed 35/35 signed out in 13.540 s (15.702 s whole run, 0.247 s teardown, 832.0 MiB attached-idle browser RSS median across 25 samples, 1,888.0 MiB peak RSS, compared with 0.2.49 at 11.581 s, 797.5 MiB attached-idle, and 1,416.5 MiB peak, with live Daily Mail T3 spanning 2.120 to 5.632 s).' },
@@ -265,7 +266,8 @@ export const stage3b: Stage3b = {
 		{ id: 'puppeteer-chrome', driver: 'puppeteer', driverName: 'Puppeteer', driverVersion: '26.0.0', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), taskSeriesS: 12.884, wholeRunS: 15.16, warmOpenMs: 42, warmCloseMs: 4, teardownS: 0.477, browserPeakRssMiB: 905, estimatedTokens: 3344, taskMedianS: tt(0.187, 1.112, 3.244, 0.441, 5.728, 1.765, 0.422) },
 		{ id: 'scrapling-chrome', driver: 'scrapling', driverName: 'Scrapling', driverVersion: '0.5.2', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), taskSeriesS: 13.933, wholeRunS: 16.258, warmOpenMs: null, warmCloseMs: null, teardownS: 0.49, browserPeakRssMiB: 1203.6, estimatedTokens: 3400, taskMedianS: tt(0.203, 1.696, 3.412, 0.417, 5.704, 2.062, 0.483) },
 		{ id: 'safaridriver-safari', driver: 'safaridriver', driverName: 'safaridriver (W3C WebDriver)', driverVersion: '27.2', browser: 'safari', browserVersion: '27.2', passed: of(35, 35), taskSeriesS: 12.845, wholeRunS: 13.965, coldLaunchMs: 626, warmOpenMs: 9, warmCloseMs: 29, teardownS: 0.312, browserPeakRssMiB: 1183.8, idleRssMiB: 607.2, estimatedTokens: 862, taskMedianS: tt(0.054, 1.734, 3.022, 0.276, 5.31, 1.486, 0.473), note: 'Safari 27.2 passed 35/35 over W3C WebDriver HTTP once Allow remote automation was enabled (receipt driver key recorded webdriver-bidi), plus 30/42 across C01 to C14 (10/14 per run). Whole run (13.965 s) includes session.close() (0.312 s), and 862 estimates W3C JSON bytes/4.' },
-		{ id: 'webdriver-bidi-zen', driver: 'webdriver-bidi', driverName: 'WebDriver BiDi', driverVersion: 'W3C BiDi', browser: 'zen', browserVersion: '1.25b', passed: of(31, 35), taskSeriesS: 12.422, wholeRunS: 15.021, coldLaunchMs: 434, warmOpenMs: 54, warmCloseMs: 3, teardownS: 0.067, browserPeakRssMiB: 3516.2, idleRssMiB: 3034.9, estimatedTokens: 11814, taskMedianS: tt(0.085, 0.967, 3.304, 0.311, 5.489, 2.192, 0.101), note: 'Zen passed 7/7 in r05 and missed 4 T2a demo-login redirects across r01-r04.' }
+		{ id: 'webdriver-bidi-zen', driver: 'webdriver-bidi', driverName: 'WebDriver BiDi', driverVersion: 'W3C BiDi', browser: 'zen', browserVersion: '1.25b', passed: of(31, 35), taskSeriesS: 12.422, wholeRunS: 15.021, coldLaunchMs: 434, warmOpenMs: 54, warmCloseMs: 3, teardownS: 0.067, browserPeakRssMiB: 3516.2, idleRssMiB: 3034.9, estimatedTokens: 11814, taskMedianS: tt(0.085, 0.967, 3.304, 0.311, 5.489, 2.192, 0.101), note: 'Zen passed 7/7 in r05 and missed 4 T2a demo-login redirects across r01-r04.' },
+		{ id: 'interceptor-chrome', driver: 'interceptor', driverName: 'Interceptor CLI', driverVersion: '2.1.20', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(34, 35), taskSeriesS: 17.75, wholeRunS: 19.068, coldLaunchMs: 593, warmOpenMs: 61, warmCloseMs: 47, teardownS: 0.3, browserPeakRssMiB: 2502.5, estimatedTokens: 18616, taskMedianS: tt(0.446, 1.821, 3.49, 0.717, 5.956, 4.275, 0.894), note: 'Interceptor 2.1.20 (macOS-only test, Elastic-2.0, unpacked MV3 extension loaded via CDP Extensions.loadUnpacked over WebSocket 127.0.0.1:19222, 47.7 MiB daemon peak RSS) passed 34/35 in active-tab parity mode (--activate plus T2c polling) and 25/35 in default background-tab mode (Daily Mail stayed blank without --activate; in WebSocket fallback without the system Native Messaging manifest, periodic connectNative retries aborted in-flight waits with native port disconnected, causing 0/5 T2c in default mode and the single r01 T4 miss here). Its MCP server (7 tools, 4,598 schema tokens, UNTRUSTED prompt-injection fences) passed 6/7 in 28.71 s (15,480 response tokens); coverage reached 23/42 on C01 to C14, 5/5 on auth-loss detection (303 ms median), and 11/12 on DOM friction (C15-C18). All 7/7 DOM read surfaces masked password fields (***SECURE***), but plain interceptor type without --secret logged plaintext passwords to daemon.log.' }
 	],
 	separateHarness: [
 		{ id: 'axi', name: 'AXI with Chrome DevTools MCP', version: '0.1.46', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), fullRuns: 5, taskSeriesS: 89.847, wholeRunS: 107.116, warmOpenMs: 3561, warmCloseMs: 560, teardownS: 1.004, browserPeakRssMiB: 5282, earlier: '29/35. The T4 check looked for list items, but the page showed unnamed checkboxes. The check was fixed for this rerun.' },
@@ -359,10 +361,11 @@ export const desktopLane: DesktopLane = {
 	title: 'Desktop control tools',
 	status: 'partial',
 	question: 'How quickly can desktop control tools read and operate a native test window on the same Mac?',
-	dates: { start: '2026-12-05', end: '2026-12-08', timeZone: nz },
+	dates: { start: '2026-12-05', end: '2026-12-10', timeZone: nz },
 	tools: [
 		{ id: 'agent-desktop', name: 'agent-desktop', version: '1.4.0', passed: of(5, 5), retriedRuns: 0, listWindowsMs: 92.1, treeMs: 2293.8, treeNodes: 16, treeTokens: 564, screenshotMs: 259.3, screenshotKB: 129, clickMs: 174.7, typeMs: 38.7, checkboxMs: 163.1, popup: 'refused', teardownMs: 9.7, peakRssMiB: 15.2 },
-		{ id: 'peekaboo', name: 'Peekaboo', version: '4.9.10', passed: of(5, 5), retriedRuns: 3, listWindowsMs: 123, treeMs: 66.2, treeNodes: 15, treeTokens: 2112, screenshotMs: 428, screenshotKB: 32, clickMs: 235.2, typeMs: 375.4, checkboxMs: 231.4, popup: 'notApplied', teardownMs: 5.8, peakRssMiB: 55 }
+		{ id: 'peekaboo', name: 'Peekaboo', version: '4.9.10', passed: of(5, 5), retriedRuns: 3, listWindowsMs: 123, treeMs: 66.2, treeNodes: 15, treeTokens: 2112, screenshotMs: 428, screenshotKB: 32, clickMs: 235.2, typeMs: 375.4, checkboxMs: 231.4, popup: 'notApplied', teardownMs: 5.8, peakRssMiB: 55 },
+		{ id: 'interceptor', name: 'Interceptor (bridge)', version: '2.1.20', passed: of(5, 5), retriedRuns: 0, listWindowsMs: 37.8, treeMs: 96.9, treeNodes: 79, treeTokens: 967, screenshotMs: 57.4, screenshotKB: 20, clickMs: 126.8, typeMs: 36.3, checkboxMs: 108.1, popup: 'selected', teardownMs: 6, peakRssMiB: 56.6 }
 	],
 	holds: [
 		{ id: 'cua-driver', name: 'Cua Driver', version: '0.73.0', reason: 'Its running daemon only accepts apps listed in a manifest approved at start-up, and the test window is not listed.' },

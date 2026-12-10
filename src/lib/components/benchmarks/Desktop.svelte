@@ -25,7 +25,7 @@
 		{ label: m.teardown, value: (tool) => num(tool.teardownMs, 1) }
 	];
 
-	const [left, right] = desktopLane.tools;
+	const tools = desktopLane.tools;
 	const duels: { label: string; pick: (tool: DesktopToolRow) => number; digits: number }[] = [
 		{ label: m.tree, pick: (tool) => tool.treeMs, digits: 0 },
 		{ label: m.listWindows, pick: (tool) => tool.listWindowsMs, digits: 0 },
@@ -36,11 +36,22 @@
 		{ label: m.teardown, pick: (tool) => tool.teardownMs, digits: 1 },
 		{ label: m.treeTokens, pick: (tool) => tool.treeTokens, digits: 0 }
 	];
-	const duelRows = duels.map(({ label, pick, digits }) => {
-		const a = pick(left);
-		const b = pick(right);
-		const max = Math.max(a, b);
-		return { label, a: { value: num(a, digits), share: a / max, wins: a < b }, b: { value: num(b, digits), share: b / max, wins: b < a } };
+	const compareRows = duels.map(({ label, pick, digits }) => {
+		const raw = tools.map((tool) => pick(tool));
+		const max = Math.max(...raw);
+		const min = Math.min(...raw);
+		return {
+			label,
+			cells: tools.map((tool, index) => {
+				const value = raw[index];
+				return {
+					id: tool.id,
+					value: num(value, digits),
+					share: max > 0 ? value / max : 0,
+					wins: value === min
+				};
+			})
+		};
 	});
 </script>
 
@@ -92,23 +103,22 @@
 
 <StageSection id={desktopLane.id} copy={agentBrowsersCopy.stages.desktop}>
 	<ChartFigure id="chart-desktop-duel" title={l.compareChart} subtitle={l.compareSubtitle} table={detailTables} tableLabel={labels.tablesToggle}>
-		<div class="duel" role="table" aria-label={l.compareChart}>
+		<div class="duel" style:--cols={tools.length} role="table" aria-label={l.compareChart}>
 			<div class="duel-row duel-head" role="row">
-				<span class="side left" role="columnheader">{left.name} <span class="version">{left.version}</span></span>
 				<span class="measure" role="columnheader">{l.headers.measure}</span>
-				<span class="side right" role="columnheader">{right.name} <span class="version">{right.version}</span></span>
+				{#each tools as tool (tool.id)}
+					<span class="side" role="columnheader">{tool.name} <span class="version">{tool.version}</span></span>
+				{/each}
 			</div>
-			{#each duelRows as row (row.label)}
+			{#each compareRows as row (row.label)}
 				<div class="duel-row" role="row">
-					<span class="side left" role="cell">
-						<span class={['value', row.a.wins && 'wins']}>{row.a.value}</span>
-						<span class="track"><span class={['bar', row.a.wins && 'wins']} style:--w={row.a.share}></span></span>
-					</span>
 					<span class="measure" role="rowheader">{row.label}</span>
-					<span class="side right" role="cell">
-						<span class="track"><span class={['bar', row.b.wins && 'wins']} style:--w={row.b.share}></span></span>
-						<span class={['value', row.b.wins && 'wins']}>{row.b.value}</span>
-					</span>
+					{#each row.cells as cell (cell.id)}
+						<span class="side" role="cell">
+							<span class="track"><span class={['bar', cell.wins && 'wins']} style:--w={cell.share}></span></span>
+							<span class={['value', cell.wins && 'wins']}>{cell.value}</span>
+						</span>
+					{/each}
 				</div>
 			{/each}
 		</div>
@@ -126,7 +136,7 @@
 
 	.duel-row {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 10.5rem minmax(0, 1fr);
+		grid-template-columns: 10.5rem repeat(var(--cols), minmax(0, 1fr));
 		align-items: center;
 		gap: 0.9rem;
 		min-height: 2rem;
@@ -156,29 +166,16 @@
 
 	.side {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr) 3.75rem;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.55rem;
 	}
 
-	.side.left {
-		grid-template-columns: 4rem minmax(0, 1fr);
-		text-align: right;
-	}
-
-	.side.right {
-		grid-template-columns: minmax(0, 1fr) 4rem;
-	}
-
-	.duel-head .side.left {
-		display: block;
-	}
-
-	.duel-head .side.right {
+	.duel-head .side {
 		display: block;
 	}
 
 	.measure {
-		text-align: center;
 		color: var(--fg);
 	}
 
@@ -190,17 +187,10 @@
 	.bar {
 		position: absolute;
 		inset-block: 0;
+		left: 0;
 		width: max(0.7rem, calc(var(--w) * 100%));
 		border-radius: 999px;
 		background: var(--chart-muted);
-	}
-
-	.left .bar {
-		right: 0;
-	}
-
-	.right .bar {
-		left: 0;
 	}
 
 	.bar.wins {
@@ -208,6 +198,7 @@
 	}
 
 	.value {
+		text-align: right;
 		color: var(--fg-muted);
 	}
 

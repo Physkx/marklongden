@@ -36,6 +36,7 @@ export type SecretInjection =
 	| 'Aside Vault (exec)*'
 	| 'Yab sign_in (confirm)*'
 	| 'Keychain + JS off'
+	| 'Keychain vault (--secret)*'
 	| 'Crest Vault + JS off*'
 	| 'Hardware vault*'
 	| 'Origin-locked CLI'
@@ -1209,5 +1210,25 @@ export const solutions: readonly Solution[] = [
 		testedStatus: 'On hold*',
 		summary: 'Cross-platform computer-use driver for macOS, Windows, Linux, and Cua VMs with startup app-manifest sandboxing.',
 		tradeoff: 'Startup manifest refused the unlisted synthetic test window and cannot be widened dynamically from the CLI.*'
+	},
+	{
+		id: 'interceptor',
+		name: 'Interceptor',
+		pricingTier: 'free-app',
+		pricingCost: 'Free source-available (Elastic-2.0)',
+		location: 'local',
+		category: 'agent-desktop',
+		interfaces: ['CLI', 'MCP', 'Extension', 'Desktop app'],
+		fastLatency: '38 ms win, 57 ms shot, 17.75 s Chrome',
+		tokenDiet: '18.6k Chrome / 967 desk tok (+4.6k MCP)',
+		botVerification: 'Real browser + OS input',
+		captchaHandling: 'Real browser profile*',
+		secretInjection: 'Keychain vault (--secret)*',
+		remoteAccess: 'Loopback WS + Unix sock',
+		takeoverMobile: 'Native desktop',
+		fileIsolation: 'OS desktop + 28 ext perms',
+		testedStatus: 'Measured',
+		summary: 'Notarised macOS desktop bridge and Chrome MV3 extension passing 5/5 desktop runs including pop-up menu picks, 34/35 active-tab Chrome tasks, 5/5 auth-loss, and 11/12 DOM friction.',
+		tradeoff: 'Elastic-2.0, 28 Chrome permissions with 2.2 MB MAIN-world scripts, macos_tree leaks the Apple menu bar, WS fallback aborts waits on connectNative retries, and plain type logs plaintext passwords to daemon.log.'
 	}
 ];
