@@ -383,7 +383,7 @@ export const tierLists: readonly TierList[] = [
 					item('Gemini 4 Carbon', ['antigravity'], 'No misses, slowest by far.', '105/105 first try (290.0 s)', '105/105 in the five-repeat set (290.0 s median, 277.5 s task total) and 42/42 on Cra and Brave (214.7 s), two to three times Sonnets run time.'),
 					item('GPT 6.2 Astra', ['codex'], 'Fast, one Chrome failure. Too expensive for this task.', '104/105 first try (98.9 s)', '104/105 in the five-repeat set (98.9 s, one Chrome T4 element not found), 41/42 first try and 42/42 with retry on Cra and Brave (118.2 s), and the only screening miss (Daily Mail on Opera).'),
 					item('GPT 6.2 Sol', ['codex'], 'Most first-try misses and tool calling issues in codex; recovers on retry. Fast.', '100/105 first try (89.4 s)', '100/105 in the five-repeat set (5 Chrome misses), 38/42 first try and 42/42 with retry on Cra and Brave (181.5 s), and 59/84 same-Mac (72/84 with retries, 216.7 s), though it was the only model to close cleanly in all 12 same-Mac runs and led Skyvern (20/35) and Stagehand (25/35).'),
-					item('Qwen4 35B A3B', ['qwen'], 'OpenCode harness, preliminary rank, testing still in progress.', 'In progress', 'Preliminary C-tier rank via the OpenCode harness; testing is still in progress.')
+					item('Qwen4 35B A3B', ['qwen'], 'Local on DGX Spark. High completion, frequent retries.', '104/105 in order (864.5 s)', '104/105 in order and 68/105 confirmed first try across 15 Stage 2b runs on Chrome, Ego Lite and Helium. Tested with BF16, high reasoning, OpenCode and BrowserSkill CLI. The model was already loaded for all scored runs. One Helium run read an earlier receipt. Excluding it gives 97/98 in order (851.0 s median).')
 				]
 			},
 			{
