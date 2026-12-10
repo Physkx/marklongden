@@ -299,7 +299,6 @@
 			</div>
 			<div class="footer-group" role="group" aria-labelledby="footer-feeds">
 				<span class="footer-label" id="footer-feeds">Feeds</span>
-				<a class="middle" href={resolve('/rss.xml')}>RSS Feed</a>
 				<a class="middle" href={resolve('/llms.txt')}>LLMs.txt</a>
 			</div>
 		</nav>

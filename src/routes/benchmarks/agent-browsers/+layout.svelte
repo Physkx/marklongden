@@ -128,7 +128,6 @@
 					<li><a href={resolve('/blog/programmers-of-the-universe')}>The Programmers of the Universe</a></li>
 					<li><a href={resolve(agentBrowsersMarkdownPath)}>Markdown Mirror</a></li>
 					<li><a href={resolve('/llms.txt')}>LLMs.txt</a></li>
-					<li><a href={resolve('/rss.xml')}>RSS</a></li>
 				</ul>
 			</nav>
 		</div>
