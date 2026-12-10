@@ -48,6 +48,7 @@ const websiteSchema = (): JsonLdNode => ({
 	'@id': websiteId,
 	url: `${site.url}/`,
 	name: site.name,
+	alternateName: 'marklongden.com',
 	publisher: {
 		'@id': personId
 	},
