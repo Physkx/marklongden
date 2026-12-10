@@ -127,7 +127,7 @@ export const tierLists: readonly TierList[] = [
 	{
 		id: 'overall-browser',
 		name: 'Overall',
-		heading: 'Best Browsers to Give your AI Agent',
+		heading: 'Best Browsers to give your AI Agent',
 		leadingFootnotes: ['* Cloud browser'],
 		footnotes: ['Firefox and other Gecko and WebKit browser testing is still in progress.'],
 		tiers: [
