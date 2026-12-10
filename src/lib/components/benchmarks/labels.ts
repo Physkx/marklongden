@@ -15,7 +15,6 @@ export const labels = {
 		controls: 'Controls'
 	},
 	memory: {
-		index: 'Memory results by workload',
 		idleHeading: 'Idle after start-up',
 		signedInIdleChart: 'Idle memory by browser (sign-in test)',
 		settledRssChart: '10 s settled process memory by browser',

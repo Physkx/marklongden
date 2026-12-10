@@ -223,14 +223,6 @@
 {/snippet}
 
 <StageSection id="memory" copy={copy.memory}>
-	<nav class="workload-index" aria-label={l.index}>
-		<ol>
-			{#each workloads as workload (workload.id)}
-				<li><a href="#{workload.id}">{workload.heading}</a></li>
-			{/each}
-		</ol>
-	</nav>
-
 	<section class="workload" id="memory-stage-0" aria-labelledby="memory-stage-0-heading">
 		<h3 id="memory-stage-0-heading">{heading('memory-stage-0')}</h3>
 		<div id="chart-summary-idle">
@@ -582,25 +574,6 @@
 </StageSection>
 
 <style>
-	.workload-index ol {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem 1.25rem;
-		padding-left: 0;
-		list-style: none;
-		font-family: var(--mono);
-		font-size: 0.78rem;
-	}
-
-	.workload-index a {
-		color: var(--fg-muted);
-	}
-
-	.workload-index a:hover,
-	.workload-index a:focus-visible {
-		color: var(--accent-strong);
-	}
-
 	.workload {
 		display: grid;
 		gap: 1rem;
