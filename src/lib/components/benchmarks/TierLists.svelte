@@ -62,9 +62,7 @@
 	<span class="note">{taskText(entry.note)}</span>
 {/snippet}
 
-<section class="tier-lists" id="tier-lists" aria-labelledby="tier-lists-heading" {@attach followHash}>
-	<h2 id="tier-lists-heading">{l.heading}</h2>
-
+<section class="tier-lists" id="tier-lists" aria-label={l.heading} {@attach followHash}>
 	<div class="filters" role="group" aria-label={l.filterLabel}>
 		{#each filters as filter (filter.id)}
 			<button type="button" class="pill" aria-pressed={active === filter.id} onclick={() => (active = filter.id)}
@@ -81,7 +79,7 @@
 			hidden={active !== 'all' && active !== list.id}
 		>
 			<header class="board-header">
-				<h3 id="{anchorPrefix}{list.id}-heading">{list.heading ?? list.name}</h3>
+				<h2 id="{anchorPrefix}{list.id}-heading">{list.heading ?? list.name}</h2>
 			</header>
 
 			<ol class="tiers">
@@ -208,11 +206,12 @@
 		padding: 1.1rem 1.25rem 1rem;
 	}
 
-	.board-header h3 {
+	.tier-lists .board-header h2 {
 		font-family: var(--display);
 		font-size: 1.6rem;
 		font-weight: 600;
 		line-height: 1.2;
+		letter-spacing: normal;
 		color: var(--fg-strong);
 	}
 
