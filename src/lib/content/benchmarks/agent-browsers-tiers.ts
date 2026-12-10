@@ -358,15 +358,15 @@ export const tierLists: readonly TierList[] = [
 				items: [
 					item('Claude Opus 5.5', ['claude'], 'Fast and perfect run, but twice Sonnet\'s price for no benefit.', '105/105 first try (120.7 s)', '105/105 in the five-repeat Claude Code set (120.7 s median), 42/42 on Cra and Brave (90.8 s, 63.1 s lowest task total), 91/91 through Antigravity before its quota ran out, and 63/63 ordinary tasks in nine-browser screening, at $4/$20 per million tokens (twice Sonnet).'),
 					item('Gemini 4 Hydrogen', ['antigravity'], 'Preliminary rank, testing still in progress.', '105/105 first try (124.6 s)', '105/105 in the five-repeat set (124.6 s) and 42/42 on Cra and Brave (113.4 s, 108.1 s on Brave), with same-Mac runs untested after two harness holds (rerun pending).'),
-					item('GPT 6.1 Terra', ['codex'], 'Seven first-try fails, recovered fine, fast.', '98/105 first try (104 retry)', '98/105 first try across five browsers (104/105 with retry), sweeping Brave 21/21 in 93.5 s but trailing on Helium (18/21, 129.6 s), and Cra T2a was the only unrecovered miss in all 57 follow-up runs.'),
-					item('GPT 6.2 Astra', ['codex'], 'Fast, one Chrome miss.', '104/105 first try (98.9 s)', '104/105 in the five-repeat set (98.9 s, one Chrome T4 element not found), 41/42 first try and 42/42 with retry on Cra and Brave (118.2 s), and the only screening miss (Daily Mail on Opera).')
+					item('GPT 6.1 Terra', ['codex'], 'Seven first-try fails, recovered fine, fast.', '98/105 first try (104 retry)', '98/105 first try across five browsers (104/105 with retry), sweeping Brave 21/21 in 93.5 s but trailing on Helium (18/21, 129.6 s), and Cra T2a was the only unrecovered miss in all 57 follow-up runs.')
 				]
 			},
 			{
 				rank: 'B',
 				items: [
 					item('Claude Mythos 5.2', ['claude'], 'Fastest overall, but four times Sonnet\'s price.', '84.7 s (104/105 first try)', '104/105 first try and 105/105 with retry in the five-repeat set (fastest at 84.7 s median), and the fastest same-Mac model (92.7 s), but only 64/84 first try there (76/84 with retries), at $8/$40 per million tokens (four times Sonnet) with access limited to verified organisations.'),
-					item('Gemini 4 Neon', ['antigravity'], 'Passed everything, but slow.', '105/105 first try (204.7 s)', '105/105 in the five-repeat set (204.7 s), 42/42 on Cra and Brave (163.8 s), and 63/63 ordinary tasks in nine-browser screening, though Antigravity reported no token counts.')
+					item('Gemini 4 Neon', ['antigravity'], 'Passed everything, but slow.', '105/105 first try (204.7 s)', '105/105 in the five-repeat set (204.7 s), 42/42 on Cra and Brave (163.8 s), and 63/63 ordinary tasks in nine-browser screening, though Antigravity reported no token counts.'),
+					item('GPT 6.2 Astra', ['codex'], 'Fast, one Chrome failure. Too expensive for this task.', '104/105 first try (98.9 s)', '104/105 in the five-repeat set (98.9 s, one Chrome T4 element not found), 41/42 first try and 42/42 with retry on Cra and Brave (118.2 s), and the only screening miss (Daily Mail on Opera).')
 				]
 			},
 			{
