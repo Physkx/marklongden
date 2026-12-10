@@ -22,6 +22,7 @@
 	import Stage4 from '#lib/components/benchmarks/Stage4.svelte';
 	import Stage4b from '#lib/components/benchmarks/Stage4b.svelte';
 	import Summary from '#lib/components/benchmarks/Summary.svelte';
+	import TierLists from '#lib/components/benchmarks/TierLists.svelte';
 	import { labels } from '#lib/components/benchmarks/labels.js';
 	import { agentBrowsersCopy as copy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import { agentBrowsersSeo } from '#lib/seo.js';
@@ -128,6 +129,7 @@
 {/snippet}
 
 {#snippet signedInPanel()}
+	<TierLists ids={['signed-in-copilot']} />
 	<SignedIn />
 {/snippet}
 
@@ -141,12 +143,14 @@
 {/snippet}
 
 {#snippet models()}
+	<TierLists ids={['models']} />
 	<Stage2b />
 	<Stage4b />
 	<Stage2a />
 {/snippet}
 
 {#snippet drivers()}
+	<TierLists ids={['local-drivers', 'token-diet']} />
 	<Stage3 />
 	<Stage3b />
 	<Extensions />
@@ -169,6 +173,7 @@
 {/snippet}
 
 {#snippet security()}
+	<TierLists ids={['privacy', 'security', 'stealth-privacy']} />
 	<Security />
 {/snippet}
 

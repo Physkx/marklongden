@@ -4,7 +4,7 @@
 </script>
 
 <div class="summary">
-	<TierLists />
+	<TierLists ids={['overall-browser']} />
 
 	<aside class="recommendations" aria-labelledby="summary-recommendations-heading">
 		<h2 id="summary-recommendations-heading">{agentBrowsersCopy.summary.recommendationsHeading}</h2>

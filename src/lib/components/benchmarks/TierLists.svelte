@@ -1,42 +1,16 @@
 <script lang="ts">
-	import { tick } from 'svelte';
 	import { tierLists, type TierItem, type TierListId } from '#lib/content/benchmarks/agent-browsers-tiers.js';
 	import DataTable from './DataTable.svelte';
 	import { taskText } from './format.js';
 	import { labels } from './labels.js';
 
-	type FilterId = TierListId | 'all';
+	let { ids }: { ids: readonly TierListId[] } = $props();
 
 	const l = labels.tiers;
 	const h = l.headers;
 	const anchorPrefix = 'tier-';
 
-	const filters: readonly { id: FilterId; name: string }[] = [
-		{ id: 'all', name: l.all },
-		...tierLists.filter((list) => !list.omitFilterPill).map((list) => ({ id: list.id, name: list.name }))
-	];
-
-	let active = $state<FilterId>('all');
-
-	const isTierListId = (value: string): value is TierListId => tierLists.some((list) => list.id === value);
-
-	async function revealListFromHash(scroll: boolean) {
-		const target = decodeURIComponent(location.hash.slice(1));
-		if (!target.startsWith(anchorPrefix)) return;
-		const id = target.slice(anchorPrefix.length);
-		if (!isTierListId(id)) return;
-		active = id;
-		if (!scroll) return;
-		await tick();
-		document.getElementById(target)?.scrollIntoView();
-	}
-
-	function followHash() {
-		const onHashChange = () => void revealListFromHash(true);
-		void revealListFromHash(false);
-		window.addEventListener('hashchange', onHashChange);
-		return () => window.removeEventListener('hashchange', onHashChange);
-	}
+	const lists = $derived(tierLists.filter((list) => ids.includes(list.id)));
 </script>
 
 {#snippet card(entry: TierItem)}
@@ -62,22 +36,9 @@
 	<span class="note">{taskText(entry.note)}</span>
 {/snippet}
 
-<section class="tier-lists" id="tier-lists" aria-label={l.heading} {@attach followHash}>
-	<div class="filters" role="group" aria-label={l.filterLabel}>
-		{#each filters as filter (filter.id)}
-			<button type="button" class="pill" aria-pressed={active === filter.id} onclick={() => (active = filter.id)}
-				>{filter.name}</button
-			>
-		{/each}
-	</div>
-
-	{#each tierLists as list (list.id)}
-		<section
-			class="board"
-			id="{anchorPrefix}{list.id}"
-			aria-labelledby="{anchorPrefix}{list.id}-heading"
-			hidden={active !== 'all' && active !== list.id}
-		>
+<div class="tier-lists">
+	{#each lists as list (list.id)}
+		<section class="board" id="{anchorPrefix}{list.id}" aria-labelledby="{anchorPrefix}{list.id}-heading">
 			<header class="board-header">
 				<h2 id="{anchorPrefix}{list.id}-heading">{list.heading ?? list.name}</h2>
 			</header>
@@ -144,48 +105,12 @@
 			</details>
 		</section>
 	{/each}
-</section>
+</div>
 
 <style>
 	.tier-lists {
 		display: grid;
 		gap: 1.5rem;
-	}
-
-	.filters {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-
-	.pill {
-		padding: 0.35rem 0.8rem;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		background: none;
-		font-family: var(--mono);
-		font-size: 0.75rem;
-		letter-spacing: 0.04em;
-		color: var(--fg-muted);
-		cursor: pointer;
-		transition:
-			color 160ms ease,
-			border-color 160ms ease;
-	}
-
-	.pill:hover {
-		color: var(--fg-strong);
-		border-color: var(--border-strong);
-	}
-
-	.pill:focus-visible {
-		outline: none;
-		box-shadow: var(--focus-ring);
-	}
-
-	.pill[aria-pressed='true'] {
-		border-color: var(--accent);
-		color: var(--accent-strong);
 	}
 
 	.board {
@@ -196,10 +121,6 @@
 		overflow: hidden;
 		scroll-margin-top: 4rem;
 		--table-bg: var(--surface);
-	}
-
-	.board[hidden] {
-		display: none;
 	}
 
 	.board-header {

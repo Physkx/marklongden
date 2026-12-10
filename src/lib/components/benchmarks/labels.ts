@@ -73,9 +73,6 @@ export const labels = {
 		}
 	},
 	tiers: {
-		heading: 'Tier lists',
-		filterLabel: 'Choose a tier list',
-		all: 'ALL TIER LISTS',
 		tableToggle: 'Show data',
 		headers: {
 			tier: 'Tier',
