@@ -126,7 +126,8 @@ const driver = (id: string): string => `var(--driver-${id})`;
 export const tierLists: readonly TierList[] = [
 	{
 		id: 'overall-browser',
-		name: 'Overall Agent Browser',
+		name: 'Overall',
+		heading: 'Best Browsers to give your AI Agent',
 		leadingFootnotes: ['* Cloud browser'],
 		footnotes: ['Firefox and other Gecko and WebKit browser testing is still in progress.'],
 		tiers: [
@@ -182,7 +183,8 @@ export const tierLists: readonly TierList[] = [
 	},
 	{
 		id: 'local-drivers',
-		name: 'Local Drivers & MCPs',
+		name: 'Drivers & MCPs',
+		heading: 'Fastest and Most Reliable Browser Drivers and MCPs',
 		tiers: [
 			{
 				rank: 'S',
@@ -248,7 +250,8 @@ export const tierLists: readonly TierList[] = [
 	},
 	{
 		id: 'signed-in-copilot',
-		name: 'Signed-In Profile & Shared Remote Handoff',
+		name: 'Signed-In & Handoff',
+		heading: 'Best Browsers for Signed-In Sessions and Human Takeover',
 		leadingFootnotes: ['* Cloud browser'],
 		tiers: [
 			{
@@ -289,6 +292,7 @@ export const tierLists: readonly TierList[] = [
 	{
 		id: 'token-diet',
 		name: 'Context & Token Usage',
+		heading: 'Most Token-Efficient Drivers and MCPs for Browsers',
 		tiers: [
 			{
 				rank: 'S',
@@ -393,6 +397,7 @@ export const tierLists: readonly TierList[] = [
 	{
 		id: 'privacy',
 		name: 'Privacy',
+		heading: 'Most Private Browsers for AI Agents',
 		tiers: [
 			{
 				rank: 'S',
@@ -442,6 +447,7 @@ export const tierLists: readonly TierList[] = [
 	{
 		id: 'security',
 		name: 'Security',
+		heading: 'Most Secure Browsers for AI Agents',
 		tiers: [
 			{
 				rank: 'S',
@@ -491,6 +497,7 @@ export const tierLists: readonly TierList[] = [
 	{
 		id: 'stealth-privacy',
 		name: 'Stealth & Bot-Verification',
+		heading: 'Best Agent Browsers for Passing Bot Checks',
 		tiers: [
 			{
 				rank: 'S',
