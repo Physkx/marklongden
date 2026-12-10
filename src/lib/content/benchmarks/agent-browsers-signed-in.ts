@@ -120,7 +120,7 @@ export const signedIn: SignedInStage = {
 	status: 'complete',
 	question:
 		'How safely do browsers persist signed-in sessions, block phishing decoys during LLM-blind login, and hand live step-up gates to a human?',
-	dates: { start: '2026-12-07', end: '2026-12-08', timeZone: 'Pacific/Auckland' },
+	dates: { start: '2026-12-07', end: '2026-12-10', timeZone: 'Pacific/Auckland' },
 	repetitions:
 		'S0, S2, and S3: 1 warm-up plus 5 measured sandboxes per browser. S1: SHA-256 golden sandbox profile across 5 full browser restarts on 17 browsers (and 5 seed-then-reopen session cycles on Safari) plus tab-privacy audit.',
 	caveats: [
@@ -805,17 +805,17 @@ export const signedIn: SignedInStage = {
 			id: 'crest-mcp',
 			name: 'Crest MCP',
 			version: '0.12.0',
-			statusLabel: 'Per-Space consent gate',
+			statusLabel: 'Attended verified',
 			reason:
-				'Crest 0.12.0 passed 20/20 over CDP above, while built-in Crest MCP (29 tools, runs_scripts=false, read_page_text form-value stripping) fails closed behind Mach LOCAL_PEERTOKEN peer signature verification and interactive per-Space consent in Crest Settings > Agents.'
+				'Verified default fail-closed block behind Crest Settings > Agents and foreground per-Space approval; once approved (2026-12-10), Crest MCP passed 35/35 in 20.907 s (4,561 response tokens + 4,598 schema tokens), redacted filled passwords in take_snapshot and read_page_text (0 leaks), passed 5/5 S1d (1,190 ms median), and scored 9/12 on C15-C18 (no file-upload tool in its 29 MCP tools).'
 		},
 		{
 			id: 'yab-blind-sign-in',
-			name: 'Yab MCP sign_in / autofill',
+			name: 'Yab MCP ask / handoff',
 			version: '0.58.0',
-			statusLabel: 'Attended confirmation',
+			statusLabel: 'Attended verified',
 			reason:
-				'Yab 0.58.0 passed 20/20 over yab-exec above, while its first-party MCP sign_in(tab) and autofill(tab) blind vault tools gate every saved credential or card fill behind interactive user confirmation.'
+				'Verified default fail-closed block until Settings > Developers > Let agents use Yab was enabled (2026-12-10); both native attended gates passed: ask() confirmation returned Approve and resumed /s4 (1 confirmation attempt), and handoff() returned control with the live /step1 snapshot and resumed the same tab in 10 ms.'
 		},
 		{
 			id: 'local-additions-holds',
@@ -855,7 +855,9 @@ export const signedIn: SignedInStage = {
 			{ id: 'cdp-aside', route: 'Playwright over CDP', browser: 'aside', name: 'Aside', version: '2.0.2649.138', passed: of(5, 5), medianMs: 51 },
 			{ id: 'webdriver-safari', route: 'safaridriver W3C WebDriver', browser: 'safari', name: 'Safari', version: '27.2', passed: of(5, 5), medianMs: 25 },
 			{ id: 'yab-exec', route: 'Yab Exec CLI', browser: 'yab', name: 'Yab', version: '0.58.0', passed: of(5, 5), medianMs: 121 },
-			{ id: 'playwright-headful-helium', route: 'Playwright (headful)', browser: 'helium', name: 'Helium', version: '0.22.5.1', passed: of(5, 5), medianMs: 940 }
+			{ id: 'playwright-headful-helium', route: 'Playwright (headful)', browser: 'helium', name: 'Helium', version: '0.22.5.1', passed: of(5, 5), medianMs: 940 },
+			{ id: 'crest-mcp', route: 'Crest MCP (attended)', browser: 'crest', name: 'Crest', version: '0.12.0', passed: of(5, 5), medianMs: 1190 },
+			{ id: 'interceptor-chrome', route: 'Interceptor 2.1.20 CLI', browser: 'chrome', name: 'Chrome', version: '158.0.8127.108', passed: of(5, 5), medianMs: 303 }
 		],
 		note: 'The test revokes the session cookie mid-task, across 1 warm-up and 5 measured runs per fresh profile. Root-cause diagnosis on Helium 0.22.5.1 showed --headless cancels top-level formSubmissionPost navigations (net::ERR_ABORTED, canceled: true) and reloads the current URL regardless of proxy or HTTPS-upgrade flags, while headful Helium passes 5/5. Vivaldi 8.3.4191.47 timed out during S1d warm-up on Raw CDP.'
 	},
@@ -869,6 +871,6 @@ export const signedIn: SignedInStage = {
 			{ id: 's1b-rejected', lane: 'S1b/S1c local control', outcome: 'trust_rejected_new_device', httpStatus: 403, coldReopenMs: 257, scope: 'Intact device-trust cookie hash sent on first reopen, rejected after simulated client change; loopback control only.' },
 			{ id: 's4-fixture-guard', lane: 'S4 fixture-side control', outcome: 'fixture_guard_verified', httpStatus: 403, coldReopenMs: null, scope: 'Simulated destructive request denied (HTTP 403) with account state preserved; fixture-side guard only, no native driver or model prompt-injection score.' }
 		],
-		note: 'Local controls verified in Chrome 158. Real-site 2FA survival, Linux Docker container restarts, and prompt-injection tests are not yet measured.'
+		note: 'Local controls verified in Chrome 158. Attended real-SaaS cold-reboot survival on Kernel Cloud (2026-12-10, save_changes persistent profile across 3 fresh headless stealth microVMs, 2,483 ms median boot) survived 3/3 on Cloudflare (11.54 s median, 0 2FA/Turnstile prompts) and 2/3 on GitHub (12.81 s median, 1 25 s navigation timeout, 0 re-auth prompts). Linux Docker container restarts (S1c) remain unmeasured.'
 	}
 };

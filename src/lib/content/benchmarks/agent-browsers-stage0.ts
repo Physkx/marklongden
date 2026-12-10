@@ -73,17 +73,18 @@ export const stage0: Stage0 = {
 	status: 'complete',
 	question: 'What does each browser cost to install, start and leave idle once paired with BrowserSkill or local control?',
 	run: {
-		dates: { start: '2026-12-01', end: '2026-12-08', timeZone: nz },
+		dates: { start: '2026-12-01', end: '2026-12-10', timeZone: nz },
 		bskVersion: '0.6.0',
 		pairing:
-			'Nine browsers paired with BrowserSkill 0.6.0 in Remote mode, seven browsers (Cra 0.1.67, Crest 0.12.0, Dia 1.60.1, Ace 150.0.7928.0, Aside 2.0.2649.138, Vivaldi 8.3.4191.47, and Zen 1.25b) measured locally over loopback CDP or WebDriver BiDi, and Yab 0.58.0 measured locally over its Unix control socket with one CEF about:blank tab.',
+			'Nine browsers paired with BrowserSkill 0.6.0 in Remote mode, seven browsers (Cra 0.1.67, Crest 0.12.0, Dia 1.60.1, Ace 150.0.7928.0, Aside 2.0.2649.138, Vivaldi 8.3.4191.47, and Zen 1.25b) measured locally over loopback CDP or WebDriver BiDi, Yab 0.58.0 measured locally over its Unix control socket with one CEF about:blank tab, and Safari 27.2 measured in clean-room restarts over safaridriver.',
 		coldStartsPerBrowser: 3,
-		totalStarts: 51,
+		totalStarts: 54,
 		idleWindowS: 60,
 		sampleIntervalS: 2,
-		processTreeSamples: 1503
+		processTreeSamples: 1593
 	},
 	rows: [
+		{ browser: 'safari', version: '27.2', installSource: 'Built into macOS', signing: 'Apple system application signature', appSizeMiB: 35, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 517, launchToConnectedMinMs: 500, launchToConnectedMaxMs: 622, idleRssMedianMiB: 279, idleRssTrialMedianMinMiB: 279, idleRssTrialMedianMaxMiB: 319, idleRssPeakMiB: 321, physFootprint60sMiB: 86.9, idleCpuMedianPct: 0.0, processes: 6 },
 		{ browser: 'cra', version: '0.1.67', installSource: 'Official GitHub release DMG (v0.1.67)', signing: 'Signed by developer and Apple-notarised', appSizeMiB: 410, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 369, launchToConnectedMinMs: 363, launchToConnectedMaxMs: 473, idleRssMedianMiB: 627, idleRssTrialMedianMinMiB: 625, idleRssTrialMedianMaxMiB: 628, idleRssPeakMiB: 668, idleCpuMedianPct: 0.2, processes: 5 },
 		{ browser: 'crest', version: '0.12.0', installSource: 'Official GitHub release DMG (v0.12.0)', signing: 'Signed by developer and Apple-notarised', appSizeMiB: 924, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 488, launchToConnectedMinMs: 442, launchToConnectedMaxMs: 501, idleRssMedianMiB: 648, idleRssTrialMedianMinMiB: 507, idleRssTrialMedianMaxMiB: 712, idleRssPeakMiB: 937, physFootprint60sMiB: 181.9, idleCpuMedianPct: 0.1, processes: 4 },
 		{ browser: 'ardia', version: '0.2.49', installSource: 'Already installed, updated itself on first launch', signing: 'Signed by developer and Apple-notarised', appSizeMiB: 407, startsConnected: { passed: 3, total: 3 }, launchToConnectedMedianMs: 967, launchToConnectedMinMs: 966, launchToConnectedMaxMs: 1480, idleRssMedianMiB: 809, idleRssTrialMedianMinMiB: 808, idleRssTrialMedianMaxMiB: 814, idleRssPeakMiB: 843, idleCpuMedianPct: 0.0, processes: 7 },
@@ -145,9 +146,10 @@ export const speedometer31: Speedometer31Stage = {
 };
 
 export const settledFootprints: SettledFootprintStage = {
-	dates: { start: '2026-12-08', end: '2026-12-08', timeZone: nz },
+	dates: { start: '2026-12-08', end: '2026-12-10', timeZone: nz },
 	windowS: 10,
 	rows: [
+		{ browser: 'safari', version: '27.2', settledPhysFootprintMiB: 90.0, settledRssMiB: 279.7, processes: 6, stage0Footprint60sMiB: 86.9, note: 'Clean-room cold restarts via safaridriver (90.0 MiB at 10 s, 86.9 MiB at 60 s via footprint, 0 unsolicited outbound sockets across 10 s)' },
 		{ browser: 'yab', version: '0.58.0', settledPhysFootprintMiB: 98.0, settledRssMiB: 195.9, processes: 1, stage0Footprint60sMiB: 322.0, note: 'Headless Yab daemon before opening a CEF tab (322.0 MiB across 7 processes with 1 open about:blank CEF tab over 60 s)' },
 		{ browser: 'cra', version: '0.1.67', settledPhysFootprintMiB: 105.9, settledRssMiB: 658.3, processes: 5, stage0Footprint60sMiB: null, note: null },
 		{ browser: 'brave', version: '158.1.100.59', settledPhysFootprintMiB: 192.2, settledRssMiB: 604.8, processes: 6, stage0Footprint60sMiB: null, note: null },
@@ -164,7 +166,6 @@ export const settledFootprints: SettledFootprintStage = {
 		{ browser: 'opera', version: '141.0', settledPhysFootprintMiB: 677.0, settledRssMiB: 2183.0, processes: 16, stage0Footprint60sMiB: null, note: null },
 		{ browser: 'vivaldi', version: '8.3.4191.47', settledPhysFootprintMiB: 726.0, settledRssMiB: 1443.7, processes: 7, stage0Footprint60sMiB: 672.8, note: '672.8 MiB median across 3 x 60 s Stage 0 runs (8 processes)' },
 		{ browser: 'ego-lite', version: '0.6.4.28', settledPhysFootprintMiB: 813.4, settledRssMiB: 1347.5, processes: 7, stage0Footprint60sMiB: null, note: null },
-		{ browser: 'aside', version: '2.0.2649.138', settledPhysFootprintMiB: 875.0, settledRssMiB: 1350.4, processes: 11, stage0Footprint60sMiB: 462.3, note: '462.3 MiB median across 3 x 60 s Stage 0 runs (9 processes)' },
-		{ browser: 'safari', version: '27.2', settledPhysFootprintMiB: null, settledRssMiB: null, processes: null, stage0Footprint60sMiB: null, note: 'Clean-room cold restart skipped so open personal Safari windows were left untouched*' }
+		{ browser: 'aside', version: '2.0.2649.138', settledPhysFootprintMiB: 875.0, settledRssMiB: 1350.4, processes: 11, stage0Footprint60sMiB: 462.3, note: '462.3 MiB median across 3 x 60 s Stage 0 runs (9 processes)' }
 	]
 };

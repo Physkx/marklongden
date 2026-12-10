@@ -158,10 +158,10 @@ export const agentBrowsersCopy = {
 			heading: 'More drivers on the same Mac',
 			question: 'How do other local drivers compare with Playwright over CDP?',
 			findings: [
-				'Thirty-one of 33 local routes swept 35/35, led by Playwright CDP on Edge (11.64 s), while Interceptor CLI (17.75 s, 34/35 active-tab parity; 25/35 in default background-tab mode) and Zen (31/35 over WebDriver BiDi) each dropped tasks.',
+				'Thirty-two of 34 local routes swept 35/35, led by Playwright CDP on Edge (11.64 s), while Interceptor CLI (17.75 s, 34/35 active-tab parity; 25/35 in default background-tab mode) and Zen (31/35 over WebDriver BiDi) each dropped tasks.',
 				'Scripting libraries finished within 2 s of Playwright, while local proxies like Vibium (14.64 s) and PinchTab (15.89 s) ran 2 s to 4 s slower.',
-				'Built-in drivers all swept 35/35, including Aside MCP (13.43 s), Cra MCP (16.47 s), Yab Exec CLI (18.37 s), and Ardia CLI (20.60 s).',
-				'Playwright CLI trailed at 49.64 s (90,800 tokens), and Crest MCP stays on hold (*) behind interactive user approval.'
+				'Built-in drivers all swept 35/35 once approved, including Aside MCP (13.43 s), Cra MCP (16.47 s), Yab Exec CLI (18.37 s), Ardia CLI (20.60 s), and attended Crest MCP (20.91 s, 3 ms warm open, 4,561 tokens).',
+				'Playwright CLI trailed at 49.64 s (90,800 tokens).'
 			],
 			caveats: [
 				'Zendriver disables Chrome site isolation by default, agent-chrome listens unauthenticated locally, and PinchTab and Stagehand force-stops kill matching Chrome processes machine-wide.',
@@ -242,7 +242,7 @@ export const agentBrowsersCopy = {
 			question:
 				'How do cloud browsers, agent SDKs, and read-only extraction APIs trade speed, pass rate, and cost against local browsers?',
 			findings: [
-				'Kernel Cloud headless microVMs swept 35/35 tasks in 44.82 s median ($0.08 modelled per 100 runs* at $0.06/hr list rate*), passed remote upload, survived 5/5 cold-VM profile reboots, and returned a live-view URL in 575.9 ms* for visible sessions. Its live 1Password Managed Auth passed 5/5 demo logins (27.23 s median), authenticated 0/3 unlisted decoy domains, and signed into Cloudflare in 44.68 s.',
+				'Kernel Cloud headless microVMs swept 35/35 tasks in 44.82 s median ($0.08 modelled per 100 runs* at $0.06/hr list rate*), passed remote upload, survived 5/5 synthetic cold-VM profile reboots plus attended real-SaaS cold reboots (3/3 on Cloudflare in 11.54 s with 0 2FA/Turnstile prompts, 2/3 on GitHub with 1 25 s timeout and 0 re-auth prompts), and returned a live-view URL in 575.9 ms* for visible sessions. Its live 1Password Managed Auth passed 5/5 demo logins (27.23 s median), authenticated 0/3 unlisted decoy domains, and signed into Cloudflare in 44.68 s.',
 				'Aside 2.0\'s built-in subagent swept 21/21 tasks in 34.30 s median on a fresh agent profile (cost and tokens unreported*). That outpaced Stagehand v3 SDK on local headless Chrome, which scored 25/35 with GPT 6.2 Sol in 65.99 s ($14.50 modelled per 100 runs*) and 18/35 with local Qwen3.8 Flash Next in 257.93 s (versus 3/35 for Skyvern on Qwen3.8).',
 				'On the four read-only and PDF tasks, Jina Reader passed 20/20 in 4.71 s median (56,660 tokens, free at 20 requests/min*). Firecrawl passed 20/20 in 12.92 s uncached when paced to its 10 requests/min free limit* (111,132 estimated tokens, $2.13 modelled per 100 runs* at Hobby rates*), whereas an unpaced burst passed the first 10 scrapes and failed the rest with empty output (6/20 measured).',
 				'Using a live 1Password vault, BrowserSkill with bsk-autofill on remote Helium passed 5/5 demo logins in 24.21 s median, refused 15/15 phishing decoys, leaked 0 credentials in tool output, and blind-filled Cloudflare login in 23.29 s*. Self-hosted Docker browsers (Steel, Browserless OSS, kernel-images) and unprovisioned cloud services (Browserbase, Browser Use Cloud, Hyperbrowser, E2B Desktop, Boat) remain on hold (*).'
