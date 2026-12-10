@@ -5,6 +5,7 @@
 	import GlitchPortrait from '#lib/components/GlitchPortrait.svelte';
 	import Plate from '#lib/components/Plate.svelte';
 	import SeoHead from '#lib/components/SeoHead.svelte';
+	import { agentBrowsersPublished } from '#lib/content/benchmarks/agent-browsers-routes.js';
 	import { essays, formatDate } from '#lib/content/essays.js';
 	import { essaySlug } from '#lib/content/site-index.js';
 	import { homeSeo, site } from '#lib/seo.js';
@@ -213,8 +214,16 @@
 							<Plate name="fig-bench-automaton-wide" interactive={false} ratio="16 / 10" class="experiment-plate" />
 						</div>
 						<div class="experiment-body">
-							<span class="experiment-meta">Benchmark &middot; Agent Browsers</span>
-							<h3>Browser Automation</h3>
+							<span class="experiment-meta"
+								>Benchmark &middot; <time class="experiment-date" datetime={agentBrowsersPublished}
+									>{formatDate(agentBrowsersPublished)}</time
+								></span
+							>
+							<h3>Best Browsers for AI Agents</h3>
+							<p class="experiment-blurb">
+								18 browsers, 33 MCP and CLI drivers, and 10 models tested on macOS for speed, RAM, token cost,
+								1Password autofill, and security.
+							</p>
 						</div>
 					</a>
 				</li>
@@ -283,6 +292,15 @@
 				{#each essays as essay (essay.href)}
 					<a class="middle" href={resolve(essay.href)}>{essay.title}</a>
 				{/each}
+			</div>
+			<div class="footer-group" role="group" aria-labelledby="footer-benchmarks">
+				<span class="footer-label" id="footer-benchmarks">Benchmarks</span>
+				<a class="middle" href={resolve('/benchmarks/agent-browsers')}>Best Browsers for AI Agents</a>
+			</div>
+			<div class="footer-group" role="group" aria-labelledby="footer-feeds">
+				<span class="footer-label" id="footer-feeds">Feeds</span>
+				<a class="middle" href={resolve('/rss.xml')}>RSS Feed</a>
+				<a class="middle" href={resolve('/llms.txt')}>LLMs.txt</a>
 			</div>
 		</nav>
 	</div>
@@ -791,6 +809,13 @@
 		text-transform: uppercase;
 		color: var(--fg-strong);
 		margin-top: 0.65rem;
+	}
+
+	.experiment-blurb {
+		margin-top: 0.9rem;
+		line-height: 1.6;
+		color: var(--fg);
+		text-wrap: pretty;
 	}
 
 	.posts a {

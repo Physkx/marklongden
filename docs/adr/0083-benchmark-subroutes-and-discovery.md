@@ -1,0 +1,20 @@
+# Benchmark sub-routes, legacy hash forwarding and the Markdown mirror
+
+The agent browsers report moved from one page with ten client-side tab panels to ten prerendered sub-routes under `/benchmarks/agent-browsers/*`. Each tab is now a canonical URL with its own title, description, `<h1>`, `TechArticle` and `BreadcrumbList`, so search engines and AI answer engines can cite the Drivers, Memory or Security results directly instead of one page whose hidden panels they could not rank.
+
+## Considered options
+
+- Keeping `role="tablist"` panels with `hidden="until-found"`: rejected. Every panel shipped in one 1 MB document under one title and description, and hidden panels carried no URL of their own to cite.
+- `role="tab"` links: rejected. The tabs now load pages, so they are a `<nav aria-label="Benchmark results">` of links with `aria-current="page"`, per the ARIA authoring guidance for page navigation.
+- Dropping old `#fragment` links: rejected. Inbound links such as `/benchmarks/agent-browsers#chart-s1-peak-ram` predate the split.
+- A hand-written Markdown report: rejected because it would drift from the page.
+
+## Details
+
+- `src/lib/content/benchmarks/agent-browsers-routes.ts` owns the route order, paths (typed as SvelteKit `RouteId`), tab label keys, SEO titles and descriptions, `<h1>`, hero summary, discovery sections and the `hashToSubroute` map. The summary route reads its title, description, `<h1>` and summary from `agentBrowsersCopy`.
+- `src/routes/benchmarks/agent-browsers/+layout.svelte` holds the hero, tab navigation, `SeoHead`, the shared footer and every `--browser-*`, `--driver-*` and `.bench :global(...)` rule. Each `+page.svelte` renders only its components. The footer carries `data-dock-clear` so `SiteDock` stows at the bottom of every sub-route.
+- Tab links use `data-sveltekit-noscroll`. After a link navigation the layout scrolls the current tab into view inside the tab strip and, when the reader had scrolled past the hero, scrolls the panel body to the top. Popstate keeps SvelteKit's scroll restoration.
+- Legacy hashes: after each navigation and on `hashchange`, the layout scrolls to the element when it exists on the current page. Otherwise, when `hashToSubroute` maps the id to another sub-route, it calls `goto(path#id, { replaceState: true })` and scrolls to the element there. A `panel-*` id with no element scrolls to the panel body. Add new chart, table and section ids to `hashToSubroute` only when an old single-page link could point at them.
+- `/benchmarks` is a prerendered `308` to `/benchmarks/agent-browsers`. The Cloudflare adapter writes it to `_redirects`.
+- Only `datePublished` is visible (one `<time>` in the hero meta line). `dateModified` stays in JSON-LD, `article:modified_time` and `sitemap.xml`, as for the essay ([ADR 0008](0008-test-suite-invariants.md)).
+- `/benchmarks/agent-browsers.md` is prerendered by `src/lib/markdown-benchmark.ts` from the copy, routes, tier lists and solutions modules. The root `SeoEntry` advertises it through `markdownPath`, the `Dataset` distribution and `/llms.txt`.

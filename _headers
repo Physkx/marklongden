@@ -7,3 +7,16 @@
 
 /rss.xml
   Content-Type: application/rss+xml; charset=utf-8
+
+/benchmarks/agent-browsers.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://marklongden.com/benchmarks/agent-browsers>; rel="canonical"
+
+/og/*
+  Cache-Control: public, max-age=86400
+
+/plates/*
+  Cache-Control: public, max-age=86400
+
+/logos/*
+  Cache-Control: public, max-age=86400

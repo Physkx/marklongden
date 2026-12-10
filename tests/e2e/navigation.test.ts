@@ -131,7 +131,7 @@ test('the dock opens the site index and navigates from it', async ({ page }) => 
 	await indexToggle(page).click();
 	await expect(indexToggle(page)).toHaveAttribute('aria-expanded', 'true');
 	await expect(
-		dock(page).getByRole('link', { name: 'Browser Automation', exact: true })
+		dock(page).getByRole('link', { name: 'Agent Browsers', exact: true })
 	).toHaveAttribute('href', '/benchmarks/agent-browsers');
 	const tools = dock(page).getByRole('list', { name: 'Tools', exact: true });
 	await expect(tools.getByRole('listitem')).toHaveText('Coming Soon');
@@ -157,37 +157,61 @@ test('the dock opens the site index and navigates from it', async ({ page }) => 
 
 test('the benchmark is public at its canonical URL', async ({ request }) => {
 	const benchmark = '/benchmarks/agent-browsers';
-	for (const path of [benchmark, `${benchmark}/`]) {
+	for (const path of [benchmark, `${benchmark}/`, '/benchmarks', '/benchmarks/']) {
 		const response = await request.get(path);
 		expect(response.status(), path).toBe(200);
-		expect(await response.text()).toContain('Browser Automation Benchmarks');
+		expect(response.url(), path).toMatch(/\/benchmarks\/agent-browsers$/);
+		expect(await response.text()).toContain('AI Agent Browser Benchmarks');
 	}
-	for (const path of ['/benchmarks', '/benchmarks/']) {
-		const response = await request.get(path);
-		expect(response.status(), path).toBe(404);
-	}
+	const redirect = await request.get('/benchmarks', { maxRedirects: 0 });
+	expect(redirect.status()).toBe(308);
+	const markdown = await request.get(`${benchmark}.md`);
+	expect(markdown.status()).toBe(200);
+	expect(markdown.headers()['content-type']).toContain('text/markdown');
+	expect(await markdown.text()).toContain('# AI Agent Browser Benchmarks');
 });
 
-test('the benchmark groups RAM charts and their deep links under Memory', async ({ page }) => {
+const benchmarkTabs = (page: Page) => page.getByRole('navigation', { name: 'Benchmark results' });
+const benchmarkTab = (page: Page, name: string) =>
+	benchmarkTabs(page).getByRole('link', { name, exact: true });
+
+test('legacy benchmark hashes forward to their sub-route and tabs navigate', async ({ page }) => {
 	await page.goto('/benchmarks/agent-browsers#chart-s1-peak-ram');
-	const memory = page.getByRole('tab', { name: 'Memory', exact: true });
-	await expect(memory).toHaveAttribute('aria-selected', 'true');
-	const panel = page.getByRole('tabpanel', { name: 'Memory', exact: true });
+	await expect(page).toHaveURL('/benchmarks/agent-browsers/memory#chart-s1-peak-ram');
+	const memory = benchmarkTab(page, 'Memory');
+	await expect(memory).toHaveAttribute('aria-current', 'page');
+	await expect(benchmarkTabs(page).locator('[aria-current="page"]')).toHaveCount(1);
+	await expect(page.locator('h1')).toHaveText('Browser and Driver RAM Benchmarks');
 	for (const id of ['chart-s0-idle-rss', 'chart-s1-peak-ram', 'chart-s2b-peak-rss']) {
-		await expect(panel.locator(`#${id}`)).toBeVisible();
+		await expect(page.locator(`#${id}`)).toBeVisible();
 	}
-	const otherHeaders = page.locator('[role="tabpanel"]:not(#panel-memory) th');
-	await expect(otherHeaders.filter({ hasText: /\b(memory|RAM|RSS)\b/i })).toHaveCount(0);
-	await page.getByRole('tab', { name: 'Models', exact: true }).click();
-	await expect(memory).toHaveAttribute('aria-selected', 'false');
-	await expect(page.locator('#panel-memory')).toHaveAttribute('hidden', 'until-found');
+	await benchmarkTab(page, 'Models').click();
+	await expect(page).toHaveURL('/benchmarks/agent-browsers/models');
+	await expect(benchmarkTab(page, 'Models')).toHaveAttribute('aria-current', 'page');
+	await expect(memory).not.toHaveAttribute('aria-current');
+	await expect(page.locator('h1')).toHaveText('Best LLM Models for Driving a Browser');
+	await expect(page.locator('main th').filter({ hasText: /\b(memory|RAM|RSS)\b/i })).toHaveCount(0);
+	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+		'href',
+		'https://marklongden.com/benchmarks/agent-browsers/models'
+	);
 	await memory.click();
-	await expect(panel).toBeVisible();
+	await expect(page).toHaveURL('/benchmarks/agent-browsers/memory');
+	await expect(page.locator('#chart-s1-peak-ram')).toBeVisible();
+
+	await page.goto('/benchmarks/agent-browsers#panel-features');
+	await expect(page).toHaveURL('/benchmarks/agent-browsers/data#panel-features');
+	await expect(benchmarkTab(page, 'Data')).toHaveAttribute('aria-current', 'page');
+
+	await page.goto('/benchmarks/agent-browsers#si-reason-1');
+	await expect(page).toHaveURL('/benchmarks/agent-browsers/signed-in#si-reason-1');
+	await expect(benchmarkTab(page, 'Signed-In')).toHaveAttribute('aria-current', 'page');
 });
 
 test('benchmark data tables sort by clicked column headers', async ({ page }) => {
 	await page.goto('/benchmarks/agent-browsers');
-	await page.getByRole('tab', { name: 'Drivers', exact: true }).click();
+	await benchmarkTab(page, 'Drivers').click();
+	await expect(page).toHaveURL('/benchmarks/agent-browsers/drivers');
 	await page.locator('#chart-s3-bsk summary').click();
 
 	const bskRegion = page.getByRole('region', { name: 'BrowserSkill CLI vs MCP' });
@@ -231,7 +255,8 @@ test('benchmark data tables sort by clicked column headers', async ({ page }) =>
 	});
 	await expect(desktopRegion.locator('thead button')).toHaveCount(0);
 
-	await page.getByRole('tab', { name: 'Signed-In', exact: true }).click();
+	await benchmarkTab(page, 'Signed-In').click();
+	await expect(page).toHaveURL('/benchmarks/agent-browsers/signed-in');
 	const s1dTable = page.locator('#table-signed-in-s1d table');
 	const cdpButton = s1dTable.getByRole('button', { name: 'Raw CDP S1d (5 runs)' });
 	const s1dNames = () => s1dTable.locator('tbody th[scope="row"]').allTextContents();
@@ -241,10 +266,10 @@ test('benchmark data tables sort by clicked column headers', async ({ page }) =>
 	await cdpButton.click();
 	expect((await s1dNames()).at(-1)?.trim()).toBe('Helium');
 
-	await expect(page.getByRole('tab', { name: 'Features', exact: true })).toHaveCount(0);
-	await page.getByRole('tab', { name: 'Data', exact: true }).click();
-	const dataPanel = page.getByRole('tabpanel', { name: 'Data', exact: true });
-	const featuresSection = dataPanel.locator('#features');
+	await expect(benchmarkTab(page, 'Features')).toHaveCount(0);
+	await benchmarkTab(page, 'Data').click();
+	await expect(page).toHaveURL('/benchmarks/agent-browsers/data');
+	const featuresSection = page.locator('main #features');
 	const featuresTable = featuresSection.locator('table').first();
 	const nameHeader = featuresTable.locator('thead th').first();
 	await nameHeader.locator('button').click();

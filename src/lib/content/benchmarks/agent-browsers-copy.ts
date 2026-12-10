@@ -1,12 +1,12 @@
 export const agentBrowsersCopy = {
 	seo: {
-		title: 'Browser Automation Benchmarks | Mark Longden',
+		title: 'Best Browsers for AI Agents: 2026 Benchmark | Mark Longden',
 		description:
-			'18 browsers, 33 drivers and SDKs, 2 desktop tools and 10 models tested for AI agents on macOS, including 18-browser scripting, 57-receipt Cra/Brave and GPT 6.1 Terra model follow-ups, 1Password blind login, Chromium CVE patch gaps, Safe Browsing, and Speedometer 3.1.'
+			'18 macOS browsers, 33 drivers and 10 LLMs tested for AI agents: speed, RAM, token cost, 1Password autofill, bot checks and Chromium CVE patch gaps.'
 	},
 	hero: {
 		eyebrow: 'macOS results | Linux & Windows in progress',
-		title: 'Browser Automation Benchmarks',
+		title: 'AI Agent Browser Benchmarks',
 		summary: 'Which browser should you give to your AI agents?'
 	},
 	summary: {
@@ -17,28 +17,106 @@ export const agentBrowsersCopy = {
 		],
 		recommendationsHeading: 'Recommendations',
 		recommendations: [
-			{ text: 'For traditional browsing, I recommend ' },
+			{ text: 'To pair a general browser with an external agent driver, I recommend ' },
 			{ text: 'Brave', emphasis: 'pick' },
-			{ text: ' or ' },
+			{ text: ' - it is also my pick alongside ' },
 			{ text: 'Firefox', emphasis: 'pick' },
-			{ text: '. For an agentic browser, I recommend ' },
-			{ text: 'Aside', emphasis: 'pick' },
-			{ text: ' or ' },
+			{ text: ' for everyday human browsing. For a purpose-built agentic browser, I recommend ' },
 			{ text: 'Cra', emphasis: 'pick' },
-			{ text: '. Both have built-in MCP and command-line tools, and Cra used the least memory at idle: ' },
-			{ text: '627MB', emphasis: 'metric' },
+			{ text: ' or ' },
+			{ text: 'Aside', emphasis: 'pick' },
+			{ text: '. Both ship built-in MCP and command-line tools, and Cra used the least memory at idle: ' },
+			{ text: '627 MiB', emphasis: 'metric' },
 			{ text: '. ' },
 			{ text: 'Vercel agent-browser', emphasis: 'pick' },
 			{ text: ' was the standout local driver, with ' },
 			{ text: 'Tencent BrowserSkill', emphasis: 'pick' },
-			{ text: ' the most capable for shared/remote browsing. ' },
+			{ text: ' the most capable for shared and remote browsing. ' },
 			{ text: 'Claude Sonnet 5.5', emphasis: 'pick' },
 			{ text: ' scored as the best LLM for driving your browser out of the models tested so far, with ' },
 			{ text: 'GPT 6.1 Terra', emphasis: 'pick' },
 			{ text: ' and ' },
 			{ text: 'Claude Opus 5.5', emphasis: 'pick' },
 			{ text: ' close behind.' }
-		] as readonly { readonly text: string; readonly emphasis?: 'pick' | 'metric' }[]
+		] as readonly { readonly text: string; readonly emphasis?: 'pick' | 'metric' }[],
+		useCasePicksHeading: 'Quick picks by workload',
+		useCasePicks: [
+			{
+				useCase: 'Best general browser for external agent drivers',
+				pick: 'Brave',
+				detail:
+					'Top security (98/100) and strong privacy (88/100) with built-in 1Password trust, 35/35 core tasks in 12.50 s, 62/63 same-Mac agent-browser runs (92.1 s), and 2,180.5 MiB median peak RAM.'
+			},
+			{
+				useCase: 'Best native agentic browser (built-in MCP and CLI)',
+				pick: 'Cra or Aside 2.0',
+				detail:
+					'Cra idles lowest at 627 MiB, leads BrowserSkill core (35/35 in 10.77 s) and Speedometer 3.1 (76.2 runs/min), and ships built-in MCP/CLI with page JS off by default. Aside 2.0 adds a built-in subagent that swept 21/21 tasks in 34.30 s, plus a 4-tool MCP (13.43 s) and REPL CLI (14.42 s).'
+			},
+			{
+				useCase: 'Best local driver and MCP',
+				pick: 'Playwright library, Vercel agent-browser, or BrowserSkill MCP',
+				detail:
+					'Playwright library / CDP is fastest and leanest (11.64 to 13.59 s, 427 agent tokens, zero schema) when you are happy to build higher-level helpers. Vercel agent-browser led local agent runs on Brave (62/63 in 92.1 s, daemon at 143.7 MiB or less), while Tencent BrowserSkill MCP swept 35/35 across 9 browsers (10.84 s on Cra) and cut CLI reply sizes 15x to 28x.'
+			},
+			{
+				useCase: 'Best signed-in and 1Password setup',
+				pick: 'BrowserSkill + bsk-autofill (local/remote) or Kernel Cloud',
+				detail:
+					'Tencent BrowserSkill with bsk-autofill topped the handoff rubric (65/76), passing 5/5 live 1Password logins (24.21 s median), refusing 15/15 phishing decoys, and leaking 0 credentials. In the cloud, Kernel Managed Auth passed 5/5 demo logins (27.23 s median), authenticated 0/3 unlisted decoy domains, and signed into Cloudflare in 44.68 s.'
+			},
+			{
+				useCase: 'Best cloud browser and read-only API',
+				pick: 'Kernel Cloud (interactive) or Jina Reader (read and PDF)',
+				detail:
+					'Kernel Cloud microVMs swept 35/35 interactive tasks in 44.82 s median ($0.08 modelled per 100 runs at $0.06/hr list rate), survived 5/5 synthetic cold-VM profile reboots, and returned a live-view URL in 575.9 ms. For stateless pages and PDFs, Jina Reader swept 20/20 tasks in 4.71 s median for free (20 requests/min).'
+			},
+			{
+				useCase: 'Best LLM to drive a browser',
+				pick: 'Claude Sonnet 5.5 (GPT 6.1 Terra and Opus 5.5 close behind)',
+				detail:
+					'Claude Sonnet 5.5 swept 105/105 first try (91.3 s median), 42/42 on Cra and Brave (81.4 s), and led same-Mac runs (81/84 with retries) at $2/$10 per million tokens. GPT 6.1 Terra swept Brave 21/21 in 93.5 s (104/105 with retry), while Claude Opus 5.5 matched 105/105 (120.7 s) at twice Sonnet\'s price ($4/$20).'
+			}
+		],
+		faqHeading: 'Frequently asked questions',
+		faqs: [
+			{
+				id: 'best-browser-for-coding-agents',
+				question: 'Which browser should I give to Claude Code, Codex, or Antigravity?',
+				answer:
+					'Give them Brave if you drive the browser through an external tool, or Cra or Aside 2.0 if you want built-in MCP and CLI support. Brave topped security at 98/100, scored 88/100 on privacy, swept 35/35 scripted core tasks in 12.50 s, and led same-Mac agent-browser runs at 62/63. Cra idled lowest at 627 MiB and led BrowserSkill core at 10.77 s with page JavaScript off by default.'
+			},
+			{
+				id: 'playwright-mcp-vs-chrome-devtools-mcp-vs-agent-browser',
+				question: 'Is Playwright MCP, Chrome DevTools MCP, or Vercel agent-browser better for AI agents?',
+				answer:
+					'Vercel agent-browser is the best local pick of the three. On Brave it led same-Mac agent runs at 62/63 with retries in 92.1 s with its daemon at 143.7 MiB or less, though it uploaded zero-byte files in scripted checks. Playwright MCP passed remote uploads and scroll across six browsers, but carries 6,072 schema tokens. Chrome DevTools MCP carries 8,102 schema tokens, returned 1,142.7 KiB per run, and lacked a scroll tool.'
+			},
+			{
+				id: '1password-blind-agent-login',
+				question: 'How can an AI agent log in with 1Password without leaking plaintext passwords to the LLM?',
+				answer:
+					'Use blind autofill and avoid Playwright ARIA snapshots, which leaked filled plaintext passwords across all 14 tested Chromium browsers while native CDP trees redacted 15/15. Locally or remotely, BrowserSkill with bsk-autofill passed 5/5 live 1Password logins in 24.21 s median, refused 15/15 phishing decoys, and leaked 0 credentials. In the cloud, Kernel Managed Auth passed 5/5 demo logins in 27.23 s and authenticated 0/3 unlisted decoy domains.'
+			},
+			{
+				id: 'lowest-ram-browser-parallel-agents',
+				question: 'Which browser uses the least RAM when running parallel AI agents?',
+				answer:
+					'Cra used the least idle RAM at 627 MiB (105.9 MiB settled macOS footprint), ahead of Crest at 648 MiB and Ardia at 809 MiB, while Zen idled at 2,983 MiB. On scripted tasks, Crest peaked lowest at 1,118 MiB. Under model-driven load, Helium peaked at 2,048.3 MiB and Brave held a 2,180.5 MiB median peak versus 2,785.3 MiB on Cra and 4,140.4 MiB median on Chrome.'
+			},
+			{
+				id: 'why-stock-chrome-failed-model-runs',
+				question: 'Why did stock Chrome fail more model-driven runs than Brave or Helium?',
+				answer:
+					'Stock Chrome lets ads and trackers through by default, hitting BrowserSkill\'s 200-response cap on the weather page versus 42 on Brave and 41 on Helium. Those ads drove 6 of the 7 navigation failures in five-repeat model confirmation (302/308, all on Codex), while Helium passed 315/315 first time. Chrome also hit the highest median peak RAM (4,140.4 MiB), trailed Brave 19/21 to 21/21 under GPT 6.1 Terra, and auto-updated mid-run.'
+			},
+			{
+				id: 'are-new-ai-browsers-safe-for-work',
+				question: 'Are new AI browsers like Ace, Yab, Helium, and Comet safe to run on a work machine?',
+				answer:
+					'Not without isolation - all four carried material security or patch gaps. Ace ran Chromium 150, missing 2,274 fixes including 103 critical and 3 actively exploited flaws (43/100 security). Yab\'s public 0.51.0 build missed 737+ fixes and an exploited flaw with no Safe Browsing (44/100). Helium scored 52/100 with Safe Browsing stripped and updates gated behind opt-in. Comet sat on Chromium 157 (434 missing fixes, 63/100) and phoned Datadog and Sentry.'
+			}
+		]
 	},
 	memory: {
 		heading: 'Memory use',

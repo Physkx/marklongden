@@ -1,4 +1,11 @@
-import { absoluteUrl, site, type SeoEntity, type SeoEntry } from '#lib/seo.js';
+import {
+	absoluteUrl,
+	site,
+	type SeoBreadcrumb,
+	type SeoDataset,
+	type SeoEntity,
+	type SeoEntry
+} from '#lib/seo.js';
 
 type JsonLdNode = Record<string, unknown>;
 
@@ -83,11 +90,17 @@ const webPageSchema = (seo: SeoEntry): JsonLdNode => {
 		schema.about = entityNodes(seo.about);
 	}
 
+	if (seo.breadcrumbs?.length) {
+		schema.breadcrumb = {
+			'@id': `${seo.canonical}#breadcrumb`
+		};
+	}
+
 	return schema;
 };
 
 const articleSchema = (seo: SeoEntry): JsonLdNode => ({
-	'@type': 'BlogPosting',
+	'@type': seo.articleType ?? 'BlogPosting',
 	'@id': `${seo.canonical}#article`,
 	url: seo.canonical,
 	headline: seo.headline ?? seo.title,
@@ -127,11 +140,51 @@ const articleSchema = (seo: SeoEntry): JsonLdNode => ({
 		: undefined
 });
 
+const breadcrumbSchema = (seo: SeoEntry, breadcrumbs: SeoBreadcrumb[]): JsonLdNode => ({
+	'@type': 'BreadcrumbList',
+	'@id': `${seo.canonical}#breadcrumb`,
+	itemListElement: breadcrumbs.map((crumb, index) => ({
+		'@type': 'ListItem',
+		position: index + 1,
+		name: crumb.name,
+		item: absoluteUrl(crumb.path)
+	}))
+});
+
+const datasetSchema = (seo: SeoEntry, dataset: SeoDataset): JsonLdNode => ({
+	'@type': 'Dataset',
+	'@id': `${seo.canonical}#dataset`,
+	name: dataset.name,
+	description: dataset.description,
+	url: seo.canonical,
+	creator: {
+		'@id': personId
+	},
+	datePublished: seo.datePublished && isoDateTime(seo.datePublished),
+	dateModified: isoDateTime(seo.lastModified),
+	inLanguage: site.language,
+	isAccessibleForFree: true,
+	variableMeasured: dataset.variableMeasured,
+	distribution: {
+		'@type': 'DataDownload',
+		encodingFormat: dataset.encodingFormat,
+		contentUrl: dataset.contentUrl
+	}
+});
+
 export function structuredDataJson(seo: SeoEntry): string {
 	const graph: JsonLdNode[] = [personSchema(), websiteSchema(), webPageSchema(seo)];
 
 	if (seo.ogType === 'article') {
 		graph.push(articleSchema(seo));
+	}
+
+	if (seo.breadcrumbs?.length) {
+		graph.push(breadcrumbSchema(seo, seo.breadcrumbs));
+	}
+
+	if (seo.dataset) {
+		graph.push(datasetSchema(seo, seo.dataset));
 	}
 
 	return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })

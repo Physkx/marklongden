@@ -13,8 +13,9 @@ marklongden.com publishes Mark's essays, illustrations, interactive experiments 
 - The production Worker is `mark-longden`. Keep `name` in `wrangler.jsonc` matching it so deploys update the existing Worker and keep the `marklongden.com` route.
 - A push to `main` is a production deploy. Cloudflare Workers Builds is connected to `Physkx/marklongden`: about a minute after each push it builds and deploys `mark-longden` and reports a `Workers Builds: mark-longden` check on the commit. `wrangler deployments list` shows the versions; `wrangler rollback <version-id>` restores one.
 - `pnpm check` does not prerender. Prove anything that reads `page.url` or query strings with `pnpm build` or `pnpm verify`.
-- `/llms.txt`, `/rss.xml` and `/blog/programmers-of-the-universe.md` are prerendered from the content and `src/lib/seo.ts`; never hand-edit them. The root `_headers` sets the markdown mirror's type and canonical `Link`, the feed's type and the immutable `/fonts` cache.
+- `/llms.txt`, `/rss.xml`, `/blog/programmers-of-the-universe.md` and `/benchmarks/agent-browsers.md` are prerendered from the content and `src/lib/seo.ts`; never hand-edit them. The root `_headers` sets both Markdown mirrors' type and canonical `Link`, the feed's type, the immutable `/fonts` cache and a one-day cache on `/og/*`, `/plates/*` and `/logos/*`.
 - The essay record in `src/lib/content/essays.ts` owns publication and revision dates and the outline. Revision dates and other pages' `lastModified` are set by hand for substantive revisions.
+- The agent browsers report's publication and revision dates live in `src/lib/content/benchmarks/agent-browsers-routes.ts` and apply to all ten sub-routes. Bump the revision date by hand for substantive changes.
 
 ## Art pipeline
 
@@ -34,7 +35,7 @@ marklongden.com publishes Mark's essays, illustrations, interactive experiments 
 - No `prefers-reduced-motion` guards anywhere. Mark removed them on purpose; do not reinstate them.
 - Removing committed stills from `art/src/` requires explicit approval (STOP rule). Retired films stay out of `film-meta.ts` and `scripts/encode-films.mjs`.
 - The gallery holds static `<Plate>` entries only: 26 in `src/lib/content/plates.ts` (XXVI). Films stay outside it and toggle playback on a click or tap anywhere on the figure; their titles live in `film-titles.ts`.
-- Benchmark reports live under `/benchmarks/`. `/benchmarks/agent-browsers` is prerendered and listed in the site index and `seoEntries`. Each page renders figures from a typed data module and all prose from a separate copy module in `src/lib/content/benchmarks/`; chart and table labels live in `src/lib/components/benchmarks/labels.ts`. Charts use LayerChart with the `--chart-*` tokens in `src/app.css`; only the hero and images are dithered.
+- Benchmark reports live under `/benchmarks/`; `/benchmarks` redirects `308` to `/benchmarks/agent-browsers`. The report is ten prerendered sub-routes (`/benchmarks/agent-browsers` plus `/drivers`, `/memory`, `/models`, `/scripting`, `/security`, `/signed-in`, `/cloud-apis`, `/controls` and `/data`) sharing one layout, each a `TechArticle` with breadcrumbs in `seoEntries`, `sitemap.xml`, `/llms.txt`; the root also carries a `Dataset` and is in `/rss.xml`. Route metadata and the legacy `#hash` forwarding map live in `agent-browsers-routes.ts` ([ADR 0083](../adr/0083-benchmark-subroutes-and-discovery.md)). Each page renders figures from a typed data module and all prose from a separate copy module in `src/lib/content/benchmarks/`; chart and table labels live in `src/lib/components/benchmarks/labels.ts`. Charts use LayerChart with the `--chart-*` tokens in `src/app.css`; only the hero and images are dithered.
 - Four essay images are undithered `<img class="fig-image">`: `/fig-web-and-mind.webp`, `/fig-extreme-deep-field.webp`, `/fig-black-hole.webp` and `/fig-invention.webp`. Never move them into `art/src/`.
 
 ## Essay copy

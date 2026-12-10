@@ -172,7 +172,7 @@
 		</div>
 	</header>
 	<p class={['hint', !hintVisible && 'is-hidden']}>
-		{coarsePointer ? 'Tap or drag to draw' : 'Drag to draw Â· Scroll to zoom Â· Space to pause'}
+		{coarsePointer ? 'Tap or drag to draw' : 'Drag to draw \u00b7 Scroll to zoom \u00b7 Space to pause'}
 	</p>
 </main>
 

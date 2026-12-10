@@ -6,6 +6,39 @@ import test from 'node:test';
 const outputRoot = join(process.cwd(), '.svelte-kit', 'cloudflare');
 const siteUrl = 'https://marklongden.com';
 
+const benchmarkRoot = '/benchmarks/agent-browsers';
+const benchmarkUrl = `${siteUrl}${benchmarkRoot}`;
+const benchmarkMarkdownUrl = `${benchmarkUrl}.md`;
+const benchmarkPublished = '2026-12-03';
+
+const benchmarkRoutes = [
+	{ slug: '', title: 'Best Browsers for AI Agents: 2026 Benchmark | Mark Longden', h1: 'AI Agent Browser Benchmarks' },
+	{ slug: 'drivers', title: 'Best Browser Drivers & MCPs for AI Agents: 33 Tested', h1: 'Browser Drivers and MCP Servers Compared' },
+	{ slug: 'memory', title: 'AI Agent Browser RAM Benchmarks: Idle & Peak Memory', h1: 'Browser and Driver RAM Benchmarks' },
+	{ slug: 'models', title: 'Best LLM Models for AI Browser Automation: 10 Tested', h1: 'Best LLM Models for Driving a Browser' },
+	{ slug: 'scripting', title: '18 Browsers Benchmarked: Speed, PDF Text & DOM Edge Cases', h1: 'Scripted Core Tasks and Browser Feature Checks' },
+	{ slug: 'security', title: 'AI Browser Security, Privacy & Chromium CVE Patch Gaps', h1: 'AI Browser Security, Privacy and Patch Gaps' },
+	{ slug: 'signed-in', title: '1Password AI Agent Login, Signed-In Profiles & Handoff', h1: 'Signed-In Sessions, 1Password Autofill and Handoff' },
+	{ slug: 'cloud-apis', title: 'Cloud Browsers, Agent SDKs & Web Extraction APIs Tested', h1: 'Cloud Browsers, Agent SDKs and Extraction APIs' },
+	{ slug: 'controls', title: 'AI Browser Benchmark Methodology, Setup & Speedometer 3.1', h1: 'Benchmark Methodology, Setup and Speedometer 3.1' },
+	{ slug: 'data', title: 'AI Browser & Driver Feature Matrix: Pricing, Speed & Bots', h1: 'Browser and Driver Pairing Data and Feature Matrix' }
+];
+
+function benchmarkPages() {
+	return benchmarkRoutes.map(({ slug, title, h1 }) => {
+		const route = slug ? `${benchmarkRoot}/${slug}` : benchmarkRoot;
+		return {
+			route,
+			file: `${route.slice(1)}.html`,
+			url: `${siteUrl}${route}`,
+			title: title.replaceAll('&', '&amp;'),
+			h1,
+			og: 'agent-browsers',
+			schemaTypes: ['Person', 'WebSite', 'WebPage', 'TechArticle', 'BreadcrumbList', ...(slug ? [] : ['Dataset'])]
+		};
+	});
+}
+
 const pages = [
 	{
 		route: '/',
@@ -39,14 +72,7 @@ const pages = [
 		og: 'game-of-life',
 		schemaTypes: ['Person', 'WebSite', 'WebPage']
 	},
-	{
-		route: '/benchmarks/agent-browsers',
-		file: 'benchmarks/agent-browsers.html',
-		url: `${siteUrl}/benchmarks/agent-browsers`,
-		title: 'Browser Automation Benchmarks | Mark Longden',
-		og: 'agent-browsers',
-		schemaTypes: ['Person', 'WebSite', 'WebPage']
-	}
+	...benchmarkPages()
 ];
 
 function readBuiltFile(path) {
@@ -192,20 +218,125 @@ test('essay and singularity pages expose landmarks', () => {
 	assert.ok(/<h1\b[^>]*>\s*Singularity\s*<\/h1>/.test(singularity), 'singularity h1');
 });
 
-test('llms.txt lists published pages, the essay mirror and sections, and the feed', () => {
+test('llms.txt lists published pages, both Markdown mirrors, all sections, and the feed', () => {
 	const llms = readBuiltFile('llms.txt');
 	const article = findType(extractStructuredData(readBuiltFile(essayHtml)), 'BlogPosting');
 
 	assert.ok(llms.startsWith('# Mark Longden'), 'llms.txt heading');
-	for (const url of [...pages.map((page) => page.url), markdownUrl, `${siteUrl}/rss.xml`]) {
+	for (const url of [
+		...pages.map((page) => page.url),
+		markdownUrl,
+		benchmarkMarkdownUrl,
+		`${siteUrl}/rss.xml`
+	]) {
 		assert.ok(llms.includes(`(${url})`), `llms.txt links ${url}`);
 	}
-	for (const part of article.hasPart) {
+	assert.ok(llms.includes('## Benchmark Sections'), 'benchmark sections heading');
+	const benchmarkParts = benchmarkPages().flatMap(
+		(page) => findType(extractStructuredData(readBuiltFile(page.file)), 'TechArticle').hasPart
+	);
+	for (const part of [...article.hasPart, ...benchmarkParts]) {
 		assert.ok(llms.includes(`(${part['@id']})`), `llms.txt lists ${part['@id']}`);
 	}
 });
 
-test('rss.xml is an RSS 2.0 feed with the essay', () => {
+test('benchmark sub-routes expose TechArticle, breadcrumbs, resolvable sections and a visible publish date', () => {
+	for (const page of benchmarkPages()) {
+		const html = readBuiltFile(page.file);
+		const graph = extractStructuredData(html);
+		const article = findType(graph, 'TechArticle');
+
+		const h1 = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '';
+		assert.equal(h1.replace(/<[^>]+>/g, '').trim(), page.h1, `${page.route} H1`);
+		assert.equal(article.headline, page.h1, `${page.route} headline matches H1`);
+		assert.equal(article.articleSection, 'AI Agent Benchmarks', `${page.route} articleSection`);
+		assert.ok(article.about.length > 0, `${page.route} about entries`);
+		assert.ok(article.dateModified >= article.datePublished, `${page.route} dateModified`);
+		assert.equal(article.datePublished.slice(0, 10), benchmarkPublished, `${page.route} datePublished`);
+
+		const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
+		assert.ok(article.hasPart.length > 0, `${page.route} hasPart entries`);
+		for (const part of article.hasPart) {
+			const [base, fragment] = part['@id'].split('#');
+			assert.equal(base, page.url, `${part['@id']} base URL`);
+			assert.ok(ids.has(fragment), `${page.route} #${fragment} exists in built HTML`);
+		}
+
+		const readable = new Date(`${benchmarkPublished}T00:00:00Z`).toLocaleDateString('en-NZ', {
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
+			timeZone: 'UTC'
+		});
+		assert.ok(
+			html.includes(`<time datetime="${benchmarkPublished}">${readable}</time>`),
+			`${page.route} visible <time> for ${benchmarkPublished}`
+		);
+		assert.equal((html.match(/<time\b/g) || []).length, 1, `${page.route} shows only the publish date`);
+
+		const breadcrumbs = findType(graph, 'BreadcrumbList').itemListElement;
+		assert.equal(breadcrumbs[0].item, `${siteUrl}/`, `${page.route} breadcrumb home`);
+		assert.equal(breadcrumbs.at(-1).item, page.url, `${page.route} breadcrumb leaf`);
+		breadcrumbs.forEach((crumb, index) => assert.equal(crumb.position, index + 1));
+
+		const current = [...html.matchAll(/<a\b[^>]*class="tab-link[\s"][^>]*>/g)]
+			.map((match) => match[0])
+			.filter((link) => link.includes('aria-current="page"'));
+		assert.equal(current.length, 1, `${page.route} marks one current tab`);
+		assert.match(current[0], new RegExp(`href="[./]*${page.route}"`), `${page.route} current tab href`);
+	}
+
+	const root = extractStructuredData(readBuiltFile('benchmarks/agent-browsers.html'));
+	const dataset = findType(root, 'Dataset');
+	assert.equal(dataset.url, benchmarkUrl, 'Dataset url');
+	assert.equal(dataset.isAccessibleForFree, true, 'Dataset is free');
+	assert.ok(dataset.variableMeasured.length > 0, 'Dataset variableMeasured');
+	assert.equal(dataset.distribution.contentUrl, benchmarkMarkdownUrl, 'Dataset distribution');
+	assert.equal(dataset.distribution.encodingFormat, 'text/markdown', 'Dataset encoding');
+	assert.ok(
+		readBuiltFile('benchmarks/agent-browsers.html').includes(`href="${benchmarkMarkdownUrl}"`),
+		'benchmark Markdown alternate'
+	);
+});
+
+test('the benchmark Markdown mirror is clean report text', () => {
+	const markdown = readBuiltFile('benchmarks/agent-browsers.md');
+
+	assert.ok(markdown.startsWith('# AI Agent Browser Benchmarks'), 'Markdown title');
+	for (const heading of [
+		'## Quick picks by workload',
+		'## Recommendations',
+		'## Tier lists',
+		'## Findings and caveats',
+		'## Frequently asked questions',
+		'## Methodology',
+		'### How I ran it',
+		'### Eighteen browsers measured',
+		'### What comes next'
+	]) {
+		assert.ok(markdown.includes(`\n${heading}\n`), `Markdown has ${heading}`);
+	}
+	assert.ok(markdown.includes(`Canonical: ${benchmarkUrl}`), 'Markdown canonical line');
+	assert.equal(
+		(markdown.match(/^\| Tier \| Name \| Key metric \| Note \| Rationale \|$/gm) || []).length,
+		8,
+		'eight tier tables'
+	);
+	for (const page of benchmarkPages()) {
+		assert.ok(markdown.includes(`(${page.url})`), `Markdown links ${page.url}`);
+	}
+	assert.doesNotMatch(markdown, /<\/?[a-z][a-z0-9-]*(\s[^>]*)?>/i, 'no HTML tags');
+	for (const leftover of ['{resolve(', '{#each', 'undefined', '[object Object]']) {
+		assert.equal(markdown.includes(leftover), false, `no leftover ${leftover}`);
+	}
+});
+
+test('/benchmarks redirects permanently to the agent browsers report', () => {
+	const redirects = readBuiltFile('_redirects');
+	assert.match(redirects, /^\/benchmarks \/benchmarks\/agent-browsers 308$/m);
+});
+
+test('rss.xml is an RSS 2.0 feed with the essay and the benchmark report', () => {
 	const rss = readBuiltFile('rss.xml');
 	const rfc822 = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d{2}:\d{2}:\d{2} GMT$/;
 
@@ -214,6 +345,9 @@ test('rss.xml is an RSS 2.0 feed with the essay', () => {
 	assert.match(rss, /<atom:link href="https:\/\/marklongden\.com\/rss\.xml" rel="self"/);
 	assert.match(rss, /<item>/);
 	assert.ok(rss.includes('<title>The Programmers of the Universe</title>'), 'essay item title');
+	assert.ok(rss.includes('<title>AI Agent Browser Benchmarks</title>'), 'benchmark item title');
+	assert.ok(rss.includes(`<link>${benchmarkUrl}</link>`), 'benchmark item link');
+	assert.equal((rss.match(/<item>/g) || []).length, 2, 'two feed items');
 
 	const dates = [...rss.matchAll(/<(pubDate|lastBuildDate)>([^<]+)<\/\1>/g)].map((match) => match[2]);
 	assert.ok(dates.length >= 2, 'feed carries pubDate and lastBuildDate');
@@ -240,7 +374,7 @@ test('the Markdown mirror is clean full essay text', () => {
 	}
 });
 
-test('Cloudflare headers serve the Markdown mirror and feed correctly', () => {
+test('Cloudflare headers serve the Markdown mirrors, feed and asset caching correctly', () => {
 	const headers = readBuiltFile('_headers');
 	const block = (path) => {
 		const start = headers.indexOf(`${path}\n`);
@@ -254,6 +388,15 @@ test('Cloudflare headers serve the Markdown mirror and feed correctly', () => {
 	assert.match(markdown, /Content-Type: text\/markdown; charset=utf-8/);
 	assert.ok(markdown.includes(`Link: <${essayUrl}>; rel="canonical"`), 'Markdown canonical Link header');
 	assert.match(block('/rss.xml'), /Content-Type: application\/rss\+xml; charset=utf-8/);
+	const benchmarkMarkdown = block('/benchmarks/agent-browsers.md');
+	assert.match(benchmarkMarkdown, /Content-Type: text\/markdown; charset=utf-8/);
+	assert.ok(
+		benchmarkMarkdown.includes(`Link: <${benchmarkUrl}>; rel="canonical"`),
+		'benchmark Markdown canonical Link header'
+	);
+	for (const path of ['/og/*', '/plates/*', '/logos/*']) {
+		assert.match(block(path), /Cache-Control: public, max-age=86400/, `${path} cache`);
+	}
 	assert.match(headers, /^\/_app\/immutable\/\*$/m, 'autogenerated _app rules kept');
 });
 

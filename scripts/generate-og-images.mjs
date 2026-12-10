@@ -6,6 +6,8 @@ import { readAppPalette } from './app-css-palette.mjs';
 const WIDTH = 1200;
 const HEIGHT = 630;
 const OUT_DIR = 'static/og';
+const ogPng = { compressionLevel: 9, palette: true, quality: 85, effort: 10 };
+const photoPng = { ...ogPng, quality: 65 };
 
 const figPage = readAppPalette(await readFile('src/app.css', 'utf8')).dark.figPageHex;
 
@@ -21,7 +23,7 @@ async function cornerColour(path) {
 async function cover(src, out) {
 	await sharp(src)
 		.resize(WIDTH, HEIGHT, { fit: 'cover', position: 'centre' })
-		.png({ compressionLevel: 9 })
+		.png(photoPng)
 		.toFile(out);
 }
 
@@ -44,7 +46,7 @@ async function writeCentred(plate, out) {
 			}
 		])
 		.removeAlpha()
-		.png({ compressionLevel: 9 })
+		.png(ogPng)
 		.toFile(out);
 }
 

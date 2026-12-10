@@ -35,7 +35,7 @@ export const indexSections: readonly IndexSection[] = [
 	},
 	{
 		label: 'Benchmarks',
-		items: [{ title: 'Browser Automation', href: '/benchmarks/agent-browsers' }]
+		items: [{ title: 'Agent Browsers', href: '/benchmarks/agent-browsers' }]
 	},
 	{
 		label: 'Experiments',

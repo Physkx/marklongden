@@ -1,24 +1,49 @@
 import { essays } from '#lib/content/essays.js';
-import { absoluteUrl, escapeXml, homeSeo, site } from '#lib/seo.js';
+import { absoluteUrl, agentBrowsersSeo, escapeXml, homeSeo, site } from '#lib/seo.js';
 import type { RequestHandler } from './$types';
 
 export const prerender = true;
 
 const rfc822 = (iso: string): string => new Date(`${iso}T00:00:00Z`).toUTCString();
 
+type FeedItem = {
+	title: string;
+	href: string;
+	published: string;
+	revised: string;
+	description: string;
+};
+
 export const GET: RequestHandler = () => {
 	const feedUrl = absoluteUrl('/rss.xml');
-	const lastBuild = essays.map((essay) => essay.revised).sort().at(-1) ?? homeSeo.lastModified;
-	const items = essays
-		.map((essay) => {
-			const link = escapeXml(absoluteUrl(essay.href));
+	const feedItems: FeedItem[] = [
+		...essays.map((essay) => ({
+			title: essay.title,
+			href: essay.href,
+			published: essay.published,
+			revised: essay.revised,
+			description: `${essay.subtitle}. ${essay.blurb}`
+		})),
+		{
+			title: agentBrowsersSeo.headline ?? agentBrowsersSeo.label,
+			href: agentBrowsersSeo.path,
+			published: agentBrowsersSeo.datePublished ?? agentBrowsersSeo.lastModified,
+			revised: agentBrowsersSeo.lastModified,
+			description: agentBrowsersSeo.description
+		}
+	].sort((a, b) => b.published.localeCompare(a.published));
+	const lastBuild =
+		feedItems.map((item) => item.revised).sort().at(-1) ?? homeSeo.lastModified;
+	const items = feedItems
+		.map((item) => {
+			const link = escapeXml(absoluteUrl(item.href));
 			return [
 				'    <item>',
-				`      <title>${escapeXml(essay.title)}</title>`,
+				`      <title>${escapeXml(item.title)}</title>`,
 				`      <link>${link}</link>`,
 				`      <guid isPermaLink="true">${link}</guid>`,
-				`      <pubDate>${rfc822(essay.published)}</pubDate>`,
-				`      <description>${escapeXml(`${essay.subtitle}. ${essay.blurb}`)}</description>`,
+				`      <pubDate>${rfc822(item.published)}</pubDate>`,
+				`      <description>${escapeXml(item.description)}</description>`,
 				'    </item>'
 			].join('\n');
 		})

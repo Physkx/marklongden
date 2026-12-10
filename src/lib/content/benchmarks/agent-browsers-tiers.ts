@@ -134,17 +134,17 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'S',
 				items: [
-					item('Brave', ['brave'], 'Top security score, strong default privacy, and high scores across all tests.', '98/100 sec & 88/100 priv', '35/35 7-task core (12.50 s, plus 5/5 Cloudflare T5), 62/63 same-Mac agent-browser (92.1 s), 20/20 S0 to S3 (101.8 ms S1 warm auth), built-in 1Password desktop trust, native Rust Shields, and proxied Safe Browsing.', browser('brave')),
-					item('Cra', ['cra'], 'Lowest idle RAM, fastest at BrowserSkill, built-in CLI and MCP, JS off by default.', '10.77 s BSK core & 627 MiB idle', 'MIT open-source Chromium 159.0.8154.74 (87/100 security, 75/100 privacy, 105.9 MiB phys_footprint, 76.2 Speedometer 3.1) sweeping BSK Local core (35/35 in 10.77 s, plus 5/5 T5), BSK MCP (10.84 s), BSK CLI (11.11 s), CDP (11.86 s), native Cra MCP (16.47 s) and Cra CLI (16.80 s) with allowsScripts=false, and 20/20 S0 to S3 (104.2 ms S1).', browser('cra'))
+					item('Brave', ['brave'], 'Top security score, strong default privacy, and high scores across all tests.', '98/100 sec & 88/100 priv', '35/35 7-task core (12.50 s, plus 5/5 Cloudflare checks), 62/63 same-Mac agent-browser (92.1 s), 20/20 signed-in checks (101.8 ms warm sign-in), built-in 1Password desktop trust, native Rust Shields, and proxied Safe Browsing.', browser('brave')),
+					item('Cra', ['cra'], 'Lowest idle RAM, fastest at BrowserSkill, built-in CLI and MCP, JS off by default.', '10.77 s BSK core & 627 MiB idle', 'MIT open-source Chromium 159.0.8154.74 (87/100 security, 75/100 privacy, 105.9 MiB phys_footprint, 76.2 Speedometer 3.1) sweeping BSK Local core (35/35 in 10.77 s, plus 5/5 Cloudflare checks), BSK MCP (10.84 s), BSK CLI (11.11 s), CDP (11.86 s), native Cra MCP (16.47 s) and Cra CLI (16.80 s) with allowsScripts=false, and 20/20 signed-in checks (104.2 ms warm sign-in).', browser('cra'))
 				]
 			},
 			{
 				rank: 'A',
 				items: [
-					item('Ardia', ['ardia'], 'Swept CLI/MCP/CDP & privacy tests, rapid updates.', '35/35 BSK MCP (11.39 s) & CDP', 'Ardia 0.2.51-nightly.3 swept BSK MCP (11.39 s), BSK Local core (35/35 in 11.67 s, 32/42 features, 10 ad-page responses), BSK CLI (11.70 s), CDP (13.54 s), and Ardia CLI (20.60 s), cut S1 warm auth from 1,010.8 ms to 131.3 ms, and scored 87/100 privacy with 60/100 security on an ungoogled-chromium base.', browser('ardia')),
-					item('Aside', ['aside'], 'Built-in vault, CLI, MCP and subagents.', '35/35 CDP (12.40 s) & 20/20 S0-S3', 'Aside 2.0.2649.138 swept CDP (12.40 s), BSK Local core (35/35 in 13.28 s, 33/42 features), Aside MCP (13.43 s), Aside REPL (14.42 s), aside exec (21/21 in 34.30 s), and S0 to S3 (20/20), with 72/100 security and 47/100 privacy.', browser('aside')),
-					item('Crest', ['crest'], 'Low memory, zero vendor telemetry, and fail-closed per-Space MCP with JS off.', '13.18 s CDP & 648 MiB idle', 'Open-source Chromium 158.0.8127.108 + WebKit (71/100 security with Safe Browsing off by default, 71/100 privacy, 0 Crest telemetry hosts, 181.9 MiB 60 s phys_footprint, 75.1 Speedometer 3.1) sweeping 7-task CDP (35/35 in 13.18 s, 32/42 features, 1,118.2 MiB lowest CDP peak RSS) and 20/20 S0 to S3 (97.2 ms S1).', browser('crest')),
-					item('Helium', ['helium'], 'Best privacy score, but ungoogled Chromium introduces security concerns.', '315/315 strict (96/100 priv)', '96/100 privacy, 315/315 model tasks, and 35/35 7-task scripted core (12.45 s, 5/5 T5). Security scored 52/100: Safe Browsing compiled out, resurrected MV2 loading forked imputnet/uBlock as a privileged Component Extension from components.helium.computer, and consent-gated dummy updater fallback.', browser('helium')),
+					item('Ardia', ['ardia'], 'Swept CLI/MCP/CDP & privacy tests, rapid updates.', '35/35 BSK MCP (11.39 s) & CDP', 'Ardia 0.2.51-nightly.3 swept BSK MCP (11.39 s), BSK Local core (35/35 in 11.67 s, 32/42 features, 10 ad-page responses), BSK CLI (11.70 s), CDP (13.54 s), and Ardia CLI (20.60 s), cut warm sign-in from 1,010.8 ms to 131.3 ms, and scored 87/100 privacy with 60/100 security on an ungoogled-chromium base.', browser('ardia')),
+					item('Aside', ['aside'], 'Built-in vault, CLI, MCP and subagents.', '35/35 CDP (12.40 s) & 20/20 signed-in', 'Aside 2.0.2649.138 swept CDP (12.40 s), BSK Local core (35/35 in 13.28 s, 33/42 features), Aside MCP (13.43 s), Aside REPL (14.42 s), aside exec (21/21 in 34.30 s), and 20/20 signed-in checks, with 72/100 security and 47/100 privacy.', browser('aside')),
+					item('Crest', ['crest'], 'Low memory, zero vendor telemetry, and fail-closed per-Space MCP with JS off.', '13.18 s CDP & 648 MiB idle', 'Open-source Chromium 158.0.8127.108 + WebKit (71/100 security with Safe Browsing off by default, 71/100 privacy, 0 Crest telemetry hosts, 181.9 MiB 60 s phys_footprint, 75.1 Speedometer 3.1) sweeping 7-task CDP (35/35 in 13.18 s, 32/42 features, 1,118.2 MiB lowest CDP peak RSS) and 20/20 signed-in checks (97.2 ms warm sign-in).', browser('crest')),
+					item('Helium', ['helium'], 'Best privacy score, but ungoogled Chromium introduces security concerns.', '315/315 strict (96/100 priv)', '96/100 privacy, 315/315 model tasks, and 35/35 7-task scripted core (12.45 s, 5/5 Cloudflare checks). Security scored 52/100: Safe Browsing compiled out, resurrected MV2 loading forked imputnet/uBlock as a privileged Component Extension from components.helium.computer, and consent-gated dummy updater fallback.', browser('helium')),
 					item('Kernel*', ['kernel'], 'CAPTCHA solving, remote live view and official 1Password injection.', '35/35 cloud (58/76)', '44.82 s 7-task cloud microVM ($0.08/100 modelled*), 5/5 persistent profiles, 5/5 live 1Password Managed Auth (plus Cloudflare login), and LiveURL.', driver('kernel-cloud'))
 				]
 			},
@@ -153,29 +153,29 @@ export const tierLists: readonly TierList[] = [
 				items: [
 					item('Browser Use*', ['browser-use'], 'Low-cost cloud CDP, 1Password and CAPTCHA solving.', '55/76 (doc audit*)', '$0.06/hr stealth cloud CDP with residential proxies ($5/GB), 1Password connector, CAPTCHA solver, and LiveURL (live tasks not yet measured*).'),
 					item('Browserbase*', ['browserbase'], '1Password autofill and live view, though only an hour free.', '55/76 (doc audit*)', 'Cloud CDP with official 1Password autofill, live takeover, stealth, and saved contexts (1 hr/mo free cap, live tasks not yet measured*).'),
-					item('Chrome', ['chrome'], 'Reliable, but stock Chrome ads drove 6 of 7 navigation failures.', '302/308 strict', '113.7 s wall, 6 of the 7 Stage 2b misses (all on Codex), 35/35 7-task scripted core (12.85 s, 4/5 T5), 91/100 security, and 41/100 privacy.', browser('chrome')),
-					item('Comet', [], 'Perfect core run, but behind on Chromium updates.', '35/35 core (12.94 s)', '35/35 local CDP in 11.86 s and BSK Remote in 12.94 s (5/5 T5) on Chromium 157 (434 missing M158 fixes), with 63/100 security and 38/100 privacy.', browser('comet')),
-					item('Dia', ['dia'], 'Fast CDP - 96 ms warm sign-in, 36/42 features, but weak privacy.', '35/35 CDP (12.17 s) & 96 ms S1', 'Upgraded to 1.60.1 (Chromium 158.0.8127.108, 0 missing CVEs, 85/100 security, 32/100 privacy, built-in 1Password desktop trust), sweeping 7-task CDP (12.17 s median sum, 12.26 s series), 36/42 features, B1 to B7 (21/21), and S0 to S3 (20/20, 96.3 ms fastest S1 warm auth).', browser('dia')),
-					item('Edge', ['edge'], 'Clean local runs and strong security, paired with weak default privacy.', '35/35 core (14.64 s)', '35/35 on local CDP (11.64 s) and 7-task BrowserSkill (14.64 s, 4/5 T5), 96/100 security, and 37/100 privacy.', browser('edge')),
-					item('Ego Lite', ['ego-lite'], 'Near-perfect pass rate, but weak on privacy and security.', '307/308 strict', '115.7 s wall, 35/35 7-task scripted core (12.95 s, 5/5 T5), 45/100 security, and 32/100 privacy.', browser('ego-lite'))
+					item('Chrome', ['chrome'], 'Reliable, but stock Chrome ads drove 6 of 7 navigation failures.', '302/308 strict', '113.7 s wall, 6 of the 7 model-confirmation misses (all on Codex), 35/35 7-task scripted core (12.85 s, 4/5 Cloudflare checks), 91/100 security, and 41/100 privacy.', browser('chrome')),
+					item('Comet', [], 'Perfect core run, but behind on Chromium updates.', '35/35 core (12.94 s)', '35/35 local CDP in 11.86 s and BSK Remote in 12.94 s (5/5 Cloudflare checks) on Chromium 157 (434 missing M158 fixes), with 63/100 security and 38/100 privacy.', browser('comet')),
+					item('Dia', ['dia'], 'Fast CDP - 96 ms warm sign-in, 36/42 features, but weak privacy.', '35/35 CDP (12.17 s) & 96 ms warm sign-in', 'Upgraded to 1.60.1 (Chromium 158.0.8127.108, 0 missing CVEs, 85/100 security, 32/100 privacy, built-in 1Password desktop trust), sweeping 7-task CDP (12.17 s median sum, 12.26 s series), 36/42 features, 21/21 bot checks, and 20/20 signed-in checks (96.3 ms fastest warm sign-in).', browser('dia')),
+					item('Edge', ['edge'], 'Clean local runs and strong security, paired with weak default privacy.', '35/35 core (14.64 s)', '35/35 on local CDP (11.64 s) and 7-task BrowserSkill (14.64 s, 4/5 Cloudflare checks), 96/100 security, and 37/100 privacy.', browser('edge')),
+					item('Ego Lite', ['ego-lite'], 'Near-perfect pass rate, but weak on privacy and security.', '307/308 strict', '115.7 s wall, 35/35 7-task scripted core (12.95 s, 5/5 Cloudflare checks), 45/100 security, and 32/100 privacy.', browser('ego-lite'))
 				]
 			},
 			{
 				rank: 'C',
 				items: [
 					item('Browserless*', ['browserless'], 'Touch-friendly live view, but self-hosting needs Enterprise.', '53/76 (doc audit*)', 'Hosted CDP/REST browser platform with mobile touch LiveURL and stealth, paid units and Enterprise-only self-hosting (live tasks not yet measured*).'),
-					item('Chromium', ['chromium'], 'Perfect core run, but unsigned and never auto-updates.', '35/35 core (15.64 s)', '35/35 local CDP in 11.65 s and BSK Remote in 15.64 s (5/5 T5), but an unsigned snapshot with no auto-update (42/100 security, 55/100 privacy).', browser('chromium')),
+					item('Chromium', ['chromium'], 'Perfect core run, but unsigned and never auto-updates.', '35/35 core (15.64 s)', '35/35 local CDP in 11.65 s and BSK Remote in 15.64 s (5/5 Cloudflare checks), but an unsigned snapshot with no auto-update (42/100 security, 55/100 privacy).', browser('chromium')),
 					item('Hyperbrowser*', ['hyperbrowser'], 'Stealth cloud browser with live view, no password vault.', '54/76 (doc audit*)', 'Managed stealth cloud browsers with liveUrl takeover, CAPTCHA solver, and MCP, paid-only with no vault integration (live tasks not yet measured*).'),
-					item('Safari', ['safari'], 'Clean WebDriver run, but no CDP or extension support.', '35/35 WebDriver (12.36 s)', '35/35 7-task safaridriver (12.36 s median sum, 12.85 s series, 30/42 features), 92/100 security, 77/100 privacy, and fresh-session cookie isolation (0/5 S1), with no CDP or BrowserSkill extension.', browser('webkit')),
-					item('Yab', ['yab'], 'Zero-schema CLI and blind sign_in, but hundreds of Chromium fixes behind.', '44/100 sec (229-737 CVEs)', 'Swept Yab Exec CLI (35/35 in 18.35 s median sum, 347 tokens, 21/42 features including 3/3 PDF text), Yab MCP (18.92 s), and S0 to S3 (20/20, 0 personal-tab leak), but Stable yab.dmg and appcast.json remain frozen on 0.51.0 (CEF 156.0.8078.48, 737+ missing fixes + wild KEV CVE-2026-125350), tested 0.58.0 misses 229-230 fixes (21-22 Critical) with no CEF patch schedule (#341) and no Safe Browsing, and GUI launches send a non-opt-out first-name stamp.', browser('yab')),
-					item('Zen', ['zen'], 'Native Firefox-engine automation that tied 36/42 features, including PDF text.', '31/35 BiDi & 36/42 features', 'Native Gecko WebDriver BiDi (12.45 s 7-task median sum, 36/42 features including 3/3 in-browser PDF text via pdf.js) with 88/100 security, 84/100 privacy, and 4 T2a login misses.', browser('zen'))
+					item('Safari', ['safari'], 'Clean WebDriver run, but no CDP or extension support.', '35/35 WebDriver (12.36 s)', '35/35 7-task safaridriver (12.36 s median sum, 12.85 s series, 30/42 features), 92/100 security, 77/100 privacy, and fresh-session cookie isolation (0/5 session restarts kept cookies), with no CDP or BrowserSkill extension.', browser('webkit')),
+					item('Yab', ['yab'], 'Zero-schema CLI and blind sign_in, but hundreds of Chromium fixes behind.', '44/100 sec (229-737 CVEs)', 'Swept Yab Exec CLI (35/35 in 18.35 s median sum, 347 tokens, 21/42 features including 3/3 PDF text), Yab MCP (18.92 s), and 20/20 signed-in checks (0 personal-tab leak), but Stable yab.dmg and appcast.json remain frozen on 0.51.0 (CEF 156.0.8078.48, 737+ missing fixes + wild KEV CVE-2026-125350), tested 0.58.0 misses 229-230 fixes (21-22 Critical) with no CEF patch schedule (#341) and no Safe Browsing, and GUI launches send a non-opt-out first-name stamp.', browser('yab')),
+					item('Zen', ['zen'], 'Native Firefox-engine automation that tied 36/42 features, including PDF text.', '31/35 BiDi & 36/42 features', 'Native Gecko WebDriver BiDi (12.45 s 7-task median sum, 36/42 features including 3/3 in-browser PDF text via pdf.js) with 88/100 security, 84/100 privacy, and 4 demo-login misses.', browser('zen'))
 				]
 			},
 			{
 				rank: 'D',
 				items: [
-					item('Ace', ['ace'], 'Clean BrowserSkill and CDP runs undone by Chromium 150 and three wild 0-days.', '2,274 missing CVEs (3 KEVs)', 'Swept 35/35 BSK Local (12.79 s, 36/42 features), 35/35 CDP (12.36 s), and 20/20 S0 to S3, but ships on Chromium 150.0.7928.0 (eight milestones behind Chrome 158, 103 Critical fixes and 3 CISA KEV wild 0-days missing, 43/100 security, 29/100 privacy).', browser('ace')),
-					item('Opera', ['opera'], 'Passed 34/35 7-task core runs, but only 23/42 features and weak on privacy.', '34/35 core, 23/42 features', '14 navigate fallbacks in the core run (5/5 T5), a 2.5 s close, 60/100 security, and 25/100 privacy.', browser('opera')),
+					item('Ace', ['ace'], 'Clean BrowserSkill and CDP runs undone by Chromium 150 and three wild 0-days.', '2,274 missing CVEs (3 KEVs)', 'Swept 35/35 BSK Local (12.79 s, 36/42 features), 35/35 CDP (12.36 s), and 20/20 signed-in checks, but ships on Chromium 150.0.7928.0 (eight milestones behind Chrome 158, 103 Critical fixes and 3 CISA KEV wild 0-days missing, 43/100 security, 29/100 privacy).', browser('ace')),
+					item('Opera', ['opera'], 'Passed 34/35 7-task core runs, but only 23/42 features and weak on privacy.', '34/35 core, 23/42 features', '14 navigate fallbacks in the core run (5/5 Cloudflare checks), a 2.5 s close, 60/100 security, and 25/100 privacy.', browser('opera')),
 					item('Vivaldi', ['vivaldi'], 'Old Chromium 156 base, 28/35 BSK Local core, and a broken pairing pop-up.', '28/35 BSK Local, 27/42 features', 'Chromium 156 extended-support base (71/100 security, 58/100 privacy), scoring 28/35 core (18.28 s, 10 fallbacks) and 27/42 features via BSK trust-local after its Remote pairing pop-up rejected paste (23/42 DevTools MCP).', browser('vivaldi'))
 				]
 			}
@@ -502,31 +502,31 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'S',
 				items: [
-					item('Brave + BrowserSkill', ['brave'], 'Passed every Cloudflare check with strong tracker blocking.', '5/5 Cloudflare T5', 'Normal BrowserScan, 62% AdBlockTest, EFF strong and randomised, 88/100 privacy and 98/100 security.', browser('brave')),
-					item('Cra + BrowserSkill', ['cra'], 'Passed every Cloudflare check with built-in C++ ad and tracker blocking.', '5/5 Cloudflare T5', 'Normal BrowserScan, 0 Sannysoft fails, 0.9 reCAPTCHA v3, and 58.5% AdBlockTest via CraContentBlocker (75/100 privacy, 87/100 security).', browser('cra')),
-					item('Helium + BrowserSkill', ['helium'], 'Passed every Cloudflare check and every bot scan.', '5/5 Cloudflare T5', 'Normal BrowserScan, 0 Sannysoft fails, EFF strong and randomised, 96/100 privacy (52/100 security).', browser('helium'))
+					item('Brave + BrowserSkill', ['brave'], 'Passed every Cloudflare check with strong tracker blocking.', '5/5 Cloudflare checks', 'Normal BrowserScan, 62% AdBlockTest, EFF strong and randomised, 88/100 privacy and 98/100 security.', browser('brave')),
+					item('Cra + BrowserSkill', ['cra'], 'Passed every Cloudflare check with built-in C++ ad and tracker blocking.', '5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, 0.9 reCAPTCHA v3, and 58.5% AdBlockTest via CraContentBlocker (75/100 privacy, 87/100 security).', browser('cra')),
+					item('Helium + BrowserSkill', ['helium'], 'Passed every Cloudflare check and every bot scan.', '5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, EFF strong and randomised, 96/100 privacy (52/100 security).', browser('helium'))
 				]
 			},
 			{
 				rank: 'A',
 				items: [
-					item('Comet + BrowserSkill', [], 'Passed every Cloudflare check and blocked most trackers.', '5/5 Cloudflare T5', 'Normal BrowserScan, 61% AdBlockTest and EFF strong.', browser('comet')),
+					item('Comet + BrowserSkill', [], 'Passed every Cloudflare check and blocked most trackers.', '5/5 Cloudflare checks', 'Normal BrowserScan, 61% AdBlockTest and EFF strong.', browser('comet')),
 					item('Patchright / Zendriver / Scrapling', ['patchright', 'zendriver', 'scrapling'], 'Stealth-patched libraries that hide the usual automation leaks.', '35/35 tasks', 'Stealth-patched CDP and Nodriver libraries that avoid standard WebDriver leaks.')
 				]
 			},
 			{
 				rank: 'B',
 				items: [
-					item('Ardia + BrowserSkill', ['ardia'], 'Strong EFF tracker blocking, failed incognito Cloudflare challenge.', 'EFF strong', 'Strong EFF summary (nearly unique fingerprint on 0.2.51-nightly.3, randomised on 0.2.49 Remote) and 40/40 core on 0.2.51-nightly.3 Local (11.63 s), though T5 used normal-session fallback (and left incognito on 0.2.49 Remote).', browser('ardia')),
-					item('Chrome / Edge / Chromium / Aside 2.0 + BrowserSkill', ['chrome', 'edge', 'chromium', 'aside'], 'Pass Cloudflare and bot scans, but let trackers through.', '4-5/5 Cloudflare T5', 'Normal BrowserScan, 0 Sannysoft fails, and 0.9 reCAPTCHA (Aside 2.0 cleared 5/5 T5 in Local normal-session fallback), with trackers allowed.', browser('chrome')),
-					item('Ego Lite + BrowserSkill', ['ego-lite'], 'Passed every Cloudflare check, but blocks no trackers.', '5/5 Cloudflare T5', 'Normal BrowserScan and 0 Sannysoft fails, but no tracker blocking.', browser('ego-lite')),
+					item('Ardia + BrowserSkill', ['ardia'], 'Strong EFF tracker blocking, failed incognito Cloudflare challenge.', 'EFF strong', 'Strong EFF summary (nearly unique fingerprint on 0.2.51-nightly.3, randomised on 0.2.49 Remote) and 40/40 core on 0.2.51-nightly.3 Local (11.63 s), though the Cloudflare check used normal-session fallback (and left incognito on 0.2.49 Remote).', browser('ardia')),
+					item('Chrome / Edge / Chromium / Aside 2.0 + BrowserSkill', ['chrome', 'edge', 'chromium', 'aside'], 'Pass Cloudflare and bot scans, but let trackers through.', '4-5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, and 0.9 reCAPTCHA (Aside 2.0 cleared 5/5 Cloudflare checks in Local normal-session fallback), with trackers allowed.', browser('chrome')),
+					item('Ego Lite + BrowserSkill', ['ego-lite'], 'Passed every Cloudflare check, but blocks no trackers.', '5/5 Cloudflare checks', 'Normal BrowserScan and 0 Sannysoft fails, but no tracker blocking.', browser('ego-lite')),
 					item('WebKit (Playwright)', ['webkit'], 'The only engine that hides your public IP, yet still flagged as a robot.', 'WebRTC IP hidden', 'The only engine hiding the public IP, but flagged Robot under automation.', browser('webkit'))
 				]
 			},
 			{
 				rank: 'C',
 				items: [
-					item('Standard CDP / Playwright / MCP launches', ['playwright'], 'Failed every Cloudflare check and flagged as robots.', '0/69 Cloudflare T5', '0.9 reCAPTCHA v3, yet 25/25 visible Stage 4 runs flagged Robot by BrowserScan.'),
+					item('Standard CDP / Playwright / MCP launches', ['playwright'], 'Failed every Cloudflare check and flagged as robots.', '0/69 Cloudflare checks', '0.9 reCAPTCHA v3, yet 25/25 visible browser-driver matrix runs flagged Robot by BrowserScan.'),
 					item('Yab (embedded CEF)', ['yab'], '23% AdBlockTest, yet BrowserScan flagged CEF as Robot and GUI sends a first-name stamp.', '63/100 priv, Robot scan', '0 headless daemon hosts (though GUI launches send non-opt-out POST /api/invites/stamp with your Mac account first name), 0 Sannysoft fails, 0.9 reCAPTCHA v3, and 23.1% AdBlockTest, offset by BrowserScan Robot on embedded CEF (44/100 security).', browser('yab'))
 				]
 			},

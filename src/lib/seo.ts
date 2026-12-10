@@ -1,5 +1,14 @@
 import { labels as agentBrowsersLabels } from '#lib/components/benchmarks/labels.js';
 import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
+import {
+	agentBrowsersMarkdownPath,
+	agentBrowsersModified,
+	agentBrowsersPublished,
+	agentBrowsersRoot,
+	agentBrowsersRoutes,
+	type AgentBrowsersRoute,
+	type AgentBrowsersRouteId
+} from '#lib/content/benchmarks/agent-browsers-routes.js';
 import { programmersOfTheUniverse } from '#lib/content/essays.js';
 
 const authorProfiles = {
@@ -50,6 +59,16 @@ export type SeoEntity = { name: string; sameAs: string; type?: 'Thing' | 'Person
 
 type SeoSection = { id: string; name: string; description: string };
 
+export type SeoBreadcrumb = { name: string; path: string };
+
+export type SeoDataset = {
+	name: string;
+	description: string;
+	contentUrl: string;
+	encodingFormat: string;
+	variableMeasured: string[];
+};
+
 export type SeoEntry = {
 	path: string;
 	label: string;
@@ -58,6 +77,7 @@ export type SeoEntry = {
 	canonical: string;
 	robots: string;
 	ogType: 'website' | 'article';
+	articleType?: 'BlogPosting' | 'TechArticle';
 	image: SocialImage;
 	lastModified: string;
 	datePublished?: string;
@@ -69,6 +89,8 @@ export type SeoEntry = {
 	mentions?: SeoEntity[];
 	citations?: string[];
 	sections?: SeoSection[];
+	breadcrumbs?: SeoBreadcrumb[];
+	dataset?: SeoDataset;
 };
 
 type EssaySeo = SeoEntry & {
@@ -223,22 +245,94 @@ export const gameOfLifeSeo = definePage({
 	about: [{ name: "Conway's Game of Life", sameAs: wikipedia('Conway%27s_Game_of_Life') }]
 });
 
-export const agentBrowsersSeo = definePage({
-	path: '/benchmarks/agent-browsers',
-	label: agentBrowsersCopy.hero.title,
-	title: agentBrowsersCopy.seo.title,
-	description: agentBrowsersCopy.seo.description,
-	image: {
-		path: '/og/agent-browsers.png',
-		alt: agentBrowsersLabels.ogImageAlt
-	},
-	lastModified: '2026-12-08'
-});
+const benchmarkEntities = {
+	browser: { name: 'Web browser', sameAs: wikipedia('Web_browser') },
+	agent: { name: 'Intelligent agent', sameAs: wikipedia('Intelligent_agent') },
+	mcp: { name: 'Model Context Protocol', sameAs: wikipedia('Model_Context_Protocol') },
+	automation: { name: 'Browser automation', sameAs: wikipedia('Test_automation') },
+	llm: { name: 'Large language model', sameAs: wikipedia('Large_language_model') },
+	memory: { name: 'Computer memory', sameAs: wikipedia('Computer_memory') },
+	security: { name: 'Browser security', sameAs: wikipedia('Browser_security') },
+	privacy: { name: 'Internet privacy', sameAs: wikipedia('Internet_privacy') },
+	passwordManager: { name: 'Password manager', sameAs: wikipedia('Password_manager') },
+	cloud: { name: 'Cloud computing', sameAs: wikipedia('Cloud_computing') },
+	scraping: { name: 'Web scraping', sameAs: wikipedia('Web_scraping') },
+	benchmark: { name: 'Benchmark (computing)', sameAs: wikipedia('Benchmark_(computing)') }
+} as const satisfies Record<string, SeoEntity>;
+
+const e = benchmarkEntities;
+
+const benchmarkAbout: Record<AgentBrowsersRouteId, SeoEntity[]> = {
+	summary: [e.browser, e.agent, e.mcp, e.automation],
+	drivers: [e.automation, e.mcp, e.agent, e.browser],
+	memory: [e.memory, e.browser, e.agent],
+	models: [e.llm, e.agent, e.automation],
+	scripting: [e.automation, e.browser],
+	security: [e.security, e.privacy, e.browser],
+	'signed-in': [e.passwordManager, e.agent, e.browser],
+	'cloud-apis': [e.cloud, e.scraping, e.agent],
+	controls: [e.benchmark, e.browser],
+	data: [e.browser, e.mcp, e.automation]
+};
+
+const benchmarkImage: SocialImageInput = {
+	path: '/og/agent-browsers.png',
+	alt: agentBrowsersLabels.ogImageAlt
+};
+
+const benchmarkHome: SeoBreadcrumb = { name: 'Home', path: '/' };
+const benchmarkRootCrumb: SeoBreadcrumb = { name: agentBrowsersRoot.h1, path: agentBrowsersRoot.path };
+
+const defineBenchmarkSeo = (route: AgentBrowsersRoute): SeoEntry =>
+	definePage({
+		path: route.path,
+		label: route.h1,
+		title: route.seoTitle,
+		description: route.seoDescription,
+		ogType: 'article',
+		articleType: 'TechArticle',
+		image: benchmarkImage,
+		datePublished: agentBrowsersPublished,
+		lastModified: agentBrowsersModified,
+		headline: route.h1,
+		articleSection: 'AI Agent Benchmarks',
+		about: benchmarkAbout[route.id],
+		sections: route.sections.map((section) => ({ ...section })),
+		breadcrumbs:
+			route === agentBrowsersRoot
+				? [benchmarkHome, benchmarkRootCrumb]
+				: [benchmarkHome, benchmarkRootCrumb, { name: route.h1, path: route.path }],
+		...(route === agentBrowsersRoot && {
+			markdownPath: agentBrowsersMarkdownPath,
+			dataset: {
+				name: 'AI Agent Browser & MCP Driver Benchmarks (macOS)',
+				description: agentBrowsersCopy.seo.description,
+				contentUrl: absoluteUrl(agentBrowsersMarkdownPath),
+				encodingFormat: 'text/markdown',
+				variableMeasured: [
+					'Scripted 7-task completion time and pass rate',
+					'Model-driven task pass rate across 10 LLMs',
+					'Browser and driver idle physical memory footprint and peak RSS',
+					'Driver response and MCP schema token consumption',
+					'1Password autofill, passkey login, and snapshot password redaction',
+					'Chromium CVE patch gap, Safe Browsing state, and first-launch telemetry'
+				]
+			}
+		})
+	});
+
+export const agentBrowsersRouteSeos: SeoEntry[] = agentBrowsersRoutes.map(defineBenchmarkSeo);
+
+export const agentBrowsersSeo: SeoEntry = agentBrowsersRouteSeos[0];
+
+export const agentBrowsersSeoByPath: ReadonlyMap<string, SeoEntry> = new Map(
+	agentBrowsersRouteSeos.map((entry) => [entry.path, entry])
+);
 
 export const seoEntries: SeoEntry[] = [
 	homeSeo,
 	programmersOfTheUniverseSeo,
 	singularitySeo,
 	gameOfLifeSeo,
-	agentBrowsersSeo
+	...agentBrowsersRouteSeos
 ];
