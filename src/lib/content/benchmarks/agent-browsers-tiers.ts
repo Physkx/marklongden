@@ -346,7 +346,7 @@ export const tierLists: readonly TierList[] = [
 	{
 		id: 'models',
 		name: 'Models',
-		leadingFootnotes: ['* Models are scored on capability driving a browser, performance, and price. All agent runs used high reasoning and standard speed, in their native harness.'],
+		leadingFootnotes: ['* Models are scored on capability driving a browser, performance, and price. High reasoning and standard speed, native harness.'],
 		omitPlatformNote: true,
 		tiers: [
 			{
