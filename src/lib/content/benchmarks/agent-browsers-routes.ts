@@ -3,7 +3,7 @@ import type { RouteId } from '$app/types';
 import type { labels } from '#lib/components/benchmarks/labels.js';
 
 export const agentBrowsersPublished = '2026-12-03';
-export const agentBrowsersModified = '2026-12-11';
+export const agentBrowsersModified = '2026-12-12';
 export const agentBrowsersMarkdownPath = '/benchmarks/agent-browsers.md';
 
 export type AgentBrowsersRouteId =
@@ -223,7 +223,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		tabLabelKey: 'security',
 		seoTitle: 'AI Browser Security, Privacy & Chromium CVE Patch Gaps',
 		seoDescription:
-			'Security, privacy and Chromium CVE audits for 18 browsers. Brave leads security (98/100), Helium leads privacy (96/100), and Ace misses 2,274 fixes.',
+			'Security, privacy and Chromium CVE audits for 18 browsers. Brave leads security (97/100), Helium leads privacy (93/100), and Ace misses 2,274 fixes.',
 		h1: 'AI Browser Security, Privacy and Patch Gaps',
 		heroSummary:
 			'Which browsers keep Chromium patched, enable Safe Browsing and stay quiet on launch, and which ship with missing CVEs or telemetry?',
@@ -238,7 +238,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 				id: 'tier-security',
 				name: 'Most Secure Browsers for AI Agents',
 				description:
-					'S-to-D security ranking across Chromium CVE currency, Safe Browsing, code signing, auto-updates, and enterprise MDM.'
+					'S-to-D security ranking across Chromium CVE currency, Safe Browsing, code signing, auto-updates, and agent and AI controls.'
 			},
 			{
 				id: 'tier-stealth-privacy',

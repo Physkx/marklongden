@@ -492,7 +492,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '2.47 s/task, 502 ms start',
 		botVerification: '5/5 T5, randomises FP',
 		secretInjection: 'Cookies / profile',
-		summary: 'Lightweight privacy-hardened Chromium leading privacy (96/100) and sweeping 315/315 first-try model-driven tasks, with 66/100 on security.',
+		summary: 'Lightweight privacy-hardened Chromium leading privacy (93/100) and sweeping 315/315 first-try model-driven tasks, with 71/100 on security.',
 		tradeoff: 'Compiles out Safe Browsing on its ungoogled-chromium base (URLhaus and uBlock badware lists stay on), keeps Manifest V2 for sideloaded extensions, and gates browser and CRLSet updates behind helium://setup cloud consent (dummy URL otherwise).',
 		color: 'var(--browser-helium)'
 	},
@@ -505,7 +505,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '2.54 s/task, 567 ms start',
 		botVerification: '5/5 T5, randomises FP',
 		secretInjection: 'Cookies / profile',
-		summary: 'Privacy-first Chromium blocking ads, trackers, and fingerprinting by default, leading security (98/100) alongside 88/100 privacy, 101.8 ms S1 warm auth, and 62/63 with agent-browser.',
+		summary: 'Privacy-first Chromium blocking ads, trackers, and fingerprinting by default, leading security (97/100) alongside 87/100 privacy, 101.8 ms S1 warm auth, and 62/63 with agent-browser.',
 		tradeoff: 'Ships wallet, rewards, and Leo AI surfaces that require admin policies or flags to suppress.',
 		color: 'var(--browser-brave)'
 	},
@@ -521,7 +521,7 @@ export const solutions: readonly Solution[] = [
 		secretInjection: 'Keychain + JS off',
 		takeoverMobile: 'Native Cmd+. pill*',
 		fileIsolation: '5/5 S1, clean=true + native PDF/dl',
-		summary: 'MIT open-source Swift + Chromium 159.0.8154.74 macOS browser (0.1.67, 87/100 security, 75/100 privacy, 627 MB lowest Stage 0 idle RSS, 105.9 MB phys_footprint, 76.2 top Speedometer 3.1) sweeping 35/35 on BrowserSkill MCP (10.84 s), BrowserSkill CLI (11.11 s), Playwright CDP (11.86 s), and hardened allowsScripts=false native Cra MCP (16.47 s) and Cra CLI (16.80 s), plus 20/20 on S0 to S3 (104.2 ms S1 warm auth).',
+		summary: 'MIT open-source Swift + Chromium 159.0.8154.74 macOS browser (0.1.67, 94/100 security, 78/100 privacy, 627 MB lowest Stage 0 idle RSS, 105.9 MB phys_footprint, 76.2 top Speedometer 3.1) sweeping 35/35 on BrowserSkill MCP (10.84 s), BrowserSkill CLI (11.11 s), Playwright CDP (11.86 s), and hardened allowsScripts=false native Cra MCP (16.47 s) and Cra CLI (16.80 s), plus 20/20 on S0 to S3 (104.2 ms S1 warm auth).',
 		tradeoff: 'macOS only, requires manual Add Browser in 1Password.app, bridges only AuthServerAllowlist from MDM, sends an opt-out daily random install-ID ping by default, and scored 33/42 under BrowserSkill Local (though native Cra MCP/CLI passed windowless download and PDF export).*',
 		color: 'var(--browser-cra)'
 	},
@@ -537,7 +537,7 @@ export const solutions: readonly Solution[] = [
 		secretInjection: 'Crest Vault + JS off*',
 		fileIsolation: '5/5 S1, per-Space profiles',
 		summary: 'Open-source macOS Swift + Chromium 158.0.8127.108 + WebKit browser (0.12.0, 0 missing CVEs, 0 Crest telemetry hosts, 648 MB Stage 0 idle RSS, 181.9 MB 60 s phys_footprint, 75.1 Speedometer 3.1) sweeping 35/35 on Playwright CDP (13.59 s, 1,118.2 MB lowest CDP peak RSS), 21/21 on B1 to B7, and 20/20 on S0 to S3 (97.2 ms S1 warm auth).',
-		tradeoff: 'Ships safebrowsing.enabled disabled by default (71/100 security), needs manual Add Browser in 1Password.app, blocks 5.4% on AdBlockTest before custom filter lists (71/100 privacy), and gates its 29-tool Crest MCP behind interactive per-Space consent.*',
+		tradeoff: 'Ships safebrowsing.enabled disabled by default (80/100 security), needs manual Add Browser in 1Password.app, blocks 5.4% on AdBlockTest before custom filter lists (75/100 privacy), and gates its 29-tool Crest MCP behind interactive per-Space consent.*',
 		color: 'var(--browser-crest)'
 	},
 	{
@@ -552,7 +552,7 @@ export const solutions: readonly Solution[] = [
 		secretInjection: 'Yab sign_in (confirm)*',
 		remoteAccess: 'Local Unix socket only',
 		fileIsolation: '5/5 S1, 0 CDP tab leak',
-		summary: 'Apache-2.0 open-source macOS browser (0.58.0, embedded CEF 158.0.8127.89 [UA .36] + WebKit, 98.0 MB daemon / 322.0 MB 1-tab phys_footprint, 73.6 Speedometer 3.1, 44/100 security, 63/100 privacy) sweeping 35/35 on zero-schema Yab Exec CLI (18.37 s, 347 tokens) and Yab MCP (18.92 s) plus 20/20 on S0 to S3 with zero /json/list personal-tab exposure and native blind sign_in(tab) / autofill(tab) tools.',
+		summary: 'Apache-2.0 open-source macOS browser (0.58.0, embedded CEF 158.0.8127.89 [UA .36] + WebKit, 98.0 MB daemon / 322.0 MB 1-tab phys_footprint, 73.6 Speedometer 3.1, 51/100 security, 67/100 privacy) sweeping 35/35 on zero-schema Yab Exec CLI (18.37 s, 347 tokens) and Yab MCP (18.92 s) plus 20/20 on S0 to S3 with zero /json/list personal-tab exposure and native blind sign_in(tab) / autofill(tab) tools.',
 		tradeoff: 'Public Stable download and appcast.json remain frozen on 0.51.0 (CEF 156.0.8078.48, missing 737+ fixes and wild KEV CVE-2026-125350), even 0.58.0 misses 229 to 230 fixes (21 to 22 Critical) with no CEF patch schedule (#341), SHA-1 CEF tarball checks, and no Safe Browsing, partial CEF MV3 skips 1Password, and GUI launches send a non-opt-out POST /api/invites/stamp with your Mac account first name.*',
 		color: 'var(--browser-yab)'
 	},
@@ -565,8 +565,8 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '11.65 s 7-task, 211 ms start',
 		botVerification: '5/5 T5, 0.9 v3',
 		secretInjection: 'Cookies / profile',
-		summary: 'Upstream Blink 160 snapshot passing 35/35 on local CDP (11.65 s), 140/140 in Stage 3 launched drivers, and 36/42 in BrowserSkill Local (55/100 privacy).',
-		tradeoff: 'Unsigned development snapshot with no Safe Browsing keys and no auto-updater, scoring 46/100 on security.',
+		summary: 'Upstream Blink 160 snapshot passing 35/35 on local CDP (11.65 s), 140/140 in Stage 3 launched drivers, and 36/42 in BrowserSkill Local (56/100 privacy).',
+		tradeoff: 'Unsigned development snapshot with no Safe Browsing keys and no auto-updater, scoring 45/100 on security.',
 		color: 'var(--browser-chromium)'
 	},
 	{
@@ -578,8 +578,8 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '11.45 s MCP / 13.54 s CDP',
 		botVerification: '5/5 T5 BSK*, EFF strong, randomised FP',
 		secretInjection: 'Cookies / profile',
-		summary: 'Open-source GPUI Chromium 158.0.8127.107 browser (Helium base, 82/100 privacy, 68/100 security) sweeping 35/35 on native Ardia MCP (11.45 s via browser_repl, 329 response plus 379 schema tokens) and Ardia CLI 0.8.0 (12.44 s) on 0.2.51-nightly.5, after 0.2.51-nightly.3 swept BrowserSkill MCP (11.39 s), BrowserSkill CLI (11.70 s), Playwright CDP (13.54 s), and 40/40 core with 32/42 features in BSK Local (C09, C11, and C12 misses traced to the route or fixture), with 133.5 ms S1 warm auth (1,010.8 ms on 0.2.49).',
-		tradeoff: 'Inherits Helium\'s Safe-Browsing-free ungoogled-chromium base (68/100 security), requires ARDIA_DATA_DIR for isolated profiles, ran T5 in a normal session under unpacked BSK Local (fresh incognito unmeasured), hung on virtual CTAP2 passkeys after the S2 decoy runs (5/5 password + TOTP in 928.9 ms), and took about 400 ms per loopback fixture navigation (Chrome under 1 ms).*',
+		summary: 'Open-source GPUI Chromium 158.0.8127.107 browser (Helium base, 81/100 privacy, 74/100 security) sweeping 35/35 on native Ardia MCP (11.45 s via browser_repl, 329 response plus 379 schema tokens) and Ardia CLI 0.8.0 (12.44 s) on 0.2.51-nightly.5, after 0.2.51-nightly.3 swept BrowserSkill MCP (11.39 s), BrowserSkill CLI (11.70 s), Playwright CDP (13.54 s), and 40/40 core with 32/42 features in BSK Local (C09, C11, and C12 misses traced to the route or fixture), with 133.5 ms S1 warm auth (1,010.8 ms on 0.2.49).',
+		tradeoff: 'Inherits Helium\'s Safe-Browsing-free ungoogled-chromium base (74/100 security), requires ARDIA_DATA_DIR for isolated profiles, ran T5 in a normal session under unpacked BSK Local (fresh incognito unmeasured), hung on virtual CTAP2 passkeys after the S2 decoy runs (5/5 password + TOTP in 928.9 ms), and took about 400 ms per loopback fixture navigation (Chrome under 1 ms).*',
 		color: 'var(--browser-ardia)'
 	},
 	{
@@ -589,10 +589,10 @@ export const solutions: readonly Solution[] = [
 		pricingCost: 'Free OSS (MPL-2.0)',
 		interfaces: ['BiDi'],
 		fastLatency: '12.42 s 7-task (31/35*)',
-		botVerification: 'Gecko BiDi, 88/100 sec',
+		botVerification: 'Gecko BiDi, 91/100 sec',
 		secretInjection: 'Cookies / profile',
 		remoteAccess: 'Loopback BiDi only',
-		summary: 'Firefox-based Gecko 161 browser speaking native W3C WebDriver BiDi without geckodriver (31/35 in 12.42 s), scoring 88/100 on security and 84/100 on privacy.',
+		summary: 'Firefox-based Gecko 161 browser speaking native W3C WebDriver BiDi without geckodriver (31/35 in 12.42 s), scoring 91/100 on security and 87/100 on privacy.',
 		tradeoff: 'No CDP or MV3 BrowserSkill extension and 4 T2a redirect misses.*',
 		color: 'var(--browser-zen)'
 	},
@@ -608,7 +608,7 @@ export const solutions: readonly Solution[] = [
 		secretInjection: 'Aside Vault (exec)*',
 		fileIsolation: '5/5 S1, 3/3 BSK C08 & C09',
 		summary: 'AI Chromium 159 browser with Aside Vault 2.26.1205.915 and native CLI, MCP, and subagent tools, sweeping 35/35 on CDP (12.40 s), Aside MCP (13.43 s), Aside REPL (14.42 s), and BSK CLI/MCP (13.39 s / 12.79 s), 21/21 on aside exec (34.30 s), 40/40 core and 33/42 coverage in BSK Local, and 20/20 on S0 to S3.',
-		tradeoff: 'Closed source with no public MDM docs (72/100 security), allows trackers by default (47/100 privacy), and documents its blind passwordManager API for signed-in non-incognito Aside Agent sessions (probed absent in incognito repl and signed-out CDP, signed-in autofill unexercised).*',
+		tradeoff: 'Closed source (79/100 security), allows trackers by default (52/100 privacy), and documents its blind passwordManager API for signed-in non-incognito Aside Agent sessions (probed absent in incognito repl and signed-out CDP, signed-in autofill unexercised).*',
 		color: 'var(--browser-aside)'
 	},
 	{
@@ -621,7 +621,7 @@ export const solutions: readonly Solution[] = [
 		botVerification: '5/5 T5, allows trackers',
 		secretInjection: 'Cookies / profile',
 		summary: 'Agent-first Chromium passing 35/35 on local CDP (11.96 s), 36/42 in BrowserSkill Local, and 307/308 first-try model-driven tasks.',
-		tradeoff: 'Symlinks agent skills on launch, failed S1 authenticated cookie restoration (0/5) when copying --user-data-dir alone into a fresh HOME, blocks no trackers, and scores 45/100 security and 32/100 privacy.',
+		tradeoff: 'Symlinks agent skills on launch, failed S1 authenticated cookie restoration (0/5) when copying --user-data-dir alone into a fresh HOME, blocks no trackers, and scores 46/100 security and 30/100 privacy.',
 		color: 'var(--browser-ego-lite)'
 	},
 	{
@@ -633,8 +633,8 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '11.96 s 7-task, 540 ms start',
 		botVerification: '4/5 T5, allows trackers',
 		secretInjection: 'Cookies / profile',
-		summary: 'Reference Chromium build (91/100 security) with universal driver compatibility, passing 302/308 first-try model tasks and every local driver suite.',
-		tradeoff: 'Caused 6 of 7 Stage 2b model failures, blocks unpacked extensions on M158, and scores 41/100 on privacy.',
+		summary: 'Reference Chromium build (90/100 security) with universal driver compatibility, passing 302/308 first-try model tasks and every local driver suite.',
+		tradeoff: 'Caused 6 of 7 Stage 2b model failures, blocks unpacked extensions on M158, and scores 42/100 on privacy.',
 		color: 'var(--browser-chrome)'
 	},
 	{
@@ -646,8 +646,8 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '11.64 s 7-task, 259 ms start',
 		botVerification: '4/5 T5, 0.9 v3',
 		secretInjection: 'Cookies / profile',
-		summary: 'Enterprise-ready Chromium with SmartScreen and rich MDM controls (96/100 security), passing 35/35 on local CDP (11.64 s) and both BrowserSkill transports.',
-		tradeoff: 'Scores 37/100 on privacy (allows ad trackers, Copilot sidebar) and hit post-run helper-drain holds in Stage 4 supervisor runs.*',
+		summary: 'Microsoft Chromium with SmartScreen real-time threat feeds (95/100 security), passing 35/35 on local CDP (11.64 s) and both BrowserSkill transports.',
+		tradeoff: 'Scores 38/100 on privacy (allows ad trackers, Copilot sidebar) and hit post-run helper-drain holds in Stage 4 supervisor runs.*',
 		color: 'var(--browser-edge)'
 	},
 	{
@@ -660,7 +660,7 @@ export const solutions: readonly Solution[] = [
 		botVerification: '5/5 T5, blocks trackers',
 		secretInjection: '1Password partner*',
 		summary: "Perplexitys assistant Chromium and official 1Password agentic autofill partner, passing 40/40 in Stage 1 and 35/35 on local CDP.",
-		tradeoff: 'Trails on Chromium 157 (63/100 security) and sends active tab context to its assistant (38/100 privacy).',
+		tradeoff: 'Trails on Chromium 157 (57/100 security) and sends active tab context to its assistant (37/100 privacy).',
 		color: 'var(--browser-comet)'
 	},
 	{
@@ -673,7 +673,7 @@ export const solutions: readonly Solution[] = [
 		botVerification: '4/5 T5, 11 incomplete checks',
 		secretInjection: 'Cookies / profile',
 		summary: 'Consumer Chromium browser passing 42/42 capability on Playwright library (2.43 s median task) and working across launched drivers.',
-		tradeoff: 'Takes 2.5 s to close, scores 60/100 on security, and finishes last on privacy (25/100).',
+		tradeoff: 'Takes 2.5 s to close, scores 68/100 on security, and finishes last on privacy (26/100).',
 		color: 'var(--browser-opera)'
 	},
 	{
@@ -685,7 +685,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '229 ms start, 208 ms S2 auth',
 		botVerification: 'Robot flagged (DevTools MCP)',
 		secretInjection: 'Cookies / profile',
-		summary: 'Customisable Chromium browser with strong admin policies (71/100 security, 58/100 privacy), scoring 23/42 on DevTools MCP and 20/20 on S0-S3 via lazy per-page CDP.',
+		summary: 'Customisable Chromium browser with no built-in AI (71/100 security, 61/100 privacy), scoring 23/42 on DevTools MCP and 20/20 on S0-S3 via lazy per-page CDP.',
 		tradeoff: 'Chromium 156 ESR base, unattached <webview> UI targets stall Playwright connectOverCDP(), and its macOS pop-up rejected paste.*',
 		color: 'var(--browser-vivaldi)'
 	},
@@ -703,7 +703,7 @@ export const solutions: readonly Solution[] = [
 		takeoverMobile: 'Native desktop*',
 		fileIsolation: 'Fresh session (C09 iso unsupported)*',
 		testedStatus: 'Measured',
-		summary: "Apples bundled WebKit 27.2 browser (92/100 security, 77/100 privacy*), passing 35/35 in 12.85 s, 30/42 across C01 to C14, and 15/20 on S0 to S3 over safaridriver.",
+		summary: "Apples bundled WebKit 27.2 browser (92/100 security, 76/100 privacy*), passing 35/35 in 12.85 s, 30/42 across C01 to C14, and 15/20 on S0 to S3 over safaridriver.",
 		tradeoff: 'No CDP or BrowserSkill extension*, fresh safaridriver sessions redirected S1 to /login across 5/5 restarts, and C08 and C09 file I/O failed or lacked isolated capture.',
 		color: 'var(--browser-webkit)'
 	},
@@ -717,8 +717,8 @@ export const solutions: readonly Solution[] = [
 		botVerification: 'Normal scan, 0.9 v3, allows ads',
 		secretInjection: '1Password built-in*',
 		testedStatus: 'Measured',
-		summary: "The Browser Companys AI-native Chromium 158.0.8127.108 browser (1.60.1, 0 missing CVEs, 85/100 security, built-in 1Password desktop trust, 70.4 Speedometer 3.1), sweeping 35/35 on Playwright CDP (12.26 s), 21/21 on B1 to B7, and 20/20 on S0 to S3 (96.3 ms fastest S1 warm auth).",
-		tradeoff: 'Scores 32/100 on privacy (allows ad trackers by default and documents proactive AI features that transmit page context) and omits the Chrome NativeMessagingHosts fallback path.*',
+		summary: "The Browser Companys AI-native Chromium 158.0.8127.108 browser (1.60.1, 0 missing CVEs, 81/100 security, built-in 1Password desktop trust, 70.4 Speedometer 3.1), sweeping 35/35 on Playwright CDP (12.26 s), 21/21 on B1 to B7, and 20/20 on S0 to S3 (96.3 ms fastest S1 warm auth).",
+		tradeoff: 'Scores 33/100 on privacy (allows ad trackers by default and documents proactive AI features that transmit page context) and omits the Chrome NativeMessagingHosts fallback path.*',
 		color: 'var(--browser-dia)'
 	},
 	{
@@ -732,7 +732,7 @@ export const solutions: readonly Solution[] = [
 		secretInjection: 'Cookies / profile',
 		testedStatus: 'Measured',
 		summary: 'Proprietary AI Chromium browser (150.0.7928.0) sweeping 35/35 on Playwright CDP (12.36 s), 21/21 on B1 to B7, and 20/20 on S0 to S3 (105.5 ms S1 warm auth).',
-		tradeoff: 'Ships on Chromium 150.0.7928.0 (eight major milestones behind Chrome 158 Stable, missing 2,274 Chrome security fixes including 103 Critical fixes and 3 active CISA KEV wild 0-days, 47.2 Speedometer 3.1, 43/100 security, and 29/100 privacy with 9 first-launch browser.ace.ai pings).',
+		tradeoff: 'Ships on Chromium 150.0.7928.0 (eight major milestones behind Chrome 158 Stable, missing 2,274 Chrome security fixes including 103 Critical fixes and 3 active CISA KEV wild 0-days, 47.2 Speedometer 3.1, 47/100 security, and 30/100 privacy with 9 first-launch browser.ace.ai pings).',
 		color: 'var(--browser-ace)'
 	},
 	{
