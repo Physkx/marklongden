@@ -223,7 +223,7 @@ export const tierLists: readonly TierList[] = [
 				rank: 'B',
 				items: [
 					item('agent-chrome', [], 'Opens background tabs in 20 ms.', '15.19 s', '20 ms background tab open.', driver('agent-chrome')),
-					item('Chrome MCP Server', ['mcp-chrome'], 'Heavy tool definitions eat context before any work starts.', '15.51 s on Helium', '8,302 tool-definition tokens.', driver('mcp-chrome')),
+					item('Chrome MCP Server', ['mcp-chrome'], 'Heavy tool definitions eat context before any work starts.', '16.58 s on Helium', '8,302 tool-definition tokens.', driver('mcp-chrome')),
 					item('OpenCode Browse', ['opencode'], 'Mid-pack speed through an extension relay.', '14.42 s', 'Extension and loopback relay.', driver('opencode-browse')),
 					item('PinchTab', ['pinchtab'], 'Quick warm opens at mid-pack speed.', '15.89 s', '2.13 s warm open.', driver('pinchtab')),
 					item('Playwright MCP', ['playwright'], 'Perfect on WebKit and Firefox, but heavy on tool tokens.', '17.48-19.87 s', '42/42 on WebKit and Firefox, but 6,072 tool-definition tokens.', driver('playwright-mcp')),
@@ -248,7 +248,7 @@ export const tierLists: readonly TierList[] = [
 					item('Chrome DevTools AXI', ['chrome-devtools'], 'The slowest run here.', '89.85 s', '107.1 s for the whole test.'),
 					item('Playwright CLI', ['playwright'], 'Slow, with a new process per call and huge token use.', '49.64 s', '90,828 tokens and a new process per call.', driver('playwright-cli')),
 					item('Skyvern', ['skyvern'], 'Missed 15 of 35 tasks.', '20/35 Sol', '15/35 with Sonnet.'),
-					item('Stagehand v3 SDK', ['stagehand'], 'Slow, prompt-hungry and weak on local models.', '25/35 Sol (65.99 s)', '18/35 on zero-spend local Qwen3.8 (257.93 s), sending 59,172 to 64,784 median prompt tokens per run.', driver('stagehand-sdk'))
+					item('Stagehand v3 SDK', ['stagehand'], 'Slow and prompt-hungry.', '25/35 Sol (65.99 s)', 'Sent 59,172 median prompt tokens per run on GPT 6.2 Sol.', driver('stagehand-sdk'))
 				]
 			}
 		]
@@ -339,7 +339,7 @@ export const tierLists: readonly TierList[] = [
 				rank: 'C',
 				items: [
 					item('browser-use', ['browser-use'], 'Compact driver output. Model tokens unmeasured.', '648 driver tok/run', '36/63 first try and 54/63 with retries. Provider token usage was not recorded.', driver('browser-use')),
-					item('Chrome MCP Server', ['mcp-chrome'], 'Heavy output plus a heavy tool schema.', '8,881 scripted tok/run', 'Plus 8,302 schema tokens.', driver('mcp-chrome'))
+					item('Chrome MCP Server', ['mcp-chrome'], 'Heavy output plus a heavy tool schema.', '7,917 scripted tok/run', 'Plus 8,302 schema tokens.', driver('mcp-chrome'))
 				]
 			},
 			{
@@ -388,14 +388,7 @@ export const tierLists: readonly TierList[] = [
 				items: [
 					item('Gemini 4 Carbon', ['antigravity'], 'No misses, slowest by far.', '105/105 first try (290.0 s)', '105/105 in the five-repeat set (290.0 s median, 277.5 s task total) and 42/42 on Cra and Brave (214.7 s), two to three times Sonnets run time.'),
 					item('GPT 6.2 Astra', ['codex'], 'Fast, one Chrome failure. Too expensive for this task.', '104/105 first try (98.9 s)', '104/105 in the five-repeat set (98.9 s, one Chrome T4 element not found), 41/42 first try and 42/42 with retry on Cra and Brave (118.2 s), and the only screening miss (Daily Mail on Opera).'),
-					item('GPT 6.2 Sol', ['codex'], 'Most first-try misses and tool calling issues in codex; recovers on retry. Fast.', '100/105 first try (89.4 s)', '100/105 in the five-repeat set (5 Chrome misses), 38/42 first try and 42/42 with retry on Cra and Brave (181.5 s), and 59/84 same-Mac (72/84 with retries, 216.7 s), though it was the only model to close cleanly in all 12 same-Mac runs and led Skyvern (20/35) and Stagehand (25/35).'),
-					item('Qwen4 35B A3B', ['qwen'], 'Local on DGX Spark. High completion, frequent retries.', '104/105 in order (864.5 s)', '104/105 in order and 68/105 confirmed first try across 15 Stage 2b runs on Chrome, Ego Lite and Helium. Tested with BF16, high reasoning, OpenCode and BrowserSkill CLI. The model was already loaded for all scored runs. One Helium run read an earlier receipt. Excluding it gives 97/98 in order (851.0 s median).')
-				]
-			},
-			{
-				rank: 'D',
-				items: [
-					item('Qwen3.8 Flash Next', ['qwen'], 'DGX Spark, OpenCode harness. Failed most tasks.', '18/35 Stagehand (257.93 s)', '18/35 on Stagehand v3 SDK (257.93 s) and 3/35 on Skyvern (preliminary, 4/5 runs), both running locally with no cloud spend.')
+					item('GPT 6.2 Sol', ['codex'], 'Most first-try misses and tool calling issues in codex; recovers on retry. Fast.', '100/105 first try (89.4 s)', '100/105 in the five-repeat set (5 Chrome misses), 38/42 first try and 42/42 with retry on Cra and Brave (181.5 s), and 59/84 same-Mac (72/84 with retries, 216.7 s), though it was the only model to close cleanly in all 12 same-Mac runs and led Skyvern (20/35) and Stagehand (25/35).')
 				]
 			}
 		]
@@ -478,7 +471,7 @@ export const tierLists: readonly TierList[] = [
 					item('Aside', ['aside'], 'Chromium 159 with Safe Browsing and fail-closed Computer Use.', '79/100', 'Signed 2.0.2649.138 on Chromium 159.0.8154.59 (0 missing CVEs) with Safe Browsing defaults and fail-closed Computer Use (closed source).', browser('aside')),
 					item('Crest', ['crest'], 'Open-source Chromium 158 and fail-closed MCP, but Safe Browsing ships off.', '80/100', 'Signed, notarised open-source 0.12.0 on Chromium 158.0.8127.108 + WebKit (0 missing CVEs) with Mach peer-verified per-Space MCP (runs_scripts=false, form-value stripping), held back because safebrowsing.enabled ships disabled by default.', browser('crest')),
 					item('Dia', ['dia'], 'Current Chromium with Safe Browsing, offset by AI tab context.', '81/100', 'Signed, notarised 1.60.1 on Chromium 158.0.8127.108 (0 missing CVEs) with Safe Browsing and built-in 1Password trust, offset by proactive AI tab-context exposure (closed source).', browser('dia')),
-					item('Helium', ['helium'], 'Fast Chromium patches and a de-privileged uBlock, but no Safe Browsing.', '71/100', '0.22.5.1 on ungoogled-chromium 158, about one day behind each Chrome security release: Safe Browsing compiled out (URLhaus and uBlock badware lists on, phishing list off), Manifest V2 kept for sideloaded extensions, built-in uBlock fork with component privileges removed, and updates gated behind helium://setup cloud consent.', browser('helium'))
+					item('Helium', ['helium'], 'Fast Chromium patches and a de-privileged uBlock, but no Safe Browsing.', '74/100', '0.23.1.1 on ungoogled-chromium 159.0.8154.58 (0 missing CVEs), about one day behind each Chrome security release: Safe Browsing compiled out (URLhaus and uBlock badware lists on, phishing list off), Manifest V2 kept for sideloaded extensions, built-in uBlock fork with component privileges removed, and updates gated behind helium://setup cloud consent.', browser('helium'))
 				]
 			},
 			{
@@ -511,7 +504,7 @@ export const tierLists: readonly TierList[] = [
 					item('Ardia + BrowserSkill', ['ardia'], 'Passed every Cloudflare check and every bot scan with built-in tracker blocking.', '5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, 0.9 reCAPTCHA v3, and EFF strong and randomised on 0.2.51-nightly.5 (fresh incognito unmeasured).', browser('ardia')),
 					item('Brave + BrowserSkill', ['brave'], 'Passed every Cloudflare check with strong tracker blocking.', '5/5 Cloudflare checks', 'Normal BrowserScan, 62% AdBlockTest, EFF strong and randomised, 87/100 privacy and 97/100 security.', browser('brave')),
 					item('Cra + BrowserSkill', ['cra'], 'Passed every Cloudflare check with built-in C++ ad and tracker blocking.', '5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, 0.9 reCAPTCHA v3, and 58.5% AdBlockTest via CraContentBlocker (78/100 privacy, 94/100 security, fresh incognito unmeasured).', browser('cra')),
-					item('Helium + BrowserSkill', ['helium'], 'Passed every Cloudflare check and every bot scan.', '5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, EFF strong and randomised, 93/100 privacy (71/100 security).', browser('helium'))
+					item('Helium + BrowserSkill', ['helium'], 'Passed every Cloudflare check and every bot scan.', '5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, EFF strong and randomised, 93/100 privacy (74/100 security).', browser('helium'))
 				]
 			},
 			{

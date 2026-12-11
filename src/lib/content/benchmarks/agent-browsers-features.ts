@@ -45,7 +45,7 @@ export type SecretInjection =
 	| 'None*'
 	| 'None';
 
-export type TestedStatus = 'Measured' | 'Doc audit*' | 'On hold*';
+export type TestedStatus = 'Measured' | 'Doc audit*';
 
 export interface FilterDimension<T extends string> {
 	readonly id: T;
@@ -492,7 +492,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '2.47 s/task, 502 ms start',
 		botVerification: '5/5 T5, randomises FP',
 		secretInjection: 'Cookies / profile',
-		summary: 'Lightweight privacy-hardened Chromium leading privacy (93/100) and sweeping 315/315 first-try model-driven tasks, with 71/100 on security.',
+		summary: 'Lightweight privacy-hardened Chromium leading privacy (93/100) and sweeping 315/315 first-try model-driven tasks, with 74/100 on security.',
 		tradeoff: 'Compiles out Safe Browsing on its ungoogled-chromium base (URLhaus and uBlock badware lists stay on), keeps Manifest V2 for sideloaded extensions, and gates browser and CRLSet updates behind helium://setup cloud consent (dummy URL otherwise).',
 		color: 'var(--browser-helium)'
 	},
@@ -794,9 +794,9 @@ export const solutions: readonly Solution[] = [
 		...ossExtensionDriver,
 		pricingCost: 'Free OSS (MIT)',
 		interfaces: ['MCP', 'Extension'],
-		fastLatency: '15.51 s 7-task on Helium',
-		tokenDiet: '8,881 out + 8,302 schema',
-		summary: 'Extension-backed 27-tool MCP server passing 35/35 first try on Helium 0.22.5.1 in 15.51 s.',
+		fastLatency: '16.58 s 7-task on Helium',
+		tokenDiet: '7,917 out + 8,302 schema',
+		summary: 'Extension-backed 27-tool MCP server passing 35/35 first try on Helium 0.23.1.1 in 16.58 s.',
 		tradeoff: 'Carries 8,302 schema tokens, cannot open a blank tab, and signed Chrome 158 ignored unpacked load flags.',
 		color: 'var(--driver-mcp-chrome)'
 	},
@@ -961,7 +961,7 @@ export const solutions: readonly Solution[] = [
 		location: 'local',
 		category: 'local-driver',
 		interfaces: ['MCP'],
-		fastLatency: 'Held (per-Space consent)*',
+		fastLatency: '20.91 s MCP',
 		tokenDiet: '4,598 schema (29 tools)*',
 		botVerification: 'Inherits Crest 0.12.0*',
 		captchaHandling: 'Real browser profile*',
@@ -969,7 +969,7 @@ export const solutions: readonly Solution[] = [
 		remoteAccess: 'Mach peer-verified socket',
 		takeoverMobile: 'Native desktop',
 		fileIsolation: 'Per-Space consent + form strip',
-		testedStatus: 'On hold*',
+		testedStatus: 'Measured',
 		summary: "Crest 0.12.0s built-in 29-tool stdio MCP bridge (4,598 schema tokens / 18,392 B) with runs_scripts=false by default, read_page_text form-value stripping, and Mach LOCAL_PEERTOKEN peer signature verification over com.pauldavis.crest.sock.",
 		tradeoff: 'Fails closed until a human explicitly approves the calling agent binary per Space in Crest Settings > Agents.*',
 		color: 'var(--driver-crest-mcp)'
@@ -1093,12 +1093,12 @@ export const solutions: readonly Solution[] = [
 		id: 'stagehand-sdk',
 		name: 'Stagehand SDK',
 		pricingTier: 'free-oss',
-		pricingCost: 'Free OSS (MIT) + LLM ($0 or $14.50/100*)',
+		pricingCost: 'Free OSS (MIT) + LLM ($14.50/100*)',
 		location: 'local',
 		category: 'agent-desktop',
 		interfaces: ['SDK', 'CDP'],
-		fastLatency: '65.99 s Sol / 257.93 s Qwen',
-		tokenDiet: '59,172 Sol / 64,784 Qwen in',
+		fastLatency: '65.99 s Sol',
+		tokenDiet: '59,172 Sol in',
 		botVerification: 'Unprobed (headless CDP)*',
 		captchaHandling: 'None*',
 		secretInjection: 'LLM-blind %var%*',
@@ -1106,8 +1106,8 @@ export const solutions: readonly Solution[] = [
 		takeoverMobile: 'None*',
 		fileIsolation: 'Local 0700 profile (I/O unprobed)*',
 		testedStatus: 'Measured',
-		summary: "Browserbases TypeScript SDK (v3.7.4) passing 25/35 with GPT 6.2 Sol at low effort (65.99 s, $14.50/100 modelled*) and 18/35 with zero-spend local Qwen3.8 Flash Next (257.93 s).",
-		tradeoff: 'SDK-wide test totals reached 59,172 to 64,784 median prompt tokens across seven tasks, and strict selfHeal=false missed T2c and T3 on Sol (and multi-step T4 timeouts on Qwen).',
+		summary: "Browserbases TypeScript SDK (v3.7.4) passing 25/35 with GPT 6.2 Sol at low effort (65.99 s, $14.50/100 modelled*).",
+		tradeoff: 'SDK-wide test totals reached 59,172 median prompt tokens across seven tasks, and strict selfHeal=false missed T2c and T3 on Sol.',
 		color: 'var(--driver-stagehand-sdk)'
 	},
 	{
@@ -1149,7 +1149,7 @@ export const solutions: readonly Solution[] = [
 		fileIsolation: 'Upload/dl + local/Docker',
 		testedStatus: 'Measured',
 		summary: 'Vision + LLM workflow agent with self-hosted or cloud execution and documented Bitwarden/1Password credential support.',
-		tradeoff: 'Passed only 20/35 on Sol, 15/35 on Sonnet 5.5, and 3/35 on local Qwen3.8 Flash in Stage 4b.'
+		tradeoff: 'Passed only 20/35 on Sol and 15/35 on Sonnet 5.5 in Stage 4b.'
 	},
 	{
 		id: 'agent-desktop',
@@ -1199,7 +1199,7 @@ export const solutions: readonly Solution[] = [
 		location: 'local',
 		category: 'agent-desktop',
 		interfaces: ['CLI', 'MCP', 'SDK'],
-		fastLatency: 'Held (manifest gate)*',
+		fastLatency: 'Not measured*',
 		tokenDiet: 'Screenshot + a11y*',
 		botVerification: 'OS native input',
 		captchaHandling: 'Human handoff pause*',
@@ -1207,7 +1207,7 @@ export const solutions: readonly Solution[] = [
 		remoteAccess: 'Loopback / VM sandbox*',
 		takeoverMobile: 'Native desktop',
 		fileIsolation: 'Manifest-bounded OS apps',
-		testedStatus: 'On hold*',
+		testedStatus: 'Doc audit*',
 		summary: 'Cross-platform computer-use driver for macOS, Windows, Linux, and Cua VMs with startup app-manifest sandboxing.',
 		tradeoff: 'Startup manifest refused the unlisted synthetic test window and cannot be widened dynamically from the CLI.*'
 	},

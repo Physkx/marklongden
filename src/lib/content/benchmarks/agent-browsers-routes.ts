@@ -170,7 +170,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 				id: 'tier-models',
 				name: 'Best Models to Drive your Browser',
 				description:
-					'S-to-D tier ranking of frontier and local models driving browsers on capability, wall-clock speed, and token cost.'
+					'S-to-C tier ranking of frontier models driving browsers on capability, wall-clock speed, and token cost.'
 			},
 			{
 				id: 'stage-2b',

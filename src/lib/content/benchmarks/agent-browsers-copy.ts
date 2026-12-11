@@ -140,7 +140,7 @@ export const agentBrowsersCopy = {
 			heading: 'Browser setup, install size, and Speedometer 3.1',
 			question: 'How much disk space does each browser take, how fast does it start, and how does it score on Speedometer 3.1?',
 			findings: [
-				'Helium had the smallest install at 353 MB, ahead of Chromium (378 MB), Ardia (407 MB), and Cra (410 MB), while Dia took 1,323 MB and Chrome took 1,486 MB.',
+				'Helium had the smallest install at 334 MB, ahead of Chromium (378 MB), Ardia (407 MB), and Cra (410 MB), while Dia took 1,323 MB and Chrome took 1,486 MB.',
 				'On Speedometer 3.1, Cra led at 76.2 runs/min ahead of Crest (75.1), Yab (73.6), Opera (71.8), and Dia (70.4). Safari (59.9), Zen (59.5), Chrome (59.3), Edge (58.8), and Brave (57.4) sat in the middle, while Ace on Chromium 150 (47.2) and the unsigned Chromium snapshot (45.0) trailed.'
 			],
 			caveats: [
@@ -182,8 +182,8 @@ export const agentBrowsersCopy = {
 			question: 'Which browsers defend against exploits, phishing, and supply-chain risks versus tracking and data collection?',
 			findings: [
 				'On the 100-point security score, Brave (97), Edge (95), Cra (94), Safari (92), Zen (91), Chrome (90), and upgraded Dia (81, 0 missing security fixes) led Crest (80, 0 missing fixes and locked-down MCP, held back by Safe Browsing shipping off), Aside (79), and Ardia (74).',
-				'Helium led on privacy at 93/100 (ahead of Brave and Zen at 87, and Ardia at 81), and scored 71/100 on security, just behind Ardia (74). Chromium security releases reach it about a day after Chrome, and its built-in uBlock fork runs with most component privileges removed. It loses points because its ungoogled-chromium base strips out Safe Browsing and its updates stay pointed at a dummy URL until you accept cloud services in helium://setup.',
-				'Chromium security patch checks separated up-to-date builds with 0 missing fixes (Cra, Aside, Chrome, Crest, Dia, Ardia, and Chromium) from lagging builds: Comet on Chromium 157 missed 434 fixes, Vivaldi on Extended 156 missed 737 (1 known exploited flaw unless backported*), Yab scored 51/100 (its public 0.51.0 download misses 737+ fixes and an exploited flaw, and even tested 0.58.0 misses 229 fixes with no Safe Browsing or patch schedule), and Ace on Chromium 150 (47 security, 30 privacy) sat eight milestones behind Chrome 158, missing 2,274 fixes including 103 critical and 3 actively exploited flaws.',
+				'Helium led on privacy at 93/100 (ahead of Brave and Zen at 87, and Ardia at 81), and scored 74/100 on security, level with Ardia. Chromium security releases reach it about a day after Chrome, and its built-in uBlock fork runs with most component privileges removed. It loses points because its ungoogled-chromium base strips out Safe Browsing and its updates stay pointed at a dummy URL until you accept cloud services in helium://setup.',
+				'Chromium security patch checks separated up-to-date builds with 0 missing fixes (Cra, Aside, Helium, Chrome, Crest, Dia, Ardia, and Chromium) from lagging builds: Comet on Chromium 157 missed 434 fixes, Vivaldi on Extended 156 missed 737 (1 known exploited flaw unless backported*), Yab scored 51/100 (its public 0.51.0 download misses 737+ fixes and an exploited flaw, and even tested 0.58.0 misses 229 fixes with no Safe Browsing or patch schedule), and Ace on Chromium 150 (47 security, 30 privacy) sat eight milestones behind Chrome 158, missing 2,274 fixes including 103 critical and 3 actively exploited flaws.',
 				'In 10 s first-launch network captures, Helium contacted 0 external hosts and Crest contacted only 2 Chromium updater hosts. Yabs headless daemon made 0 requests, but every GUI launch sends a non-opt-out ping with a persistent install ID and your Mac account first name. Comet phoned Datadog and Sentry (57 security, 37 privacy), Ego Lite phoned Sentry (46 security, 30 privacy), Ace made 9 requests to browser.ace.ai, and Opera hit 11 proxy hosts plus 7 direct bypass hosts (68 security, 26 privacy).'
 			],
 			caveats: [
@@ -265,7 +265,7 @@ export const agentBrowsersCopy = {
 				'Across 36 runs, agent-browser on Brave led at 62/63 with retries (52/63 first-try, 92.1 s), while Playwright library matched its pace (92.2 s, 427 tokens) at 59/63.',
 				'Playwright MCP on WebKit led first-try passes (54/63) but failed Daily Mail every run (392.6 s), while browser-use trailed at 36/63 first-try (54/63 with retries, 167.0 s).',
 				'Sonnet 5.5 passed the most tasks (81/84 with retries) and Mythos 5.2 was fastest (92.7 s). Gemini 4 Hydrogen came second (77/84, 178.8 s) with the only perfect cell, 21/21 on Playwright library, and closed cleanly in all 12 runs, as did Sol (216.7 s).',
-				'Skyvern on Chrome trailed at low effort: Sol passed 20/35, Sonnet 5.5 passed 15/35, and local Qwen3.8 Flash Next passed 3/35.'
+				'Skyvern on Chrome trailed at low effort: Sol passed 20/35 and Sonnet 5.5 passed 15/35.'
 			],
 			caveats: [
 				'WebKit included start-up in task one; the other three setups bypassed macOS Keychain prompts.',
@@ -276,7 +276,7 @@ export const agentBrowsersCopy = {
 			heading: 'Extension drivers on Helium',
 			question: 'How do browser-extension drivers compare?',
 			findings: [
-				'Chrome MCP Server finished in 15.51 s (8,881 output tokens) against 34.92 s (10,454 tokens) for Browser Control.',
+				'Chrome MCP Server finished in 16.58 s (7,917 output tokens) against 34.92 s (10,454 tokens) for Browser Control.',
 				'OMP browser relay stays on hold because its installer edits Chrome profile and keychain state.'
 			],
 			caveats: [
@@ -300,7 +300,7 @@ export const agentBrowsersCopy = {
 			question:
 				'How well do browsers keep signed-in sessions, work with 1Password and blind logins, block phishing decoys, and hand step-up checks to a human?',
 			findings: [
-				'Sixteen of 18 local browsers kept both session cookies and IndexedDB across all 5/5 profile restarts, led by Dia (96.3 ms), Crest (97.2 ms), Brave (101.8 ms), and Cra (104.2 ms), with Helium slowest at 1,007.2 ms. Safari wiped cookies when its session closed (0/5), and Ego Lite failed profile-only cookie restoration in a fresh home folder (0/5)*.',
+				'Sixteen of 18 local browsers kept both session cookies and IndexedDB across all 5/5 profile restarts, led by Dia (96.3 ms), Crest (97.2 ms), Brave (101.8 ms), and Cra (104.2 ms), with Helium slowest at 930.8 ms. Safari wiped cookies when its session closed (0/5), and Ego Lite failed profile-only cookie restoration in a fresh home folder (0/5)*.',
 				'With 1Password across all 18 browsers, 6 Chromium browsers (Brave, Chrome, Edge, Dia, Comet, Vivaldi), Safari, and Zen worked with built-in trust. Eight other notarised Chromium browsers required manual approval in 1Password settings, Yab had partial extension support (shipping its own user-confirmed blind login tools instead), and unsigned Chromium was rejected by Touch ID verification.',
 				'For secret safety, native CDP accessibility trees (15/15) and Yab snapshots redacted filled password fields, whereas Playwrights ARIA snapshots leaked filled plaintext passwords across all 14 tested Chromium browsers. Only Cra and Crest disabled arbitrary page JavaScript execution by default.',
 				'Yab was the only persistent local browser whose automation socket hid personal tabs from other contexts; raw protocol listings exposed separate-context tabs on all 15 CDP Chromium browsers and Zen. Cold sign-in ranged from 100.0 ms on Zen to 3,372.1 ms on Safari, with 70/75 virtual passkeys verified across 14 of 15 Chromium browsers.',
@@ -319,7 +319,7 @@ export const agentBrowsersCopy = {
 				'How do cloud browsers, agent SDKs, and read-only extraction APIs trade speed, pass rate, and cost against local browsers?',
 			findings: [
 				'Kernel Cloud headless microVMs swept 35/35 tasks in 44.82 s median ($0.08 modelled per 100 runs* at $0.06/hr list rate*), passed remote upload, survived 5/5 synthetic cold-VM profile reboots plus attended real-SaaS cold reboots (3/3 on Cloudflare in 11.54 s with 0 2FA/Turnstile prompts, 2/3 on GitHub with 1 25 s timeout and 0 re-auth prompts), and returned a live-view URL in 575.9 ms* for visible sessions. Its live 1Password Managed Auth passed 5/5 demo logins (27.23 s median), authenticated 0/3 unlisted decoy domains, and signed into Cloudflare in 44.68 s.',
-				'Aside 2.0s built-in subagent swept 21/21 tasks in 34.30 s median on a fresh agent profile (cost and tokens unreported*). That outpaced Stagehand v3 SDK on local headless Chrome, which scored 25/35 with GPT 6.2 Sol in 65.99 s ($14.50 modelled per 100 runs*) and 18/35 with local Qwen3.8 Flash Next in 257.93 s (versus 3/35 for Skyvern on Qwen3.8).',
+				'Aside 2.0s built-in subagent swept 21/21 tasks in 34.30 s median on a fresh agent profile (cost and tokens unreported*). That outpaced Stagehand v3 SDK on local headless Chrome, which scored 25/35 with GPT 6.2 Sol in 65.99 s ($14.50 modelled per 100 runs*).',
 				'On the four read-only and PDF tasks, Jina Reader passed 20/20 in 4.71 s median (56,660 tokens, free at 20 requests/min*). Firecrawl passed 20/20 in 12.92 s uncached when paced to its 10 requests/min free limit* (111,132 estimated tokens, $2.13 modelled per 100 runs* at Hobby rates*), whereas an unpaced burst passed the first 10 scrapes and failed the rest with empty output (6/20 measured).',
 				'Using a live 1Password vault, BrowserSkill with bsk-autofill on remote Helium passed 5/5 demo logins in 24.21 s median, refused 15/15 phishing decoys, leaked 0 credentials in tool output, and blind-filled Cloudflare login in 23.29 s*. Self-hosted Docker browsers (Steel, Browserless OSS, kernel-images) and unprovisioned cloud services (Browserbase, Browser Use Cloud, Hyperbrowser, E2B Desktop, Boat) remain on hold (*).'
 			],

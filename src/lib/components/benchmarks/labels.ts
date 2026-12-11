@@ -119,7 +119,6 @@ export const labels = {
 		ineligible: 'Not eligible',
 		notRun: 'Not run',
 		incompatible: 'Incompatible',
-		held: 'On hold',
 		fail: 'Fail',
 		unsupported: 'Unsupported',
 		needsHuman: 'Needs human',
@@ -617,7 +616,7 @@ export const labels = {
 		protocolFootnote:
 			'*1 Raw protocol listings exposed separate-context tabs on all 15 CDP Chromium browsers and Zen. Yab exposed 0 personal tabs over its local socket, and Safari was untested because safaridriver allows only one session at a time.',
 		passkeyFootnote:
-			'*2 Fourteen of 15 Chromium browsers passed 5/5 virtual passkey checks (70/75 total) alongside password and TOTP login. On Ardia 0.2.51-nightly.5, virtual CTAP2 passkeys worked alone and before the decoy runs (5/5) and hung after them (0/5); its 8,287.1 ms suite time is the suite\'s 3 s passkey and 5 s dashboard timeouts, so the row above reports password and TOTP after the decoys (5/5, 928.9 ms fixture-broker timing). Virtual passkeys were skipped on Zen and Yab, and timed out at 3,000 ms on Safari (0/5 verified).',
+			'*2 Fourteen of 15 Chromium browsers passed 5/5 virtual passkey checks (70/75 total) alongside password and TOTP login. Virtual passkeys were skipped on Zen and Yab, and timed out at 3,000 ms on Safari (0/5 verified).',
 		profileFootnote:
 			'*3 Ego Lite failed to restore session cookies across all 5/5 restarts when only its profile folder was copied to a fresh home directory (6,578.6 ms timeout). Aside 1.0 previously timed out at 6,578.5 ms (0/5), while Aside 2.0 passed 5/5 across full-home copies (201.7 ms), in-place restarts (191.8 ms), and profile-only copies (207.5 ms).',
 		ephemeralFootnote:

@@ -392,7 +392,7 @@ export interface DomFrictionRow {
 const d = (passed: number, medianMs: number | null, total = 3): DomFrictionTaskResult => ({ passed, total, medianMs });
 
 export const domFriction = {
-	dates: { start: '2026-12-09', end: '2026-12-10', timeZone: nz },
+	dates: { start: '2026-12-09', end: '2026-12-11', timeZone: nz },
 	playwrightTotal: { passed: 117, total: 120 },
 	rawCdpTotal: { passed: 126, total: 132 },
 	webDriverBidiTotal: { passed: 24, total: 24 },
@@ -406,7 +406,7 @@ export const domFriction = {
 		{ adapter: 'playwright', browser: 'comet', version: '157.0.8103.366', passed: 12, total: 12, c15: d(3, 98), c16: d(3, 328), c17: d(3, 179), c18: d(3, 181) },
 		{ adapter: 'playwright', browser: 'edge', version: '158.0.4370.45', passed: 12, total: 12, c15: d(3, 131), c16: d(3, 306), c17: d(3, 150), c18: d(3, 167) },
 		{ adapter: 'playwright', browser: 'ego-lite', version: '0.6.4.28', passed: 12, total: 12, c15: d(3, 125), c16: d(3, 316), c17: d(3, 177), c18: d(3, 184) },
-		{ adapter: 'playwright', browser: 'helium', version: '0.22.5.1', passed: 9, total: 12, c15: d(3, 153), c16: d(0, null), c17: d(3, 198), c18: d(3, 171) },
+		{ adapter: 'playwright', browser: 'helium', version: '0.23.1.1', passed: 9, total: 12, c15: d(3, 142), c16: d(0, null), c17: d(3, 180), c18: d(3, 168) },
 		{ adapter: 'playwright', browser: 'opera', version: '141.0', passed: 12, total: 12, c15: d(3, 135), c16: d(3, 296), c17: d(3, 150), c18: d(3, 169) },
 		{ adapter: 'raw-cdp', browser: 'ace', version: '150.0.7928.0', passed: 12, total: 12, c15: d(3, 110), c16: d(3, 224), c17: d(3, 103), c18: d(3, 56) },
 		{ adapter: 'raw-cdp', browser: 'ardia', version: '0.2.51-nightly.3', passed: 12, total: 12, c15: d(3, 141), c16: d(3, 538), c17: d(3, 574), c18: d(3, 97) },
@@ -416,7 +416,7 @@ export const domFriction = {
 		{ adapter: 'raw-cdp', browser: 'comet', version: '157.0.8103.366', passed: 12, total: 12, c15: d(3, 98), c16: d(3, 265), c17: d(3, 145), c18: d(3, 104) },
 		{ adapter: 'raw-cdp', browser: 'edge', version: '158.0.4370.45', passed: 12, total: 12, c15: d(3, 114), c16: d(3, 223), c17: d(3, 99), c18: d(3, 60) },
 		{ adapter: 'raw-cdp', browser: 'ego-lite', version: '0.6.4.28', passed: 12, total: 12, c15: d(3, 105), c16: d(3, 221), c17: d(3, 100), c18: d(3, 57) },
-		{ adapter: 'raw-cdp', browser: 'helium', version: '0.22.5.1', passed: 9, total: 12, c15: d(3, 114), c16: d(0, null), c17: d(3, 121), c18: d(3, 61) },
+		{ adapter: 'raw-cdp', browser: 'helium', version: '0.23.1.1', passed: 9, total: 12, c15: d(3, 127), c16: d(0, null), c17: d(3, 122), c18: d(3, 62) },
 		{ adapter: 'raw-cdp', browser: 'opera', version: '141.0', passed: 12, total: 12, c15: d(3, 113), c16: d(3, 232), c17: d(3, 94), c18: d(3, 54) },
 		{ adapter: 'raw-cdp', browser: 'vivaldi', version: '8.3.4191.47', passed: 9, total: 12, c15: d(0, null), c16: d(3, 247), c17: d(3, 107), c18: d(3, 100) },
 		{ adapter: 'webdriver-bidi', browser: 'zen', version: '1.25b', passed: 12, total: 12, c15: d(3, 58), c16: d(3, 217), c17: d(3, 92), c18: d(3, 48) },
@@ -429,7 +429,7 @@ export const domFriction = {
 		{ adapter: 'playwright-cdp', browser: 'aside', version: '2.0.2649.138', passed: 12, total: 12, c15: d(3, 170), c16: d(3, 346), c17: d(3, 167), c18: d(3, 208) },
 		{ adapter: 'safaridriver', browser: 'safari', version: '27.2', passed: 12, total: 12, c15: d(3, 161), c16: d(3, 263), c17: d(3, 105), c18: d(3, 109) },
 		{ adapter: 'yab-exec', browser: 'yab', version: '0.58.0', passed: 12, total: 12, c15: d(3, 1587), c16: d(3, 711), c17: d(3, 567), c18: d(3, 546) },
-		{ adapter: 'playwright-headful', browser: 'helium', version: '0.22.5.1', passed: 12, total: 12, c15: d(3, 158), c16: d(3, 1338), c17: d(3, 169), c18: d(3, 183) }
+		{ adapter: 'playwright-headful', browser: 'helium', version: '0.23.1.1', passed: 12, total: 12, c15: d(3, 153), c16: d(3, 893), c17: d(3, 152), c18: d(3, 174) }
 	] as readonly DomFrictionRow[],
-	note: 'Local test page, 1 warm-up and 3 measured runs per browser and route. Helium 0.22.5.1 failed C16 in --headless mode because Helium cancels top-level formSubmissionPost navigations (net::ERR_ABORTED, canceled: true) regardless of proxy or HTTPS-upgrade flags; running headful passes 12/12. Vivaldi 8.3.4191.47 passed C16-C18 over Raw CDP direct page targets while missing C15 iframe upload.'
+	note: 'Local test page, 1 warm-up and 3 measured runs per browser and route. Helium 0.22.5.1 and 0.23.1.1 failed C16 in --headless mode because Helium cancels top-level formSubmissionPost navigations (net::ERR_ABORTED, canceled: true) regardless of proxy or HTTPS-upgrade flags; running headful passes 12/12. Vivaldi 8.3.4191.47 passed C16-C18 over Raw CDP direct page targets while missing C15 iframe upload.'
 } as const;

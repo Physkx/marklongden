@@ -13,7 +13,6 @@
 	import DataTable from './DataTable.svelte';
 	import HBarChart from './HBarChart.svelte';
 	import StageSection from './StageSection.svelte';
-	import StatusChip from './StatusChip.svelte';
 	import { browserFill, browserName as baseBrowserName, fraction, num, optionalNum, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
@@ -60,17 +59,6 @@
 	};
 
 	const verdictText: Record<Stage4Diagnostic['browserScanVerdict'], string> = { robot: v.robot };
-
-	const scoredColumns = 7;
-
-	const heldReasons: string[] = [];
-	const heldNoteIndex = new Map<string, number>();
-	for (const row of stage4.held) {
-		if (!heldNoteIndex.has(row.reason)) {
-			heldReasons.push(row.reason);
-			heldNoteIndex.set(row.reason, heldReasons.length);
-		}
-	}
 </script>
 
 <StageSection id="stage-4" copy={agentBrowsersCopy.stages.stage4}>
@@ -106,20 +94,8 @@
 						<td class="num">{optionalNum(row.toolDefinitionTokens)}</td>
 					</tr>
 				{/each}
-				{#each stage4.held as row (`${row.browser}-${row.driver}`)}
-					<tr style:--row={browserFill(row.browser)}>
-						<th scope="row">{browserName(row.browser)}</th>
-						<td class="driver">{driverName(row.driver)}</td>
-						<td colspan={scoredColumns}><StatusChip label={labels.chips.held} reason={row.reason} note={heldNoteIndex.get(row.reason)} anchorPrefix="s4-reason" /></td>
-					</tr>
-				{/each}
 			</tbody>
 		</DataTable>
-		<ul class="footnotes">
-			{#each heldReasons as reason, index (reason)}
-				<li id="s4-reason-{index + 1}">*{index + 1} {reason}</li>
-			{/each}
-		</ul>
 	</div>
 
 	<div class="card">
@@ -243,16 +219,6 @@
 
 	.driver {
 		white-space: nowrap;
-	}
-
-	.footnotes {
-		display: grid;
-		gap: 0.25rem;
-		margin: 0.25rem 0 0.6rem;
-		padding-left: 0;
-		list-style: none;
-		font-size: 0.88rem;
-		color: var(--fg-muted);
 	}
 
 	.footnote {

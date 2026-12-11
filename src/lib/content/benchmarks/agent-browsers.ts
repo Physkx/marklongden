@@ -429,12 +429,6 @@ export interface Stage4ScoredPair {
 	readonly medianCombinedRssMiB: number;
 }
 
-export interface Stage4HeldPair {
-	readonly browser: Stage4BrowserId;
-	readonly driver: Stage4DriverId;
-	readonly reason: string;
-}
-
 export interface Stage4ColdStart {
 	readonly browser: Stage4BrowserId;
 	readonly build: string;
@@ -465,7 +459,6 @@ export interface Stage4 extends StageBase {
 	readonly browsers: readonly { readonly id: Stage4BrowserId; readonly name: string }[];
 	readonly drivers: readonly { readonly id: Stage4DriverId; readonly name: string }[];
 	readonly scored: readonly Stage4ScoredPair[];
-	readonly held: readonly Stage4HeldPair[];
 	readonly coldStart: readonly Stage4ColdStart[];
 	readonly diagnostics: readonly Stage4Diagnostic[];
 }
@@ -915,7 +908,7 @@ export const stage3: Stage3 = {
 		{ browser: 'edge', browserVersion: '158.0.4370.45', driver: 'playwright-cdp', passed: 30, total: 35, taskS: 13.59, coldStartMs: 280, warmStartMs: 27, shutdownMs: 149, medianBatteryS: 14.82, browserPeakRssMiB: 2200.2, driverPeakRssMiB: 217.9, nativeTaskCalls: null, nativeTaskRepliesKiB: null },
 		{ browser: 'vivaldi', browserVersion: '8.3.4191.47', driver: 'chrome-devtools-mcp', passed: 25, total: 35, taskS: 32.07, coldStartMs: 485, warmStartMs: 144, shutdownMs: 157, medianBatteryS: 35.09, browserPeakRssMiB: 2867.1, driverPeakRssMiB: 258.9, nativeTaskCalls: 67, nativeTaskRepliesKiB: 699.4 },
 		{ browser: 'brave', browserVersion: '158.1.100.59', driver: 'playwright-cdp', passed: 35, total: 35, taskS: 13.03, coldStartMs: 280, warmStartMs: 28, shutdownMs: 143, medianBatteryS: 14.24, browserPeakRssMiB: 1472.6, driverPeakRssMiB: 195.5, nativeTaskCalls: null, nativeTaskRepliesKiB: null },
-		{ browser: 'helium', browserVersion: '0.22.5.1', driver: 'playwright-cdp', passed: 35, total: 35, taskS: 12.99, coldStartMs: 250, warmStartMs: 23, shutdownMs: 139, medianBatteryS: 14.1, browserPeakRssMiB: 1450.7, driverPeakRssMiB: 195.1, nativeTaskCalls: null, nativeTaskRepliesKiB: null },
+		{ browser: 'helium', browserVersion: '0.23.1.1', driver: 'playwright-cdp', passed: 35, total: 35, taskS: 13.39, coldStartMs: 252, warmStartMs: 12, shutdownMs: 136, medianBatteryS: 14.45, browserPeakRssMiB: 1551.8, driverPeakRssMiB: 200.4, nativeTaskCalls: null, nativeTaskRepliesKiB: null },
 		{ browser: 'opera', browserVersion: '141.0', driver: 'playwright-cdp', passed: 35, total: 35, taskS: 12.47, coldStartMs: 159, warmStartMs: 44, shutdownMs: 1718, medianBatteryS: 16.15, browserPeakRssMiB: 3298.6, driverPeakRssMiB: 197.0, nativeTaskCalls: null, nativeTaskRepliesKiB: null }
 	],
 	phases: [
@@ -1167,12 +1160,6 @@ export const stage4: Stage4 = {
 		{ browser: 'chrome', driver: 'devtools-mcp', core: { passed: 18, total: 24 }, strict: { passed: 28, total: 42 }, capability: { passed: 31, total: 42 }, medianTaskS: 3.15, p90TaskS: 18.81, medianOutputTokens: 9191, toolDefinitionTokens: 8102, medianCombinedRssMiB: 1337 },
 		{ browser: 'vivaldi', driver: 'devtools-mcp', core: { passed: 12, total: 24 }, strict: { passed: 23, total: 42 }, capability: { passed: 26, total: 42 }, medianTaskS: 6.01, p90TaskS: 27.28, medianOutputTokens: 9171, toolDefinitionTokens: 8102, medianCombinedRssMiB: 1910 }
 	],
-	held: [
-		{ browser: 'edge', driver: 'playwright', reason: 'Stage 4 supervisor held on post-run helper drain - Edge passed 35/35 locally in Stage 3b (11.64 s) and 105/105 across the other three drivers in Stage 3.' },
-		{ browser: 'edge', driver: 'playwright-mcp', reason: 'Stage 4 supervisor held on post-run helper drain - Edge passed 35/35 locally in Stage 3b (11.64 s) and 105/105 across the other three drivers in Stage 3.' },
-		{ browser: 'edge', driver: 'devtools-mcp', reason: 'Stage 4 supervisor held on post-run helper drain - Edge passed 35/35 locally in Stage 3b (11.64 s) and 105/105 across the other three drivers in Stage 3.' },
-		{ browser: 'edge', driver: 'agent-browser', reason: 'Stage 4 supervisor held on post-run helper drain - Edge passed 35/35 locally in Stage 3b (11.64 s) and 105/105 across the other three drivers in Stage 3.' }
-	],
 	coldStart: [
 		{ browser: 'playwright-chromium', build: '159.0.8154.6', readyMedianMs: 383, readyP90Ms: 1550, medianIdleRssMiB: 714.8 },
 		{ browser: 'chrome', build: '158.0.8127.107', readyMedianMs: 419, readyP90Ms: 3034, medianIdleRssMiB: 1167.2 },
@@ -1213,7 +1200,7 @@ export const stage4: Stage4 = {
 		{ browser: 'vivaldi', driver: 'devtools-mcp', recaptchaV3Score: 0.9, sannysoftFailed: 1, sannysoftWarned: 0, browserScanVerdict: 'robot', creepLikeHeadlessPct: 25, creepHeadlessPct: 33, creepStealthPct: 0, webrtcPublicExposed: true, adBlock: 'not-found', eff: { summary: 'strong', fingerprint: 'unique' } }
 	],
 	caveats: [
-		'23 of 126 browser-and-driver combinations are scored; on-hold and unscored rows have no score.',
+		'23 of 126 browser-and-driver combinations are scored; unscored rows have no score.',
 		'Each scored pair had one warm-up and three measured runs.',
 		'Stage 4.3 bot and tracking checks are unscored and ran once per pair in a visible window.'
 	]
@@ -1225,7 +1212,7 @@ export const candidates: readonly Candidate[] = [
 	{ browser: 'aside', version: '2.0.2649.138', reason: 'Excluded from the original two-host BrowserSkill Remote screen after inheriting an active Aside Daemon session - re-tested on 2.0.2649.138, Aside passed 35/35 signed out on Playwright CDP (12.40 s), 35/35 on Aside MCP (13.43 s) and Aside REPL CLI (14.42 s), 21/21 on Aside exec (34.30 s), 40/40 core and 33/42 coverage in temporary BrowserSkill Local (35/35 CLI vs MCP), and 20/20 across S0 to S3.' },
 	{ browser: 'cra', version: '0.1.67', reason: 'Added after the frozen 1 to 2 December two-host Remote screen - tested locally on 0.1.67 (Chromium 159.0.8154.74, isolated via CRA_DATA_DIR), Cra idled at 627 MB in Stage 0 (105.9 MB phys_footprint, 76.2 Speedometer 3.1), swept 35/35 on Playwright CDP (11.86 s), 35/35 on native Cra MCP (16.47 s) and Cra CLI (16.80 s) with allowsScripts=false, 40/40 core and 33/42 coverage in temporary BrowserSkill Local (35/35 CLI in 11.11 s vs MCP in 10.84 s), 21/21 across B1 to B7 (58% AdBlockTest), and 20/20 across S0 to S3 (104.2 ms S1 warm auth).' },
 	{ browser: 'crest', version: '0.12.0', reason: 'Added in Wave 2 - open-source macOS Swift + Chromium 158.0.8127.108 + WebKit browser idled at 648 MB in Stage 0 (181.9 MB 60 s phys_footprint, 75.1 Speedometer 3.1, 0 Crest telemetry hosts), rejected BrowserSkill session start (chrome.windows.create: Browser windows not allowed), swept 35/35 on Playwright CDP (13.18 s median sum / 13.59 s series, 32/42 features, 1,118.2 MB lowest CDP peak RSS), 21/21 across B1 to B7, and 20/20 across S0 to S3 (97.2 ms S1 warm auth), while Crest MCP (29 tools, 4,598 schema tokens, runs_scripts=false, form-value stripping) fails closed behind interactive per-Space consent (*).' },
-	{ browser: 'dia', version: '1.60.1', reason: 'Previously held on 1.58.2 when unauthenticated tabs opened at 0x0 (scoring 9/42 in BrowserSkill Local without a window viewport) - upgraded to 1.60.1 (Chromium 158.0.8127.108, 0 missing CVEs, 70.4 Speedometer 3.1) with explicit 1280x820 viewport sizing and clean Browser.close profile flushes, Dia swept 35/35 on Playwright CDP (12.17 s median sum / 12.26 s series), 36/42 across C01 to C14, 21/21 across B1 to B7, and 20/20 across S0 to S3 (96.3 ms fastest S1 warm auth).' },
+	{ browser: 'dia', version: '1.60.1', reason: 'Upgraded to 1.60.1 (Chromium 158.0.8127.108, 0 missing CVEs, 70.4 Speedometer 3.1) with explicit 1280x820 viewport sizing and clean Browser.close profile flushes, Dia swept 35/35 on Playwright CDP (12.17 s median sum / 12.26 s series), 36/42 across C01 to C14, 21/21 across B1 to B7, and 20/20 across S0 to S3 (96.3 ms fastest S1 warm auth).' },
 	{ browser: 'yab', version: '0.58.0', reason: 'Added in Wave 2 - Apache-2.0 open-source macOS browser (51/100 security, 67/100 privacy, 73.6 Speedometer 3.1) sweeping 35/35 on zero-schema Yab Exec CLI (18.35 s median sum / 18.37 s series, 347 stdout tokens, 21/42 features including 3/3 PDF text) and 79-tool Yab MCP (18.92 s) plus 20/20 across S0 to S3 without leaking personal tabs, but yetanotherbrowser.com/yab.dmg and Stable/Beta appcast.json remain frozen on 0.51.0 (CEF 156.0.8078.48, missing 737+ fixes and wild KEV CVE-2026-125350), even tested 0.58.0 (CEF 158.0.8127.89, UA .36) misses 229 to 230 fixes (21 to 22 Critical) with no CEF patch schedule (#341) and no Safe Browsing, and GUI launches send a non-opt-out POST /api/invites/stamp with your Mac account first name.' },
 	{ browser: 'ace', version: '150.0.7928.0', reason: 'Added in Wave 2 - swept 35/35 in BrowserSkill Local (12.79 s) and 36/42 features, 35/35 on Playwright CDP (12.36 s), 21/21 across B1 to B7, and 20/20 across S0 to S3 (105.5 ms S1 warm auth), but ships on Chromium 150.0.7928.0 (eight major milestones behind Chrome 158 Stable, 2,274 missing security fixes including 103 Critical fixes and 3 active CISA KEV wild 0-days, 47.2 Speedometer 3.1).' },
 	{ browser: 'zen', version: '1.25b', reason: 'Gecko engine has no BrowserSkill 0.6.0 build - isolated local runs over native W3C WebDriver BiDi passed 31/35 core (12.45 s median sum / 12.42 s series, 4 T2a demo-login redirect misses) and tied 36/42 across C01 to C14 (including 3/3 in-browser PDF text via pdf.js).' }
