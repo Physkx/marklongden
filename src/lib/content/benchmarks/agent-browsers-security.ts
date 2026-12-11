@@ -188,7 +188,7 @@ export const security: Security = {
 	privacyScorecard: [
 		{ browser: 'helium', cells: { trackers: s(25), fingerprint: s(18), aiPrivacy: s(20), telemetry: s(20), networkProxy: s(10), profileScope: s(3) }, supportedMin: 96, supportedMax: 96 },
 		{ browser: 'brave', cells: { trackers: s(25), fingerprint: s(18), aiPrivacy: s(20), telemetry: s(12), networkProxy: s(9), profileScope: s(4) }, supportedMin: 88, supportedMax: 88 },
-		{ browser: 'ardia', cells: { trackers: s(22), fingerprint: s(15), aiPrivacy: s(20), telemetry: s(18), networkProxy: s(8), profileScope: s(4) }, supportedMin: 87, supportedMax: 87 },
+		{ browser: 'ardia', cells: { trackers: s(18), fingerprint: s(18), aiPrivacy: s(20), telemetry: s(18), networkProxy: s(8), profileScope: s(4) }, supportedMin: 86, supportedMax: 86 },
 		{ browser: 'zen', cells: { trackers: s(18), fingerprint: s(14), aiPrivacy: s(20), telemetry: s(18), networkProxy: s(9), profileScope: s(5) }, supportedMin: 84, supportedMax: 84 },
 		{ browser: 'safari', cells: { trackers: s(18), fingerprint: s(18), aiPrivacy: s(18), telemetry: s(12), networkProxy: s(7), profileScope: s(4) }, supportedMin: 77, supportedMax: 77 },
 		{ browser: 'cra', cells: { trackers: s(17), fingerprint: s(14), aiPrivacy: s(20), telemetry: s(13), networkProxy: s(6), profileScope: s(5) }, supportedMin: 75, supportedMax: 75 },

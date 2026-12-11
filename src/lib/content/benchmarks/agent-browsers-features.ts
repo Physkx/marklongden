@@ -578,7 +578,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '11.45 s MCP / 13.54 s CDP',
 		botVerification: '5/5 T5 BSK*, EFF strong, randomised FP',
 		secretInjection: 'Cookies / profile',
-		summary: 'Open-source GPUI Chromium 158.0.8127.107 browser (Helium base, 87/100 privacy, 68/100 security) sweeping 35/35 on native Ardia MCP (11.45 s via browser_repl, 329 response plus 379 schema tokens) and Ardia CLI 0.8.0 (12.44 s) on 0.2.51-nightly.5, after 0.2.51-nightly.3 swept BrowserSkill MCP (11.39 s), BrowserSkill CLI (11.70 s), Playwright CDP (13.54 s), and 40/40 core with 32/42 features in BSK Local (C09, C11, and C12 misses traced to the route or fixture), with 133.5 ms S1 warm auth (1,010.8 ms on 0.2.49).',
+		summary: 'Open-source GPUI Chromium 158.0.8127.107 browser (Helium base, 86/100 privacy, 68/100 security) sweeping 35/35 on native Ardia MCP (11.45 s via browser_repl, 329 response plus 379 schema tokens) and Ardia CLI 0.8.0 (12.44 s) on 0.2.51-nightly.5, after 0.2.51-nightly.3 swept BrowserSkill MCP (11.39 s), BrowserSkill CLI (11.70 s), Playwright CDP (13.54 s), and 40/40 core with 32/42 features in BSK Local (C09, C11, and C12 misses traced to the route or fixture), with 133.5 ms S1 warm auth (1,010.8 ms on 0.2.49).',
 		tradeoff: 'Inherits Helium\'s Safe-Browsing-free ungoogled-chromium base (68/100 security), requires ARDIA_DATA_DIR for isolated profiles, ran T5 in a normal session under unpacked BSK Local (fresh incognito unmeasured), hung on virtual CTAP2 passkeys after the S2 decoy runs (5/5 password + TOTP in 928.9 ms), and took about 400 ms per loopback fixture navigation (Chrome under 1 ms).*',
 		color: 'var(--browser-ardia)'
 	},
