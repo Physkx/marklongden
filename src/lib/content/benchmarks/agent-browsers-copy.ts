@@ -121,7 +121,7 @@ export const agentBrowsersCopy = {
 		safariNote: 'Safari reports the highest memory reading across five runs, summing safaridriver and Safari/WebKit processes.',
 		question: 'How much RAM do browsers and their drivers use at idle and during a run?',
 		findings: [
-			'Cra had the lowest median idle memory at 627 MB across 5 processes (105.9 MB settled macOS memory footprint), followed closely by Crest at 648 MB across 4 processes (181.9 MB footprint) and Ardia at 809 MB. Aside used 1,039 MB idle memory (462.3 MB footprint), Vivaldi used 1,433 MB (672.8 MB footprint), and Zen used 2,983 MB (877.0 MB footprint).',
+			'Cra had the lowest median idle memory at 627 MB across 5 processes (105.9 MB settled macOS memory footprint), followed closely by Crest at 648 MB across 4 processes (181.9 MB footprint) and Ardia at 809 MB on 0.2.49 (913.1 MB with a 379.9 MB footprint idle on about:blank in 0.2.51-nightly.5). Aside used 1,039 MB idle memory (462.3 MB footprint), Vivaldi used 1,433 MB (672.8 MB footprint), and Zen used 2,983 MB (877.0 MB footprint).',
 			'On scripted core tasks across 17 sampled browsers, peak memory ranged from 1,118 MB on Crest and 1,184 MB on Safari over direct drivers up to 5,475 MB on Opera and 6,583 MB on Ace in BrowserSkill Local. Ardia dropped from 7,825 MB on 0.2.49 Remote to 3,352 MB on 0.2.51-nightly.3 Local. In the nine-browser model screening, Opera peaked at 9,183.1 MB while Helium stayed between 2,272.3 and 2,620.2 MB.',
 			'In model confirmation, Helium peaked at 2,048.3 MB while Ego Lite hit 5,435.2 MB and Chrome had the highest median peak at 4,140.4 MB. In the three-repeat follow-up, Brave held a 2,180.5 MB median peak versus 2,785.3 MB on Cra, while GPT 6.1 Terra peaked at 6,141.5 MB on Chrome and 6,500.4 MB on Ego Lite.',
 			'Among local drivers, the agent-browser daemon peaked at 143.7 MB or less, Chrome DevTools MCP reached 404.0 MB, PinchTab used 75 MB, and Vibium used 53 MB.',
@@ -168,7 +168,7 @@ export const agentBrowsersCopy = {
 			findings: [
 				'Ace (BrowserSkill Local), Dia (Playwright CDP*), and Zen (WebDriver BiDi*) tied at the top with 36/42 feature passes, ahead of Aside and Cra (33/42) and Ardia and Crest (32/42). Eight others, including Safari, scored 30/42, while Vivaldi (27/42), Opera (23/42), and Yab (21/42) trailed.',
 				'Only Zen (3/3 in 1.58 s) and Yab (3/3 in 0.56 s) exposed readable PDF text in-browser; all 16 Chromium and WebKit browsers rendered PDFs without readable page text (0/3).',
-				'BrowserSkill Local unlocked file upload and isolated download on Ace and Aside, lifting Ace to 36/42. Cra and Ardias custom download handlers blocked BrowserSkills download hook, though Cras native MCP and CLI passed both download and PDF export.',
+				'BrowserSkill Local unlocked file upload and isolated download on Ace and Aside, lifting Ace to 36/42. Cra\'s custom download handler blocked BrowserSkill\'s download hook, though its native MCP and CLI passed both download and PDF export. Ardia\'s original Local trial selected a zero-byte file link that returned 404 on follow-up, and nightly.4 saved a different file in 3/3.',
 				'Built-in ad blockers cut weather-page network responses from BrowserSkills 200-entry cap (and 379 uncapped on Dia) down to 72 on Cra, 42 on Brave, 41 on Helium, and 10 on Ardia.',
 				'On four tricky DOM checks (iframe upload, cascading selects, a cookie overlay, and an ARIA multi-select), nine browsers swept 12/12 on both Playwright and Raw CDP, while Helium scored 9/12 after aborting the cascading-select submit. Follow-up runs added 12/12 on Zen (WebDriver BiDi) and on Chrome and Brave (Playwright MCP).'
 			],
@@ -236,7 +236,7 @@ export const agentBrowsersCopy = {
 			findings: [
 				'Thirty-two of 34 local routes swept 35/35, led by Playwright CDP on Edge (11.64 s), while Interceptor CLI (17.75 s, 34/35 active-tab parity; 25/35 in default background-tab mode) and Zen (31/35 over WebDriver BiDi) each dropped tasks.',
 				'Scripting libraries finished within 2 s of Playwright, while local proxies like Vibium (14.64 s) and PinchTab (15.89 s) ran 2 s to 4 s slower.',
-				'Built-in drivers all swept 35/35 once approved, including Aside MCP (13.43 s), Cra MCP (16.47 s), Yab Exec CLI (18.37 s), Ardia CLI (20.60 s), and attended Crest MCP (20.91 s, 3 ms warm open, 4,561 tokens).',
+				'Built-in drivers all swept 35/35 once approved, including Aside MCP (13.43 s), Cra MCP (16.47 s), Yab Exec CLI (18.37 s), Ardia CLI (20.60 s on 0.2.51-nightly.3, 12.44 s on nightly.5), and attended Crest MCP (20.91 s, 3 ms warm open, 4,561 tokens).',
 				'Playwright CLI trailed at 49.64 s (90,800 tokens).'
 			],
 			caveats: [

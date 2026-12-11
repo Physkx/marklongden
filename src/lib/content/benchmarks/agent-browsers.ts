@@ -639,6 +639,7 @@ export const stage2a: Stage2a = {
 		'Each browser and model ran once, so individual timings are screening observations only.',
 		'The only ordinary-task failure was the Daily Mail headline on Opera with Astra 6.2.',
 		'Edge and Chrome runs tested the seven ordinary tasks only; T5 was skipped.',
+		'All three Ardia 0.2.49 T5 passes used normal windows, so fresh private-window clearance on Ardia was unmeasured.',
 		'Total run time comes from the agent logs and includes closing the browser; the task total adds the seven individual task times.',
 		'Neon 4 token counts were not reported by its agent app. Opus 5.5 counts cache reads, cache writes and uncached input separately.',
 		'Each browser stayed open across its three runs, so memory and caches could build up. Logging for Comet stopped before its first run.'

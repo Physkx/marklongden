@@ -45,6 +45,7 @@ const productLinks: Readonly<Record<string, string>> = {
 	'agent-browser': 'https://github.com/vercel-labs/agent-browser',
 	'Ardia': 'https://ardia.dev/',
 	'Ardia CLI': 'https://ardia.dev/',
+	'Ardia MCP': 'https://ardia.dev/',
 	'Aside': 'https://aside.com/',
 	'Aside 2.0': 'https://aside.com/',
 	'Aside 2.0 exec': 'https://aside.com/',
@@ -141,7 +142,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'A',
 				items: [
-					item('Ardia', ['ardia'], 'Swept CLI/MCP/CDP & privacy tests, rapid updates.', '35/35 BSK MCP (11.39 s) & CDP', 'Ardia 0.2.51-nightly.3 swept BSK MCP (11.39 s), BSK Local core (35/35 in 11.67 s, 32/42 features, 10 ad-page responses), BSK CLI (11.70 s), CDP (13.54 s), and Ardia CLI (20.60 s), cut warm sign-in from 1,010.8 ms to 131.3 ms, and scored 87/100 privacy with 68/100 security on an ungoogled-chromium base.', browser('ardia')),
+					item('Ardia', ['ardia'], 'Swept native MCP/CLI, CDP & privacy tests, rapid updates.', '35/35 Ardia MCP (11.45 s) & CDP', 'Ardia 0.2.51-nightly.5 swept native Ardia MCP (11.45 s and 329 response tokens via browser_repl) and Ardia CLI 0.8.0 (12.44 s), after 0.2.51-nightly.3 swept BSK MCP (11.39 s), BSK Local core (35/35 in 11.67 s, 32/42 features, 10 ad-page responses), BSK CLI (11.70 s), and CDP (13.54 s), held warm sign-in at 133.5 ms (1,010.8 ms on 0.2.49), and scored 87/100 privacy with 68/100 security on an ungoogled-chromium base.', browser('ardia')),
 					item('Aside', ['aside'], 'Built-in vault, CLI, MCP and subagents.', '35/35 CDP (12.40 s) & 20/20 signed-in', 'Aside 2.0.2649.138 swept CDP (12.40 s), BSK Local core (35/35 in 13.28 s, 33/42 features), Aside MCP (13.43 s), Aside REPL (14.42 s), aside exec (21/21 in 34.30 s), and 20/20 signed-in checks, with 72/100 security and 47/100 privacy.', browser('aside')),
 					item('Crest', ['crest'], 'Low memory, zero vendor telemetry, and fail-closed per-Space MCP with JS off.', '13.18 s CDP & 648 MB idle', 'Open-source Chromium 158.0.8127.108 + WebKit (71/100 security with Safe Browsing off by default, 71/100 privacy, 0 Crest telemetry hosts, 181.9 MB 60 s phys_footprint, 75.1 Speedometer 3.1) sweeping 7-task CDP (35/35 in 13.18 s, 32/42 features, 1,118.2 MB lowest CDP peak RSS) and 20/20 signed-in checks (97.2 ms warm sign-in).', browser('crest')),
 					item('Helium', ['helium'], 'Best privacy score, with no Safe Browsing and consent-gated updates.', '315/315 strict (96/100 priv)', '96/100 privacy, 315/315 model tasks, and 35/35 7-task scripted core (12.45 s, 5/5 Cloudflare checks). Security scored 66/100: Safe Browsing compiled out and updates gated behind helium://setup consent, offset by about one-day Chromium patch turnaround and a de-privileged built-in uBlock fork.', browser('helium')),
@@ -189,6 +190,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'S',
 				items: [
+					item('Ardia MCP', ['ardia'], 'Native two-tool MCP with a tiny schema, driving Ardia only.', '11.45 s 7-task', '35/35 on Ardia 0.2.51-nightly.5 with 329 response tokens plus 379 schema tokens via browser_repl (browser_act 11.85 s), drives Ardia only.', driver('ardia-cli')),
 					item('Aside REPL CLI', ['aside'], 'Zero-schema incognito Playwright-style REPL inside Aside 2.0.', '14.42 s 7-task', '35/35 on Aside 2.0.2649.138 with 552 stdout tokens and zero schema.', driver('aside-repl')),
 					item('BrowserSkill MCP', ['browserskill'], 'Fastest single run, perfect across nine browsers.', '10.84 s on Cra', '35/35 across 9 browsers (6 Remote plus Cra 0.1.67 at 10.84 s, Ardia 0.2.51-nightly.3 at 11.39 s, and Aside 2.0 at 12.79 s Local) with 13.7-15.9 KB compact replies.', driver('bsk-mcp')),
 					item('Playwright library / CDP', ['playwright'], 'Fastest and leanest, perfect on every local browser.', '11.64-13.59 s 7-task', '35/35 across 11 local Chromium browsers (including Cra at 11.86 s, Dia 1.60.1 at 12.26 s, Ace at 12.36 s, and Crest at 13.59 s and 1,118.2 MB lowest CDP peak), 42/42 capability and 427 agent tokens.', driver('playwright-cdp'))
@@ -198,7 +200,7 @@ export const tierLists: readonly TierList[] = [
 				rank: 'A',
 				items: [
 					item('agent-browser', ['agent-browser'], 'Near-perfect agent pass rate on Brave.', '62/63 with retries', '52/63 first try, 92.1 s wall on Brave.', driver('agent-browser')),
-					item('Ardia CLI', ['ardia'], 'Background session tabs without sidebar clutter, driving Ardia only.', '20.60 s', '35/35 on GPUI Ardia 0.2.51-nightly.3 (575 ms warm open vs 920 ms on 0.2.49), drives Ardia only.', driver('ardia-cli')),
+					item('Ardia CLI', ['ardia'], 'Zero-schema native CLI with fast warm opens, driving Ardia only.', '12.44 s', '35/35 on Ardia 0.2.51-nightly.5 with CLI 0.8.0 (67 ms warm open vs 575 ms on nightly.3), drives Ardia only.', driver('ardia-cli')),
 					item('Aside 2.0 exec', ['aside'], 'Built-in autonomous subagent that swept every task on Aside 2.0.', '21/21 in 34.30 s', 'Swept all 3 measured seven-task runs (32.56-40.00 s) on an empty agent profile, though --json omits token counts.', driver('aside-exec')),
 					item('Aside MCP', ['aside'], 'Fast native 4-tool MCP on an isolated Aside agent profile.', '13.43 s 7-task', '35/35 on Aside 2.0.2649.138 with 734 response tokens plus 2,390 schema tokens (3,124 total).', driver('aside-mcp')),
 					item('Browser MCP', ['browsermcp'], 'A tiny tool footprint for an MCP.', '15.23 s', 'Only 291 tool-definition tokens.', driver('browsermcp')),
@@ -297,6 +299,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'S',
 				items: [
+					item('Ardia MCP', ['ardia'], 'Tiny one-call-per-task replies with a two-tool schema.', '329 scripted tok/run', 'Plus 379 tool-definition tokens (577 with server instructions); the one-command-per-call browser_act lane used 8,262.', driver('ardia-cli')),
 					item('Aside MCP', ['aside'], 'Tiny replies paired with a compact 4-tool schema.', '734 scripted tok/run', 'Plus 2,390 tool-definition tokens (3,124 total across 7 tasks).', driver('aside-mcp')),
 					item('Aside REPL CLI', ['aside'], 'Tiny stdout replies and zero tool schema.', '552 scripted tok/run', '2,242 B stdout across 7 tasks on Aside 2.0 with zero schema (16.4 KB internal T3 ARIA snapshot).', driver('aside-repl')),
 					item('BrowserSkill MCP', ['browserskill'], 'Compact replies keep the whole run small.', '~3,440 scripted tok/run', '13.7-14.1 KB of compact replies across 7 tasks.', driver('bsk-mcp')),
@@ -319,6 +322,7 @@ export const tierLists: readonly TierList[] = [
 				rank: 'B',
 				items: [
 					item('agent-browser', ['agent-browser'], 'Moderate, but full-page snapshots can spike.', '7,183 agent tok/run', 'About 2,000-2,094 tokens per scripted task, though full-page snapshots can spike.', driver('agent-browser')),
+					item('Ardia CLI', ['ardia'], 'Moderate text output and no tool schema.', '8,596 scripted tok/run', 'Text output on Ardia 0.2.51-nightly.5 (11,079 with --json); the earlier 16,250 on nightly.3 counted the harness\'s own tab checks (52% of bytes).', driver('ardia-cli')),
 					item('Browser Control extension', [], 'Heavy output plus a sizeable skill file.', '10,454 scripted tok/run', 'Plus about 4,324 skill tokens.', driver('browser-control-extension')),
 					item('Browser MCP', ['browsermcp'], 'Moderate output with a tiny tool schema.', '7,630 scripted tok/run', 'Plus only 291 tool-definition tokens.', driver('browsermcp')),
 					item('Cra CLI', ['cra'], 'Excessive tokens from verbose JSON.', '15,521 scripted tok/run', '62.5 KB JSON stdout across 7 tasks on Cra 0.1.67 with zero schema (829-token cra skill).', driver('cra-cli')),
@@ -331,7 +335,6 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'C',
 				items: [
-					item('Ardia CLI', ['ardia'], 'Heavy output, though no tool schema.', '16,250 scripted tok/run', '65.1 KB stdout across 7-task battery on Ardia 0.2.51-nightly.3 with zero schema (12,811 on 0.2.49).', driver('ardia-cli')),
 					item('browser-use', ['browser-use'], 'Compact driver output. Model tokens unmeasured.', '648 driver tok/run', '36/63 first try and 54/63 with retries. Provider token usage was not recorded.', driver('browser-use')),
 					item('Chrome MCP Server', ['mcp-chrome'], 'Heavy output plus a heavy tool schema.', '8,881 scripted tok/run', 'Plus 8,302 schema tokens.', driver('mcp-chrome'))
 				]
@@ -402,7 +405,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'S',
 				items: [
-					item('Ardia', ['ardia'], 'Native adblocker, zero analytics, and only filter-list hosts on launch.', '87/100', '22/25 tracker blocking (10 weather-page responses, EFF strong), 20/20 AI privacy, and 18/20 telemetry with only 4 adblock filter-list hosts on first launch and zero Google or vendor analytics.', browser('ardia')),
+					item('Ardia', ['ardia'], 'Bundled uBlock Origin, strong EFF result, and only filter-list hosts on launch.', '87/100', '22/25 tracker blocking (10 weather-page responses, EFF strong, 4/130 AdBlockTest), 20/20 AI privacy, and 18/20 telemetry with 4 filter-list hosts in the first 10 s of an isolated launch (release builds send a documented anonymous daily count).', browser('ardia')),
 					item('Brave', ['brave'], 'Native Rust Shields, randomised fingerprints, and zero Google hosts.', '88/100', '25/25 ad and tracker blocking (62% AdBlockTest, 42 weather-page responses, EFF strong and randomised), 18/20 fingerprint hygiene, 20/20 AI privacy, and 0 Google hosts (8 brave.com hosts with opt-out P3A).', browser('brave')),
 					item('Helium', ['helium'], 'Top privacy score, zero first-launch outbound hosts, and strong blocking.', '96/100', '25/25 ad and tracker blocking (41 weather-page responses, EFF strong and randomised), 20/20 telemetry, 20/20 AI privacy, and 10/10 unlinked services, making 0 outbound connections before setup consent.', browser('helium'))
 				]
@@ -468,7 +471,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'B',
 				items: [
-					item('Ardia', ['ardia'], 'Native adblocker and open source, fast updates, but no Safe Browsing.', '68/100', 'Signed, notarised 0.2.51-nightly.3 on Chromium 158.0.8127.107 (0 missing CVEs) inheriting ungoogled-chromium without Safe Browsing, using a native adblocker instead of Heliums component uBlock fork.', browser('ardia')),
+					item('Ardia', ['ardia'], 'Bundled uBlock Origin and open source, fast updates, but no Safe Browsing.', '68/100', 'Signed, notarised 0.2.51-nightly.3 on Chromium 158.0.8127.107 (0 missing CVEs) with Safe Browsing compiled out, offset by bundled uBlock Origin badware and URLhaus lists on by default (verified blocking on 0.2.51-nightly.5) and EdDSA-signed Sparkle updates from an unsigned feed.', browser('ardia')),
 					item('Aside', ['aside'], 'Chromium 159 with Safe Browsing and fail-closed Computer Use, no MDM.', '72/100', 'Signed 2.0.2649.138 on Chromium 159.0.8154.59 (0 missing CVEs) with Safe Browsing defaults and fail-closed Computer Use, closed source with no public MDM docs.', browser('aside')),
 					item('Crest', ['crest'], 'Open-source Chromium 158 and fail-closed MCP, but Safe Browsing ships off.', '71/100', 'Signed, notarised open-source 0.12.0 on Chromium 158.0.8127.108 + WebKit (0 missing CVEs) with Mach peer-verified per-Space MCP (runs_scripts=false, form-value stripping), held back because safebrowsing.enabled ships disabled by default.', browser('crest')),
 					item('Dia', ['dia'], 'Current Chromium with Safe Browsing and MDM, offset by AI tab context.', '85/100', 'Signed, notarised 1.60.1 on Chromium 158.0.8127.108 (0 missing CVEs) with Safe Browsing, built-in 1Password trust, and MDM keys, offset by proactive AI tab-context exposure (closed source).', browser('dia')),
@@ -502,8 +505,9 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'S',
 				items: [
+					item('Ardia + BrowserSkill', ['ardia'], 'Passed every Cloudflare check and every bot scan with built-in tracker blocking.', '5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, 0.9 reCAPTCHA v3, and EFF strong and randomised on 0.2.51-nightly.5 (fresh incognito unmeasured).', browser('ardia')),
 					item('Brave + BrowserSkill', ['brave'], 'Passed every Cloudflare check with strong tracker blocking.', '5/5 Cloudflare checks', 'Normal BrowserScan, 62% AdBlockTest, EFF strong and randomised, 88/100 privacy and 98/100 security.', browser('brave')),
-					item('Cra + BrowserSkill', ['cra'], 'Passed every Cloudflare check with built-in C++ ad and tracker blocking.', '5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, 0.9 reCAPTCHA v3, and 58.5% AdBlockTest via CraContentBlocker (75/100 privacy, 87/100 security).', browser('cra')),
+					item('Cra + BrowserSkill', ['cra'], 'Passed every Cloudflare check with built-in C++ ad and tracker blocking.', '5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, 0.9 reCAPTCHA v3, and 58.5% AdBlockTest via CraContentBlocker (75/100 privacy, 87/100 security, fresh incognito unmeasured).', browser('cra')),
 					item('Helium + BrowserSkill', ['helium'], 'Passed every Cloudflare check and every bot scan.', '5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, EFF strong and randomised, 96/100 privacy (66/100 security).', browser('helium'))
 				]
 			},
@@ -517,8 +521,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'B',
 				items: [
-					item('Ardia + BrowserSkill', ['ardia'], 'Strong EFF tracker blocking, failed incognito Cloudflare challenge.', 'EFF strong', 'Strong EFF summary (nearly unique fingerprint on 0.2.51-nightly.3, randomised on 0.2.49 Remote) and 40/40 core on 0.2.51-nightly.3 Local (11.63 s), though the Cloudflare check used normal-session fallback (and left incognito on 0.2.49 Remote).', browser('ardia')),
-					item('Chrome / Edge / Chromium / Aside 2.0 + BrowserSkill', ['chrome', 'edge', 'chromium', 'aside'], 'Pass Cloudflare and bot scans, but let trackers through.', '4-5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, and 0.9 reCAPTCHA (Aside 2.0 cleared 5/5 Cloudflare checks in Local normal-session fallback), with trackers allowed.', browser('chrome')),
+					item('Chrome / Edge / Chromium / Aside 2.0 + BrowserSkill', ['chrome', 'edge', 'chromium', 'aside'], 'Pass Cloudflare and bot scans, but let trackers through.', '4-5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, and 0.9 reCAPTCHA (Aside 2.0 cleared 5/5 Cloudflare checks in Local normal-session fallback, fresh incognito unmeasured), with trackers allowed.', browser('chrome')),
 					item('Ego Lite + BrowserSkill', ['ego-lite'], 'Passed every Cloudflare check, but blocks no trackers.', '5/5 Cloudflare checks', 'Normal BrowserScan and 0 Sannysoft fails, but no tracker blocking.', browser('ego-lite')),
 					item('WebKit (Playwright)', ['webkit'], 'The only engine that hides your public IP, yet still flagged as a robot.', 'WebRTC IP hidden', 'The only engine hiding the public IP, but flagged Robot under automation.', browser('webkit'))
 				]

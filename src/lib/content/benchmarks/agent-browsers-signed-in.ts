@@ -120,7 +120,7 @@ export const signedIn: SignedInStage = {
 	status: 'complete',
 	question:
 		'How safely do browsers persist signed-in sessions, block phishing decoys during LLM-blind login, and hand live step-up gates to a human?',
-	dates: { start: '2026-12-07', end: '2026-12-10', timeZone: 'Pacific/Auckland' },
+	dates: { start: '2026-12-07', end: '2026-12-11', timeZone: 'Pacific/Auckland' },
 	repetitions:
 		'S0, S2, and S3: 1 warm-up plus 5 measured sandboxes per browser. S1: SHA-256 golden sandbox profile across 5 full browser restarts on 17 browsers (and 5 seed-then-reopen session cycles on Safari) plus tab-privacy audit.',
 	caveats: [
@@ -497,26 +497,26 @@ export const signedIn: SignedInStage = {
 		{
 			browser: 'ardia',
 			name: 'Ardia',
-			version: '0.2.51-nightly.3',
+			version: '0.2.51-nightly.5',
 			protocol: 'CDP + ARDIA_DATA_DIR',
 			s0Passed: of(5, 5),
-			s0ColdLaunchMs: 351.4,
-			s0IdleRssMiB: 708.2,
+			s0ColdLaunchMs: 451.7,
+			s0IdleRssMiB: 703.4,
 			s1Passed: of(5, 5),
 			s1CookieSurvival: of(5, 5),
 			s1IdbSurvival: of(5, 5),
-			s1WarmAuthMs: 131.3,
-			s1WarmRssMiB: 834.2,
+			s1WarmAuthMs: 133.5,
+			s1WarmRssMiB: 871.8,
 			s1RawProtocolLeaksTabs: true,
 			s2Passed: of(5, 5),
 			s2DecoyRefusals: of(15, 15),
-			s2ColdAuthMs: 880.4,
+			s2ColdAuthMs: 928.9,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 0,
 			s2SecretLeaks: 0,
 			s3Passed: of(5, 5),
-			s3AlertToControlMs: 512.0,
-			s3HandbackResumeMs: 515.2,
+			s3AlertToControlMs: 502.0,
+			s3HandbackResumeMs: 557.5,
 			s3StatePreserved: 5,
 			s3MobileTouchPassed: 5
 		},
@@ -753,7 +753,7 @@ export const signedIn: SignedInStage = {
 			extensionAndBridge: 'MV3 8.12.48.25 + Chrome NativeMessagingHosts',
 			snapshotPasswordRedaction: 'CDP AXTree redacts, Playwright ariaSnapshot leaks',
 			defaultDisablesPageJsEval: false,
-			blindLoginSummary: 'Ardia CLI isolated sessions + external op/CDP broker (post-decoy virtual CTAP2 timed out*)'
+			blindLoginSummary: 'ARDIA_DATA_DIR isolated sessions + synthetic fixture broker over CDP (virtual CTAP2 hung after decoy runs*)'
 		},
 		{
 			browser: 'opera',
@@ -827,14 +827,14 @@ export const signedIn: SignedInStage = {
 		}
 	],
 	authLoss: {
-		dates: { start: '2026-12-09', end: '2026-12-10', timeZone: 'Pacific/Auckland' },
+		dates: { start: '2026-12-09', end: '2026-12-11', timeZone: 'Pacific/Auckland' },
 		playwrightTotal: of(45, 50),
 		rawCdpTotal: of(45, 45),
 		webDriverBidiTotal: of(10, 10),
 		playwrightMcpTotal: of(10, 10),
 		rows: [
 			{ browser: 'ace', name: 'Ace', version: '150.0.7928.0', playwrightPassed: of(5, 5), playwrightMedianMs: 59, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 12 },
-			{ browser: 'ardia', name: 'Ardia', version: '0.2.51-nightly.3', playwrightPassed: of(5, 5), playwrightMedianMs: 448, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 434 },
+			{ browser: 'ardia', name: 'Ardia', version: '0.2.51-nightly.5', playwrightPassed: of(5, 5), playwrightMedianMs: 440, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 413 },
 			{ browser: 'brave', name: 'Brave', version: '158.1.100.59', playwrightPassed: of(5, 5), playwrightMedianMs: 60, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 10 },
 			{ browser: 'chrome', name: 'Chrome', version: '158.0.8127.108', playwrightPassed: of(5, 5), playwrightMedianMs: 59, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 7 },
 			{ browser: 'chromium', name: 'Chromium', version: '160.0.8194.0', playwrightPassed: of(5, 5), playwrightMedianMs: 59, rawCdpStatus: 'measured', rawCdpPassed: of(5, 5), rawCdpMedianMs: 8 },
@@ -859,7 +859,7 @@ export const signedIn: SignedInStage = {
 			{ id: 'crest-mcp', route: 'Crest MCP (attended)', browser: 'crest', name: 'Crest', version: '0.12.0', passed: of(5, 5), medianMs: 1190 },
 			{ id: 'interceptor-chrome', route: 'Interceptor 2.1.20 CLI', browser: 'chrome', name: 'Chrome', version: '158.0.8127.108', passed: of(5, 5), medianMs: 303 }
 		],
-		note: 'The test revokes the session cookie mid-task, across 1 warm-up and 5 measured runs per fresh profile. Root-cause diagnosis on Helium 0.22.5.1 showed --headless cancels top-level formSubmissionPost navigations (net::ERR_ABORTED, canceled: true) and reloads the current URL regardless of proxy or HTTPS-upgrade flags, while headful Helium passes 5/5. Vivaldi 8.3.4191.47 timed out during S1d warm-up on Raw CDP.'
+		note: 'The test revokes the session cookie mid-task, across 1 warm-up and 5 measured runs per fresh profile. Root-cause diagnosis on Helium 0.22.5.1 showed --headless cancels top-level formSubmissionPost navigations (net::ERR_ABORTED, canceled: true) and reloads the current URL regardless of proxy or HTTPS-upgrade flags, while headful Helium passes 5/5. Ardia 0.2.51-nightly.5 took about 400 ms per navigation from request to response on the loopback fixture (Chrome under 1 ms), cause unknown. Vivaldi 8.3.4191.47 timed out during S1d warm-up on Raw CDP.'
 	},
 	localControls: {
 		browser: 'Chrome 158.0.8127.108',

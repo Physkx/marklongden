@@ -592,7 +592,7 @@ export const labels = {
 		authWarm: 'Warm: saved session',
 		authCold: 'Cold: full login',
 		authAxis: 'Median warm / cold (ms)',
-		authFootnote: '* Local macOS test site. Warm reopens a saved session after a restart. Cold includes page load, password and TOTP login, and passkey setup where enabled.',
+		authFootnote: '* Local macOS test site. Warm reopens a saved session after a restart. Cold includes page load, password and TOTP login through a local fixture broker, and passkey setup where enabled.',
 		persistenceTable: 'Cold start vs warm golden-profile persistence and tab privacy',
 		secretsHandoffTable: 'Cold sign-in and handoff timing',
 		onePasswordTable: '1Password (8.12.48) desktop trust, MV3 extension, and LLM-blind login capability matrix',
@@ -617,7 +617,7 @@ export const labels = {
 		protocolFootnote:
 			'*1 Raw protocol listings exposed separate-context tabs on all 15 CDP Chromium browsers and Zen. Yab exposed 0 personal tabs over its local socket, and Safari was untested because safaridriver allows only one session at a time.',
 		passkeyFootnote:
-			'*2 Fourteen of 15 Chromium browsers passed 5/5 virtual passkey checks (70/75 total) alongside password and TOTP login. Ardia timed out on passkey setup after visiting decoy pages (8,242.7 ms), so the row above reports its 5/5 password and TOTP run (880.4 ms). Virtual passkeys were skipped on Zen and Yab, and timed out at 3,000 ms on Safari (0/5 verified).',
+			'*2 Fourteen of 15 Chromium browsers passed 5/5 virtual passkey checks (70/75 total) alongside password and TOTP login. On Ardia 0.2.51-nightly.5, virtual CTAP2 passkeys worked alone and before the decoy runs (5/5) and hung after them (0/5); its 8,287.1 ms suite time is the suite\'s 3 s passkey and 5 s dashboard timeouts, so the row above reports password and TOTP after the decoys (5/5, 928.9 ms fixture-broker timing). Virtual passkeys were skipped on Zen and Yab, and timed out at 3,000 ms on Safari (0/5 verified).',
 		profileFootnote:
 			'*3 Ego Lite failed to restore session cookies across all 5/5 restarts when only its profile folder was copied to a fresh home directory (6,578.6 ms timeout). Aside 1.0 previously timed out at 6,578.5 ms (0/5), while Aside 2.0 passed 5/5 across full-home copies (201.7 ms), in-place restarts (191.8 ms), and profile-only copies (207.5 ms).',
 		ephemeralFootnote:

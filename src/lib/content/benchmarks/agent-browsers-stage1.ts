@@ -235,6 +235,7 @@ export const stage1: Stage1 = {
 	caveats: [
 		'BrowserSkill 0.6.0 drove 13 browsers (eight Remote plus Cra, Ardia 0.2.51-nightly.3, Aside 2.0.2649.138, Ace 150.0.7928.0, and Vivaldi 8.3.4191.47 via trust-local), while Crest 0.12.0, Dia 1.60.1, Safari 27.2, Zen 1.25b, and Yab 0.58.0 ran over their native protocols (*).',
 		'Scored pass counts and seven-task median times sum passing-trial medians across T0 to T4 (35 trials per browser) so all 18 local browsers share one baseline, while live Cloudflare challenge runs (T5) were omitted on the seven newly added Scripting rows - Ace, Crest, Dia, Safari, Vivaldi, Yab, and Zen (n/a*).',
+		'Ardia 0.2.51-nightly.3, Cra 0.1.67, and Aside 2.0.2649.138 with BrowserSkill Local cleared 5/5 passive Cloudflare demo checks in normal sessions because the unpacked extension starts without incognito access, so fresh incognito was unmeasured; on Ardia 0.2.49, an Ardia and BrowserSkill Remote session-control interaction lost the controlled private tab, which gave no Cloudflare verdict.',
 		'Opera fell back from its first page load to opening a new tab in 14 sessions, Vivaldi in 10, and GPUI Ardia 0.2.51-nightly.3 in 6, and their times and tokens include those extra steps.',
 		'Five runs per task on one machine, plus normal changes in live websites, limit how much these timings say about fine speed differences.'
 	]
@@ -351,7 +352,8 @@ export const stage1b: Stage1b = {
 		'Only Zen 1.25b (1.58 s via Gecko pdf.js) and Yab 0.58.0 (0.56 s via yab-exec) extracted readable text from the in-browser PDF check (3/3).',
 		'BrowserSkill Local unlocked file upload and isolated download on Ace and Aside, lifting Remote modes 30/42 ceiling.',
 		'Built-in ad blockers cut weather-page responses from BrowserSkills 200-entry cap (and 379 uncapped on Dia) down to 41 on Helium and 10 on GPUI Ardia 0.2.51-nightly.3.',
-		'A targeted 2026-12-09 retest on Ardia 0.2.51-nightly.4 (12 opportunities in BrowserSkill 0.6.0 Local) fixed C09 isolated download to 3/3 (322,035 B saved), while C02 scored 1/3, C11 geolocation still required a person (0/3), and C12 PDF text remained unreadable (0/3); the 42-trial 0.2.51-nightly.3 baseline above stays intact.'
+		'Ardia 0.2.51-nightly.3 keeps its historical 32/42 BrowserSkill Local strict score, though its C09, C11, and C12 misses came from the route or fixture: the original Local trial selected a zero-byte file link that returned 404 on follow-up (nightly.4 saved a different file in 3/3), the BrowserSkill route had no geolocation grant command so C11 required approval, and BrowserSkill text modes missed the rendered PDF while Ardia\'s own CLI read --nav read it in 3/3.',
+		'BrowserSkill intermittently missed the Ardia C02 nested frame after opening a replacement tab (1/3 on 0.2.51-nightly.4, 2/3 on nightly.5), and nightly.5 cut the C14 full-page capture to 18.4 s and 17.1 MB from 41.9 s and 46.5 MB on nightly.3.'
 	],
 	caveats: [
 		'One macOS machine, shipped browser defaults, and three measured runs per check after one warm-up.',
