@@ -339,7 +339,7 @@ export const solutions: readonly Solution[] = [
 		fileIsolation: 'Upload/dl + cloud VM*',
 		testedStatus: 'Doc audit*',
 		summary: 'Remote Ubuntu desktop VMs built for coding agents to inspect, drive, and stream full desktop and browser sessions.',
-		tradeoff: 'Held pending paid cloud VM budget approval, with full-VM boot and hourly burn.*'
+		tradeoff: 'Not yet tested: a paid cloud VM with full-VM boot and hourly billing.*'
 	},
 	{
 		id: 'browserskill',

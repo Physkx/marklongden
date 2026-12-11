@@ -269,7 +269,7 @@ export const agentBrowsersCopy = {
 			],
 			caveats: [
 				'WebKit included start-up in task one; the other three setups bypassed macOS Keychain prompts.',
-				'Gemini 4 Hydrogen ran six days after the other models, once two harness holds were fixed.'
+				'Gemini 4 Hydrogen ran six days after the other models.'
 			]
 		},
 		extensions: {

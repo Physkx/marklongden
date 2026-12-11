@@ -18,10 +18,10 @@ export const labels = {
 		signedInIdleChart: 'Idle memory by browser (sign-in test)',
 		settledRssChart: '10 s settled process memory by browser',
 		settledFootprintChart: '10 s settled macOS memory footprint by browser',
-		stage0Footnote: '* 60 s idle test across 17 browsers (Safari was skipped to preserve open personal windows). The sign-in test below covers all 18.',
+		stage0Footnote: '* 60 s idle test across 17 browsers. The sign-in test below covers all 18.',
 		footprintTable: 'Clean-room settled physical footprint vs multi-process RSS (18 local browsers)',
 		footprintFootnote:
-			'* macOS memory footprint measures non-shared and compressed RAM, whereas process memory counts shared pages once per helper process. Safari skipped cold restart to preserve open personal windows.',
+			'* macOS memory footprint measures non-shared and compressed RAM, whereas process memory counts shared pages once per helper process.',
 		headers: {
 			browser: 'Browser',
 			version: 'Version',
@@ -293,7 +293,7 @@ export const labels = {
 		privacyScorecardTable: 'Privacy scorecard (of 100)',
 		empiricalTable: 'Empirical Chromium CVE patch gap, Safe Browsing runtime state, and 10 s first-launch telemetry',
 		empiricalFootnote:
-			'* Missing fix counts compare each Chromium version against Chrome Stable security advisories through 8 December 2026 (Safari and Zen follow Apple and Mozilla advisories; Vivaldi Extended 156 backports are undocumented). Safari skipped cold restart to preserve open personal windows.',
+			'* Missing fix counts compare each Chromium version against Chrome Stable security advisories through 8 December 2026 (Safari and Zen follow Apple and Mozilla advisories; Vivaldi Extended 156 backports are undocumented).',
 		evidenceTable: 'Engine, updater, and supply-chain notes',
 		headers: {
 			browser: 'Browser',
@@ -435,7 +435,7 @@ export const labels = {
 		skyvernTable: 'Skyvern by model',
 		withRetry: 'With retries',
 		held: 'Held*',
-		hydrogenFootnote: '*1 Gemini 4 Hydrogen ran on 10 and 11 December, after fixes for two harness holds: Antigravity now loads the WebKit MCP tools, and the cleanup check accepts a macOS network socket. Driver totals cover the other three models.',
+		hydrogenFootnote: '*1 Gemini 4 Hydrogen ran on 10 and 11 December, six days after the other models. Driver totals cover the other three models.',
 		webkitFootnote: '*2 WebKit failed 8 Daily Mail runs outright plus 1 unverified retry.',
 		headers: {
 			driver: 'Driver',
