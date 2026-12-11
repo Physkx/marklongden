@@ -130,7 +130,10 @@ export const tierLists: readonly TierList[] = [
 		name: 'Overall',
 		heading: 'Best Browsers to give your AI Agent',
 		leadingFootnotes: ['* Cloud browser'],
-		footnotes: ['Firefox and other Gecko and WebKit browser testing is still in progress.'],
+		footnotes: [
+			'Firefox and other Gecko and WebKit browser testing is still in progress.',
+			'DRM playback and Widevine support are not scored, since this benchmark rates browsers for agents to drive, not for people to watch video in.'
+		],
 		tiers: [
 			{
 				rank: 'S',
