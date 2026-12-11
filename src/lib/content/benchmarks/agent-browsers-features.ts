@@ -492,8 +492,8 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '2.47 s/task, 502 ms start',
 		botVerification: '5/5 T5, randomises FP',
 		secretInjection: 'Cookies / profile',
-		summary: 'Lightweight privacy-hardened Chromium leading privacy (96/100) and sweeping 315/315 first-try model-driven tasks, but dropping to 52/100 on security.',
-		tradeoff: 'Compiles out Safe Browsing on its ungoogled-chromium base, patches deprecated MV2 back in to load a forked imputnet/uBlock as a privileged Component Extension updated via components.helium.computer, gates browser and CRLSet updates behind helium://setup cloud consent (dummy URL otherwise), and lacks a Linux auto-updater.',
+		summary: 'Lightweight privacy-hardened Chromium leading privacy (96/100) and sweeping 315/315 first-try model-driven tasks, with 63/100 on security.',
+		tradeoff: 'Compiles out Safe Browsing on its ungoogled-chromium base (URLhaus and uBlock badware lists stay on), keeps Manifest V2 for sideloaded extensions, and gates browser and CRLSet updates behind helium://setup cloud consent (dummy URL otherwise).',
 		color: 'var(--browser-helium)'
 	},
 	{
@@ -578,8 +578,8 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '11.39 s BSK MCP / 13.54 s CDP',
 		botVerification: '5/5 T5 BSK*, EFF strong, nearly-unique FP',
 		secretInjection: 'Cookies / profile',
-		summary: 'Open-source GPUI Chromium 158.0.8127.107 browser (0.2.51-nightly.3, Helium base, 87/100 privacy, 60/100 security) sweeping 35/35 on BrowserSkill MCP (11.39 s), BrowserSkill CLI (11.70 s), Playwright CDP (13.54 s), and native Ardia CLI 0.7.0 (20.60 s), 40/40 core and 32/42 features in BSK Local (with a targeted 0.2.51-nightly.4 retest fixing C09 isolated download to 3/3), and 131.3 ms S1 warm auth (down from 1,010.8 ms on 0.2.49).',
-		tradeoff: 'Inherits Heliums Safe-Browsing-free ungoogled-chromium base (60/100 security), requires ARDIA_DATA_DIR for isolated profiles, ran T5 in a normal session under unpacked BSK Local, and timed out on post-decoy S2 virtual CTAP2 registration (5/5 password + TOTP control in 880.4 ms).*',
+		summary: 'Open-source GPUI Chromium 158.0.8127.107 browser (0.2.51-nightly.3, Helium base, 87/100 privacy, 63/100 security) sweeping 35/35 on BrowserSkill MCP (11.39 s), BrowserSkill CLI (11.70 s), Playwright CDP (13.54 s), and native Ardia CLI 0.7.0 (20.60 s), 40/40 core and 32/42 features in BSK Local (with a targeted 0.2.51-nightly.4 retest fixing C09 isolated download to 3/3), and 131.3 ms S1 warm auth (down from 1,010.8 ms on 0.2.49).',
+		tradeoff: 'Inherits Heliums Safe-Browsing-free ungoogled-chromium base (63/100 security), requires ARDIA_DATA_DIR for isolated profiles, ran T5 in a normal session under unpacked BSK Local, and timed out on post-decoy S2 virtual CTAP2 registration (5/5 password + TOTP control in 880.4 ms).*',
 		color: 'var(--browser-ardia)'
 	},
 	{

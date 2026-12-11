@@ -141,10 +141,10 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'A',
 				items: [
-					item('Ardia', ['ardia'], 'Swept CLI/MCP/CDP & privacy tests, rapid updates.', '35/35 BSK MCP (11.39 s) & CDP', 'Ardia 0.2.51-nightly.3 swept BSK MCP (11.39 s), BSK Local core (35/35 in 11.67 s, 32/42 features, 10 ad-page responses), BSK CLI (11.70 s), CDP (13.54 s), and Ardia CLI (20.60 s), cut warm sign-in from 1,010.8 ms to 131.3 ms, and scored 87/100 privacy with 60/100 security on an ungoogled-chromium base.', browser('ardia')),
+					item('Ardia', ['ardia'], 'Swept CLI/MCP/CDP & privacy tests, rapid updates.', '35/35 BSK MCP (11.39 s) & CDP', 'Ardia 0.2.51-nightly.3 swept BSK MCP (11.39 s), BSK Local core (35/35 in 11.67 s, 32/42 features, 10 ad-page responses), BSK CLI (11.70 s), CDP (13.54 s), and Ardia CLI (20.60 s), cut warm sign-in from 1,010.8 ms to 131.3 ms, and scored 87/100 privacy with 63/100 security on an ungoogled-chromium base.', browser('ardia')),
 					item('Aside', ['aside'], 'Built-in vault, CLI, MCP and subagents.', '35/35 CDP (12.40 s) & 20/20 signed-in', 'Aside 2.0.2649.138 swept CDP (12.40 s), BSK Local core (35/35 in 13.28 s, 33/42 features), Aside MCP (13.43 s), Aside REPL (14.42 s), aside exec (21/21 in 34.30 s), and 20/20 signed-in checks, with 72/100 security and 47/100 privacy.', browser('aside')),
 					item('Crest', ['crest'], 'Low memory, zero vendor telemetry, and fail-closed per-Space MCP with JS off.', '13.18 s CDP & 648 MB idle', 'Open-source Chromium 158.0.8127.108 + WebKit (71/100 security with Safe Browsing off by default, 71/100 privacy, 0 Crest telemetry hosts, 181.9 MB 60 s phys_footprint, 75.1 Speedometer 3.1) sweeping 7-task CDP (35/35 in 13.18 s, 32/42 features, 1,118.2 MB lowest CDP peak RSS) and 20/20 signed-in checks (97.2 ms warm sign-in).', browser('crest')),
-					item('Helium', ['helium'], 'Best privacy score, but ungoogled Chromium introduces security concerns.', '315/315 strict (96/100 priv)', '96/100 privacy, 315/315 model tasks, and 35/35 7-task scripted core (12.45 s, 5/5 Cloudflare checks). Security scored 52/100: Safe Browsing compiled out, resurrected MV2 loading forked imputnet/uBlock as a privileged Component Extension from components.helium.computer, and consent-gated dummy updater fallback.', browser('helium')),
+					item('Helium', ['helium'], 'Best privacy score, with no Safe Browsing and consent-gated updates.', '315/315 strict (96/100 priv)', '96/100 privacy, 315/315 model tasks, and 35/35 7-task scripted core (12.45 s, 5/5 Cloudflare checks). Security scored 63/100: Safe Browsing compiled out and updates gated behind helium://setup consent, offset by about one-day Chromium patch turnaround and a de-privileged built-in uBlock fork.', browser('helium')),
 					item('Kernel*', ['kernel'], 'CAPTCHA solving, remote live view and official 1Password injection.', '35/35 cloud (58/76)', '44.82 s 7-task cloud microVM ($0.08/100 modelled*), 5/5 persistent profiles, 5/5 live 1Password Managed Auth (plus Cloudflare login), and LiveURL.', driver('kernel-cloud'))
 				]
 			},
@@ -468,17 +468,17 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'B',
 				items: [
-					item('Ardia', ['ardia'], 'Native adblocker and open source, fast updates, but no Safe Browsing.', '60/100', 'Signed, notarised 0.2.51-nightly.3 on Chromium 158.0.8127.107 (0 missing CVEs) inheriting ungoogled-chromium without Safe Browsing, using a native adblocker instead of Heliums component uBlock fork.', browser('ardia')),
+					item('Ardia', ['ardia'], 'Native adblocker and open source, fast updates, but no Safe Browsing.', '63/100', 'Signed, notarised 0.2.51-nightly.3 on Chromium 158.0.8127.107 (0 missing CVEs) inheriting ungoogled-chromium without Safe Browsing, using a native adblocker instead of Heliums component uBlock fork.', browser('ardia')),
 					item('Aside', ['aside'], 'Chromium 159 with Safe Browsing and fail-closed Computer Use, no MDM.', '72/100', 'Signed 2.0.2649.138 on Chromium 159.0.8154.59 (0 missing CVEs) with Safe Browsing defaults and fail-closed Computer Use, closed source with no public MDM docs.', browser('aside')),
 					item('Crest', ['crest'], 'Open-source Chromium 158 and fail-closed MCP, but Safe Browsing ships off.', '71/100', 'Signed, notarised open-source 0.12.0 on Chromium 158.0.8127.108 + WebKit (0 missing CVEs) with Mach peer-verified per-Space MCP (runs_scripts=false, form-value stripping), held back because safebrowsing.enabled ships disabled by default.', browser('crest')),
-					item('Dia', ['dia'], 'Current Chromium with Safe Browsing and MDM, offset by AI tab context.', '85/100', 'Signed, notarised 1.60.1 on Chromium 158.0.8127.108 (0 missing CVEs) with Safe Browsing, built-in 1Password trust, and MDM keys, offset by proactive AI tab-context exposure (closed source).', browser('dia'))
+					item('Dia', ['dia'], 'Current Chromium with Safe Browsing and MDM, offset by AI tab context.', '85/100', 'Signed, notarised 1.60.1 on Chromium 158.0.8127.108 (0 missing CVEs) with Safe Browsing, built-in 1Password trust, and MDM keys, offset by proactive AI tab-context exposure (closed source).', browser('dia')),
+					item('Helium', ['helium'], 'Fast Chromium patches and a de-privileged uBlock, but no Safe Browsing.', '63/100', '0.22.5.1 on ungoogled-chromium 158, about one day behind each Chrome security release: Safe Browsing compiled out (URLhaus and uBlock badware lists on, phishing list off), Manifest V2 kept for sideloaded extensions, built-in uBlock fork with component privileges removed, and updates gated behind helium://setup cloud consent.', browser('helium'))
 				]
 			},
 			{
 				rank: 'C',
 				items: [
 					item('Comet', [], 'Behind on Chromium 157 with cross-tab assistant context sharing.', '63/100', '157.0.8103.366, one major milestone behind Chrome 158 (434 missing M158 fixes, 0 wild 0-days), with enterprise policies and Safe Browsing offset by cross-tab assistant context sharing.', browser('comet')),
-					item('Helium', ['helium'], 'No Safe Browsing, resurrected MV2 uBlock fork, and gated updates.', '52/100', '0.22.5.1 on ungoogled-chromium 158: Safe Browsing compiled out, deprecated MV2 patched back in for a privileged imputnet/uBlock Component Extension, proxied CRXs, dummy-URL updater until cloud consent, and no Linux auto-updater.', browser('helium')),
 					item('Opera', ['opera'], 'Chromium 158 with custom site check, safe browsing off and no MDM.', '60/100', '141.0.6089.33 on Chromium 158.0.8127.37 (230 missing late-M158 fixes) with chrome://safe-browsing returning ERR_FAILED (compiled out or custom Opera site-check feed), closed source, and no enterprise MDM controls.', browser('opera')),
 					item('Vivaldi', ['vivaldi'], 'Safe Browsing and enterprise policies but on an old Chromium 156 ESR base.', '71/100', '8.3.4191.47 on an older Chromium 156 extended-support base (737 Desktop fixes and 1 KEV unless backported*) paired with Safe Browsing and enterprise policies.', browser('vivaldi'))
 				]
@@ -504,7 +504,7 @@ export const tierLists: readonly TierList[] = [
 				items: [
 					item('Brave + BrowserSkill', ['brave'], 'Passed every Cloudflare check with strong tracker blocking.', '5/5 Cloudflare checks', 'Normal BrowserScan, 62% AdBlockTest, EFF strong and randomised, 88/100 privacy and 98/100 security.', browser('brave')),
 					item('Cra + BrowserSkill', ['cra'], 'Passed every Cloudflare check with built-in C++ ad and tracker blocking.', '5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, 0.9 reCAPTCHA v3, and 58.5% AdBlockTest via CraContentBlocker (75/100 privacy, 87/100 security).', browser('cra')),
-					item('Helium + BrowserSkill', ['helium'], 'Passed every Cloudflare check and every bot scan.', '5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, EFF strong and randomised, 96/100 privacy (52/100 security).', browser('helium'))
+					item('Helium + BrowserSkill', ['helium'], 'Passed every Cloudflare check and every bot scan.', '5/5 Cloudflare checks', 'Normal BrowserScan, 0 Sannysoft fails, EFF strong and randomised, 96/100 privacy (63/100 security).', browser('helium'))
 				]
 			},
 			{
