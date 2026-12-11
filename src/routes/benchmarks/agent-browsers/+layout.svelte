@@ -122,7 +122,6 @@
 			<nav class="footer-nav" aria-label="Benchmark footer">
 				<ul>
 					<li><a href={resolve('/')}>Home</a></li>
-					<li><a href={resolve('/blog/programmers-of-the-universe')}>The Programmers of the Universe</a></li>
 				</ul>
 			</nav>
 		</div>
