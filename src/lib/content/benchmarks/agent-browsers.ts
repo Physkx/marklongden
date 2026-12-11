@@ -1047,7 +1047,7 @@ export const stage3: Stage3 = {
 			mcp: { passed: 35, total: 35, medianBatteryS: 10.841, minBatteryS: 10.402, maxBatteryS: 11.336, taskMedianS: tt(0.139, 0.68, 1.059, 0.401, 5.485, 2.185, 0.876), nativeTaskRepliesB: 371378, compactTaskRepliesB: 14105, t1SyncCompactB: null },
 			medianPairedCliMinusMcpS: 0.231,
 			pairedRange: '0.229 s in CLIs favour to 0.732 s in MCPs favour',
-			note: 'Cra 0.1.67 ran in temporary BrowserSkill 0.6.0 Local mode via CRA_DATA_DIR/Extensions/browserskill on the same Mac (10,643 MCP tool-definition tokens across 11 grouped tools, uninstalled after testing), recording the fastest paired CLI (11.11 s) and MCP (10.84 s) batteries.'
+			note: 'Cra 0.1.67 ran in temporary BrowserSkill 0.6.0 Local mode via CRA_DATA_DIR/Extensions/browserskill on the same Mac (10,643 MCP tool-definition tokens across 11 grouped tools, uninstalled after testing), recording the fastest paired CLI (11.11 s) and MCP (10.84 s) tests.'
 		},
 		{
 			browser: 'ace',

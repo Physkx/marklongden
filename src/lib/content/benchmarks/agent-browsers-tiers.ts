@@ -242,7 +242,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'D',
 				items: [
-					item('Chrome DevTools AXI', ['chrome-devtools'], 'The slowest run here.', '89.85 s', '107.1 s for the whole battery.'),
+					item('Chrome DevTools AXI', ['chrome-devtools'], 'The slowest run here.', '89.85 s', '107.1 s for the whole test.'),
 					item('Playwright CLI', ['playwright'], 'Slow, with a new process per call and huge token use.', '49.64 s', '90,828 tokens and a new process per call.', driver('playwright-cli')),
 					item('Skyvern', ['skyvern'], 'Missed 15 of 35 tasks.', '20/35 Sol', '15/35 with Sonnet.'),
 					item('Stagehand v3 SDK', ['stagehand'], 'Slow, prompt-hungry and weak on local models.', '25/35 Sol (65.99 s)', '18/35 on zero-spend local Qwen3.8 (257.93 s), sending 59,172 to 64,784 median prompt tokens per run.', driver('stagehand-sdk'))

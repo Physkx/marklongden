@@ -950,7 +950,7 @@ export const solutions: readonly Solution[] = [
 		fileIsolation: '0 CDP tab leak + local I/O',
 		testedStatus: 'Measured',
 		summary: "Yab 0.58.0s zero-schema JavaScript-batch command line (yab exec --json, 35/35 in 18.37 s, 85 ms cold socket launch, 347 stdout tokens, 1,785-token yab skill) and 79-tool stdio MCP server (yab mcp, 35/35 in 18.92 s), including user-confirmed sign_in(tab), autofill(tab), and handoff tools.",
-		tradeoff: 'macOS and Yab only, warm CEF tab opens take 742 to 762 ms, and Yab MCP loads 16,176 initial schema tokens across 79 tools plus 45,894 response tokens per seven-task battery.',
+		tradeoff: 'macOS and Yab only, warm CEF tab opens take 742 to 762 ms, and Yab MCP loads 16,176 initial schema tokens across 79 tools plus 45,894 response tokens per seven-task test.',
 		color: 'var(--driver-yab-exec)'
 	},
 	{
@@ -996,7 +996,7 @@ export const solutions: readonly Solution[] = [
 		tokenDiet: 'Compact AXI text',
 		botVerification: 'Standard CDP',
 		summary: 'Agent-oriented CLI wrapper over Chrome DevTools MCP that reached 35/35 on its fourth harness revision.',
-		tradeoff: 'Slowest measured local driver at 89.85 s task time (107.1 s whole battery).'
+		tradeoff: 'Slowest measured local driver at 89.85 s task time (107.1 s whole test).'
 	},
 	{
 		id: 'playwright',
@@ -1107,7 +1107,7 @@ export const solutions: readonly Solution[] = [
 		fileIsolation: 'Local 0700 profile (I/O unprobed)*',
 		testedStatus: 'Measured',
 		summary: "Browserbases TypeScript SDK (v3.7.4) passing 25/35 with GPT 6.2 Sol at low effort (65.99 s, $14.50/100 modelled*) and 18/35 with zero-spend local Qwen3.8 Flash Next (257.93 s).",
-		tradeoff: 'SDK-wide battery totals reached 59,172 to 64,784 median prompt tokens across seven tasks, and strict selfHeal=false missed T2c and T3 on Sol (and multi-step T4 timeouts on Qwen).',
+		tradeoff: 'SDK-wide test totals reached 59,172 to 64,784 median prompt tokens across seven tasks, and strict selfHeal=false missed T2c and T3 on Sol (and multi-step T4 timeouts on Qwen).',
 		color: 'var(--driver-stagehand-sdk)'
 	},
 	{
@@ -1127,7 +1127,7 @@ export const solutions: readonly Solution[] = [
 		takeoverMobile: 'Native desktop',
 		fileIsolation: 'Dedicated agent profile',
 		testedStatus: 'Measured',
-		summary: "Aside 2.0s built-in autonomous subagent loop (aside exec), sweeping 21/21 across 3 measured seven-task runs (34.30 s median, 32.56 to 40.00 s) on an empty dedicated agent profile (bundled Aside Vault passwordManager is documented for signed-in non-incognito sessions and unexercised in this signed-out battery*).",
+		summary: "Aside 2.0s built-in autonomous subagent loop (aside exec), sweeping 21/21 across 3 measured seven-task runs (34.30 s median, 32.56 to 40.00 s) on an empty dedicated agent profile (bundled Aside Vault passwordManager is documented for signed-in non-incognito sessions and unexercised in this signed-out test*).",
 		tradeoff: 'aside exec --json omits provider token usage and cost telemetry*, and --incognito without --profile requires a pre-opened incognito window.',
 		color: 'var(--driver-aside-exec)'
 	},
