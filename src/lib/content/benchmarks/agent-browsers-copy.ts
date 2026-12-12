@@ -81,11 +81,11 @@ export const agentBrowsersCopy = {
 					'Kernel Cloud microVMs swept 35/35 interactive tasks in 44.82 s median ($0.08 modelled per 100 runs at $0.06/hr list rate), survived 5/5 synthetic cold-VM profile reboots, and returned a live-view URL in 575.9 ms. For stateless pages and PDFs, Jina Reader swept 20/20 tasks in 4.71 s median for free (20 requests/min).'
 			},
 			{
-				card: { label: 'LLM for browser tasks', logos: ['claude'], title: 'Claude Sonnet 5.5', highlight: '105/105 tasks on the first try' },
+				card: { label: 'LLM for browser tasks', logos: ['claude'], title: 'Claude Sonnet 5.5', highlight: '147/147 tasks on the first try' },
 				useCase: 'Best LLM to drive a browser',
 				pick: 'Claude Sonnet 5.5 (GPT 6.1 Terra and Opus 5.5 close behind)',
 				detail:
-					'Claude Sonnet 5.5 swept 105/105 first try (91.3 s median), 42/42 on Cra and Brave (81.4 s), and led same-Mac runs (81/84 with retries) at $2/$10 per million tokens. GPT 6.1 Terra swept Brave 21/21 in 93.5 s (104/105 with retry), while Claude Opus 5.5 matched 105/105 (120.7 s) at twice Sonnet\'s price ($4/$20).'
+					'Claude Sonnet 5.5 passed 147/147 tasks first try across five browsers (90.5 s median) at $2/$10 per million tokens. Claude Opus 5.5 matched 147/147 in 100.0 s at twice the price. GPT 6.1 Terra passed 98/105 first try and 104/105 with retries (103.7 s median).'
 			}
 		],
 		faqHeading: 'Frequently asked questions',
@@ -216,7 +216,7 @@ export const agentBrowsersCopy = {
 		},
 		stage2b: {
 			heading: 'Model-driven confirmation',
-			question: 'Across five repeats with nine agent setups, a three-repeat follow-up on Cra, Brave, and GPT 6.1 Terra, and a five-repeat BrowserSkill MCP sweep with four more models, which browser and agent hold up best?',
+			question: 'Which browsers and model setups completed the most tasks on the first try?',
 			findings: [
 				'In the five-repeat set (133 runs), Helium passed 315/315 tasks first time at 2.4% median CPU, ahead of Ego Lite (307/308, 115.7 s, 20.6% CPU) and Chrome (302/308, 113.7 s, 6 of 7 failures, all on Codex).',
 				'In the three-repeat Mac follow-up (387/399 first-try, 398/399 with retry), Brave and Cra tied at 165/168 first-try (98.2%), with Brave faster overall (106.0 s vs 118.0 s median) and sweeping 168/168 with retry.',
@@ -225,7 +225,7 @@ export const agentBrowsersCopy = {
 				'Over BrowserSkill MCP (60 runs), DeepSeek V4.1 Flash (96.7 s), Claude Haiku 5.5 (98.8 s), and MiniMax M3.1 Flash (165.1 s) each passed 105/105 in order, and GPT 6 Luna passed 103/105 (177.8 s), for 418/420 overall and 367/420 on the first attempt.'
 			],
 			caveats: [
-				'The five-repeat two-host set stays separate from the three-repeat same-Mac follow-up on Cra, Brave, and GPT 6.1 Terra.',
+				'CLI results combine 133 runs across two hosts with 57 runs on the same Mac. Three runs with overlapping sessions or incomplete timing count towards passes only.',
 				'Two Opus 5.5 runs hit Anthropic quota limits, and Chrome and Ego Lite auto-updated mid-run in the five-repeat set.',
 				'The MCP sweep ran on newer Chrome 159, Ego Lite 0.6.4.33, and Helium 0.23.1.1 builds, and earlier setups used BrowserSkill CLI, so its rows compare at route level only. Two Haiku runs were rerun after stopping to question the request.'
 			]

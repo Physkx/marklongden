@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { stage2b, type Stage2bBrowserRow, type Stage2bBrowserTable, type Stage2bRoute } from '#lib/content/benchmarks/agent-browsers.js';
+	import { cliSetups, stage2b, type Stage2bBrowserRow, type Stage2bBrowserTable, type Stage2bRoute } from '#lib/content/benchmarks/agent-browsers.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
@@ -23,13 +23,11 @@
 		{ id: 'mcp', label: l.mcpGroup }
 	] as const;
 	const setupChoices = [
-		{ id: 'main', label: l.mainGroup },
-		{ id: 'follow', label: l.followUpGroup },
-		{ id: 'compare', label: 'Compare' },
+		{ id: 'cli', label: 'CLI' },
 		{ id: 'mcp', label: l.mcpGroup }
 	] as const;
 	let browserView = $state<(typeof browserChoices)[number]['id']>('cli');
-	let setupView = $state<(typeof setupChoices)[number]['id']>('main');
+	let setupView = $state<(typeof setupChoices)[number]['id']>('cli');
 
 	const sweep = 'MCP / 4 setups / 5 repeats';
 	const browserGroups = {
@@ -38,14 +36,9 @@
 		mcp: { label: sweep, rows: mcp.browsers }
 	};
 
-	const byTime = (a: { medianWallS: number }, b: { medianWallS: number }) => a.medianWallS - b.medianWallS;
-	const mainRoutes = [...stage2b.routes].sort(byTime);
-	const shared = mainRoutes.filter((row) => followUp.craBraveRoutes.some((other) => other.route === row.route));
 	const setupGroups = {
-		main: { label: 'Two hosts / 9 setups / 5 repeats', rows: mainRoutes },
-		follow: { label: 'Same Mac / 8 setups / 3 repeats', rows: [...followUp.craBraveRoutes].sort(byTime) },
-		compare: { label: 'Shared setups / Median time & first try', rows: shared },
-		mcp: { label: sweep, rows: [...mcp.routes].sort(byTime) }
+		cli: { rows: cliSetups },
+		mcp: { label: sweep, rows: [...mcp.routes].sort((a, b) => a.medianWallS - b.medianWallS) }
 	};
 </script>
 
@@ -141,13 +134,10 @@
 {/snippet}
 
 {#snippet setupBoardTables()}
-	{#if setupView === 'main' || setupView === 'compare'}
+	{#if setupView === 'cli'}
 		{@render routeTables(stage2b.routes, stage2b.failures, l.routesTable, l.routeResultsTable, l.failuresTable)}
-	{/if}
-	{#if setupView === 'follow' || setupView === 'compare'}
 		{@render followUpTables()}
-	{/if}
-	{#if setupView === 'mcp'}
+	{:else}
 		{@render routeTables(mcp.routes, mcp.failures, l.mcpRoutesTable, l.mcpRouteResultsTable, l.mcpFailuresTable)}
 	{/if}
 {/snippet}
@@ -271,7 +261,7 @@
 	</ChartFigure>
 	<ChartFigure id="chart-s2b-routes" title={l.setupBoard} subtitle={preliminary} table={setupBoardTables} tableLabel={labels.tablesToggle}>
 		<Comparison label={l.setupBoard} choices={setupChoices} bind:active={setupView}>
-			<ModelResults {...setupGroups[setupView]} setups compare={setupView === 'compare'} mcp={setupView === 'mcp'} />
+			<ModelResults {...setupGroups[setupView]} setups mcp={setupView === 'mcp'} />
 		</Comparison>
 	</ChartFigure>
 </StageSection>

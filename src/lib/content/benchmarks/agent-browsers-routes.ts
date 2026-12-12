@@ -161,7 +161,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		tabLabelKey: 'models',
 		seoTitle: 'Best LLM Models for AI Browser Automation: 10 Tested',
 		seoDescription:
-			'10 models tested driving browsers. Claude Sonnet 5.5 swept 105/105 first try in 91.3 s at $2/$10 per million tokens, ahead of Opus 5.5 and GPT 6.1 Terra.',
+			'Claude Sonnet 5.5 passed 147/147 browser tasks first try in a median 90.5 s. Compare 10 CLI setups, including Claude Opus 5.5 and GPT 6.1 Terra.',
 		h1: 'Best LLM Models for Driving a Browser',
 		heroSummary:
 			'Claude Sonnet 5.5 leads browser automation on speed, pass rate and price, with GPT 6.1 Terra and Claude Opus 5.5 close behind.',

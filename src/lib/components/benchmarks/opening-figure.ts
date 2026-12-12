@@ -1,4 +1,4 @@
-import { security, stage0, stage1, stage2b } from '#lib/content/benchmarks/agent-browsers.js';
+import { cliSetups, security, stage0, stage1, stage2b } from '#lib/content/benchmarks/agent-browsers.js';
 import type { AgentBrowsersRouteId } from '#lib/content/benchmarks/agent-browsers-routes.js';
 import { driverPoints, timeTicks, tokenTicks } from './driver-plot.js';
 import { signedIn } from '#lib/content/benchmarks/agent-browsers-signed-in.js';
@@ -69,13 +69,13 @@ export function openingFigure(id: AgentBrowsersRouteId) {
 		case 'models':
 			return {
 				kind: 'times', id, title: l.models, anchor: 'chart-s2b-routes',
-				rows: stage2b.routes.map((row) => {
+				rows: cliSetups.map((row) => {
 					const skipped = row.exhausted * stage2b.run.tasks.length;
 					const projected = row.route === 'Opus / Antigravity' && skipped > 0 && row.strict.total > 0
 						? fraction({ passed: row.strict.passed + skipped, total: row.strict.total + skipped })
 						: null;
 					return { name: row.route, seconds: row.medianWallS, passed: fraction(row.strict), projected };
-				}).sort((a, b) => a.seconds - b.seconds)
+				})
 			} as const;
 	}
 }

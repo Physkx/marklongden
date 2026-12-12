@@ -746,7 +746,7 @@ export const stage2b: Stage2b = {
 			{ browser: 'helium', route: 'Terra / Codex', passed: { passed: 6, total: 7 }, failedTasks: ['T2a'], note: 'Repetition 2; passed on out-of-order retry' },
 			{ browser: 'helium', route: 'Terra / Codex', passed: { passed: 5, total: 7 }, failedTasks: ['T2a', 'T3'], note: 'Repetition 3; both passed on out-of-order retry' }
 		],
-		note: 'Three repeats per cell on the same Mac over temporary BrowserSkill 0.6.0 Local (57 sealed SHA-256 receipts, 387/399 strict, 398/399 with retry). The 18 Antigravity trials used the detached browser-group sampler and omitted provider token counts, whereas the 39 Claude and Codex trials used the earlier sampler. Kept separate from the frozen five-repeat two-host set above.'
+		note: 'Three repeats per cell on the same Mac over temporary BrowserSkill 0.6.0 Local (57 sealed SHA-256 receipts, 387/399 strict, 398/399 with retry). The 18 Antigravity trials used the detached browser-group sampler and omitted provider token counts, whereas the 39 Claude and Codex trials used the earlier sampler.'
 	},
 	mcp: {
 		browsers: [
@@ -775,6 +775,33 @@ export const stage2b: Stage2b = {
 		'Resource readings match browser-process samples on the Mac to run windows on the driver PC; any small clock difference between the two machines was not measured.'
 	]
 };
+
+const pooledMedianWallS: Readonly<Record<string, number>> = {
+	'Sonnet / Claude': 90.5,
+	'Opus / Claude': 100.0,
+	'Hydrogen / Antigravity': 118.8,
+	'Neon / Antigravity': 197.2,
+	'Carbon / Antigravity': 281.0,
+	'Astra / Codex': 102.0,
+	'Sol / Codex': 96.3
+};
+
+export const cliSetups = [
+	...stage2b.routes.map(({ route, modelName, harness, exhausted, strict, medianWallS }) => {
+		const extra = stage2b.followUp.craBraveRoutes.find((row) => row.route === route);
+		const setup = { route: harness === 'codex' ? `${modelName} / Codex` : route, harness, exhausted };
+		if (!extra) return { ...setup, strict, medianWallS };
+		return {
+			...setup,
+			strict: { passed: strict.passed + extra.strict.passed, total: strict.total + extra.strict.total },
+			medianWallS: pooledMedianWallS[route]
+		};
+	}),
+	{
+		route: 'GPT 6.1 Terra / Codex', harness: 'codex' as const, exhausted: 0,
+		strict: stage2b.followUp.terraTotal.strict, medianWallS: stage2b.followUp.terraTotal.medianWallS
+	}
+].sort((a, b) => a.medianWallS - b.medianWallS);
 
 const tt = (T0: number, T1: number, T2a: number, T2b: number, T2c: number, T3: number, T4: number): OrdinaryTaskTimes => ({ T0, T1, T2a, T2b, T2c, T3, T4 });
 const m = (passed: number, total: number, topology?: 'same-mac'): DriverMatrixCell =>
