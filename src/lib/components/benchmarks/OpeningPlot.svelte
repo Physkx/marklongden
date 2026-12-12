@@ -37,7 +37,11 @@
 			style:left="{percent(point.x, figure.xTicks)}%"
 			style:top="{percent(point.y, figure.yTicks)}%"
 			onclick={() => selected = point.id}
-		></button>
+		>
+			{#if figure.id === 'security' && (point.id === 'brave' || point.id === 'helium')}
+				<img src="/logos/{point.id}.webp" alt="" width="24" height="24" />
+			{/if}
+		</button>
 	{/each}
 </div>
 <div class="axis">{figure.xLabel}</div>
@@ -115,6 +119,13 @@
 		background: transparent;
 		border: none;
 		cursor: pointer;
+	}
+
+	button img {
+		position: absolute;
+		left: calc(100% + 2px);
+		width: clamp(18px, 6cqi, 24px);
+		height: auto;
 	}
 
 	button::before {
