@@ -13,6 +13,7 @@
 		xBetter: Better;
 		yBetter: Better;
 		xLog?: boolean;
+		yLog?: boolean;
 		xDomain?: [number, number];
 		yDomain?: [number, number];
 		xTicks: readonly number[];
@@ -33,6 +34,7 @@
 		xBetter,
 		yBetter,
 		xLog = false,
+		yLog = false,
 		xDomain,
 		yDomain,
 		xTicks,
@@ -61,15 +63,15 @@
 	};
 
 	const xd = $derived(xDomain ?? span(points.map((p) => p.x), xLog));
-	const yd = $derived(yDomain ?? span(points.map((p) => p.y), false));
-	const plotW = $derived(Math.max(240, width - PAD.left - PAD.right));
+	const yd = $derived(yDomain ?? span(points.map((p) => p.y), yLog));
+	const plotW = $derived(Math.max(140, width - PAD.left - PAD.right));
 	const plotH = $derived(height - PAD.top - PAD.bottom);
 
 	const t = (value: number, [lo, hi]: [number, number], log: boolean): number =>
 		log ? (Math.log(value) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) : (value - lo) / (hi - lo);
 
 	const sx = (x: number): number => PAD.left + t(x, xd, xLog) * plotW;
-	const sy = (y: number): number => PAD.top + (yBetter === 'low' ? t(y, yd, false) : 1 - t(y, yd, false)) * plotH;
+	const sy = (y: number): number => PAD.top + (yBetter === 'low' ? t(y, yd, yLog) : 1 - t(y, yd, yLog)) * plotH;
 
 	const good = (p: FrontierPoint) => ({ gx: xBetter === 'low' ? -p.x : p.x, gy: yBetter === 'low' ? -p.y : p.y });
 
@@ -118,7 +120,10 @@
 		const placedBoxes: Box[] = [];
 		const order = [...points].sort((a, b) => Number(frontierIds.has(b.id)) - Number(frontierIds.has(a.id)));
 		const result = new Map<string, { lx: number; ly: number; anchor: 'start' | 'end'; leader: boolean }>();
+		const compact = yLog && width < 530;
+		const slowest = Math.max(...points.map((p) => p.y));
 		for (const p of order) {
+			if (compact && !frontierIds.has(p.id) && p.y !== slowest) continue;
 			const cx = sx(p.x);
 			const cy = sy(p.y);
 			const w = p.label.length * CHAR + 6;
@@ -133,11 +138,15 @@
 			for (const dy of [26, -26, 40, -40, 54, -54, 70, -70]) {
 				candidates.push([18, dy, true], [-18 - w, dy, true]);
 			}
+			if (compact) {
+				const left = Math.max(PAD.left + 4, Math.min(cx - w / 2, width - PAD.right - w));
+				for (const dy of [-26, 26, 44, 72, 100, 128, 156, 184]) candidates.push([left - cx, dy, true]);
+			}
 			let chosen: [number, number, boolean] | undefined;
 			for (const [dx, dy, leader] of candidates) {
 				const box: Box = { x: cx + dx, y: cy + dy - LABEL_H / 2, w, h: LABEL_H };
 				const inside = box.x >= PAD.left - 40 && box.x + box.w <= width - 2 && box.y >= 2 && box.y + box.h <= PAD.top + plotH;
-				if (!inside) continue;
+				if (!inside || (yLog && (box.x < PAD.left || box.y < PAD.top))) continue;
 				if (placedBoxes.some((other) => overlaps(box, other))) continue;
 				if (crossesStairs(box)) continue;
 				if (dots.some((dot, index) => points[index] !== p && overlaps(box, dot))) continue;
@@ -145,6 +154,7 @@
 				chosen = [dx, dy, leader];
 				break;
 			}
+			if (yLog && !chosen) continue;
 			const [dx, dy, leader] = chosen ?? [R + 5, 0, false];
 			result.set(p.id, { lx: dx >= 0 ? cx + dx : cx + dx + w, ly: cy + dy, anchor: dx >= 0 ? 'start' : 'end', leader });
 		}

@@ -5,6 +5,7 @@
 	import { agentBrowsersCopy as copy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
+	import MemoryComparison from './MemoryComparison.svelte';
 	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import { browserColour, browserFill, browserName, driverFill, num, optionalNum, type ChartRow } from './format.js';
@@ -33,45 +34,6 @@
 	const caption = (id: WorkloadId): string => `${heading(id)}: ${labels.memoryCaption}`;
 
 	const s0 = labels.stage0.headers;
-	const idleRows: ChartRow[] = [...stage0.rows]
-		.sort((a, b) => a.idleRssMedianMiB - b.idleRssMedianMiB)
-		.map((row) => ({
-			id: row.browser,
-			label: browserName(row.browser),
-			value: row.idleRssMedianMiB,
-			display: `${num(row.idleRssMedianMiB)} ${mib}`,
-			fill: browserFill(row.browser),
-			details: [`${l.headers.version}: ${row.version}`, `${s0.idleRssPeak}: ${num(row.idleRssPeakMiB)}`, `${s0.processes}: ${row.processes}`]
-		}));
-
-	const signedInIdleRows: ChartRow[] = [...signedIn.rows]
-		.sort((a, b) => a.s0IdleRssMiB - b.s0IdleRssMiB)
-		.map((row) => ({
-			id: row.browser,
-			label: row.name,
-			value: row.s0IdleRssMiB,
-			display: `${num(row.s0IdleRssMiB, 1)} ${mib}`,
-			fill: browserFill(row.browser),
-			details: [`${l.headers.version}: ${row.version}`]
-		}));
-
-	const settledRows = (metric: 'settledRssMiB' | 'settledPhysFootprintMiB'): ChartRow[] =>
-		settledFootprints.rows
-			.flatMap((row) => {
-				const value = row[metric];
-				return value === null ? [] : [{
-					id: row.browser,
-					label: browserName(row.browser),
-					value,
-					display: `${num(value, 1)} ${mib}`,
-					fill: browserFill(row.browser),
-					details: [`${l.headers.version}: ${row.version}`, ...(row.note ? [row.note] : [])]
-				}];
-			})
-			.sort((a, b) => a.value - b.value);
-	const settledRssRows = settledRows('settledRssMiB');
-	const settledFootprintRows = settledRows('settledPhysFootprintMiB');
-
 	const s1 = labels.stage1;
 	const peakRamRows: ChartRow[] = stage1.overview
 		.flatMap((row) => (row.peakRamMB === null ? [] : [{ ...row, peakRamMB: row.peakRamMB }]))
@@ -89,15 +51,22 @@
 	const modelNames = new Map(stage2a.models.map((model) => [model.id, model.name]));
 
 	const s2b = labels.stage2b;
-	const combined = stage2b.browserTables.find((table) => table.id === 'combined') ?? stage2b.browserTables[0];
-	const peakRssRows: ChartRow[] = combined.rows.map((row) => ({
+	const datasets = [
+		...stage2b.browserTables,
+		{ id: 'follow', title: s2b.followUpBrowsersTable, rows: stage2b.followUp.craBraveBrowsers, total: stage2b.followUp.craBraveTotal },
+		{ id: 'terra', title: s2b.terraTable, rows: stage2b.followUp.terraBrowsers, total: stage2b.followUp.terraTotal },
+		{ id: 'mcp', title: s2b.mcpBrowsersTable, rows: stage2b.mcp.browsers, total: stage2b.mcp.total }
+	];
+	let dataset = $state('combined');
+	const table = $derived(datasets.find((item) => item.id === dataset) ?? datasets[0]);
+	const peakRssRows: ChartRow[] = $derived(table.rows.map((row) => ({
 		id: row.browser,
 		label: browserName(row.browser),
 		value: row.medianPeakRssMiB,
 		display: `${num(row.medianPeakRssMiB, 1)} ${mib}`,
 		fill: browserFill(row.browser),
 		details: [`${s2b.headers.medianRss}: ${optionalNum(row.medianRssMiB, 1)}`, `${s2b.headers.maxPeakRss}: ${num(row.maxPeakRssMiB, 1)}`]
-	}));
+	})));
 
 	const s3 = labels.stage3.headers;
 	const driverNames = new Map(stage3.drivers.map((driver) => [driver.id, driver.name]));
@@ -130,6 +99,7 @@
 				<th scope="col" class="num">{s0.idleRssMedian}</th>
 				<th scope="col" class="num">{s0.idleRssTrialRange}</th>
 				<th scope="col" class="num">{s0.idleRssPeak}</th>
+				<th scope="col" class="num">{s0.processes}</th>
 				<th scope="col" class="num">{s0.physFootprint60s}</th>
 			</tr>
 		</thead>
@@ -141,7 +111,34 @@
 					<td class="num">{num(row.idleRssMedianMiB)}</td>
 					<td class="num">{num(row.idleRssTrialMedianMinMiB)}-{num(row.idleRssTrialMedianMaxMiB)}</td>
 					<td class="num">{num(row.idleRssPeakMiB)}</td>
+					<td class="num">{row.processes}</td>
 					<td class="num">{optionalNum(row.physFootprint60sMiB ?? null, 1)}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+	<DataTable id="table-memory-footprint" caption={l.footprintTable}>
+		<thead>
+			<tr>
+				<th scope="col">{l.headers.browser}</th>
+				<th scope="col">{l.headers.version}</th>
+				<th scope="col" class="num">{l.headers.settledFootprint}</th>
+				<th scope="col" class="num">{l.headers.settledRss}</th>
+				<th scope="col" class="num">{l.headers.processes}</th>
+				<th scope="col" class="num">{l.headers.stage0Footprint}</th>
+				<th scope="col">{l.headers.note}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each settledFootprints.rows as row (row.browser)}
+				<tr style:--row={browserFill(row.browser)}>
+					<th scope="row">{browserName(row.browser)}</th>
+					<td class="mono-cell">{row.version}</td>
+					<td class="num">{row.settledPhysFootprintMiB === null ? `${labels.values.notAvailable}*` : num(row.settledPhysFootprintMiB, 1)}</td>
+					<td class="num">{optionalNum(row.settledRssMiB, 1)}</td>
+					<td class="num">{optionalNum(row.processes)}</td>
+					<td class="num">{optionalNum(row.stage0Footprint60sMiB, 1)}</td>
+					<td>{row.note ?? labels.values.none}</td>
 				</tr>
 			{/each}
 		</tbody>
@@ -169,8 +166,8 @@
 	</DataTable>
 {/snippet}
 
-{#snippet peakRssTables()}
-	{#each stage2b.browserTables as table (table.id)}
+{#snippet peakRssTable()}
+	{#key dataset}
 		<DataTable caption="{table.title}: {labels.memoryCaption}">
 			<thead>
 				<tr>
@@ -195,106 +192,23 @@
 				</tr>
 			</tfoot>
 		</DataTable>
-	{/each}
-	<DataTable caption={s2b.followUpMemoryTable}>
-		<thead>
-			<tr>
-				<th scope="col">{s2b.headers.browser}</th>
-				<th scope="col" class="num">{s2b.headers.medianRss}</th>
-				<th scope="col" class="num">{s2b.headers.medianPeakRss}</th>
-				<th scope="col" class="num">{s2b.headers.maxPeakRss}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each stage2b.followUp.craBraveBrowsers as row (row.browser)}
-				<tr style:--row={browserFill(row.browser)}>
-					<th scope="row">{browserName(row.browser)} (8 routes)</th>
-					{@render stage2bMemory(row)}
-				</tr>
-			{/each}
-			{#each stage2b.followUp.terraBrowsers as row (`terra-${row.browser}`)}
-				<tr style:--row={browserFill(row.browser)}>
-					<th scope="row">{browserName(row.browser)} (Terra)</th>
-					{@render stage2bMemory(row)}
-				</tr>
-			{/each}
-		</tbody>
-	</DataTable>
-	<DataTable caption={s2b.mcpMemoryTable}>
-		<thead>
-			<tr>
-				<th scope="col">{s2b.headers.browser}</th>
-				<th scope="col" class="num">{s2b.headers.medianRss}</th>
-				<th scope="col" class="num">{s2b.headers.medianPeakRss}</th>
-				<th scope="col" class="num">{s2b.headers.maxPeakRss}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each stage2b.mcp.browsers as row (row.browser)}
-				<tr style:--row={browserFill(row.browser)}>
-					<th scope="row">{browserName(row.browser)}</th>
-					{@render stage2bMemory(row)}
-				</tr>
-			{/each}
-		</tbody>
-		<tfoot>
-			<tr>
-				<th scope="row">{s2b.headers.total}</th>
-				{@render stage2bMemory(stage2b.mcp.total)}
-			</tr>
-		</tfoot>
-	</DataTable>
+	{/key}
 {/snippet}
 
 <StageSection id="memory" copy={copy.memory}>
-	<section class="workload" id="memory-stage-0" aria-labelledby="memory-stage-0-heading">
-		<h3 id="memory-stage-0-heading">{heading('memory-stage-0')}</h3>
-		<div id="chart-summary-idle">
-			<ChartFigure id="chart-s0-idle-rss" title={labels.stage0.idleRssChart} subtitle={labels.stage0.idleRssAxis} footnote={l.stage0Footnote} table={idleTable}>
-				<RankedBars rows={idleRows} domain={[0, 3200]} title={labels.stage0.idleRssChart} />
-			</ChartFigure>
-		</div>
-		<ChartFigure id="chart-signed-in-idle-rss" title={l.signedInIdleChart} subtitle={labels.stage0.idleRssAxis}>
-			<RankedBars rows={signedInIdleRows} title={l.signedInIdleChart} />
-		</ChartFigure>
-		<ChartFigure id="chart-settled-rss" title={l.settledRssChart} subtitle={l.headers.settledRss}>
-			<RankedBars rows={settledRssRows} title={l.settledRssChart} />
-		</ChartFigure>
-		<ChartFigure id="chart-settled-footprint" title={l.settledFootprintChart} subtitle={l.headers.settledFootprint} footnote={l.footprintFootnote}>
-			<RankedBars rows={settledFootprintRows} title={l.settledFootprintChart} />
-		</ChartFigure>
-		<div class="card">
-			<DataTable id="table-memory-footprint" caption={l.footprintTable}>
-				<thead>
-					<tr>
-						<th scope="col">{l.headers.browser}</th>
-						<th scope="col">{l.headers.version}</th>
-						<th scope="col" class="num">{l.headers.settledFootprint}</th>
-						<th scope="col" class="num">{l.headers.settledRss}</th>
-						<th scope="col" class="num">{l.headers.processes}</th>
-						<th scope="col" class="num">{l.headers.stage0Footprint}</th>
-						<th scope="col">{l.headers.note}</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each settledFootprints.rows as row (row.browser)}
-						<tr style:--row={browserFill(row.browser)}>
-							<th scope="row">{browserName(row.browser)}</th>
-							<td class="mono-cell">{row.version}</td>
-							<td class="num">{row.settledPhysFootprintMiB === null ? `${labels.values.notAvailable}*` : num(row.settledPhysFootprintMiB, 1)}</td>
-							<td class="num">{optionalNum(row.settledRssMiB, 1)}</td>
-							<td class="num">{optionalNum(row.processes)}</td>
-							<td class="num">{optionalNum(row.stage0Footprint60sMiB, 1)}</td>
-							<td>{row.note ?? labels.values.none}</td>
-						</tr>
-					{/each}
-				</tbody>
-			</DataTable>
+	<h3>Browser</h3>
+	<section class="workload" id="memory-stage-0" aria-label={l.idleHeading}>
+		<div id="memory-stage-0-heading">
+			<div id="chart-summary-idle">
+				<ChartFigure id="chart-s0-idle-rss" title={l.idleHeading} subtitle="{stage0.rows.length} browsers" table={idleTable} tableLabel={labels.tablesToggle}>
+					<MemoryComparison />
+				</ChartFigure>
+			</div>
 		</div>
 	</section>
 
-	<section class="workload" id="memory-signed-in" aria-labelledby="memory-signed-in-heading">
-		<h3 id="memory-signed-in-heading">{heading('memory-signed-in')}</h3>
+	<details class="workload" id="memory-signed-in" aria-labelledby="memory-signed-in-heading">
+		<summary id="memory-signed-in-heading">{heading('memory-signed-in')}</summary>
 		<div class="card">
 			<DataTable caption={caption('memory-signed-in')}>
 				<thead>
@@ -315,17 +229,18 @@
 				</tbody>
 			</DataTable>
 		</div>
-	</section>
+	</details>
 
 	<section class="workload" id="memory-stage-1" aria-labelledby="memory-stage-1-heading">
-		<h3 id="memory-stage-1-heading">{heading('memory-stage-1')}</h3>
+		<h4 id="memory-stage-1-heading">{heading('memory-stage-1')}</h4>
 		<ChartFigure id="chart-s1-peak-ram" title={s1.peakRamChart} subtitle={s1.peakRamAxis} table={peakRamTable}>
 			<RankedBars rows={peakRamRows} domain={[0, 8000]} title={s1.peakRamChart} />
 		</ChartFigure>
 	</section>
 
-	<section class="workload" id="memory-stage-2a" aria-labelledby="memory-stage-2a-heading">
-		<h3 id="memory-stage-2a-heading">{heading('memory-stage-2a')}</h3>
+	<h3>Model</h3>
+	<details class="workload" id="memory-stage-2a" aria-labelledby="memory-stage-2a-heading">
+		<summary id="memory-stage-2a-heading">{heading('memory-stage-2a')}</summary>
 		<div class="card">
 			<DataTable caption="{stage2a.title}: {labels.memoryCaption}">
 				<thead>
@@ -354,17 +269,22 @@
 				</tbody>
 			</DataTable>
 		</div>
-	</section>
+	</details>
 
 	<section class="workload" id="memory-stage-2b" aria-labelledby="memory-stage-2b-heading">
-		<h3 id="memory-stage-2b-heading">{heading('memory-stage-2b')}</h3>
-		<ChartFigure id="chart-s2b-peak-rss" title={s2b.peakRssChart} subtitle={s2b.peakRssAxis} table={peakRssTables} tableLabel={labels.tablesToggle}>
-			<RankedBars rows={peakRssRows} domain={[0, 4500]} title={s2b.peakRssChart} />
+		<h4 id="memory-stage-2b-heading">{heading('memory-stage-2b')}</h4>
+		<ChartFigure id="chart-s2b-peak-rss" title={s2b.peakRssChart} subtitle={s2b.peakRssAxis} table={peakRssTable}>
+			<select aria-label="Model test set" bind:value={dataset}>
+				{#each datasets as item (item.id)}
+					<option value={item.id}>{item.title}</option>
+				{/each}
+			</select>
+			<RankedBars rows={peakRssRows} title={s2b.peakRssChart} />
 		</ChartFigure>
 	</section>
 
-	<section class="workload" id="memory-stage-4b" aria-labelledby="memory-stage-4b-heading">
-		<h3 id="memory-stage-4b-heading">{heading('memory-stage-4b')}</h3>
+	<details class="workload" id="memory-stage-4b" aria-labelledby="memory-stage-4b-heading">
+		<summary id="memory-stage-4b-heading">{heading('memory-stage-4b')}</summary>
 		<div class="card">
 			<DataTable caption={caption('memory-stage-4b')}>
 				<thead>
@@ -389,10 +309,11 @@
 				</tbody>
 			</DataTable>
 		</div>
-	</section>
+	</details>
 
-	<section class="workload" id="memory-stage-3" aria-labelledby="memory-stage-3-heading">
-		<h3 id="memory-stage-3-heading">{heading('memory-stage-3')}</h3>
+	<h3>Driver</h3>
+	<details class="workload" id="memory-stage-3" aria-labelledby="memory-stage-3-heading">
+		<summary id="memory-stage-3-heading">{heading('memory-stage-3')}</summary>
 		<div class="card">
 			<DataTable caption={caption('memory-stage-3')}>
 				<thead>
@@ -437,10 +358,10 @@
 				</tbody>
 			</DataTable>
 		</div>
-	</section>
+	</details>
 
-	<section class="workload" id="memory-stage-3b" aria-labelledby="memory-stage-3b-heading">
-		<h3 id="memory-stage-3b-heading">{heading('memory-stage-3b')}</h3>
+	<details class="workload" id="memory-stage-3b" aria-labelledby="memory-stage-3b-heading">
+		<summary id="memory-stage-3b-heading">{heading('memory-stage-3b')}</summary>
 		<div class="card">
 			<DataTable caption={caption('memory-stage-3b')}>
 				<thead>
@@ -482,10 +403,10 @@
 				</tbody>
 			</DataTable>
 		</div>
-	</section>
+	</details>
 
-	<section class="workload" id="memory-extensions" aria-labelledby="memory-extensions-heading">
-		<h3 id="memory-extensions-heading">{heading('memory-extensions')}</h3>
+	<details class="workload" id="memory-extensions" aria-labelledby="memory-extensions-heading">
+		<summary id="memory-extensions-heading">{heading('memory-extensions')}</summary>
 		<div class="card">
 			<DataTable caption={caption('memory-extensions')}>
 				<thead>
@@ -508,10 +429,10 @@
 				</tbody>
 			</DataTable>
 		</div>
-	</section>
+	</details>
 
-	<section class="workload" id="memory-desktop" aria-labelledby="memory-desktop-heading">
-		<h3 id="memory-desktop-heading">{heading('memory-desktop')}</h3>
+	<details class="workload" id="memory-desktop" aria-labelledby="memory-desktop-heading">
+		<summary id="memory-desktop-heading">{heading('memory-desktop')}</summary>
 		<div class="card">
 			<DataTable caption={caption('memory-desktop')}>
 				<thead>
@@ -532,10 +453,10 @@
 				</tbody>
 			</DataTable>
 		</div>
-	</section>
+	</details>
 
-	<section class="workload" id="memory-stage-4" aria-labelledby="memory-stage-4-heading">
-		<h3 id="memory-stage-4-heading">{heading('memory-stage-4')}</h3>
+	<details class="workload" id="memory-stage-4" aria-labelledby="memory-stage-4-heading">
+		<summary id="memory-stage-4-heading">{heading('memory-stage-4')}</summary>
 		<div class="card">
 			<DataTable caption="{labels.stage4.scoredTable}: {labels.memoryCaption}">
 				<thead>
@@ -594,18 +515,52 @@
 				</tbody>
 			</DataTable>
 		</div>
-	</section>
+	</details>
 </StageSection>
 
 <style>
 	.workload {
-		display: grid;
-		gap: 1rem;
-		padding-top: 1.5rem;
+		min-width: 0;
 		scroll-margin-top: 1rem;
 	}
 
+	section.workload {
+		display: grid;
+		gap: 1rem;
+	}
+
+	details.workload {
+		border-bottom: 1px solid var(--border);
+	}
+
+	summary, h4 {
+		color: var(--fg-strong);
+		font: 500 0.88rem/1.5 var(--mono);
+	}
+
+	summary {
+		padding: 0.85rem 0;
+		cursor: pointer;
+	}
+
+	summary:hover, summary:focus-visible { color: var(--accent-strong); }
+
+	select {
+		width: 100%;
+		max-width: 34rem;
+		min-height: 44px;
+		margin-bottom: 1rem;
+		padding-inline: 0.55rem;
+		font: 0.78rem var(--mono);
+		border: 1px solid var(--border);
+		border-radius: 4px;
+		background: var(--bg);
+		color: var(--fg-strong);
+	}
+
 	h3 {
+		margin-top: 1.25rem;
+		color: var(--accent-strong);
 		font-family: var(--mono);
 		font-size: 0.78rem;
 		font-weight: 500;

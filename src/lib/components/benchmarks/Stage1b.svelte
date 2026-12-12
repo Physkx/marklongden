@@ -4,6 +4,8 @@
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
+	import { getCoverage } from './OpeningMatrix.svelte';
+	import { rankedCoverage } from './opening-matrix.js';
 	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import StatusChip from './StatusChip.svelte';
@@ -12,20 +14,9 @@
 
 	const l = labels.stage1b;
 	const h = l.headers;
-	const half = Math.ceil(coverageTasks.length / 2);
-	const taskGroups = [coverageTasks.slice(0, half), coverageTasks.slice(half)].filter((group) => group.length);
-	const coverage = stage1b.summary;
-
-	const coverageRows: ChartRow[] = [...coverage]
-		.sort((a, b) => b.passed - a.passed || browserName(a.browser).localeCompare(browserName(b.browser)))
-		.map((row) => ({
-			id: row.browser,
-			label: browserName(row.browser),
-			value: row.passed,
-			display: `${row.passed}/${row.total}`,
-			fill: browserFill(row.browser),
-			details: [`${h.unsupported}: ${row.unsupported}`, `${h.approvalRequired}: ${row.approvalRequired}`, `${h.otherFailure}: ${row.otherFailure}`]
-		}));
+	const coverage = rankedCoverage();
+	const selection = getCoverage();
+	const result = $derived(coverage[selection.index]);
 
 	const adRows: ChartRow[] = stage1b.adHeavyPage
 		.flatMap((row) => (row.networkResponses === null ? [] : [{ ...row, networkResponses: row.networkResponses }]))
@@ -61,7 +52,7 @@
 </script>
 
 {#snippet summaryTables()}
-	<DataTable caption={l.summaryTable}>
+	<DataTable id="table-s1b-summary" caption={l.summaryTable}>
 		<thead>
 			<tr>
 				<th scope="col">{h.browser}</th>
@@ -74,7 +65,7 @@
 		<tbody>
 			{#each coverage as row (row.browser)}
 				<tr style:--row={browserFill(row.browser)}>
-					<th scope="row">{browserName(row.browser)}</th>
+					<th scope="row">{row.name}</th>
 					<td class="num">{row.passed}</td>
 					<td class="num">{row.unsupported}</td>
 					<td class="num">{row.approvalRequired}</td>
@@ -118,46 +109,52 @@
 
 <StageSection id="stage-1b" copy={agentBrowsersCopy.stages.stage1b}>
 	<div class="pair">
-		<ChartFigure id="chart-s1b-coverage" title={l.coverageChart} subtitle={l.coverageAxis} table={summaryTables}>
-			<RankedBars rows={coverageRows} domain={[0, coverageTasks.length * stage1b.run.measuredPerTask]} title={l.coverageChart} />
+		<ChartFigure id="chart-s1b-coverage" title={l.coverageChart} table={summaryTables} tableLabel="Compare all browsers">
+			<div class="selection">
+				<select aria-label={h.browser} bind:value={selection.index} aria-controls="s1b-results">
+					{#each coverage as row, i (row.browser)}
+						<option value={i}>{row.name}</option>
+					{/each}
+				</select>
+				<output>{result.passed}/{result.total} passed</output>
+			</div>
+			<dl class="counts">
+				<div><dt>{h.unsupported}</dt><dd>{result.unsupported}</dd></div>
+				<div><dt>{h.approvalRequired}</dt><dd>{result.approvalRequired}</dd></div>
+				<div><dt>{h.otherFailure}</dt><dd>{result.otherFailure}</dd></div>
+			</dl>
+			<table id="s1b-results" aria-label="{result.name} feature tests">
+				<thead>
+					<tr>
+						<th scope="col">Feature</th>
+						<th scope="col">Passed</th>
+						<th scope="col">Median / status</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each coverageTasks as task (task.id)}
+						{@const cell = result.cells[task.id]}
+						{@const chip = chipLabel(cell)}
+						<tr>
+							<th scope="row">
+								<details>
+									<summary>{task.name}</summary>
+									{task.description}
+								</details>
+							</th>
+							<td>{cell.passed}/{cell.total}</td>
+							<td>
+								{#if chip}<span>{chip}</span>{/if}
+								{#if cell.medianPassS !== null}{seconds(cell.medianPassS, 3)}{/if}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
 		</ChartFigure>
 		<ChartFigure id="chart-s1b-ad-responses" title={l.adChart} subtitle={l.adAxis} table={adTable}>
 			<RankedBars rows={adRows} domain={[0, 400]} title={l.adChart} />
 		</ChartFigure>
-	</div>
-	<div class="matrix-card">
-		{#each taskGroups as group (group[0].id)}
-			<DataTable caption={l.matrixTable}>
-				<thead>
-					<tr>
-						<th scope="col">{h.browser}</th>
-						{#each group as task (task.id)}
-							<th scope="col" class="num" title={task.description}>{task.name}</th>
-						{/each}
-					</tr>
-				</thead>
-				<tbody>
-					{#each stage1b.matrix as row (row.browser)}
-						<tr style:--row={browserFill(row.browser)}>
-							<th scope="row">{browserName(row.browser)}</th>
-							{#each group as task (task.id)}
-								{@const cell = row.cells[task.id]}
-								{@const chip = chipLabel(cell)}
-								<td class="num">
-									{#if chip}
-										<StatusChip label="{chip} {cell.passed}/{cell.total}" />
-									{:else}
-										<span title={cell.medianPassS === null ? undefined : seconds(cell.medianPassS, 2)}
-											>{cell.passed}/{cell.total}</span
-										>
-									{/if}
-								</td>
-							{/each}
-						</tr>
-					{/each}
-				</tbody>
-			</DataTable>
-		{/each}
 	</div>
 	<p class="footnote">{l.footnote}</p>
 	<div class="matrix-card">
@@ -230,6 +227,89 @@
 </StageSection>
 
 <style>
+	.selection, .counts, .counts div {
+		display: flex;
+		gap: 0.4rem;
+		align-items: baseline;
+		justify-content: space-between;
+		flex-wrap: wrap;
+	}
+
+	select {
+		font: 1.25rem/1.2 var(--serif);
+		background: var(--bg);
+		color: var(--fg-strong);
+		border: 1px solid var(--border-strong);
+		padding: 0.35rem 0.6rem;
+		min-height: 44px;
+		cursor: pointer;
+	}
+
+	output, dd {
+		color: var(--accent-strong);
+	}
+
+	output, dd, td {
+		font: 0.8rem/1.4 var(--mono);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.counts {
+		margin: 0.65rem 0 1rem;
+		font-size: 1rem;
+		line-height: 1.25;
+	}
+
+	#s1b-results {
+		width: 100%;
+		border-collapse: collapse;
+		line-height: 1.3;
+	}
+
+	#s1b-results :is(th, td) {
+		border-bottom: 1px solid var(--border);
+		padding-block: 0.35rem;
+		text-align: right;
+		vertical-align: baseline;
+	}
+
+	#s1b-results thead th, #s1b-results td span {
+		font: 0.75rem/1.35 var(--mono);
+		color: var(--fg-muted);
+	}
+
+	#s1b-results th:first-child {
+		text-align: left;
+		width: 44%;
+		overflow-wrap: anywhere;
+	}
+
+	#s1b-results :is(td, th):last-child {
+		width: 38%;
+		padding-left: 0.6rem;
+	}
+
+	#s1b-results td span {
+		display: block;
+	}
+
+	#s1b-results details {
+		font-size: 0.95rem;
+		font-weight: 400;
+		color: var(--fg-muted);
+	}
+
+	#s1b-results summary {
+		font-size: 1.0625rem;
+		color: var(--fg-strong);
+		cursor: pointer;
+	}
+
+	#s1b-results summary::marker {
+		font-size: 0.7em;
+		color: var(--accent);
+	}
+
 	.footnote {
 		margin: 0.15rem 0 0;
 		font-size: 0.88rem;

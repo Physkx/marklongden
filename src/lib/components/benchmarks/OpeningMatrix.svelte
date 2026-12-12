@@ -1,9 +1,28 @@
+<script module lang="ts">
+	import { createContext } from 'svelte';
+
+	const [getCoverage, setCoverage] = createContext<{ index: number }>();
+	export { getCoverage };
+
+	export function provideCoverage() {
+		const selection = $state({ index: 0 });
+		setCoverage(selection);
+	}
+</script>
+
 <script lang="ts">
 	import type { openingMatrix } from './opening-matrix.js';
+	import { labels } from './labels.js';
+
+	type Pairs = Extract<ReturnType<typeof openingMatrix>, { id: 'data' }>;
+	let pair = $state<NonNullable<Pairs['browsers'][number]['scores'][number]>['detail']>();
+	const h = labels.stage4.headers;
 
 	let { figure }: { figure: ReturnType<typeof openingMatrix> } = $props();
 	const uid = $props.id();
-	let selected = $state(0);
+	const selection = getCoverage();
+	let preview = $state<number>();
+	const selected = $derived(preview ?? selection.index);
 	let metricIndex = $state(0);
 
 	function focusWhenScrollable(node: HTMLElement) {
@@ -23,6 +42,7 @@
 			<thead>
 				<tr>
 					<th scope="col">
+						<a href="#chart-s1b-coverage">{figure.browsers[selection.index].name} results</a>
 						Passes
 						<span class="scale">
 							{#each Array.from({ length: figure.trials + 1 }, (_, n) => n) as n (n)}
@@ -36,9 +56,12 @@
 								type="radio"
 								name={uid}
 								value={i}
-								bind:group={selected}
+								bind:group={selection.index}
+								aria-controls="chart-s1b-coverage"
 								aria-label="{browser.name}, {browser.passed} of {total} passes"
-								onpointerenter={(event) => { if (event.pointerType === 'mouse') selected = i; }}
+								onpointerenter={(event) => { if (event.pointerType === 'mouse') preview = i; }}
+								onpointerleave={() => preview = undefined}
+								onfocus={() => preview = undefined}
 							/>
 							<span>{browser.name}</span>
 						</th>
@@ -79,7 +102,7 @@
 				<tr>
 					<th scope="col"><span class="missing">- Unscored</span></th>
 					{#each figure.drivers as driver (driver)}
-						<th scope="col">{driver}</th>
+						<th scope="col"><span>{driver}</span></th>
 					{/each}
 				</tr>
 			</thead>
@@ -88,13 +111,22 @@
 					<tr>
 						<th scope="row">{browser.name}</th>
 						{#each figure.drivers as driver, i (driver)}
-							{@const score = browser.scores[i]?.[metric.key]}
-							<td aria-label={score === undefined ? 'Unscored' : undefined}>
-								{#if score !== undefined}
-									<span class="score">
+							{@const result = browser.scores[i]}
+							<td aria-label={!result ? 'Unscored' : undefined}>
+								{#if result}
+									{@const score = result[metric.key]}
+									{@const selectedPair = pair?.name === result.detail.name}
+									<button
+										type="button"
+										class="score"
+										aria-label="{result.detail.name}, {score} of {metric.total} {metric.name} passes"
+										aria-expanded={selectedPair}
+										aria-controls="pair-details"
+										onclick={() => pair = selectedPair ? undefined : result.detail}
+									>
 										<span class="track"><span style:width={score / metric.total * 100 + '%'}></span></span>
 										{score}
-									</span>
+									</button>
 								{:else}
 									<span class="missing">-</span>
 								{/if}
@@ -104,6 +136,17 @@
 				{/each}
 			</tbody>
 		</table>
+	</div>
+	<div id="pair-details" aria-live="polite">
+		{#if pair}
+			<strong>{pair.name}</strong>
+			<dl>
+				<div><dt>{h.medianTask}</dt><dd>{pair.median}</dd></div>
+				<div><dt>{h.p90Task}</dt><dd>{pair.p90}</dd></div>
+				<div><dt>{h.outputTokens}</dt><dd>{pair.output}</dd></div>
+				<div><dt>{h.toolTokens}</dt><dd>{pair.tools}</dd></div>
+			</dl>
+		{/if}
 	</div>
 {/if}
 
@@ -153,6 +196,14 @@
 		padding-bottom: 0.4rem;
 	}
 
+	.tasks a {
+		display: block;
+		width: fit-content;
+		padding-block: 0.25rem 0.5rem;
+		color: var(--accent-strong);
+		text-underline-offset: 0.15em;
+	}
+
 	.scale {
 		display: flex;
 		gap: 2px;
@@ -169,6 +220,7 @@
 	}
 
 	.browser span {
+		pointer-events: none;
 		display: inline-block;
 		writing-mode: vertical-rl;
 		transform: rotate(180deg);
@@ -240,7 +292,7 @@
 		border-bottom: 1px solid var(--border);
 	}
 
-	button {
+	.metrics button {
 		background: none;
 		border: 0;
 		border-bottom: 2px solid transparent;
@@ -250,7 +302,7 @@
 		cursor: pointer;
 	}
 
-	button[aria-pressed='true'], button:hover {
+	.metrics button[aria-pressed='true'], .metrics button:hover {
 		color: var(--accent-strong);
 		border-color: var(--accent);
 	}
@@ -284,11 +336,38 @@
 	}
 
 	.score {
+		width: 100%;
+		min-height: 2rem;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
 		display: flex;
 		gap: 0.4rem;
 		align-items: center;
 		padding-inline: 0.5rem;
 	}
+
+	.score:hover, .score[aria-expanded='true'] {
+		background: var(--surface-2);
+		color: var(--accent-strong);
+	}
+
+	#pair-details strong {
+		display: block;
+		padding-block: 0.85rem 0.4rem;
+		color: var(--accent-strong);
+	}
+
+	dl {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+		gap: 0.6rem;
+		font: 0.75rem/1.5 var(--mono);
+	}
+
+	dt { color: var(--fg-muted); }
 
 	.track {
 		flex: 1;
@@ -299,6 +378,25 @@
 		display: block;
 		height: 0.375rem;
 		background: var(--accent);
+	}
+
+	@media (max-width: 580px) {
+		.pairs { min-width: 0; }
+		.pairs th:first-child { width: 36%; }
+		.pairs thead th:not(:first-child) span {
+			display: inline-block;
+			writing-mode: vertical-rl;
+			transform: rotate(180deg);
+			white-space: nowrap;
+		}
+		.score {
+			flex-direction: column-reverse;
+			justify-content: center;
+			padding-inline: 0.25rem;
+			min-height: 2.5rem;
+		}
+		.track { width: 100%; flex: none; }
+		.track span { height: 0.2rem; }
 	}
 
 	@media (pointer: coarse) {

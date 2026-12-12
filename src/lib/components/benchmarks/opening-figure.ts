@@ -1,7 +1,7 @@
 import { method, security, stage0, stage1, stage2b } from '#lib/content/benchmarks/agent-browsers.js';
 import { cloudLanes } from '#lib/content/benchmarks/agent-browsers-cloud.js';
 import type { AgentBrowsersRouteId } from '#lib/content/benchmarks/agent-browsers-routes.js';
-import { stage3b } from '#lib/content/benchmarks/agent-browsers-same-mac.js';
+import { driverPoints, timeTicks, tokenTicks } from './driver-plot.js';
 import { signedIn } from '#lib/content/benchmarks/agent-browsers-signed-in.js';
 import { browserName, fraction, num } from './format.js';
 import { labels } from './labels.js';
@@ -17,21 +17,13 @@ export function openingFigure(id: AgentBrowsersRouteId) {
 		case 'scripting':
 			return openingMatrix(id);
 		case 'drivers': {
-			const slowestFirst = [...stage3b.rows].sort((a, b) => b.taskSeriesS - a.taskSeriesS);
-			const fastest = new Map(slowestFirst.map((row) => [row.driver, row]));
-			const points = [...fastest.values()].flatMap((row) =>
-				row.estimatedTokens === null ? [] : [{
-					id: row.driver,
-					name: row.driverName.replace(/ \((?:stdio|W3C WebDriver)\)$/, ''),
-					x: row.estimatedTokens,
-					y: row.taskSeriesS,
-					value: `${num(row.taskSeriesS, 2)} s / ${num(row.estimatedTokens)} tokens`
-				}]
-			);
+			const points = driverPoints.map(({ id, name, x, y }) => ({
+				id, name, x, y, value: `${num(y, 2)} s / ${num(x)} tokens`
+			}));
 			return {
 				kind: 'plot', id, title: l.drivers, anchor: 'chart-s3b-frontier',
-				xLabel: 'Estimated tokens', yLabel: 'Seconds', xTicks: [100, 1000, 10000, 100000],
-				yTicks: [10, 15, 25, 40, 60], focus: 'playwright-cdp', points
+				xLabel: 'Estimated tokens', yLabel: 'Seconds', xTicks: tokenTicks,
+				yTicks: timeTicks, focus: 'playwright-cdp', points
 			} as const;
 		}
 		case 'security': {

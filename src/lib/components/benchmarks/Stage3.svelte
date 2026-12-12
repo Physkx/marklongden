@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { stage3, type BrowserId, type DriverId, type DriverPhases, type MatrixStatus } from '#lib/content/benchmarks/agent-browsers.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
 	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
-	import { taskText, browserFill, browserName, driverFill, median, num, optionalNum, type ChartRow, type LegendItem } from './format.js';
+	import { taskText, browserFill, browserName, driverFill, fraction, median, num, optionalNum, type ChartRow, type LegendItem } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.stage3;
@@ -47,25 +48,12 @@
 		}
 	}
 
-
+	const sides = ['cli', 'mcp'] as const;
+	const pairedRows = [...stage3.bskComparisons].sort((a, b) => a.cli.medianBatteryS - b.cli.medianBatteryS);
+	const pairedMax = Math.max(...pairedRows.flatMap((row) => sides.map((side) => row[side].medianBatteryS)));
 	const bothFull = stage3.bskComparisons.filter(({ cli, mcp }) => cli.passed === cli.total && mcp.passed === mcp.total);
-	const bskSideRows = (side: 'cli' | 'mcp'): ChartRow[] =>
-		[...stage3.bskComparisons]
-			.sort((a, b) => a[side].medianBatteryS - b[side].medianBatteryS)
-			.map((row) => ({
-				id: row.browser,
-				label: browserName(row.browser),
-				value: row[side].medianBatteryS,
-				display: `${num(row[side].medianBatteryS, 2)} ${labels.units.seconds}`,
-				note: row[side].passed < row[side].total ? `${row[side].passed}/${row[side].total}` : undefined,
-				fill: browserFill(row.browser)
-			}));
-	const bskCards = [
-		{ id: 'chart-s3-bsk', title: l.bskCliChart, rows: bskSideRows('cli') },
-		{ id: 'chart-s3-bsk-mcp', title: l.bskMcpChart, rows: bskSideRows('mcp') }
-	];
 	const replyKB = (side: 'cli' | 'mcp'): number => median(bothFull.map((row) => row[side].compactTaskRepliesB)) / 1000;
-	const replyRows: ChartRow[] = (['cli', 'mcp'] as const)
+	const replyRows: ChartRow[] = sides
 		.map((side) => ({
 			id: side,
 			label: side === 'cli' ? 'BrowserSkill CLI' : 'BrowserSkill MCP',
@@ -75,53 +63,63 @@
 		}))
 		.sort((a, b) => a.value - b.value);
 
-	const speedRows: ChartRow[] = stage3.drivers
-		.map((driver) => ({ driver, phases: stage3.phases.filter((phase) => phase.driver === driver.id) }))
-		.filter(({ phases }) => phases.length)
-		.map(({ driver, phases }) => {
-			const value = median(phases.map((phase) => phase.taskS));
-			return {
-				id: driver.id,
-				label: driver.name,
-				value,
-				display: `${num(value, 2)} ${labels.units.seconds}`,
-				fill: driverFill(driver.id),
-				details: phases.map((phase) => `${browserName(phase.browser)}: ${num(phase.taskS, 2)} ${labels.units.seconds}`)
-			};
-		})
-		.sort((a, b) => a.value - b.value);
+	const metrics = [
+		{ field: 'taskS', id: undefined, title: l.speedChart, short: 'Task', label: h.taskTime, axis: l.driversAxis },
+		{ field: 'coldStartMs', id: 'chart-s3-cold', title: l.coldChart, short: 'Cold', label: h.coldStart, axis: l.coldAxis },
+		{ field: 'warmStartMs', id: 'chart-s3-warm', title: l.warmChart, short: 'Warm', label: h.warmStart, axis: l.warmAxis },
+		{ field: 'shutdownMs', id: 'chart-s3-shutdown', title: l.shutdownChart, short: 'Exit', label: h.shutdown, axis: l.shutdownAxis }
+	] as const;
 
-	type PhaseField = 'coldStartMs' | 'warmStartMs' | 'shutdownMs';
+	const driverRows = stage3.drivers.flatMap((driver) => {
+		const phases = stage3.phases.filter((phase) => phase.driver === driver.id);
+		if (!phases.length) return [];
+		const values = metrics.map(({ field }) => {
+			const measured = phases.map((phase) => phase[field]).filter((value) => value !== null);
+			return measured.length ? median(measured) : null;
+		});
+		return [{ driver, values }];
+	});
 
-	const phaseRows = (field: PhaseField): ChartRow[] =>
-		stage3.drivers
-			.map((driver) => {
-				const measured = stage3.phases.filter(
-					(phase): phase is DriverPhases & Record<PhaseField, number> => phase.driver === driver.id && phase[field] !== null
-				);
-				return { driver, measured, value: measured.length ? median(measured.map((phase) => phase[field])) : null };
-			})
-			.filter((entry) => entry.value !== null)
-			.sort((a, b) => (a.value ?? 0) - (b.value ?? 0))
-			.map(({ driver, measured, value }) => ({
-				id: driver.id,
-				label: driver.name,
-				value: value ?? 0,
-				display: `${num(value ?? 0)} ${labels.units.ms}`,
-				fill: driverFill(driver.id),
-				details: measured.map((phase) => `${browserName(phase.browser)}: ${num(phase[field])} ${labels.units.ms}`)
-			}));
+	let selected = $state(0);
+	let descending = $state(false);
+	const sortedDrivers = $derived([...driverRows].sort((a, b) => {
+		const left = a.values[selected];
+		const right = b.values[selected];
+		if (left === null) return right === null ? 0 : 1;
+		if (right === null) return -1;
+		return descending ? right - left : left - right;
+	}));
+	const selectedMax = $derived(Math.max(...driverRows.map(({ values }) => values[selected] ?? 0)));
 
-	const phaseCharts = [
-		{ id: 'chart-s3-cold', title: l.coldChart, axis: l.coldAxis, rows: phaseRows('coldStartMs') },
-		{ id: 'chart-s3-warm', title: l.warmChart, axis: l.warmAxis, rows: phaseRows('warmStartMs') },
-		{ id: 'chart-s3-shutdown', title: l.shutdownChart, axis: l.shutdownAxis, rows: phaseRows('shutdownMs') }
-	];
+	function sortDrivers(index: number) {
+		descending = index === selected && !descending;
+		selected = index;
+	}
+
+	function selectMetric() {
+		const hash = location.hash.slice(1);
+		const index = metrics.findIndex((metric) => (metric.id ?? 'chart-s3-drivers') === hash);
+		if (index >= 0) {
+			selected = index;
+			descending = false;
+		}
+	}
+
+	afterNavigate(selectMetric);
 
 	const phaseOf = (browser: BrowserId, driver: DriverId): DriverPhases | undefined =>
 		stage3.phases.find((phase) => phase.browser === browser && phase.driver === driver);
 	const optionalMs = (value: number | null | undefined): string => (value == null ? labels.values.notAvailable : num(value));
 </script>
+
+<svelte:window onhashchange={selectMetric} />
+
+{#snippet timing(value: number, maximum: number, digits: number)}
+	<span class="timing">
+		<span class="track" aria-hidden="true" style:--size={`${100 * value / maximum}%`}></span>
+		{num(value, digits)}
+	</span>
+{/snippet}
 
 {#snippet cohortTables()}
 	<DataTable caption={l.cohortsTable}>
@@ -242,16 +240,46 @@
 {/snippet}
 
 <StageSection id="stage-3" copy={agentBrowsersCopy.stages.stage3}>
-	<div class="phase-grid">
-		<ChartFigure id="chart-s3-drivers" title={l.speedChart} subtitle={l.speedSubtitle} table={cohortTables} tableLabel={labels.tablesToggle}>
-			<RankedBars rows={speedRows} title={l.speedChart} ranked />
-		</ChartFigure>
-		{#each phaseCharts as chart (chart.id)}
-			<ChartFigure id={chart.id} title={chart.title} subtitle={chart.axis}>
-				<RankedBars rows={chart.rows} title={chart.title} ranked />
-			</ChartFigure>
-		{/each}
-	</div>
+	<ChartFigure id="chart-s3-drivers" title="Driver timings" subtitle="Median across browsers" table={cohortTables} tableLabel={labels.tablesToggle}>
+		<div class="comparison">
+			<table class="drivers" aria-label="Median driver timings across browsers">
+				<thead>
+					<tr>
+						<th scope="col">{h.driver}</th>
+						{#each metrics as metric, index (metric.field)}
+							{@const active = selected === index}
+							<th scope="col" id={metric.id} aria-sort={active ? descending ? 'descending' : 'ascending' : undefined}>
+								<button type="button" aria-label={metric.label} title={metric.axis} onclick={() => sortDrivers(index)}>
+									<span class="full">{metric.title}</span><span class="short">{metric.short}</span>
+									<span class="unit">({metric.field === 'taskS' ? labels.units.seconds : labels.units.ms})
+										<span aria-hidden="true">{active ? descending ? '↓' : '↑' : '↕'}</span>
+									</span>
+								</button>
+							</th>
+						{/each}
+					</tr>
+				</thead>
+				<tbody>
+					{#each sortedDrivers as { driver, values } (driver.id)}
+						<tr style:--fill={driverFill(driver.id)}>
+							<th scope="row">{driver.name}</th>
+							{#each metrics as metric, index (metric.field)}
+								{@const value = values[index]}
+								{@const digits = metric.field === 'taskS' ? 2 : 0}
+								<td class={{ missing: value === null }}>
+									{#if selected === index && value !== null}
+										{@render timing(value, selectedMax, digits)}
+									{:else}
+										{optionalNum(value, digits)}
+									{/if}
+								</td>
+							{/each}
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	</ChartFigure>
 
 	<ChartFigure id="chart-s3-matrix" title={l.gridTitle} subtitle={l.gridSubtitle} legend={gridLegend} table={matrixNotes} tableLabel={l.reasons}>
 		<div class="grid-scroll">
@@ -284,24 +312,209 @@
 		</div>
 	</ChartFigure>
 
-	<div class="phase-grid">
-		{#each bskCards as card, index (card.id)}
-			<ChartFigure id={card.id} title={card.title} subtitle={l.bskSubtitle} table={index === 0 ? bskTable : undefined}>
-				<RankedBars rows={card.rows} title={card.title} domain={[0, 30]} ranked />
-			</ChartFigure>
-		{/each}
-		<ChartFigure id="chart-s3-bsk-replies" title={l.replyChart} subtitle={l.replySubtitle}>
-			<RankedBars rows={replyRows} title={l.replyChart} ranked />
-		</ChartFigure>
-	</div>
+	<ChartFigure id="chart-s3-bsk" title={l.bskTable} subtitle={l.bskSubtitle} table={bskTable}>
+		<div class="comparison">
+			<table class="paired" aria-label="BrowserSkill median seven-task times in seconds">
+				<thead>
+					<tr>
+						<th scope="col">{h.browser}</th>
+						<th scope="col" aria-sort="ascending">CLI</th>
+						<th scope="col" id="chart-s3-bsk-mcp">MCP</th>
+						<th scope="col" title="Median of paired differences in seconds">Paired <span class="unit">CLI - MCP</span></th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each pairedRows as row (row.browser)}
+						<tr style:--fill={browserFill(row.browser)}>
+							<th scope="row">{browserName(row.browser)}</th>
+							{#each sides as side (side)}
+								{@const result = row[side]}
+								<td>
+									{@render timing(result.medianBatteryS, pairedMax, 3)}
+									{#if result.passed < result.total}
+										<small>{fraction(result)} <span class="visually-hidden">checks passed</span></small>
+									{/if}
+								</td>
+							{/each}
+							<td>{row.medianPairedCliMinusMcpS > 0 ? '+' : ''}{num(row.medianPairedCliMinusMcpS, 3)}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	</ChartFigure>
+
+	<ChartFigure id="chart-s3-bsk-replies" title={l.replyChart} subtitle={l.replySubtitle}>
+		<RankedBars rows={replyRows} title={l.replyChart} ranked />
+	</ChartFigure>
 </StageSection>
 
 <style>
-	.phase-grid {
+	.comparison {
+		container-type: inline-size;
+	}
+
+	.comparison table {
+		width: 100%;
+		table-layout: fixed;
+		border-collapse: collapse;
+		font-family: var(--mono);
+		font-size: 0.8rem;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.4;
+	}
+
+	.comparison th,
+	.comparison td {
+		padding: 0.65rem 0 0.65rem 1rem;
+		text-align: right;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.comparison th {
+		font-weight: 500;
+	}
+
+	.comparison th:first-child {
+		width: 24%;
+		padding-left: 0;
+		text-align: left;
+		overflow-wrap: anywhere;
+	}
+
+	.comparison thead th {
+		font-size: 0.74rem;
+		vertical-align: bottom;
+		scroll-margin-top: 5rem;
+	}
+
+	.comparison tbody th,
+	.timing {
+		color: var(--fg-strong);
+	}
+
+	.comparison tbody tr:hover {
+		background: var(--surface-2);
+	}
+
+	.drivers thead th:not(:first-child) {
+		padding-block: 0;
+	}
+
+	.drivers button {
+		width: 100%;
+		padding: 0.65rem 0;
+		min-height: 2.75rem;
+		border: none;
+		background: transparent;
+		text-align: inherit;
+		font: inherit;
+		color: inherit;
+		cursor: pointer;
+	}
+
+	.drivers [aria-sort] button,
+	.drivers button:hover,
+	.drivers button:focus-visible,
+	.paired small {
+		color: var(--accent-strong);
+	}
+
+	.short {
+		display: none;
+	}
+
+	.unit {
+		white-space: nowrap;
+	}
+
+	.timing {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-		gap: 1rem;
-		align-items: start;
+		grid-template-columns: 1fr 5ch;
+		align-items: center;
+		gap: 0.6rem;
+	}
+
+	.paired .timing {
+		grid-template-columns: 1fr 6ch;
+	}
+
+	.track {
+		height: 0.42rem;
+		border-radius: 1rem;
+		background: linear-gradient(to right, var(--fill) var(--size), var(--border) var(--size));
+	}
+
+	.paired small {
+		display: block;
+		margin-top: 0.2rem;
+	}
+
+	@container (max-width: 46rem) {
+		.comparison th,
+		.comparison td {
+			padding-left: 0.4rem;
+		}
+
+		.unit {
+			display: block;
+		}
+
+		.timing,
+		.paired .timing {
+			grid-template-columns: 1fr;
+			gap: 0.25rem;
+		}
+
+		.track {
+			grid-row: 2;
+			height: 0.25rem;
+		}
+	}
+
+	@container (max-width: 32rem) {
+		.comparison table {
+			font-size: 0.72rem;
+		}
+
+		.comparison thead th {
+			font-size: 0.68rem;
+		}
+
+		.comparison th:first-child {
+			width: 31%;
+		}
+
+		.paired thead th:last-child {
+			width: max(23%, 4.25rem);
+		}
+
+		.comparison th,
+		.comparison td {
+			padding-left: 0.22rem;
+		}
+
+		.full {
+			display: none;
+		}
+
+		.short {
+			display: inline;
+		}
+	}
+
+	@container (max-width: 285px) {
+		.drivers .unit span {
+			display: block;
+		}
+
+		.paired thead th:last-child {
+			width: 24%;
+		}
+
+		.paired .unit {
+			white-space: normal;
+		}
 	}
 
 	.grid-scroll {

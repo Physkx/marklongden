@@ -1,14 +1,19 @@
 import { stage1b, stage4 } from '#lib/content/benchmarks/agent-browsers.js';
-import { browserName, coverageTasks } from './format.js';
+import { browserName, coverageTasks, num, optionalNum } from './format.js';
 import { labels } from './labels.js';
+
+export function rankedCoverage() {
+	return stage1b.summary
+		.map((row) => ({
+			...row,
+			name: browserName(row.browser),
+			cells: stage1b.matrix.find(({ browser }) => browser === row.browser)!.cells
+		}))
+		.sort((a, b) => b.passed - a.passed || a.name.localeCompare(b.name));
+}
 
 export function openingMatrix(id: 'scripting' | 'data') {
 	if (id === 'scripting') {
-		const browsers = stage1b.matrix.map(({ browser, cells }) => {
-			const scores = coverageTasks.map((task) => cells[task.id].passed);
-			return { name: browserName(browser), scores, passed: scores.reduce((sum, n) => sum + n, 0) };
-		});
-
 		return {
 			kind: 'matrix' as const,
 			id,
@@ -16,7 +21,11 @@ export function openingMatrix(id: 'scripting' | 'data') {
 			anchor: stage1b.id,
 			tasks: coverageTasks.map(({ name }) => name),
 			trials: stage1b.run.measuredPerTask,
-			browsers: browsers.sort((a, b) => b.passed - a.passed || a.name.localeCompare(b.name))
+			browsers: rankedCoverage().map(({ name, cells, passed }) => ({
+				name,
+				passed,
+				scores: coverageTasks.map((task) => cells[task.id].passed)
+			}))
 		} as const;
 	}
 
@@ -24,7 +33,18 @@ export function openingMatrix(id: 'scripting' | 'data') {
 		const pairs = stage4.scored.filter((pair) => pair.browser === id);
 		const scores = stage4.drivers.map((driver) => {
 			const pair = pairs.find((pair) => pair.driver === driver.id);
-			return pair ? { strict: pair.strict.passed, capability: pair.capability.passed, core: pair.core.passed } : null;
+			return pair ? {
+				strict: pair.strict.passed,
+				capability: pair.capability.passed,
+				core: pair.core.passed,
+				detail: {
+					name: `${name} / ${driver.name}`,
+					median: num(pair.medianTaskS, 2),
+					p90: num(pair.p90TaskS, 2),
+					output: num(pair.medianOutputTokens),
+					tools: optionalNum(pair.toolDefinitionTokens)
+				}
+			} : null;
 		});
 		return { name, scores, count: pairs.length };
 	});

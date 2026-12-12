@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { SvelteSet } from 'svelte/reactivity';
+	import { driverPoints, timeTicks, tokenTicks } from './driver-plot.js';
 	import type { OrdinaryTaskId } from '#lib/content/benchmarks/agent-browsers.js';
 	import { stage3b } from '#lib/content/benchmarks/agent-browsers-same-mac.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
@@ -16,27 +18,12 @@
 
 	const notes = rows.flatMap((row) => (row.note ? [row.note] : []));
 
-	const yCap = 22;
-	const fastestPerDriver = [...new Map([...rows].reverse().map((row) => [row.driver, row])).values()];
-	const frontierPoints: FrontierPoint[] = fastestPerDriver.flatMap((row) =>
-		row.estimatedTokens === null
-			? []
-			: [
-					{
-						id: row.driver,
-						label: `${row.driverName.replace(/ \((?:stdio|W3C WebDriver)\)$/, '')}${row.taskSeriesS > yCap ? ` (${num(row.taskSeriesS, 1)} ${labels.units.seconds})` : ''}`,
-						x: row.estimatedTokens,
-						y: Math.min(row.taskSeriesS, yCap),
-						fill: driverFill(row.driver),
-						details: [
-							`${browserName(row.browser)}`,
-							`${num(row.taskSeriesS, 2)} ${labels.units.seconds}`,
-							`${num(row.estimatedTokens)} ${h.tokens.toLowerCase()}`,
-							`${fraction(row.passed)}`
-						]
-					}
-				]
-	);
+	const expanded = new SvelteSet<string>();
+	const frontierPoints: FrontierPoint[] = driverPoints.map(({ id, name, x, y, browser, passed }) => ({
+		id, label: name, x, y,
+		fill: driverFill(id),
+		details: [browserName(browser), `${num(y, 2)} ${labels.units.seconds}`, `${num(x)} ${h.tokens.toLowerCase()}`, fraction(passed)]
+	}));
 
 	const maxTime = Math.max(...rows.map((row) => row.taskSeriesS));
 	const minTokens = Math.min(...rows.flatMap((row) => (row.estimatedTokens === null ? [] : [row.estimatedTokens])));
@@ -46,7 +33,6 @@
 		const tied = rows.filter((other) => num(other.taskSeriesS, 2) === shown).length > 1;
 		return `${tied ? '=' : ''}${first + 1}`;
 	});
-	const tokenTicks = [100, 1000, 10000, 100000];
 	const compact = (value: number): string => (value >= 1000 ? `${num(value / 1000)}k` : num(value));
 </script>
 
@@ -149,7 +135,8 @@
 {/snippet}
 
 <StageSection id="stage-3b" copy={agentBrowsersCopy.stages.stage3b}>
-	<ChartFigure id="chart-s3b-frontier" title={l.frontierChart} subtitle={l.frontierSubtitle}>
+	<details id="chart-s3b-frontier" class="expanded">
+		<summary>{l.frontierChart} <span>{l.frontierSubtitle}</span></summary>
 		<FrontierPlot
 			points={frontierPoints}
 			title={l.frontierChart}
@@ -158,17 +145,18 @@
 			xBetter="low"
 			yBetter="low"
 			xLog
-			xDomain={[150, 150000]}
-			yDomain={[11, 22.5]}
+			yLog
+			xDomain={[tokenTicks[0], tokenTicks[tokenTicks.length - 1]]}
+			yDomain={[timeTicks[0], timeTicks[timeTicks.length - 1]]}
 			xTicks={tokenTicks}
-			yTicks={[12, 14, 16, 18, 20, 22]}
+			yTicks={timeTicks}
 			xFormat={compact}
 			betterLabel={l.better}
 			frontierLabel={l.frontierLine}
 			fadedLabel={l.frontierFaded}
 			height={460}
 		/>
-	</ChartFigure>
+	</details>
 
 	<ChartFigure id="chart-s3b-drivers" title={l.taskChart} subtitle={l.taskAxis} table={detailTables} tableLabel={labels.tablesToggle}>
 		<div class="board-scroll">
@@ -178,29 +166,52 @@
 					<tr>
 						<th scope="col" class="rank">#</th>
 						<th scope="col">{h.driver}</th>
-						<th scope="col">{h.browser}</th>
+						<th scope="col" class="browser">{h.browser}</th>
 						<th scope="col" class="time">{h.taskSeries}</th>
 						<th scope="col" class="num">{h.tokens}</th>
 					</tr>
 				</thead>
 				<tbody>
 					{#each rows as row, index (row.id)}
+						{@const open = expanded.has(row.id)}
 						<tr>
 							<td class="rank">{rankOf[index]}</td>
 							<th scope="row">
-								<span class="name"><span class="swatch" style:background={driverFill(row.driver)}></span>{row.driverName}</span>
-								<span class="sub">{row.driverVersion}</span>
+								<button
+									type="button"
+									class="name"
+									aria-label="{row.driverName} / {browserName(row.browser)}"
+									aria-expanded={open}
+									aria-controls={open ? `timing-${row.id}` : undefined}
+									onclick={() => open ? expanded.delete(row.id) : expanded.add(row.id)}
+								>
+									<span class="arrow" aria-hidden="true">{open ? '▾' : '▸'}</span>{row.driverName}
+								</button>
+								<span class="sub mobile">{browserName(row.browser)}</span>
 							</th>
-							<td>{browserName(row.browser)}</td>
-							<td class="time" class:best={index === 0}>
+							<td class="browser">{browserName(row.browser)}</td>
+							<td class={['time', { best: index === 0 }]}>
 								<span class="cell">
 									<span class="meter" style:--w={row.taskSeriesS / maxTime} style:--fill={driverFill(row.driver)}></span>
 									<span class="value">{num(row.taskSeriesS, 2)} {labels.units.seconds}</span>
 									<span class="sub">{fraction(row.passed)}</span>
 								</span>
 							</td>
-							<td class="num" class:best={row.estimatedTokens === minTokens}>{optionalNum(row.estimatedTokens)}</td>
+							<td class={['num', { best: row.estimatedTokens === minTokens }]}>{optionalNum(row.estimatedTokens)}</td>
 						</tr>
+						{#if open}
+							<tr id="timing-{row.id}">
+								<td colspan="5">
+									<dl>
+										<div><dt>{h.version}</dt><dd>{row.driverVersion}</dd></div>
+										{#each taskIds as task (task)}
+											<div><dt>{taskName(task)}</dt><dd>{num(row.taskMedianS[task], 3)} s</dd></div>
+										{/each}
+										<div><dt>{h.teardown}</dt><dd>{optionalNum(row.teardownS, 3)}</dd></div>
+									</dl>
+								</td>
+							</tr>
+						{/if}
 					{/each}
 				</tbody>
 			</table>
@@ -281,18 +292,55 @@
 		white-space: nowrap;
 	}
 
-	.name {
-		display: flex;
-		align-items: center;
+	.expanded {
+		padding: 0.8rem 1.1rem;
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		background: var(--surface);
 	}
 
-	.swatch {
-		flex: none;
-		width: 0.6rem;
-		height: 0.6rem;
-		margin-right: 0.55rem;
-		border-radius: 2px;
+	.expanded summary {
+		font: 500 0.9rem/1.5 var(--mono);
+		color: var(--fg-strong);
+		cursor: pointer;
 	}
+
+	.expanded summary span {
+		color: var(--fg-muted);
+		margin-left: 0.5rem;
+		font-size: 0.74rem;
+	}
+
+	.name {
+		display: flex;
+		gap: 0.5rem;
+		align-items: baseline;
+		min-height: 2rem;
+		padding: 0;
+		border: 0;
+		text-align: left;
+		background: none;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.name:hover, .name:focus-visible, .arrow, summary:hover {
+		color: var(--accent-strong);
+	}
+
+	dl {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1.5rem;
+		padding: 0.9rem;
+		background: var(--bg);
+		overflow-wrap: anywhere;
+	}
+
+	dt { color: var(--fg-muted); }
+	dd { color: var(--fg-strong); }
+	.board .mobile { display: none; }
 
 	.sub {
 		display: block;
@@ -351,5 +399,21 @@
 
 	.board td.best {
 		background: color-mix(in oklab, var(--accent) 16%, transparent);
+	}
+	@media (max-width: 820px) {
+		.board .rank, .board .browser { display: none; }
+		.board .mobile { display: block; }
+		.board { table-layout: auto; font-size: 0.72rem; }
+		.board tbody th { white-space: normal; }
+		.board .name { overflow-wrap: anywhere; min-height: auto; }
+		.board .time { width: 29%; min-width: 0; }
+		.board .num { width: 23%; }
+		.board thead th, .board tbody th, .board td {
+			padding: 0.65rem 0.2rem;
+			overflow-wrap: anywhere;
+		}
+		.board thead th { letter-spacing: 0; }
+		.cell { grid-template-columns: 1fr; gap: 0.3rem; text-align: right; }
+		.cell .meter { grid-row: 2; height: 0.25rem; }
 	}
 </style>

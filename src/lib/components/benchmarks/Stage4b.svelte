@@ -27,7 +27,7 @@
 	const gridColumns: BoardColumn[] = [
 		{ id: 'all-strict', label: l.firstTry, group: l.allModels, better: 'high' },
 		{ id: 'all-time', label: l.wholeRun, group: l.allModels, better: 'low', bar: true },
-		...modelIds.map((id): BoardColumn => ({ id, label: models.get(id)?.model ?? id, group: l.byModel, better: 'low' }))
+		...modelIds.map((id): BoardColumn => ({ id, label: models.get(id)?.model ?? id, group: id === 'hydrogen' ? 'Follow-up' : l.byModel, better: 'low' }))
 	];
 	const strictCell = (value: Fraction): BoardCell => ({
 		value: pct(value),

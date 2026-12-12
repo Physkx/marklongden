@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
 	import OpeningFigure from '#lib/components/benchmarks/OpeningFigure.svelte';
+	import { provideCoverage } from '#lib/components/benchmarks/OpeningMatrix.svelte';
 	import Plate from '#lib/components/Plate.svelte';
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import { labels } from '#lib/components/benchmarks/labels.js';
@@ -20,6 +21,8 @@
 	import { agentBrowsersSeo, agentBrowsersSeoByPath, site } from '#lib/seo.js';
 
 	let { children, data }: LayoutProps = $props();
+
+	provideCoverage();
 
 	const titleBreak = copy.hero.title.lastIndexOf(' ');
 
@@ -50,6 +53,9 @@
 		if (!id) return;
 		const target = document.getElementById(id);
 		if (target) {
+			for (let panel = target.closest('details'); panel; panel = panel.parentElement?.closest('details') ?? null) {
+				panel.open = true;
+			}
 			target.scrollIntoView();
 			return;
 		}
