@@ -3,16 +3,15 @@
 
 	type Props = {
 		label: string;
-		reason?: string;
 		note?: number;
 		anchorPrefix?: string;
 	};
 
-	let { label, reason, note, anchorPrefix = 'reason' }: Props = $props();
+	let { label, note, anchorPrefix = 'reason' }: Props = $props();
 </script>
 
-<span class="chip" title={reason}
-	>{label}{#if note !== undefined}<sup><a href="#{`${anchorPrefix}-${note}`}" aria-label="{labels.chips.reasonLink} {note}">*{note}</a></sup>{:else if reason}<sup>*</sup>{/if}</span
+<span class="chip"
+	>{label}{#if note !== undefined}<sup><a href="#{`${anchorPrefix}-${note}`}" aria-label="{labels.chips.reasonLink} {note}">*{note}</a></sup>{/if}</span
 >
 
 <style>

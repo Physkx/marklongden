@@ -77,25 +77,6 @@
 			{/each}
 		</tbody>
 	</DataTable>
-
-	<DataTable caption={l.holdsTable}>
-		<thead>
-			<tr>
-				<th scope="col">{h.driver}</th>
-				<th scope="col" class="num">{h.version}</th>
-				<th scope="col" class="wide">{h.reason}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each extensionLane.holds as hold (hold.id)}
-				<tr>
-					<th scope="row">{hold.name}*</th>
-					<td class="num">{hold.version ?? labels.values.notAvailable}</td>
-					<td>{hold.reason}</td>
-				</tr>
-			{/each}
-		</tbody>
-	</DataTable>
 {/snippet}
 
 <StageSection id={extensionLane.id} copy={agentBrowsersCopy.stages.extensions}>

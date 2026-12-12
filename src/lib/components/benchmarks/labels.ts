@@ -139,6 +139,7 @@ export const labels = {
 		mainGroup: 'Main set',
 		followUpGroup: 'Cra & Brave follow-up',
 		terraGroup: 'GPT 6.1 Terra',
+		mcpGroup: 'BrowserSkill MCP sweep',
 		firstTry: 'First-try',
 		time: 'Median time (s)',
 		cpu: 'Median CPU',
@@ -163,6 +164,11 @@ export const labels = {
 		terraTable: 'GPT 6.1 Terra follow-up: 5 browsers x 3 repeats (15 runs)',
 		followUpFailuresTable: 'Follow-up non-strict runs (57 receipts)',
 		followUpMemoryTable: 'Cra, Brave & GPT 6.1 Terra follow-up (3 repeats): memory',
+		mcpBrowsersTable: 'BrowserSkill MCP sweep: 4 models x 3 browsers x 5 repeats (60 runs)',
+		mcpRoutesTable: 'BrowserSkill MCP sweep: model setups',
+		mcpRouteResultsTable: 'BrowserSkill MCP sweep: model setup results',
+		mcpFailuresTable: 'BrowserSkill MCP sweep: failed runs',
+		mcpMemoryTable: 'BrowserSkill MCP sweep (5 repeats): memory',
 		headers: {
 			browser: 'Browser',
 			versions: 'Versions',
@@ -392,7 +398,6 @@ export const labels = {
 		tasksTable: 'Median time per task (s)',
 		resultsTable: 'Results by driver',
 		separateTable: 'Newer harness (not charted)',
-		holdsTable: 'Native browser MCP bridges on consent hold (*)',
 		headers: {
 			driver: 'Driver',
 			version: 'Version',
@@ -408,8 +413,7 @@ export const labels = {
 			browserPeak: 'Browser peak (MB)',
 			safariSnapshotMax: '2-snapshot max RSS (MB)',
 			tokens: 'Est. tokens per run',
-			earlier: 'Earlier run',
-			reason: 'Consent gate / details'
+			earlier: 'Earlier run'
 		}
 	},
 	stage4b: {
@@ -473,7 +477,6 @@ export const labels = {
 		taskAxis: 'Median seven-task time (s)',
 		tasksTable: 'Median time per task (s)',
 		resultsTable: 'Results by extension driver',
-		holdsTable: 'On hold',
 		headers: {
 			driver: 'Driver',
 			version: 'Version',
@@ -487,16 +490,13 @@ export const labels = {
 			browserPeak: 'Browser peak (MB)',
 			bridgePeak: 'Bridge peak (MB)',
 			tokens: 'Est. tokens per run',
-			schemaTokens: 'Tool definition tokens',
-			reason: 'Reason'
+			schemaTokens: 'Tool definition tokens'
 		}
 	},
 	desktop: {
 		table: 'Results on the synthetic test window (median of 5 runs)',
 		compareChart: 'Tool comparison',
 		compareSubtitle: 'Median of 5 runs, shorter bar wins',
-		holdsTable: 'Desktop tools on hold',
-		agentHoldsTable: 'Agent apps on hold',
 		popup: {
 			refused: 'Refused',
 			notApplied: 'Not applied',
@@ -521,8 +521,7 @@ export const labels = {
 		headers: {
 			measure: 'Measure',
 			tool: 'Tool',
-			version: 'Version',
-			reason: 'Reason'
+			version: 'Version'
 		}
 	},
 	stage4: {
@@ -601,7 +600,6 @@ export const labels = {
 		warmupHeld: 'Warm-up held',
 		onePasswordFootnote:
 			'* Tested with 1Password on macOS. Native CDP accessibility trees (15/15) and Yab snapshots redact filled password fields, whereas Playwright ARIA snapshots leaked filled plaintext passwords across all 14 tested Chromium browsers.',
-		holdsTable: 'Attended-gate and deferred lanes (*)',
 		cdpCanaryExposed: 'Tabs visible via CDP',
 		bidiCanaryExposed: 'Tabs visible via BiDi',
 		singleSessionOnly: 'Closed prior session',
@@ -649,9 +647,7 @@ export const labels = {
 			extensionBridge: 'Extension & native bridge',
 			passwordRedaction: 'Snapshot password redaction',
 			defaultJsOff: 'Page JS off',
-			blindLogin: 'Blind login & vault support',
-			status: 'Status',
-			reason: 'Blocker / scope note (*)'
+			blindLogin: 'Blind login & vault support'
 		}
 	},
 	cloudApis: {
@@ -661,7 +657,6 @@ export const labels = {
 		executionTable: 'Managed cloud microVMs, Stagehand v3 SDK, and local baselines and subagents',
 		extractionTable: 'Stateless read and PDF extraction APIs',
 		vaultTable: 'Live 1Password kernel-browser vault secret injection',
-		holdsTable: 'Provisioning, socket-permission, and spend-gated lanes (*)',
 		headers: {
 			candidate: 'Solution',
 			lane: 'Lane',
@@ -688,9 +683,7 @@ export const labels = {
 			fillFlowS: 'Fill / flow (s)',
 			e2eAuthS: 'End-to-end (s)',
 			secretMatches: 'Output matches*',
-			cloudflareProbe: 'Cloudflare SaaS probe',
-			status: 'Status',
-			reason: 'Blocker / scope note (*)'
+			cloudflareProbe: 'Cloudflare SaaS probe'
 		}
 	}
 } as const;

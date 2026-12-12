@@ -74,17 +74,9 @@ export interface ExtensionDriverRow {
 	readonly taskMedianS: OrdinaryTaskTimes;
 }
 
-export interface RouteHold {
-	readonly id: string;
-	readonly name: string;
-	readonly version: string | null;
-	readonly reason: string;
-}
-
 export interface ExtensionLane extends StageBase {
 	readonly dates: RunDates;
 	readonly rows: readonly ExtensionDriverRow[];
-	readonly holds: readonly RouteHold[];
 }
 
 export interface SeparateHarnessRow {
@@ -109,7 +101,6 @@ export interface Stage3b extends StageBase {
 	readonly runs: string;
 	readonly rows: readonly SameMacDriverRow[];
 	readonly separateHarness: readonly SeparateHarnessRow[];
-	readonly holds: readonly RouteHold[];
 }
 
 export type AgentDriverId = 'playwright-cdp' | 'playwright-mcp' | 'agent-browser' | 'browser-use';
@@ -224,8 +215,6 @@ export interface DesktopToolRow {
 export interface DesktopLane extends StageBase {
 	readonly dates: RunDates;
 	readonly tools: readonly DesktopToolRow[];
-	readonly holds: readonly RouteHold[];
-	readonly agentHolds: readonly RouteHold[];
 }
 
 export const stage3b: Stage3b = {
@@ -275,7 +264,6 @@ export const stage3b: Stage3b = {
 		{ id: 'axi', name: 'AXI with Chrome DevTools MCP', version: '0.1.46', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), fullRuns: 5, taskSeriesS: 89.847, wholeRunS: 107.116, warmOpenMs: 3561, warmCloseMs: 560, teardownS: 1.004, browserPeakRssMiB: 5282, earlier: '29/35. The T4 check looked for list items, but the page showed unnamed checkboxes. The check was fixed for this rerun.' },
 		{ id: 'browser-control', name: 'Browser Control over CDP', version: '0.2.0', browser: 'chrome', browserVersion: '158.0.8127.108', passed: of(35, 35), fullRuns: 5, taskSeriesS: 39.805, wholeRunS: 53.727, warmOpenMs: 877, warmCloseMs: 346, teardownS: 0.867, browserPeakRssMiB: 1506.1, earlier: '14/35. Three runs failed the tab-close check before the tab list caught up. This rerun confirms each close; all cleared within 0.458 s.' }
 	],
-	holds: [],
 	caveats: [
 		'Each route had one warm-up and five measured runs, so small timing gaps are only a guide.'
 	]
@@ -288,11 +276,8 @@ export const extensionLane: ExtensionLane = {
 	question: 'How do drivers that run inside a browser extension compare on Helium on the same Mac?',
 	dates: { start: '2026-12-05', end: '2026-12-11', timeZone: nz },
 	rows: [
-		{ id: 'mcp-chrome-helium', driver: 'mcp-chrome', driverName: 'Chrome MCP Server', driverVersion: '1.0.0', browser: 'helium', browserVersion: '0.23.1.1', passed: of(35, 35), taskSeriesS: 16.576, wholeRunS: 19.667, warmOpenMs: 293, warmCloseMs: 9, teardownS: 0.645, browserPeakRssMiB: 1851.6, bridgePeakRssMiB: 117.6, estimatedTokens: 7917, schemaTokens: 8302, taskMedianS: tt(0.200, 1.001, 3.642, 0.589, 5.809, 3.887, 1.121) },
-		{ id: 'browser-control-helium', driver: 'browser-control-extension', driverName: 'Browser Control extension', driverVersion: '0.2.0', browser: 'helium', browserVersion: '0.22.5.1', passed: of(35, 35), taskSeriesS: 34.916, wholeRunS: 37.776, warmOpenMs: 267, warmCloseMs: 123, teardownS: 0.546, browserPeakRssMiB: 1783.5, bridgePeakRssMiB: 61.7, estimatedTokens: 10454, schemaTokens: null, taskMedianS: tt(0.417, 1.646, 8.795, 1.063, 6.771, 9.788, 6.808) }
-	],
-	holds: [
-		{ id: 'omp-relay', name: 'OMP browser relay', version: '19.4.3', reason: 'Only a model-driven omp agent session can drive it, so there is no scripted, zero-spend route to score.' }
+		{ id: 'mcp-chrome-helium', driver: 'mcp-chrome', driverName: 'Chrome MCP Server', driverVersion: '1.0.0', browser: 'helium', browserVersion: '0.23.1.1', passed: of(35, 35), taskSeriesS: 16.576, wholeRunS: 19.667, warmOpenMs: 293, warmCloseMs: 9, teardownS: 0.645, browserPeakRssMiB: 1846.5, bridgePeakRssMiB: 117.5, estimatedTokens: 7917, schemaTokens: 8302, taskMedianS: tt(0.200, 1.001, 3.642, 0.589, 5.809, 3.887, 1.121) },
+		{ id: 'browser-control-helium', driver: 'browser-control-extension', driverName: 'Browser Control extension', driverVersion: '0.2.0', browser: 'helium', browserVersion: '0.23.1.1', passed: of(35, 35), taskSeriesS: 36.322, wholeRunS: 39.258, warmOpenMs: 287, warmCloseMs: 142, teardownS: 0.624, browserPeakRssMiB: 1645.8, bridgePeakRssMiB: 61.7, estimatedTokens: 10395, schemaTokens: null, taskMedianS: tt(0.465, 1.662, 8.064, 1.059, 6.678, 11.531, 6.690) }
 	],
 	caveats: []
 };
@@ -361,13 +346,6 @@ export const desktopLane: DesktopLane = {
 		{ id: 'agent-desktop', name: 'agent-desktop', version: '1.4.0', passed: of(5, 5), retriedRuns: 0, listWindowsMs: 92.1, treeMs: 2293.8, treeNodes: 16, treeTokens: 564, screenshotMs: 259.3, screenshotKB: 129, clickMs: 174.7, typeMs: 38.7, checkboxMs: 163.1, popup: 'refused', teardownMs: 9.7, peakRssMiB: 15.2 },
 		{ id: 'peekaboo', name: 'Peekaboo', version: '4.9.10', passed: of(5, 5), retriedRuns: 3, listWindowsMs: 123, treeMs: 66.2, treeNodes: 15, treeTokens: 2112, screenshotMs: 428, screenshotKB: 32, clickMs: 235.2, typeMs: 375.4, checkboxMs: 231.4, popup: 'notApplied', teardownMs: 5.8, peakRssMiB: 55 },
 		{ id: 'interceptor', name: 'Interceptor (bridge)', version: '2.1.20', passed: of(5, 5), retriedRuns: 0, listWindowsMs: 37.8, treeMs: 96.9, treeNodes: 79, treeTokens: 967, screenshotMs: 57.4, screenshotKB: 20, clickMs: 126.8, typeMs: 36.3, checkboxMs: 108.1, popup: 'selected', teardownMs: 6, peakRssMiB: 56.6 }
-	],
-	holds: [
-		{ id: 'cua-driver', name: 'Cua Driver', version: '0.73.0', reason: 'Its running daemon only accepts apps listed in a manifest approved at start-up, and the test window is not listed.' },
-		{ id: 'aside-computer-use', name: 'Aside Computer Use MCP', version: '1.26.1126.1735', reason: 'aside mcp --computer-use (Aside 2.0.2649.138, 201 tool-definition tokens / 801 chars for 1 repl tool, 54.5 ms init) fails closed by default behind Settings > Capabilities > Computer Use.' }
-	],
-	agentHolds: [
-		{ id: 'bb', name: 'bb', version: '0.51.0', reason: 'Browser control runs only inside an agent thread, which needs a prompt and a signed-in model provider.' }
 	],
 	caveats: []
 };

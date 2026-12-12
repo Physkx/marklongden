@@ -45,14 +45,6 @@ export interface ExtractionApiRow {
 	readonly color: string;
 }
 
-export interface CloudHoldRow {
-	readonly id: string;
-	readonly name: string;
-	readonly lane: string;
-	readonly statusLabel: string;
-	readonly reason: string;
-}
-
 export interface LiveVaultAuthRow {
 	readonly id: string;
 	readonly name: string;
@@ -73,7 +65,6 @@ export interface CloudLanesStage extends StageBase {
 	readonly executionRows: readonly CloudExecutionRow[];
 	readonly extractionRows: readonly ExtractionApiRow[];
 	readonly liveVaultRows: readonly LiveVaultAuthRow[];
-	readonly holds: readonly CloudHoldRow[];
 	readonly footnotes: readonly string[];
 }
 
@@ -91,7 +82,7 @@ export const cloudLanes: CloudLanesStage = {
 	caveats: [
 		'Local reference rows draw from the Mac mini Stage 3b seven-task suite (with Chromes 270.2 ms cold start and 5/5 profile persistence drawn from the local sign-in fixture, and Safaris 626 ms cold start drawn from Stage 3b alongside its S1 and coverage receipts) using each harness page title to TodoMVC checks (on headline, Safari checked for eight non-empty h2 strings while Kernel waited for eight h2 nodes before reading a >=20-character headline) and whole-run boundaries (Chrome 14.142 s stops at last task close before 0.304 s teardown*, whereas Safari 13.965 s, Kernel 49.599 s, and Stagehand 66.275 s / 258.29 s include session, VM, or SDK close), while Kernel Cloud microVMs ran in a cloud region across a 205.2 ms trans-Pacific CDP WebSocket.',
 		'Firecrawl and Jina Reader were scored strictly on the four read and PDF tasks per the Phase 2 plan rather than interactive login or TodoMVC tasks, with read-series timings measuring HTTP response-header arrival (fetch() resolution) before reading and validating the JSON body.',
-		'Commercial cloud sandboxes without provisioned sandbox API keys and Linux Docker lanes gated by /var/run/docker.sock group membership are recorded in the holds table (*).'
+		'Commercial cloud sandboxes without provisioned sandbox API keys and Linux Docker lanes gated by /var/run/docker.sock group membership were not tested.'
 	],
 	executionRows: [
 		{
@@ -269,40 +260,6 @@ export const cloudLanes: CloudLanesStage = {
 			cloudflareOutcome: 'AUTHENTICATED (44.68 s)',
 			noteRef: 5,
 			color: 'var(--driver-kernel-cloud)'
-		}
-	],
-	holds: [
-		{
-			id: 'self-hosted-docker',
-			name: 'Steel / Browserless OSS / kernel-images',
-			lane: 'Self-Hosted Docker',
-			statusLabel: 'Docker group gate',
-			reason:
-				'docker.service (CLI 29.10.1, Compose v5.8.1 installed) is active on the Linux driver host, but the unprivileged benchmark user is not in the docker group (/var/run/docker.sock permission denied) and no rootless socket is present.'
-		},
-		{
-			id: 'commercial-cloud-browsers',
-			name: 'Browserbase / Browser Use Cloud / Hyperbrowser',
-			lane: 'Cloud Browsers',
-			statusLabel: 'No sandbox key',
-			reason:
-				'Sandbox API credentials (BROWSERBASE, BROWSER_USE, HYPERBROWSER) were absent from the routine 1Password vaults during the readiness check.'
-		},
-		{
-			id: 'cloud-desktop-vms',
-			name: 'E2B Desktop / Boat (@boatdotdev)',
-			lane: 'Cloud Desktops',
-			statusLabel: 'No sandbox key',
-			reason:
-				'Sandbox API credentials (E2B, BOAT) were absent from the routine 1Password vaults during the readiness check, and the Phase 2 plan caps Lane cloud VM spend at $10.'
-		},
-		{
-			id: 'omp-browser-relay',
-			name: 'OMP Browser Relay 19.4.3',
-			lane: 'Extension Relay',
-			statusLabel: 'Interactive omp only',
-			reason:
-				'Held because only an interactive model-driven omp agent session can drive it, leaving no unattended scripted harness route.'
 		}
 	],
 	footnotes: [

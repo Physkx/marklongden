@@ -176,7 +176,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 				id: 'stage-2b',
 				name: 'Model-driven confirmation',
 				description:
-					'Five-repeat confirmation and three-repeat Cra, Brave, and GPT 6.1 Terra follow-up results across coding-agent harnesses.'
+					'Five-repeat confirmation, three-repeat Cra, Brave, and GPT 6.1 Terra follow-up, and BrowserSkill MCP sweep results across coding-agent harnesses.'
 			},
 			{
 				id: 'stage-4b',
@@ -325,7 +325,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 				id: 'candidates',
 				name: 'Eighteen browsers measured',
 				description:
-					'Tested browser versions, automation protocols, and active holds across all 18 macOS candidates.'
+					'Tested browser versions, automation protocols, and blockers across all 18 macOS candidates.'
 			},
 			{
 				id: 'next',

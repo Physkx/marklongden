@@ -96,7 +96,7 @@
 		value: row.medianPeakRssMiB,
 		display: `${num(row.medianPeakRssMiB, 1)} ${mib}`,
 		fill: browserFill(row.browser),
-		details: [`${s2b.headers.medianRss}: ${num(row.medianRssMiB, 1)}`, `${s2b.headers.maxPeakRss}: ${num(row.maxPeakRssMiB, 1)}`]
+		details: [`${s2b.headers.medianRss}: ${optionalNum(row.medianRssMiB, 1)}`, `${s2b.headers.maxPeakRss}: ${num(row.maxPeakRssMiB, 1)}`]
 	}));
 
 	const s3 = labels.stage3.headers;
@@ -116,7 +116,7 @@
 </script>
 
 {#snippet stage2bMemory(row: Omit<Stage2bBrowserRow, 'browser' | 'versions'>)}
-	<td class="num">{num(row.medianRssMiB, 1)}</td>
+	<td class="num">{optionalNum(row.medianRssMiB, 1)}</td>
 	<td class="num">{num(row.medianPeakRssMiB, 1)}</td>
 	<td class="num">{num(row.maxPeakRssMiB, 1)}</td>
 {/snippet}
@@ -219,6 +219,30 @@
 				</tr>
 			{/each}
 		</tbody>
+	</DataTable>
+	<DataTable caption={s2b.mcpMemoryTable}>
+		<thead>
+			<tr>
+				<th scope="col">{s2b.headers.browser}</th>
+				<th scope="col" class="num">{s2b.headers.medianRss}</th>
+				<th scope="col" class="num">{s2b.headers.medianPeakRss}</th>
+				<th scope="col" class="num">{s2b.headers.maxPeakRss}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each stage2b.mcp.browsers as row (row.browser)}
+				<tr style:--row={browserFill(row.browser)}>
+					<th scope="row">{browserName(row.browser)}</th>
+					{@render stage2bMemory(row)}
+				</tr>
+			{/each}
+		</tbody>
+		<tfoot>
+			<tr>
+				<th scope="row">{s2b.headers.total}</th>
+				{@render stage2bMemory(stage2b.mcp.total)}
+			</tr>
+		</tfoot>
 	</DataTable>
 {/snippet}
 

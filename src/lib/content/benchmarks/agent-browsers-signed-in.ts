@@ -50,14 +50,6 @@ export interface SignedInRow {
 	readonly s3MobileTouchPassed: number;
 }
 
-export interface SignedInHold {
-	readonly id: string;
-	readonly name: string;
-	readonly version: string;
-	readonly statusLabel: string;
-	readonly reason: string;
-}
-
 export interface AuthLossRow {
 	readonly browser: BrowserId;
 	readonly name: string;
@@ -93,7 +85,6 @@ export interface SignedInStage extends StageBase {
 	readonly repetitions: string;
 	readonly rows: readonly SignedInRow[];
 	readonly onePasswordMatrix: readonly OnePasswordRow[];
-	readonly holds: readonly SignedInHold[];
 	readonly authLoss: {
 		readonly dates: RunDates;
 		readonly playwrightTotal: Fraction;
@@ -126,7 +117,7 @@ export const signedIn: SignedInStage = {
 	caveats: [
 		'All runs used an isolated local origin-verified auth, RFC 6238 TOTP, W3C WebAuthn, and cross-origin phishing-decoy fixture on macOS with zero personal accounts or vaults touched. S1 tests full browser process restarts on the fixture (verifying cookie and IndexedDB persistence, not third-party SaaS new-device 2FA trust), and S2 decoys test autofill refusal on wrong host, wrong port, and type="text" password-field downgrades (not prompt injection or destructive UI button guards). Artefact-match counts scan captured broker receipts and post-login DOM snapshots at suite completion for the sandbox password, TOTP seed, and keyed TOTP strings ("totp":"<code>" or totp=<code>) across four 30 s windows around audit time.',
 		'S2 cold-auth latency measures login page load, optional virtual CTAP2 credential creation (challenge, origin, and webauthn.create check) where enabled, origin-locked password + TOTP fill, and dashboard redirect after three decoy checks in the same process. In S3, the harness polled dataset.takeoverUrl on the paused agent tab before opening a scripted operator context (innerW 390 on 17 browsers, innerW 453 on Vivaldi, using headless Chrome as the operator context during single-session Safari runs); this tests responsive touch layout on desktop engines, not real iOS WebKit (vh, native pickers, or virtual keyboard behavior).',
-		'Attended per-Space or per-login agent gates (Crest MCP and Yab MCP sign_in/autofill) are recorded in the holds table below (*), while managed cloud browsers, persistent cloud profiles, and extraction APIs are reported in the Cloud & APIs tab.'
+		'Crest MCP and Yab MCP sign_in/autofill fail closed until a person enables them in browser settings, while managed cloud browsers, persistent cloud profiles, and extraction APIs are reported in the Cloud & APIs tab.'
 	],
 	rows: [
 		{
@@ -798,32 +789,6 @@ export const signedIn: SignedInStage = {
 			snapshotPasswordRedaction: 'CDP AXTree redacts, Playwright ariaSnapshot leaks',
 			defaultDisablesPageJsEval: false,
 			blindLoginSummary: '1Password.app hard-rejects unsigned Chromium for desktop/Touch ID unlock (standalone extension password unlock only)'
-		}
-	],
-	holds: [
-		{
-			id: 'crest-mcp',
-			name: 'Crest MCP',
-			version: '0.12.0',
-			statusLabel: 'Attended verified',
-			reason:
-				'Verified default fail-closed block behind Crest Settings > Agents and foreground per-Space approval; once approved (2026-12-10), Crest MCP passed 35/35 in 20.907 s (4,561 response tokens + 4,598 schema tokens), redacted filled passwords in take_snapshot and read_page_text (0 leaks), passed 5/5 S1d (1,190 ms median), and scored 9/12 on C15-C18 (no file-upload tool in its 29 MCP tools).'
-		},
-		{
-			id: 'yab-blind-sign-in',
-			name: 'Yab MCP ask / handoff',
-			version: '0.58.0',
-			statusLabel: 'Attended verified',
-			reason:
-				'Verified default fail-closed block until Settings > Developers > Let agents use Yab was enabled (2026-12-10); both native attended gates passed: ask() confirmation returned Approve and resumed /s4 (1 confirmation attempt), and handoff() returned control with the live /step1 snapshot and resumed the same tab in 10 ms.'
-		},
-		{
-			id: 'local-additions-holds',
-			name: 'Vivaldi S1d & BrowserSkill (S1d / C15-C18)',
-			version: '2026-12-10 gap-fill',
-			statusLabel: 'Partial / unrouted',
-			reason:
-				'The 2026-12-10 m6 gap-fill completed S1d and C15-C18 for Cra 0.1.67, Crest 0.12.0, Dia 1.60.1, Aside 2.0.2649.138 (Playwright over CDP), Firefox 161.0.1 (WebDriver BiDi), Safari 27.2 (safaridriver), Yab 0.58.0 (Yab Exec CLI), and headful Helium 0.22.5.1 (all 5/5 S1d and 12/12 C15-C18). Vivaldi 8.3.4191.47 scored 9/12 on C15-C18 over Raw CDP (missing C15 iframe upload) while its S1d warm-up timed out on Runtime.evaluate in Vivaldis webview target; BrowserSkill S1d/C15-C18 routes were not exercised.'
 		}
 	],
 	authLoss: {

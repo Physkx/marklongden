@@ -204,16 +204,18 @@ export const agentBrowsersCopy = {
 		},
 		stage2b: {
 			heading: 'Model-driven confirmation',
-			question: 'Across five repeats with nine agent setups, plus a three-repeat follow-up on Cra, Brave, and GPT 6.1 Terra, which browser and agent hold up best?',
+			question: 'Across five repeats with nine agent setups, a three-repeat follow-up on Cra, Brave, and GPT 6.1 Terra, and a five-repeat BrowserSkill MCP sweep with four more models, which browser and agent hold up best?',
 			findings: [
 				'In the five-repeat set (133 runs), Helium passed 315/315 tasks first time at 2.4% median CPU, ahead of Ego Lite (307/308, 115.7 s, 20.6% CPU) and Chrome (302/308, 113.7 s, 6 of 7 failures, all on Codex).',
 				'In the three-repeat Mac follow-up (387/399 first-try, 398/399 with retry), Brave and Cra tied at 165/168 first-try (98.2%), with Brave faster overall (106.0 s vs 118.0 s median) and sweeping 168/168 with retry.',
 				'All 18 Antigravity follow-up runs (Gemini 4 Hydrogen, Neon, and Carbon) passed 126/126 first-try, led by Hydrogen at 108.1 s on Brave and 115.0 s on Cra, matching Claude Sonnet 5.5 (42/42, 81.4 s) and Claude Opus 5.5 (42/42, 90.8 s).',
-				'With GPT 6.1 Terra across five browsers (98/105 first-try, 104/105 with retry), Brave swept 21/21 in 93.5 s, ahead of Cra (20/21, 102.2 s), Ego Lite (20/21, 100.2 s), Chrome (19/21, 113.7 s), and Helium (18/21, 129.6 s).'
+				'With GPT 6.1 Terra across five browsers (98/105 first-try, 104/105 with retry), Brave swept 21/21 in 93.5 s, ahead of Cra (20/21, 102.2 s), Ego Lite (20/21, 100.2 s), Chrome (19/21, 113.7 s), and Helium (18/21, 129.6 s).',
+				'Over BrowserSkill MCP (60 runs), DeepSeek V4.1 Flash (96.7 s), Claude Haiku 5.5 (98.8 s), and MiniMax M3.1 Flash (165.1 s) each passed 105/105 in order, and GPT 6 Luna passed 103/105 (177.8 s), for 418/420 overall and 367/420 on the first attempt.'
 			],
 			caveats: [
 				'The five-repeat two-host set stays separate from the three-repeat same-Mac follow-up on Cra, Brave, and GPT 6.1 Terra.',
-				'Two Opus 5.5 runs hit Anthropic quota limits, and Chrome and Ego Lite auto-updated mid-run in the five-repeat set.'
+				'Two Opus 5.5 runs hit Anthropic quota limits, and Chrome and Ego Lite auto-updated mid-run in the five-repeat set.',
+				'The MCP sweep ran on newer Chrome 159, Ego Lite 0.6.4.33, and Helium 0.23.1.1 builds, and earlier setups used BrowserSkill CLI, so its rows compare at route level only. Two Haiku runs were rerun after stopping to question the request.'
 			]
 		},
 		stage3: {
@@ -254,7 +256,7 @@ export const agentBrowsersCopy = {
 				'Passive Cloudflare failed all 69 runs, every visible pair tripped BrowserScan and Sannysoft WebDriver and only WebKit hid its public IP over WebRTC.'
 			],
 			caveats: [
-				'Only 23 of 126 pairings are scored - four Edge pairs await confirmed shutdown, nine failed to open a new tab, 42 sit on setup hold, and 48 are unsupported.',
+				'Only 23 of 126 pairings are scored - four Edge pairs await confirmed shutdown, nine failed to open a new tab, 42 were not tested, and 48 are unsupported.',
 				'Five pairs used the original runner and 18 used a build fixing MCP tool-list reads, with the same seed across three measured runs.'
 			]
 		},
@@ -276,8 +278,8 @@ export const agentBrowsersCopy = {
 			heading: 'Extension drivers on Helium',
 			question: 'How do browser-extension drivers compare?',
 			findings: [
-				'Chrome MCP Server finished in 16.58 s (7,917 output tokens) against 34.92 s (10,454 tokens) for Browser Control.',
-				'OMP browser relay stays on hold because its installer edits Chrome profile and keychain state.'
+				'Chrome MCP Server finished in 16.58 s (7,917 output tokens) against 36.32 s (10,395 tokens) for Browser Control.',
+				'OMP browser relay was not tested because its installer edits Chrome profile and keychain state.'
 			],
 			caveats: [
 				'Signed Chrome blocks unpacked-extension flags, so both ran on Helium.'
@@ -310,7 +312,7 @@ export const agentBrowsersCopy = {
 				'Signed-in tests used an isolated local test site with no personal accounts touched, testing browser restarts rather than OS reboots or third-party 2FA prompts.',
 				'Phishing decoys tested autofill refusal on wrong hosts, wrong ports, and downgraded text password fields. Cold sign-in times include page load, passkey setup where enabled, and password plus TOTP login.',
 				'Mobile takeover (390 px viewport, 453 px on Vivaldi) checks responsive layout on desktop engines, not real iOS Safari behaviour.',
-				'Tools requiring interactive user approval (Crest MCP and Yab MCP) sit in the holds table below (*).'
+				'Crest MCP and Yab MCP stay blocked until a person approves agent access in browser settings.'
 			]
 		},
 		cloudApis: {
@@ -321,7 +323,7 @@ export const agentBrowsersCopy = {
 				'Kernel Cloud headless microVMs swept 35/35 tasks in 44.82 s median ($0.08 modelled per 100 runs* at $0.06/hr list rate*), passed remote upload, survived 5/5 synthetic cold-VM profile reboots plus attended real-SaaS cold reboots (3/3 on Cloudflare in 11.54 s with 0 2FA/Turnstile prompts, 2/3 on GitHub with 1 25 s timeout and 0 re-auth prompts), and returned a live-view URL in 575.9 ms* for visible sessions. Its live 1Password Managed Auth passed 5/5 demo logins (27.23 s median), authenticated 0/3 unlisted decoy domains, and signed into Cloudflare in 44.68 s.',
 				'Aside 2.0s built-in subagent swept 21/21 tasks in 34.30 s median on a fresh agent profile (cost and tokens unreported*). That outpaced Stagehand v3 SDK on local headless Chrome, which scored 25/35 with GPT 6.2 Sol in 65.99 s ($14.50 modelled per 100 runs*).',
 				'On the four read-only and PDF tasks, Jina Reader passed 20/20 in 4.71 s median (56,660 tokens, free at 20 requests/min*). Firecrawl passed 20/20 in 12.92 s uncached when paced to its 10 requests/min free limit* (111,132 estimated tokens, $2.13 modelled per 100 runs* at Hobby rates*), whereas an unpaced burst passed the first 10 scrapes and failed the rest with empty output (6/20 measured).',
-				'Using a live 1Password vault, BrowserSkill with bsk-autofill on remote Helium passed 5/5 demo logins in 24.21 s median, refused 15/15 phishing decoys, leaked 0 credentials in tool output, and blind-filled Cloudflare login in 23.29 s*. Self-hosted Docker browsers (Steel, Browserless OSS, kernel-images) and unprovisioned cloud services (Browserbase, Browser Use Cloud, Hyperbrowser, E2B Desktop, Boat) remain on hold (*).'
+				'Using a live 1Password vault, BrowserSkill with bsk-autofill on remote Helium passed 5/5 demo logins in 24.21 s median, refused 15/15 phishing decoys, leaked 0 credentials in tool output, and blind-filled Cloudflare login in 23.29 s*. Self-hosted Docker browsers (Steel, Browserless OSS, kernel-images) and unprovisioned cloud services (Browserbase, Browser Use Cloud, Hyperbrowser, E2B Desktop, Boat) were not tested.'
 			],
 			caveats: [
 				'Kernel Cloud averaged 205.2 ms per round trip and 44.82 s across seven tasks versus 11.96 s on local Playwright CDP. Its launch timers stop at response headers (browser connection added 1,269.5 ms median), profile persistence was checked on example.com rather than third-party 2FA, one passive Cloudflare Turnstile check held on datacentre egress*, and the file download was cancelled when Playwright did not return it. Whole-run times include shutdown for Safari, Kernel Cloud, and Stagehand v3, while local Chrome stops before its 0.304 s teardown.',

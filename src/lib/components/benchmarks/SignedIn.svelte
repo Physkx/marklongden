@@ -323,27 +323,6 @@
 		<p class="footnote">{signedIn.localControls.note}</p>
 	</div>
 
-	<DataTable caption={l.holdsTable}>
-		<thead>
-			<tr>
-				<th scope="col">{h.browser}</th>
-				<th scope="col">{h.version}</th>
-				<th scope="col">{h.status}</th>
-				<th scope="col" class="wide">{h.reason}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each signedIn.holds as hold (hold.id)}
-				<tr>
-					<th scope="row">{hold.name}</th>
-					<td class="mono-cell">{hold.version}</td>
-					<td><StatusChip label={hold.statusLabel} reason={hold.reason} /></td>
-					<td>{hold.reason}</td>
-				</tr>
-			{/each}
-		</tbody>
-	</DataTable>
-
 	<ol class="footnotes">
 		<li id="{anchorPrefix}-1">{l.protocolFootnote}</li>
 		<li id="{anchorPrefix}-2">{l.passkeyFootnote}</li>

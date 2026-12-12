@@ -181,27 +181,6 @@
 		</tbody>
 	</DataTable>
 
-	<DataTable caption={l.holdsTable}>
-		<thead>
-			<tr>
-				<th scope="col">{h.candidate}</th>
-				<th scope="col">{h.lane}</th>
-				<th scope="col">{h.status}</th>
-				<th scope="col" class="wide">{h.reason}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each cloudLanes.holds as hold (hold.id)}
-				<tr>
-					<th scope="row">{hold.name}</th>
-					<td class="mono-cell">{hold.lane}</td>
-					<td><StatusChip label={hold.statusLabel} reason={hold.reason} /></td>
-					<td>{hold.reason}</td>
-				</tr>
-			{/each}
-		</tbody>
-	</DataTable>
-
 	<ol class="footnotes">
 		{#each cloudLanes.footnotes as note, idx (note)}
 			<li id="{anchorPrefix}-{idx + 1}">{taskText(note)}</li>

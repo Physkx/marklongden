@@ -146,26 +146,6 @@
 			{/each}
 		</tbody>
 	</DataTable>
-	{#if stage3b.holds.length}
-		<DataTable caption={l.holdsTable}>
-			<thead>
-				<tr>
-					<th scope="col">{h.driver}</th>
-					<th scope="col" class="num">{h.version}</th>
-					<th scope="col" class="wide">{h.reason}</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each stage3b.holds as hold (hold.id)}
-					<tr>
-						<th scope="row">{hold.name}*</th>
-						<td class="num">{hold.version ?? labels.values.notAvailable}</td>
-						<td>{taskText(hold.reason)}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</DataTable>
-	{/if}
 {/snippet}
 
 <StageSection id="stage-3b" copy={agentBrowsersCopy.stages.stage3b}>

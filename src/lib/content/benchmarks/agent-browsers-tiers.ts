@@ -158,10 +158,9 @@ export const tierLists: readonly TierList[] = [
 					item('Browser Use*', ['browser-use'], 'Low-cost cloud CDP, 1Password and CAPTCHA solving.', '55/76 (doc audit*)', '$0.06/hr stealth cloud CDP with residential proxies ($5/GB), 1Password connector, CAPTCHA solver, and LiveURL (live tasks not yet measured*).'),
 					item('Browserbase*', ['browserbase'], '1Password autofill and live view, though only an hour free.', '55/76 (doc audit*)', 'Cloud CDP with official 1Password autofill, live takeover, stealth, and saved contexts (1 hr/mo free cap, live tasks not yet measured*).'),
 					item('Chrome', ['chrome'], 'Reliable, but stock Chrome ads drove 6 of 7 navigation failures.', '302/308 strict', '113.7 s wall, 6 of the 7 model-confirmation misses (all on Codex), 35/35 7-task scripted core (12.85 s, 4/5 Cloudflare checks), 90/100 security, and 42/100 privacy.', browser('chrome')),
-					item('Comet', [], 'Perfect core run, but behind on Chromium updates.', '35/35 core (12.94 s)', '35/35 local CDP in 11.86 s and BSK Remote in 12.94 s (5/5 Cloudflare checks) on Chromium 157 (434 missing M158 fixes), with 57/100 security and 37/100 privacy.', browser('comet')),
 					item('Dia', ['dia'], 'Fast CDP - 96 ms warm sign-in, 36/42 features, but weak privacy.', '35/35 CDP (12.17 s) & 96 ms warm sign-in', 'Upgraded to 1.60.1 (Chromium 158.0.8127.108, 0 missing CVEs, 81/100 security, 33/100 privacy, built-in 1Password desktop trust), sweeping 7-task CDP (12.17 s median sum, 12.26 s series), 36/42 features, 21/21 bot checks, and 20/20 signed-in checks (96.3 ms fastest warm sign-in).', browser('dia')),
 					item('Edge', ['edge'], 'Clean local runs and strong security, paired with weak default privacy.', '35/35 core (14.64 s)', '35/35 on local CDP (11.64 s) and 7-task BrowserSkill (14.64 s, 4/5 Cloudflare checks), 95/100 security, and 38/100 privacy.', browser('edge')),
-					item('Ego Lite', ['ego-lite'], 'Near-perfect pass rate, but weak on privacy and security.', '307/308 strict', '115.7 s wall, 35/35 7-task scripted core (12.95 s, 5/5 Cloudflare checks), 46/100 security, and 30/100 privacy.', browser('ego-lite'))
+					item('Zen', ['zen'], 'Native Firefox-engine automation that tied 36/42 features, including PDF text.', '31/35 BiDi & 36/42 features', 'Native Gecko WebDriver BiDi (12.45 s 7-task median sum, 36/42 features including 3/3 in-browser PDF text via pdf.js) with 91/100 security, 87/100 privacy, and 4 demo-login misses.', browser('zen'))
 				]
 			},
 			{
@@ -169,10 +168,11 @@ export const tierLists: readonly TierList[] = [
 				items: [
 					item('Browserless*', ['browserless'], 'Touch-friendly live view, but self-hosting needs Enterprise.', '53/76 (doc audit*)', 'Hosted CDP/REST browser platform with mobile touch LiveURL and stealth, paid units and Enterprise-only self-hosting (live tasks not yet measured*).'),
 					item('Chromium', ['chromium'], 'Perfect core run, but unsigned and never auto-updates.', '35/35 core (15.64 s)', '35/35 local CDP in 11.65 s and BSK Remote in 15.64 s (5/5 Cloudflare checks), but an unsigned snapshot with no auto-update (45/100 security, 56/100 privacy).', browser('chromium')),
+					item('Comet', [], 'Perfect core run, but behind on Chromium updates.', '35/35 core (12.94 s)', '35/35 local CDP in 11.86 s and BSK Remote in 12.94 s (5/5 Cloudflare checks) on Chromium 157 (434 missing M158 fixes), with 57/100 security and 37/100 privacy.', browser('comet')),
+					item('Ego Lite', ['ego-lite'], 'Near-perfect pass rate, but weak on privacy and security.', '307/308 strict', '115.7 s wall, 35/35 7-task scripted core (12.95 s, 5/5 Cloudflare checks), 46/100 security, and 30/100 privacy.', browser('ego-lite')),
 					item('Hyperbrowser*', ['hyperbrowser'], 'Stealth cloud browser with live view, no password vault.', '54/76 (doc audit*)', 'Managed stealth cloud browsers with liveUrl takeover, CAPTCHA solver, and MCP, paid-only with no vault integration (live tasks not yet measured*).'),
 					item('Safari', ['safari'], 'Clean WebDriver run, but no CDP or extension support.', '35/35 WebDriver (12.36 s)', '35/35 7-task safaridriver (12.36 s median sum, 12.85 s series, 30/42 features), 92/100 security, 76/100 privacy, and fresh-session cookie isolation (0/5 session restarts kept cookies), with no CDP or BrowserSkill extension.', browser('webkit')),
-					item('Yab', ['yab'], 'Zero-schema CLI and blind sign_in, but hundreds of Chromium fixes behind.', '51/100 sec (229-737 CVEs)', 'Swept Yab Exec CLI (35/35 in 18.35 s median sum, 347 tokens, 21/42 features including 3/3 PDF text), Yab MCP (18.92 s), and 20/20 signed-in checks (0 personal-tab leak), but Stable yab.dmg and appcast.json remain frozen on 0.51.0 (CEF 156.0.8078.48, 737+ missing fixes + wild KEV CVE-2026-125350), tested 0.58.0 misses 229-230 fixes (21-22 Critical) with no CEF patch schedule (#341) and no Safe Browsing, and GUI launches send a non-opt-out first-name stamp.', browser('yab')),
-					item('Zen', ['zen'], 'Native Firefox-engine automation that tied 36/42 features, including PDF text.', '31/35 BiDi & 36/42 features', 'Native Gecko WebDriver BiDi (12.45 s 7-task median sum, 36/42 features including 3/3 in-browser PDF text via pdf.js) with 91/100 security, 87/100 privacy, and 4 demo-login misses.', browser('zen'))
+					item('Yab', ['yab'], 'Zero-schema CLI and blind sign_in, but hundreds of Chromium fixes behind.', '51/100 sec (229-737 CVEs)', 'Swept Yab Exec CLI (35/35 in 18.35 s median sum, 347 tokens, 21/42 features including 3/3 PDF text), Yab MCP (18.92 s), and 20/20 signed-in checks (0 personal-tab leak), but Stable yab.dmg and appcast.json remain frozen on 0.51.0 (CEF 156.0.8078.48, 737+ missing fixes + wild KEV CVE-2026-125350), tested 0.58.0 misses 229-230 fixes (21-22 Critical) with no CEF patch schedule (#341) and no Safe Browsing, and GUI launches send a non-opt-out first-name stamp.', browser('yab'))
 				]
 			},
 			{
@@ -237,7 +237,7 @@ export const tierLists: readonly TierList[] = [
 				rank: 'C',
 				items: [
 					item('Browser Control CDP', [], 'Nearly 40 seconds for seven tasks over CDP.', '39.81 s', 'CDP daemon mode on Chrome.', driver('browser-control-extension')),
-					item('Browser Control extension', [], 'Slow, even in native extension mode.', '34.92 s', 'Native extension mode on Helium.', driver('browser-control-extension')),
+					item('Browser Control extension', [], 'Slow, even in native extension mode.', '36.32 s', 'Native extension mode on Helium.', driver('browser-control-extension')),
 					item('browser-use', ['browser-use'], 'Passed most tasks only after retries.', '36/63 strict', '54/63 with retries in 167.0 s.', driver('browser-use')),
 					item('Chrome DevTools MCP', ['chrome-devtools'], 'Slow, token-heavy and missing a scroll tool.', '17.46-19.88 s', '8,102 tool-definition tokens and no scroll tool.', driver('chrome-devtools-mcp'))
 				]
@@ -326,7 +326,7 @@ export const tierLists: readonly TierList[] = [
 				items: [
 					item('agent-browser', ['agent-browser'], 'Moderate, but full-page snapshots can spike.', '7,183 agent tok/run', 'About 2,000-2,094 tokens per scripted task, though full-page snapshots can spike.', driver('agent-browser')),
 					item('Ardia CLI', ['ardia'], 'Moderate text output and no tool schema.', '8,596 scripted tok/run', 'Text output on Ardia 0.2.51-nightly.5 (11,079 with --json); the earlier 16,250 on nightly.3 counted the harness\'s own tab checks (52% of bytes).', driver('ardia-cli')),
-					item('Browser Control extension', [], 'Heavy output plus a sizeable skill file.', '10,454 scripted tok/run', 'Plus about 4,324 skill tokens.', driver('browser-control-extension')),
+					item('Browser Control extension', [], 'Heavy output plus a sizeable skill file.', '10,395 scripted tok/run', 'Plus about 4,324 skill tokens.', driver('browser-control-extension')),
 					item('Browser MCP', ['browsermcp'], 'Moderate output with a tiny tool schema.', '7,630 scripted tok/run', 'Plus only 291 tool-definition tokens.', driver('browsermcp')),
 					item('Cra CLI', ['cra'], 'Excessive tokens from verbose JSON.', '15,521 scripted tok/run', '62.5 KB JSON stdout across 7 tasks on Cra 0.1.67 with zero schema (829-token cra skill).', driver('cra-cli')),
 					item('Cra MCP', ['cra'], '34-tool default schema plus inline base64 screenshots on visual tasks.', '15,259 text tok/run', 'Plus 7,906 default schema tokens (8,027 with +scripts, 50,281 wire tokens when T4 returns inline base64 JPEG).', driver('cra-mcp')),

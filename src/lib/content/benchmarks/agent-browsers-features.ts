@@ -980,9 +980,9 @@ export const solutions: readonly Solution[] = [
 		...ossExtensionDriver,
 		pricingCost: 'Free OSS (MIT)',
 		interfaces: ['CLI', 'CDP', 'Extension'],
-		fastLatency: '34.92 s ext / 39.81 s CDP',
-		tokenDiet: '10,454 out + 4,324 skill',
-		summary: 'Local daemon driving Helium via native extension (34.92 s) or Chrome over CDP (39.81 s), passing 35/35 in both modes.',
+		fastLatency: '36.32 s ext / 39.81 s CDP',
+		tokenDiet: '10,395 out + 4,324 skill',
+		summary: 'Local daemon driving Helium via native extension (36.32 s) or Chrome over CDP (39.81 s), passing 35/35 in both modes.',
 		tradeoff: '2x to 3x slower than Playwright CDP or Browser MCP on login and ad-heavy news pages.',
 		color: 'var(--driver-browser-control-extension)'
 	},

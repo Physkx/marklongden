@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { desktopLane, type DesktopToolRow, type RouteHold } from '#lib/content/benchmarks/agent-browsers-same-mac.js';
+	import { desktopLane, type DesktopToolRow } from '#lib/content/benchmarks/agent-browsers-same-mac.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
@@ -55,27 +55,6 @@
 	});
 </script>
 
-{#snippet holdTable(caption: string, holds: readonly RouteHold[])}
-	<DataTable {caption}>
-		<thead>
-			<tr>
-				<th scope="col">{l.headers.tool}</th>
-				<th scope="col" class="num">{l.headers.version}</th>
-				<th scope="col" class="wide">{l.headers.reason}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each holds as hold (hold.id)}
-				<tr>
-					<th scope="row">{hold.name}*</th>
-					<td class="num">{hold.version ?? labels.values.notAvailable}</td>
-					<td>{hold.reason}</td>
-				</tr>
-			{/each}
-		</tbody>
-	</DataTable>
-{/snippet}
-
 {#snippet detailTables()}
 	<DataTable caption={l.table} sortable={false}>
 		<thead>
@@ -97,8 +76,6 @@
 			{/each}
 		</tbody>
 	</DataTable>
-	{@render holdTable(l.holdsTable, desktopLane.holds)}
-	{@render holdTable(l.agentHoldsTable, desktopLane.agentHolds)}
 {/snippet}
 
 <StageSection id={desktopLane.id} copy={agentBrowsersCopy.stages.desktop}>

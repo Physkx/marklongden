@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { stage2b, type Fraction, type Stage2bBrowserRow, type Stage2bBrowserTable } from '#lib/content/benchmarks/agent-browsers.js';
+	import { stage2b, type Fraction, type Stage2bBrowserRow, type Stage2bBrowserTable, type Stage2bRoute } from '#lib/content/benchmarks/agent-browsers.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
@@ -13,6 +13,7 @@
 	const combined = stage2b.browserTables.find((table) => table.id === 'combined') ?? stage2b.browserTables[0];
 
 	const followUp = stage2b.followUp;
+	const mcp = stage2b.mcp;
 	const preliminary = labels.preliminary;
 
 	const pctCell = (pct: number, strict: Fraction): BoardCell => ({
@@ -22,11 +23,12 @@
 	});
 	const timeCell = (seconds: number): BoardCell => ({ value: seconds, display: num(seconds, 1) });
 
-	const browserIds = [...new Set([...combined.rows, ...followUp.craBraveBrowsers, ...followUp.terraBrowsers].map((row) => row.browser))];
+	const browserIds = [...new Set([...combined.rows, ...followUp.craBraveBrowsers, ...followUp.terraBrowsers, ...mcp.browsers].map((row) => row.browser))];
 	const byBrowser = (rows: readonly Stage2bBrowserRow[]) => new Map(rows.map((row) => [row.browser, row]));
 	const mainBrowsers = byBrowser(combined.rows);
 	const followUpBrowsers = byBrowser(followUp.craBraveBrowsers);
 	const terraBrowsers = byBrowser(followUp.terraBrowsers);
+	const mcpBrowsers = byBrowser(mcp.browsers);
 
 	const browserColumns: BoardColumn[] = [
 		{ id: 'main-strict', label: l.firstTry, group: l.mainGroup, better: 'high' },
@@ -35,13 +37,16 @@
 		{ id: 'follow-strict', label: l.firstTry, group: l.followUpGroup, better: 'high' },
 		{ id: 'follow-time', label: l.time, group: l.followUpGroup, better: 'low', bar: true },
 		{ id: 'terra-strict', label: l.firstTry, group: l.terraGroup, better: 'high' },
-		{ id: 'terra-time', label: l.time, group: l.terraGroup, better: 'low', bar: true }
+		{ id: 'terra-time', label: l.time, group: l.terraGroup, better: 'low', bar: true },
+		{ id: 'mcp-strict', label: l.firstTry, group: l.mcpGroup, better: 'high' },
+		{ id: 'mcp-time', label: l.time, group: l.mcpGroup, better: 'low', bar: true }
 	];
 
 	const browserBoardRows: BoardRow[] = browserIds.map((browser) => {
 		const main = mainBrowsers.get(browser);
 		const follow = followUpBrowsers.get(browser);
 		const terra = terraBrowsers.get(browser);
+		const mcpRow = mcpBrowsers.get(browser);
 		return {
 			id: browser,
 			label: browserName(browser),
@@ -54,17 +59,24 @@
 				'follow-strict': follow ? pctCell(follow.strictPct, follow.strict) : null,
 				'follow-time': follow ? timeCell(follow.medianWallS) : null,
 				'terra-strict': terra ? pctCell(terra.strictPct, terra.strict) : null,
-				'terra-time': terra ? timeCell(terra.medianWallS) : null
+				'terra-time': terra ? timeCell(terra.medianWallS) : null,
+				'mcp-strict': mcpRow ? pctCell(mcpRow.strictPct, mcpRow.strict) : null,
+				'mcp-time': mcpRow ? timeCell(mcpRow.medianWallS) : null
 			}
 		};
 	});
 
 	const mainRoutes = new Map(stage2b.routes.map((route) => [route.route, route]));
 	const followUpRoutes = new Map(followUp.craBraveRoutes.map((route) => [route.route, route]));
+	const mcpRoutes = new Map(mcp.routes.map((route) => [route.route, route]));
 	const setupNames = [
 		...[...stage2b.routes].sort((a, b) => a.medianWallS - b.medianWallS).map((route) => route.route),
 		...[...followUp.craBraveRoutes]
 			.filter((route) => !mainRoutes.has(route.route))
+			.sort((a, b) => a.medianWallS - b.medianWallS)
+			.map((route) => route.route),
+		...[...mcp.routes]
+			.filter((route) => !mainRoutes.has(route.route) && !followUpRoutes.has(route.route))
 			.sort((a, b) => a.medianWallS - b.medianWallS)
 			.map((route) => route.route)
 	];
@@ -73,27 +85,32 @@
 		{ id: 'main-strict', label: l.firstTry, group: l.mainGroup, better: 'high' },
 		{ id: 'main-time', label: l.time, group: l.mainGroup, better: 'low', bar: true },
 		{ id: 'follow-strict', label: l.firstTry, group: l.followUpGroup, better: 'high' },
-		{ id: 'follow-time', label: l.time, group: l.followUpGroup, better: 'low', bar: true }
+		{ id: 'follow-time', label: l.time, group: l.followUpGroup, better: 'low', bar: true },
+		{ id: 'mcp-strict', label: l.firstTry, group: l.mcpGroup, better: 'high' },
+		{ id: 'mcp-time', label: l.time, group: l.mcpGroup, better: 'low', bar: true }
 	];
 
 	const setupBoardRows: BoardRow[] = setupNames.map((name) => {
 		const main = mainRoutes.get(name);
 		const follow = followUpRoutes.get(name);
+		const mcpRoute = mcpRoutes.get(name);
 		return {
 			id: name,
 			label: name,
-			sub: (main ?? follow)?.modelName,
+			sub: (main ?? follow ?? mcpRoute)?.modelName,
 			cells: {
 				'main-strict': main ? pctCell(main.strictPct, main.strict) : null,
 				'main-time': main ? timeCell(main.medianWallS) : null,
 				'follow-strict': follow ? pctCell(follow.strictPct, follow.strict) : null,
-				'follow-time': follow ? timeCell(follow.medianWallS) : null
+				'follow-time': follow ? timeCell(follow.medianWallS) : null,
+				'mcp-strict': mcpRoute ? pctCell(mcpRoute.strictPct, mcpRoute.strict) : null,
+				'mcp-time': mcpRoute ? timeCell(mcpRoute.medianWallS) : null
 			}
 		};
 	});
 </script>
 
-{#snippet browserTable(table: Stage2bBrowserTable)}
+{#snippet browserTable(table: Pick<Stage2bBrowserTable, 'title' | 'rows' | 'total'>)}
 	<DataTable caption="{table.title}: {labels.resultsCaption}">
 		<thead>
 			<tr>
@@ -158,23 +175,25 @@
 	<td class="num">{row.withRetry ? `${fraction(row.withRetry)} (${optionalNum(row.withRetryPct, 1)}%)` : labels.values.notAvailable}</td>
 	<td class="num">{row.cleanTimingN}</td>
 	<td class="num">{num(row.medianWallS, 1)}</td>
-	<td class="num">{num(row.meanWallS, 1)}</td>
+	<td class="num">{optionalNum(row.meanWallS, 1)}</td>
 	<td class="num">{num(row.medianTaskSumS, 1)}</td>
 {/snippet}
 
 {#snippet cpuMetrics(row: Omit<Stage2bBrowserRow, 'browser' | 'versions'>)}
 	<td class="num">{num(row.medianCpuPct, 1)}</td>
-	<td class="num">{num(row.maxCpuPct, 1)}</td>
+	<td class="num">{optionalNum(row.maxCpuPct, 1)}</td>
 {/snippet}
 
 {#snippet browserBoardTables()}
 	{@render browserTables()}
 	{@render terraTable()}
+	{@render browserTable({ title: l.mcpBrowsersTable, rows: mcp.browsers, total: mcp.total })}
 {/snippet}
 
 {#snippet setupBoardTables()}
-	{@render routeTables()}
+	{@render routeTables(stage2b.routes, stage2b.failures, l.routesTable, l.routeResultsTable, l.failuresTable)}
 	{@render followUpTables()}
+	{@render routeTables(mcp.routes, mcp.failures, l.mcpRoutesTable, l.mcpRouteResultsTable, l.mcpFailuresTable)}
 {/snippet}
 
 {#snippet browserTables()}
@@ -183,8 +202,8 @@
 	{/each}
 {/snippet}
 
-{#snippet routeTables()}
-	<DataTable caption={l.routesTable}>
+{#snippet routeTables(routes: readonly Stage2bRoute[], failures: typeof stage2b.failures, routesCaption: string, resultsCaption: string, failuresCaption: string)}
+	<DataTable caption={routesCaption}>
 		<thead>
 			<tr>
 				<th scope="col">{h.route}</th>
@@ -195,7 +214,7 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each stage2b.routes as route (route.route)}
+			{#each routes as route (route.route)}
 				<tr>
 					<th scope="row">{route.route}</th>
 					<td>{route.modelName}</td>
@@ -206,7 +225,7 @@
 			{/each}
 		</tbody>
 	</DataTable>
-	<DataTable caption={l.routeResultsTable}>
+	<DataTable caption={resultsCaption}>
 		<thead>
 			<tr>
 				<th scope="col">{h.route}</th>
@@ -221,7 +240,7 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each stage2b.routes as route (route.route)}
+			{#each routes as route (route.route)}
 				<tr>
 					<th scope="row">{route.route}</th>
 					<td class="num">{route.completed}</td>
@@ -230,13 +249,13 @@
 					<td class="num">{fraction(route.withRetry)}</td>
 					<td class="num">{route.cleanTimingN}</td>
 					<td class="num">{num(route.medianWallS, 1)}</td>
-					<td class="num">{num(route.meanWallS, 1)}</td>
+					<td class="num">{optionalNum(route.meanWallS, 1)}</td>
 					<td class="num">{num(route.medianTaskSumS, 1)}</td>
 				</tr>
 			{/each}
 		</tbody>
 	</DataTable>
-	<DataTable caption={l.failuresTable}>
+	<DataTable caption={failuresCaption}>
 		<thead>
 			<tr>
 				<th scope="col">{h.browser}</th>
@@ -247,7 +266,7 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each stage2b.failures as failure, index (index)}
+			{#each failures as failure, index (index)}
 				<tr style:--row={browserFill(failure.browser)}>
 					<th scope="row">{browserName(failure.browser)}</th>
 					<td>{failure.route}</td>
