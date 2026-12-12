@@ -76,6 +76,7 @@ const productLinks: Readonly<Record<string, string>> = {
 	'easi.run': 'https://docs.easi.run/',
 	'Edge': 'https://www.microsoft.com/edge',
 	'Ego Lite': 'https://lite.ego.app/',
+	'Firefox': 'https://www.firefox.com/',
 	'Helium': 'https://helium.computer/',
 	'Hyperbrowser*': 'https://www.hyperbrowser.ai/',
 	'Kernel*': 'https://www.kernel.sh/',
@@ -138,7 +139,8 @@ export const tierLists: readonly TierList[] = [
 				rank: 'S',
 				items: [
 					item('Brave', ['brave'], 'Top security score, strong default privacy, and high scores across all tests.', '97/100 sec & 87/100 priv', '35/35 7-task core (12.50 s, plus 5/5 Cloudflare checks), 62/63 same-Mac agent-browser (92.1 s), 20/20 signed-in checks (101.8 ms warm sign-in), built-in 1Password desktop trust, native Rust Shields, and proxied Safe Browsing.', browser('brave')),
-					item('Cra', ['cra'], 'Lowest idle RAM, fastest at BrowserSkill, built-in CLI and MCP, JS off by default.', '10.77 s BSK core & 627 MB idle', 'MIT open-source Chromium 159.0.8154.74 (94/100 security, 78/100 privacy, 105.9 MB phys_footprint) sweeping BSK Local core (35/35 in 10.77 s, plus 5/5 Cloudflare checks), BSK MCP (10.84 s), BSK CLI (11.11 s), CDP (11.86 s), native Cra MCP (16.47 s) and Cra CLI (16.80 s) with allowsScripts=false, and 20/20 signed-in checks (104.2 ms warm sign-in).', browser('cra'))
+					item('Cra', ['cra'], 'Lowest idle RAM, fastest at BrowserSkill, built-in CLI and MCP, JS off by default.', '10.77 s BSK core & 627 MB idle', 'MIT open-source Chromium 159.0.8154.74 (94/100 security, 78/100 privacy, 105.9 MB phys_footprint) sweeping BSK Local core (35/35 in 10.77 s, plus 5/5 Cloudflare checks), BSK MCP (10.84 s), BSK CLI (11.11 s), CDP (11.86 s), native Cra MCP (16.47 s) and Cra CLI (16.80 s) with allowsScripts=false, and 20/20 signed-in checks (104.2 ms warm sign-in).', browser('cra')),
+					item('Firefox', ['firefox'], 'Preliminary result, testing still in progress.', 'Testing in progress', 'Preliminary result, testing still in progress.', browser('firefox'))
 				]
 			},
 			{
