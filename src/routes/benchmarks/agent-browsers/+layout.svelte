@@ -32,17 +32,20 @@
 	);
 	const activeSeo = $derived(agentBrowsersSeoByPath.get(activeRoute.path) ?? agentBrowsersSeo);
 
+	let heroText: HTMLDivElement;
 	let tablist = $state<HTMLElement>();
 	let body = $state<HTMLElement>();
 
-	const nearestInline: ScrollIntoViewOptions & { container?: 'nearest' } = {
-		block: 'nearest',
-		inline: 'nearest',
-		container: 'nearest'
-	};
-
 	function revealCurrentTab() {
-		tablist?.querySelector('[aria-current="page"]')?.scrollIntoView(nearestInline);
+		const current = tablist?.querySelector('[aria-current="page"]');
+		if (!tablist || !current || tablist.scrollWidth <= tablist.clientWidth) return;
+		const strip = tablist.getBoundingClientRect();
+		const tab = current.getBoundingClientRect();
+		const padding = parseFloat(getComputedStyle(tablist).scrollPaddingInlineStart);
+		const start = tab.left - strip.left - padding;
+		const end = tab.right - strip.right + padding;
+		if (start < 0) tablist.scrollBy(start, 0);
+		else if (end > 0) tablist.scrollBy(end, 0);
 	}
 
 	async function followHash() {
@@ -64,9 +67,12 @@
 		if (id.startsWith('panel-')) body?.scrollIntoView({ block: 'start' });
 	}
 
-	afterNavigate(async ({ type }) => {
+	afterNavigate(async ({ type, from }) => {
 		await tick();
-		if (type === 'link' && !location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
+		if (type === 'link' && !location.hash) {
+			const previous = from?.url.pathname.startsWith(agentBrowsersRoot.path) ? from.scroll?.y ?? 0 : 0;
+			window.scrollTo({ top: Math.min(previous, heroText.offsetHeight), behavior: 'instant' });
+		}
 		revealCurrentTab();
 		if (location.hash) await followHash();
 	});
@@ -79,7 +85,7 @@
 <main class="bench">
 	<header class={['hero', { cover: activeRoute.id === 'summary' }]}>
 		<div class="hero-inner">
-			<div class="hero-text">
+			<div class="hero-text" bind:this={heroText}>
 				{#if activeRoute.id === 'summary'}
 					<h1>{copy.hero.title.slice(0, titleBreak)} <em>{copy.hero.title.slice(titleBreak + 1)}</em></h1>
 					<p class="hero-summary">{activeRoute.heroSummary}</p>
@@ -274,21 +280,17 @@
 	}
 
 	.bench {
+		--gutter: clamp(1.25rem, 4vw, 3rem);
 		overflow-x: clip;
 	}
 
-	.hero {
-		background: var(--bg);
-		border-bottom: 1px solid var(--border);
-	}
-
-	.hero-inner {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 2rem;
-		max-width: 76rem;
-		margin: 0 auto;
-		padding: clamp(2.25rem, 5vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
+	.hero-text {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-self: stretch;
+		min-height: 36rem;
+		padding-block: 2rem;
 	}
 
 	.hero-text:only-child {
@@ -297,11 +299,6 @@
 
 	.hero-text:only-child .hero-summary {
 		max-width: 65ch;
-	}
-
-	.hero-art {
-		width: min(100%, 28rem);
-		justify-self: center;
 	}
 
 	h1 {
@@ -405,24 +402,60 @@
 
 	@media (min-width: 52rem) {
 		.hero-inner {
+			display: grid;
 			grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.09fr);
 			align-items: center;
 			gap: clamp(2rem, 4vw, 3.75rem);
+			max-width: 76rem;
+			margin: 0 auto;
+			padding-inline: var(--gutter);
+		}
+
+		.hero-inner > :global(.opening) {
+			margin-block: 1rem;
 		}
 
 		.cover h1 {
 			font-size: min(5.1vw, 4.05rem);
 		}
+	}
 
-		.hero-art {
-			width: 100%;
+	@media (min-width: 62rem) {
+		.hero-text {
+			min-height: clamp(31rem, 100svh - 9rem, 36rem);
 		}
 	}
 
-	@media (max-width: 51.99rem) {
-		.cover .hero-inner {
-			gap: 0.8rem;
-			padding-bottom: 1rem;
+	@media (width < 52rem) {
+		.bench {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			reading-flow: grid-rows;
+		}
+
+		.hero,
+		.hero-inner {
+			display: contents;
+		}
+
+		.hero-text {
+			min-height: 31rem;
+			padding: 1.5rem var(--gutter);
+		}
+
+		.tabbar {
+			grid-row: 2;
+		}
+
+		.hero-art,
+		.hero-inner > :global(.opening) {
+			width: calc(100% - 2 * var(--gutter));
+			justify-self: center;
+			margin-top: 2rem;
+		}
+
+		.hero-art {
+			max-width: 28rem;
 		}
 
 		.hero-meta {
@@ -434,10 +467,18 @@
 		}
 	}
 
+	@media (width < 32rem) {
+		.hero-text {
+			min-height: clamp(27rem, 100svh - 9rem, 31rem);
+			padding-block: 0.75rem;
+		}
+	}
+
 	.body {
+		width: 100%;
 		max-width: 76rem;
 		margin: 0 auto;
-		padding: 0 clamp(1.25rem, 4vw, 3rem) 7rem;
+		padding: 0 var(--gutter) 7rem;
 	}
 
 	@property --fade-start {
@@ -457,16 +498,17 @@
 		top: 0;
 		z-index: 5;
 		background: var(--bg);
-		border-bottom: 1px solid var(--border);
+		border-block: 1px solid var(--border);
 	}
 
 	.tablist {
 		--fade-size: 3rem;
+		--tab-padding: 0.625rem;
 		display: flex;
-		gap: 1.75rem;
+		gap: 0.5rem;
 		max-width: 76rem;
 		margin: 0 auto;
-		padding: 0 clamp(1.25rem, 4vw, 3rem);
+		padding: 0 calc(var(--gutter) - var(--tab-padding));
 		overflow-x: auto;
 		scrollbar-width: none;
 		scroll-padding-inline: var(--fade-size);
@@ -498,7 +540,7 @@
 	.tab-link {
 		position: relative;
 		flex: none;
-		padding: 1rem 0 0.95rem;
+		padding: 1rem var(--tab-padding) 0.95rem;
 		font-size: 1.16rem;
 		text-decoration: none;
 		color: var(--fg-muted);
@@ -516,7 +558,7 @@
 	.tab-link[aria-current='page']::after {
 		content: '';
 		position: absolute;
-		inset: auto 0 -1px;
+		inset: auto var(--tab-padding) -1px;
 		border-bottom: 2px solid var(--accent);
 	}
 
