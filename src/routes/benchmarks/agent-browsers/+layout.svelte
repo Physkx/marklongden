@@ -79,6 +79,7 @@
 			<div class="hero-text">
 				{#if activeRoute.id === 'summary'}
 					<h1>{copy.hero.title.slice(0, titleBreak)} <em>{copy.hero.title.slice(titleBreak + 1)}</em></h1>
+					<p class="hero-summary">{activeRoute.heroSummary}</p>
 					<dl class="verdict" aria-label={copy.summary.recommendationsHeading}>
 						{#each copy.hero.picks as pick (pick.name)}
 							<div>
