@@ -68,13 +68,20 @@
 			</thead>
 			<tbody>
 				{#each figure.rows as row (row.name)}
+					{@const projected = 'projected' in row ? row.projected : null}
 					<tr>
 						<th scope="row">
-							{row.name}
+							<span>
+								{row.name}
+								{#if projected}<small>{row.passed} tested</small>{/if}
+							</span>
 							<span class="bar" style:--width="{row.seconds * 100 / max}%" aria-hidden="true"></span>
 						</th>
 						<td>{row.seconds.toFixed(1)} s</td>
-						<td class="second">{row.passed}</td>
+						<td class="second">
+							{projected ?? row.passed}
+							{#if projected}<small>Projected</small>{/if}
+						</td>
 						{#if 'price' in row}<td>{row.price}</td>{/if}
 					</tr>
 				{/each}
@@ -222,6 +229,13 @@
 		align-items: center;
 		grid-template-columns: 10rem 1fr;
 		gap: 0.5rem;
+	}
+
+	.times small {
+		display: block;
+		margin-top: 0.15rem;
+		font: 0.72rem/1.25 var(--mono);
+		color: var(--fg-muted);
 	}
 
 	.bar {

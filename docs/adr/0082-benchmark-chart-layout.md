@@ -13,7 +13,7 @@ Where one chart answers a question better than several, the report combines them
 ## Details
 
 - The opening figures use the same measurements as the full results. Drivers shows each driver's fastest measured series with a token estimate on logarithmic axes. Security shows supported scores on linear axes. The browser comparisons show the six lowest idle readings with both measurements, or the six fastest cold sign-ins with a successful restore.
-- The Models and Cloud figures pair elapsed time with pass counts so incomplete runs remain visible. The cloud estimate is USD per 100 runs. Scripting shows passes by task. Data keeps unscored browser and driver combinations distinct from zero passes.
+- The Models and Cloud figures pair elapsed time with pass counts. The Models opening figure shows the measured Opus / Antigravity count alongside a labelled projection that assumes all quota-skipped tasks pass on the first try. The full results and totals use only measured passes. The cloud estimate is USD per 100 runs. Scripting shows passes by task. Data keeps unscored browser and driver combinations distinct from zero passes.
 - Tier lists show each product in a separate card with its logo, name and note. The data table below each list includes metrics and rationale. The six workload picks keep their evidence in native disclosures and use local product logos, including the [Jina Reader icon](https://jina.ai/icons/favicon-128x128.png).
 - Visible prose stays short and plain. Full detail, version strings, holds and footnote reasons live in the "Show data table" dropdowns under each chart, where verbosity is acceptable.
 - The repeated macOS-only chart footnote is dropped from the charts in scope, because the page hero already says the results are macOS only.

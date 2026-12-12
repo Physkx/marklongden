@@ -76,9 +76,13 @@ export function openingFigure(id: AgentBrowsersRouteId) {
 		case 'models':
 			return {
 				kind: 'times', id, title: l.models, anchor: 'chart-s2b-routes',
-				rows: stage2b.routes.map((row) => ({
-					name: row.route, seconds: row.medianWallS, passed: fraction(row.strict)
-				})).sort((a, b) => a.seconds - b.seconds)
+				rows: stage2b.routes.map((row) => {
+					const skipped = row.exhausted * stage2b.run.tasks.length;
+					const projected = row.route === 'Opus / Antigravity' && skipped > 0 && row.strict.total > 0
+						? fraction({ passed: row.strict.passed + skipped, total: row.strict.total + skipped })
+						: null;
+					return { name: row.route, seconds: row.medianWallS, passed: fraction(row.strict), projected };
+				}).sort((a, b) => a.seconds - b.seconds)
 			} as const;
 		case 'cloud-apis':
 			return {
