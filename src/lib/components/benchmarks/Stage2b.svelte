@@ -31,23 +31,21 @@
 	let browserView = $state<(typeof browserChoices)[number]['id']>('cli');
 	let setupView = $state<(typeof setupChoices)[number]['id']>('main');
 
-	const main = 'Two hosts / 9 setups / 5 repeats';
-	const follow = 'Same Mac / 8 setups / 3 repeats';
 	const sweep = 'MCP / 4 setups / 5 repeats';
 	const browserGroups = {
-		cli: [{ label: main, rows: combined.rows }, { label: follow, rows: followUp.craBraveBrowsers }],
-		terra: [{ label: 'Same Mac / Terra on Codex / 3 repeats', rows: followUp.terraBrowsers }],
-		mcp: [{ label: sweep, rows: mcp.browsers }]
+		cli: { rows: [...combined.rows, ...followUp.craBraveBrowsers] },
+		terra: { label: 'Same Mac / Terra on Codex / 3 repeats', rows: followUp.terraBrowsers },
+		mcp: { label: sweep, rows: mcp.browsers }
 	};
 
 	const byTime = (a: { medianWallS: number }, b: { medianWallS: number }) => a.medianWallS - b.medianWallS;
 	const mainRoutes = [...stage2b.routes].sort(byTime);
 	const shared = mainRoutes.filter((row) => followUp.craBraveRoutes.some((other) => other.route === row.route));
 	const setupGroups = {
-		main: [{ label: main, rows: mainRoutes }],
-		follow: [{ label: follow, rows: [...followUp.craBraveRoutes].sort(byTime) }],
-		compare: [{ label: 'Shared setups / Median time & first try', rows: shared }],
-		mcp: [{ label: sweep, rows: [...mcp.routes].sort(byTime) }]
+		main: { label: 'Two hosts / 9 setups / 5 repeats', rows: mainRoutes },
+		follow: { label: 'Same Mac / 8 setups / 3 repeats', rows: [...followUp.craBraveRoutes].sort(byTime) },
+		compare: { label: 'Shared setups / Median time & first try', rows: shared },
+		mcp: { label: sweep, rows: [...mcp.routes].sort(byTime) }
 	};
 </script>
 
@@ -268,12 +266,12 @@
 <StageSection id="stage-2b" copy={agentBrowsersCopy.stages.stage2b}>
 	<ChartFigure id="chart-s2b-browsers" title={l.browserBoard} subtitle={preliminary} table={browserBoardTables} tableLabel={labels.tablesToggle}>
 		<Comparison label={l.browserBoard} choices={browserChoices} bind:active={browserView}>
-			<ModelResults groups={browserGroups[browserView]} mcp={browserView === 'mcp'} />
+			<ModelResults {...browserGroups[browserView]} mcp={browserView === 'mcp'} />
 		</Comparison>
 	</ChartFigure>
 	<ChartFigure id="chart-s2b-routes" title={l.setupBoard} subtitle={preliminary} table={setupBoardTables} tableLabel={labels.tablesToggle}>
 		<Comparison label={l.setupBoard} choices={setupChoices} bind:active={setupView}>
-			<ModelResults groups={setupGroups[setupView]} setups compare={setupView === 'compare'} mcp={setupView === 'mcp'} />
+			<ModelResults {...setupGroups[setupView]} setups compare={setupView === 'compare'} mcp={setupView === 'mcp'} />
 		</Comparison>
 	</ChartFigure>
 </StageSection>

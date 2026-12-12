@@ -4,8 +4,9 @@
 	import { labels } from './labels.js';
 
 	type Result = Stage2bBrowserRow | Stage2bRoute | Stage2bFollowUpRoute;
-	let { groups, setups = false, compare = false, mcp = false }: {
-		groups: readonly { label: string; rows: readonly Result[] }[];
+	let { rows, label, setups = false, compare = false, mcp = false }: {
+		rows: readonly Result[];
+		label?: string;
 		setups?: boolean;
 		compare?: boolean;
 		mcp?: boolean;
@@ -14,7 +15,7 @@
 	const l = labels.stage2b;
 	const name = (row: Result) => 'browser' in row ? browserName(row.browser) : row.route;
 	const byRoute = new Map(stage2b.followUp.craBraveRoutes.map((row) => [row.route, row]));
-	const maxTime = $derived(Math.max(setups ? 300 : 150, ...groups.flatMap((group) => group.rows.map((row) => row.medianWallS))));
+	const maxTime = $derived(Math.max(setups ? 300 : 150, ...rows.map((row) => row.medianWallS)));
 </script>
 
 {#snippet paired(row: Result)}
@@ -37,37 +38,37 @@
 			{/if}
 		</tr>
 	</thead>
-	{#each groups as group (group.label)}
-		<tbody>
-			<tr><th scope="rowgroup" colspan="3">{group.label}</th></tr>
-			{#each group.rows as row (name(row))}
-				{@const match = byRoute.get(name(row))}
-				<tr>
-					<th scope="row">
-						<span class="name">
-							<img src="/logos/{'browser' in row ? row.browser : row.harness}.webp" alt="" width="23" height="23" />
-							{name(row)}
-						</span>
-					</th>
-					{#if compare && match}
-						{@render paired(row)}
-						{@render paired(match)}
-					{:else}
-						<td>
-							{num(row.strictPct, row.strictPct === 100 ? 0 : 1)}%
-							<small>{fraction(row.strict)}</small>
-						</td>
-						<td>
-							<div class="meter">
-								<span class="track" aria-hidden="true"><span style:width={`${row.medianWallS / maxTime * 100}%`}></span></span>
-								<span class="time">{num(row.medianWallS, 1)} s</span>
-							</div>
-						</td>
-					{/if}
-				</tr>
-			{/each}
-		</tbody>
-	{/each}
+	<tbody>
+		{#if label}
+			<tr><th scope="rowgroup" colspan="3">{label}</th></tr>
+		{/if}
+		{#each rows as row (name(row))}
+			{@const match = byRoute.get(name(row))}
+			<tr>
+				<th scope="row">
+					<span class="name">
+						<img src="/logos/{'browser' in row ? row.browser : row.harness}.webp" alt="" width="23" height="23" />
+						{name(row)}
+					</span>
+				</th>
+				{#if compare && match}
+					{@render paired(row)}
+					{@render paired(match)}
+				{:else}
+					<td>
+						{num(row.strictPct, row.strictPct === 100 ? 0 : 1)}%
+						<small>{fraction(row.strict)}</small>
+					</td>
+					<td>
+						<div class="meter">
+							<span class="track" aria-hidden="true"><span style:width={`${row.medianWallS / maxTime * 100}%`}></span></span>
+							<span class="time">{num(row.medianWallS, 1)} s</span>
+						</div>
+					</td>
+				{/if}
+			</tr>
+		{/each}
+	</tbody>
 </table>
 
 <style>
