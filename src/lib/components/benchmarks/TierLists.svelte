@@ -13,7 +13,7 @@
 	const lists = $derived(tierLists.filter((list) => ids.includes(list.id)));
 </script>
 
-{#snippet card(entry: TierItem, winner: boolean)}
+{#snippet card(entry: TierItem)}
 	{#if entry.logos.length}
 		<span class={['logos', entry.logos.length > 1 && 'stacked']} aria-hidden="true">
 			{#each entry.logos as logo (logo)}
@@ -27,13 +27,13 @@
 		{#if entry.href}
 			{entry.name}
 		{:else}
-			{#each entry.parts as part (part)}
+			{#each entry.parts as part, index (index)}
 				{#if part.href}<a class="part" href={part.href} target="_blank" rel="noopener noreferrer">{part.text}</a
 					>{:else}{part.text}{/if}
 			{/each}
 		{/if}
 	</span>
-	{#if winner}<span class="note">{taskText(entry.note)}</span>{/if}
+	<span class="note">{taskText(entry.note)}</span>
 {/snippet}
 
 <div class="tier-lists">
@@ -47,38 +47,19 @@
 				{#each list.tiers as tier (tier.rank)}
 					<li class={['tier', `tier-${tier.rank.toLowerCase()}`]}>
 						<span class="rank">{tier.rank}</span>
-						<ul class={['items', { compact: tier.rank !== 'S' && tier.items.every((entry) => entry.name.length <= 13) }]}>
+						<ul class="items">
 							{#each tier.items as entry (entry.name)}
 								<li class="item" style:--row={entry.color}>
 									{#if entry.href}
 										<a class="card linked" href={entry.href} target="_blank" rel="noopener noreferrer">
-											{@render card(entry, tier.rank === 'S')}
+											{@render card(entry)}
 										</a>
 									{:else}
-										<div class="card">{@render card(entry, tier.rank === 'S')}</div>
+										<div class="card">{@render card(entry)}</div>
 									{/if}
 								</li>
 							{/each}
 						</ul>
-						<details class="reasons">
-							<summary aria-label="{h.rationale}, {h.tier} {tier.rank}" title={h.rationale}>
-								<span>{h.rationale}</span>
-								<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-									<path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-								</svg>
-							</summary>
-							<dl>
-								{#each tier.items as entry (entry.name)}
-									<div>
-										<dt>{entry.name}<span class="metric-cell">{taskText(entry.metric)}</span></dt>
-										<dd>
-											{#if tier.rank !== 'S'}<strong>{taskText(entry.note)}</strong>{/if}
-											{taskText(entry.rationale)}
-										</dd>
-									</div>
-								{/each}
-							</dl>
-						</details>
 					</li>
 				{/each}
 			</ol>
@@ -133,9 +114,7 @@
 	}
 
 	.board {
-		container-type: inline-size;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
 		border: 1px solid var(--border);
 		border-radius: 6px;
 		background: var(--surface);
@@ -164,21 +143,14 @@
 	}
 
 	.tier {
-		--toggle: 7.5rem;
-		--item-min: 11rem;
-		--logo: 2.1rem;
-		position: relative;
 		display: grid;
-		grid-template-columns: clamp(2.25rem, 5cqi, 3.5rem) minmax(0, 1fr);
+		grid-template-columns: 6.5rem minmax(0, 1fr);
 		border-bottom: 1px solid var(--border);
 		--rank-bg: var(--border-strong);
 		--rank-ink: var(--fg-strong);
 	}
 
 	.tier-s {
-		--logo: 2.75rem;
-		--item-min: 18rem;
-		background: color-mix(in srgb, var(--dither-4) 5%, var(--surface));
 		--rank-bg: var(--dither-4);
 		--rank-ink: var(--bg);
 	}
@@ -207,218 +179,125 @@
 		place-items: center;
 		background: var(--rank-bg);
 		font-family: var(--display);
-		font-size: clamp(1.6rem, 3.5cqi, 2.4rem);
+		font-size: 3.4rem;
 		font-weight: 700;
 		line-height: 1;
 		color: var(--rank-ink);
 	}
 
 	.items {
-		display: flex;
-		align-items: stretch;
-		flex-wrap: wrap;
-		margin-right: var(--toggle);
-		padding-block: 0.4rem;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+		gap: 0.75rem;
+		padding: 0.9rem;
 		list-style: none;
 	}
 
 	.item {
-		position: relative;
 		display: grid;
-		min-width: 0;
-		flex: 1 1 max(var(--basis, 0%), var(--item-min));
-	}
-
-	.items:has(> :is(:nth-child(6), :nth-child(9)):last-child) {
-		--basis: 33.33%;
-	}
-
-	.items:has(> :nth-child(7):last-child) {
-		--basis: 25%;
-	}
-
-	.tier-s .items:has(> :nth-child(4):last-child) {
-		--basis: 50%;
-	}
-
-	.item::before {
-		content: '';
-		position: absolute;
-		inset: 0.65rem 0 0.65rem auto;
-		border-right: 1px solid var(--border);
 	}
 
 	.card {
 		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		align-items: center;
-		align-content: center;
-		gap: 0.25rem 0.65rem;
-		padding: 0.5rem clamp(0.75rem, 1.5cqi, 1.15rem);
+		justify-items: center;
+		align-content: start;
+		gap: 0.3rem;
+		padding: 1.1rem 0.8rem 1.15rem;
+		border: 1px solid transparent;
+		border-radius: 6px;
+		background: var(--surface-2);
+		text-align: center;
+	}
+
+	.linked {
+		color: inherit;
 		text-decoration: none;
-		overflow-wrap: anywhere;
+		transition:
+			border-color 220ms ease,
+			transform 220ms ease;
 	}
 
-	.tier-s .card {
-		padding-block: 0.9rem;
-		column-gap: 0.9rem;
+	.linked:hover,
+	.linked:focus-visible {
+		border-color: var(--accent-soft);
+		transform: translateY(-2px);
 	}
 
-	.tier-s .items:not(:has(> :nth-child(3))) {
-		--logo: 3.75rem;
+	.linked:focus-visible {
+		outline: none;
+		box-shadow: var(--focus-ring);
 	}
 
 	.logos {
 		display: flex;
-		align-items: center;
-	}
-
-	.tier-s .logos {
-		grid-row: 1 / span 2;
+		justify-content: center;
+		height: 4rem;
+		margin-bottom: 0.6rem;
 	}
 
 	.logos img {
-		width: var(--logo);
-		height: var(--logo);
-		border-radius: 22%;
+		width: 4rem;
+		height: 4rem;
+		border-radius: 14px;
 		object-fit: contain;
 	}
 
-	.stacked {
-		display: grid;
-		grid-template-columns: repeat(2, auto);
-		gap: 2px;
+	.stacked img {
+		width: 2.75rem;
+		height: 2.75rem;
+		align-self: center;
+		margin-left: -0.85rem;
+		border-radius: 10px;
+		box-shadow: 0 0 0 3px var(--surface-2);
+		background: var(--surface-2);
 	}
 
-	.stacked img {
-		width: calc(var(--logo) * 0.65);
-		height: auto;
+	.stacked img:first-child {
+		margin-left: 0;
 	}
 
 	.monogram {
 		display: grid;
 		place-items: center;
-		width: var(--logo);
-		height: var(--logo);
-		border-radius: 22%;
-		background: color-mix(in srgb, var(--row, var(--accent)) 18%, var(--surface-2));
+		width: 4rem;
+		border: 1px solid color-mix(in srgb, var(--row, var(--accent)) 55%, transparent);
+		border-radius: 14px;
+		background: color-mix(in srgb, var(--row, var(--accent)) 14%, var(--surface-2));
 		font-family: var(--display);
-		font-size: calc(var(--logo) * 0.66);
+		font-size: 1.9rem;
 		font-weight: 600;
-		line-height: 1;
-		color: var(--fg-strong);
-	}
-
-	.item-name {
-		font-size: 1.08rem;
-		font-weight: 500;
-		line-height: 1.2;
-		color: var(--fg-strong);
-		text-wrap: balance;
-	}
-
-	.tier-s .item-name {
-		font-family: var(--display);
-		font-size: 1.35rem;
-		font-weight: 700;
-	}
-
-	.tier-s .items:not(:has(> :nth-child(3))) .item-name {
-		font-size: 1.65rem;
+		color: var(--row, var(--accent-strong));
 	}
 
 	.part {
 		color: inherit;
-		text-decoration-color: var(--border-strong);
-		text-underline-offset: 0.15em;
+		text-decoration: none;
 	}
 
-	.linked:is(:hover, :focus-visible) .item-name,
-	.part:is(:hover, :focus-visible) {
+	.part:hover,
+	.part:focus-visible {
 		color: var(--accent-strong);
 		text-decoration: underline;
 		text-underline-offset: 0.15em;
 	}
 
-	.linked:focus-visible,
-	.reasons summary:focus-visible {
-		box-shadow: none;
-		outline: 2px solid var(--accent-strong);
-		outline-offset: -3px;
+	.part:focus-visible {
+		outline: none;
+		box-shadow: var(--focus-ring);
+	}
+
+	.item-name {
+		font-size: 1.08rem;
+		font-weight: 500;
+		line-height: 1.25;
+		color: var(--fg-strong);
+		text-wrap: balance;
 	}
 
 	.note {
-		max-width: 60ch;
-		font-size: 1rem;
-		line-height: 1.35;
-		color: var(--fg);
-		text-wrap: pretty;
-	}
-
-	.reasons {
-		grid-column: 1 / -1;
-	}
-
-	.reasons summary {
-		position: absolute;
-		top: 0.4rem;
-		right: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.45rem;
-		width: var(--toggle);
-		min-height: 3.125rem;
-		font: 0.78rem var(--mono);
+		font-size: 0.9rem;
+		line-height: 1.4;
 		color: var(--fg-muted);
-		list-style: none;
-		cursor: pointer;
-	}
-
-	.reasons summary::-webkit-details-marker {
-		display: none;
-	}
-
-	.reasons summary:is(:hover, :focus-visible),
-	.reasons[open] summary {
-		color: var(--accent-strong);
-	}
-
-	.reasons[open] svg {
-		transform: rotate(180deg);
-	}
-
-	.reasons dl {
-		padding-inline: clamp(0.9rem, 3cqi, 2rem);
-		background: var(--bg);
-		overflow-wrap: anywhere;
-	}
-
-	.reasons dl > div {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-		gap: 0.5rem 2rem;
-		padding-block: 1rem;
-		border-top: 1px solid var(--border);
-		font-size: 1rem;
-		line-height: 1.5;
-	}
-
-	.reasons dt,
-	.reasons strong {
-		color: var(--fg-strong);
-		font-weight: 600;
-	}
-
-	.reasons .metric-cell {
-		display: block;
-		margin-top: 0.2rem;
-		color: var(--fg-muted);
-		font-weight: 400;
-	}
-
-	.reasons dd {
-		max-width: 75ch;
 		text-wrap: pretty;
 	}
 
@@ -450,103 +329,23 @@
 		padding: 0.9rem 1.25rem 1.1rem;
 	}
 
-	@container (max-width: 66rem) {
-		.items:has(> :nth-child(5):last-child) {
-			--basis: 33.33%;
-		}
-	}
-
-	@container (max-width: 65rem) {
-		.tier-s .items:has(> :nth-child(3):last-child) {
-			--item-min: 100%;
-		}
-	}
-
-	@container (max-width: 56rem) {
+	@media (max-width: 40rem) {
 		.tier {
-			--toggle: 2.75rem;
+			grid-template-columns: 3.25rem minmax(0, 1fr);
 		}
 
-		.reasons summary span {
-			display: none;
-		}
-	}
-
-	@container (max-width: 50rem) {
-		.items:has(> :nth-child(4):last-child),
-		.items:has(> :nth-child(7):last-child) .item:nth-last-child(-n + 4) {
-			--basis: 50%;
-		}
-	}
-
-	@container (max-width: 42rem) {
-		.reasons dl > div {
-			grid-template-columns: minmax(0, 1fr);
+		.rank {
+			font-size: 2rem;
 		}
 
-		.tier-s .items .item {
-			--logo: 2.75rem;
-			flex-basis: 100%;
-		}
-
-		.tier-s .card {
-			column-gap: 0.65rem;
-		}
-
-		.tier-s .item + .item {
-			border-top: 1px solid var(--border);
-		}
-	}
-
-	@container (max-width: 38rem) {
-		.items:has(> :last-child:nth-child(odd)) {
-			--item-min: 100%;
-		}
-	}
-
-	@container (max-width: 28rem) {
-		.tier {
-			--toggle: 2.25rem;
-			--logo: 1.9rem;
+		.items {
+			grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr));
+			gap: 0.5rem;
+			padding: 0.6rem;
 		}
 
 		.card {
-			padding-inline: 0.6rem;
-		}
-
-		.tier-s .logos {
-			grid-row: 1;
-		}
-
-		.tier-s .items:not(:has(> :nth-child(3))) .item-name {
-			font-size: 1.35rem;
-		}
-
-		.note {
-			grid-column: 1 / -1;
-		}
-
-		.board-header,
-		.board-footnotes,
-		.tier-table {
-			padding-inline: 0.9rem;
-		}
-	}
-
-	@container (21rem <= width <= 38rem) {
-		.items.compact {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-
-		.compact .card {
-			--logo: 1.5rem;
-			column-gap: 0.35rem;
-			padding: 0.6rem 0.35rem;
-		}
-
-		.compact .item-name {
-			font-size: clamp(0.92rem, 4.4cqi, 1rem);
+			padding: 0.9rem 0.6rem 1rem;
 		}
 	}
 
