@@ -12,9 +12,11 @@ Where one chart answers a question better than several, the report combines them
 
 ## Details
 
+- The opening figures use the same measurements as the full results. Drivers shows each driver's fastest measured series with a token estimate on logarithmic axes. Security shows supported scores on linear axes. The browser comparisons show the six lowest idle readings with both measurements, or the six fastest cold sign-ins with a successful restore.
+- The Models and Cloud figures pair elapsed time with pass counts so incomplete runs remain visible. The cloud estimate is USD per 100 runs. Scripting shows passes by task. Data keeps unscored browser and driver combinations distinct from zero passes.
+- The tier lists keep product links and S-tier notes visible. Each rank expands to show its metrics and rationale. The six workload picks keep their evidence in native disclosures and use local product logos, including the [Jina Reader icon](https://jina.ai/icons/favicon-128x128.png).
 - Visible prose stays short and plain. Full detail, version strings, holds and footnote reasons live in the "Show data table" dropdowns under each chart, where verbosity is acceptable.
 - The repeated macOS-only chart footnote is dropped from the charts in scope, because the page hero already says the results are macOS only.
 - Colours come from the existing driver, browser and chart tokens, and type stays on the existing mono and serif faces. Winner emphasis uses `--accent` against `--chart-muted`.
 - A row can carry an `inner` value drawn as a solid bar over a translucent outer bar. Sign-in time uses it: solid is warm (saved session), translucent is cold (full login), and a row with a failed warm restore shows only the translucent cold bar.
 - `Board.svelte` is the leaderboard table for results that span several groups of runs: optional column groups, inline bars, a tinted best cell per column, and "Not run" where a group did not cover a row. The Models tab uses it to merge per-browser cards with the Terra chart, the two model-setup time charts, and the driver pass-rate and driver-by-model charts with the per-model totals.
-- The Summary, Features and Data tabs are unchanged by this layout.

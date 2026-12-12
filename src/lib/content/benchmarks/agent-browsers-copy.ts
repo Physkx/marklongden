@@ -7,7 +7,12 @@ export const agentBrowsersCopy = {
 	hero: {
 		eyebrow: 'macOS results | Linux & Windows in progress',
 		title: 'AI Agent Browser Benchmarks',
-		summary: 'Which browser should you give to your AI agents?'
+		summary: 'Which browser should you give to your AI agents?',
+		picks: [
+			{ name: 'Brave', logo: 'brave', role: 'External agent drivers' },
+			{ name: 'Firefox', logo: 'firefox', role: 'Traditional browsing' },
+			{ name: 'Cra', logo: 'cra', role: 'Built-in agent tools' }
+		]
 	},
 	summary: {
 		notableMentions: [
@@ -41,36 +46,42 @@ export const agentBrowsersCopy = {
 		useCasePicksHeading: 'Quick picks by workload',
 		useCasePicks: [
 			{
+				card: { label: 'Browser for external drivers', logos: ['brave'], highlight: '35/35 core tasks in 12.50 s' },
 				useCase: 'Best browser for external agent drivers',
 				pick: 'Brave',
 				detail:
 					'Top security (97/100) and strong privacy (87/100) with built-in 1Password trust, 35/35 core tasks in 12.50 s, 62/63 same-Mac agent-browser runs (92.1 s), and 2,180.5 MB median peak RAM.'
 			},
 			{
+				card: { label: 'Built-in MCP & CLI', logos: ['cra', 'aside'], highlight: '627 MB at idle for Cra' },
 				useCase: 'Best native agentic browser (built-in MCP and CLI)',
 				pick: 'Cra or Aside 2.0',
 				detail:
 					'Cra idles lowest at 627 MB, leads BrowserSkill core (35/35 in 10.77 s) and Speedometer 3.1 (76.2 runs/min), and ships built-in MCP/CLI with page JS off by default. Aside 2.0 adds a built-in subagent that swept 21/21 tasks in 34.30 s, plus a 4-tool MCP (13.43 s) and REPL CLI (14.42 s).'
 			},
 			{
+				card: { label: 'Local drivers & MCP', logos: ['playwright', 'agent-browser', 'browserskill'], title: 'Playwright or agent-browser', highlight: 'BrowserSkill MCP passed 35/35 tasks' },
 				useCase: 'Best local driver and MCP',
 				pick: 'Playwright library, Vercel agent-browser, or BrowserSkill MCP',
 				detail:
 					'Playwright library / CDP is fastest and leanest (11.64 to 13.59 s, 427 agent tokens, zero schema) when you are happy to build higher-level helpers. Vercel agent-browser led local agent runs on Brave (62/63 in 92.1 s, daemon at 143.7 MB or less), while Tencent BrowserSkill MCP swept 35/35 across 9 browsers (10.84 s on Cra) and cut CLI reply sizes 15x to 28x.'
 			},
 			{
+				card: { label: '1Password & sign-in', logos: ['browserskill', '1password', 'kernel'], title: 'BrowserSkill or Kernel Cloud', highlight: '5/5 live logins with bsk-autofill' },
 				useCase: 'Best signed-in and 1Password setup',
 				pick: 'BrowserSkill + bsk-autofill (local/remote) or Kernel Cloud',
 				detail:
 					'Tencent BrowserSkill with bsk-autofill topped the handoff rubric (65/76), passing 5/5 live 1Password logins (24.21 s median), refusing 15/15 phishing decoys, and leaking 0 credentials. In the cloud, Kernel Managed Auth passed 5/5 demo logins (27.23 s median), authenticated 0/3 unlisted decoy domains, and signed into Cloudflare in 44.68 s.'
 			},
 			{
+				card: { label: 'Cloud & APIs', logos: ['kernel', 'jina-reader'], title: 'Kernel Cloud or Jina Reader', highlight: '35/35 interactive, 20/20 read-only' },
 				useCase: 'Best cloud browser and API',
 				pick: 'Kernel Cloud (interactive) or Jina Reader (read and PDF)',
 				detail:
 					'Kernel Cloud microVMs swept 35/35 interactive tasks in 44.82 s median ($0.08 modelled per 100 runs at $0.06/hr list rate), survived 5/5 synthetic cold-VM profile reboots, and returned a live-view URL in 575.9 ms. For stateless pages and PDFs, Jina Reader swept 20/20 tasks in 4.71 s median for free (20 requests/min).'
 			},
 			{
+				card: { label: 'LLM for browser tasks', logos: ['claude'], title: 'Claude Sonnet 5.5', highlight: '105/105 tasks on the first try' },
 				useCase: 'Best LLM to drive a browser',
 				pick: 'Claude Sonnet 5.5 (GPT 6.1 Terra and Opus 5.5 close behind)',
 				detail:

@@ -4,6 +4,8 @@
 	import { resolve } from '$app/paths';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import type { LayoutProps } from './$types';
+	import OpeningFigure from '#lib/components/benchmarks/OpeningFigure.svelte';
 	import Plate from '#lib/components/Plate.svelte';
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import { labels } from '#lib/components/benchmarks/labels.js';
@@ -17,7 +19,9 @@
 	import { formatFullDate } from '#lib/content/essays.js';
 	import { agentBrowsersSeo, agentBrowsersSeoByPath, site } from '#lib/seo.js';
 
-	let { children } = $props();
+	let { children, data }: LayoutProps = $props();
+
+	const titleBreak = copy.hero.title.lastIndexOf(' ');
 
 	const normalisePath = (pathname: string): string =>
 		pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
@@ -59,12 +63,9 @@
 
 	afterNavigate(async ({ type }) => {
 		await tick();
+		if (type === 'link' && !location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
 		revealCurrentTab();
-		if (location.hash) {
-			await followHash();
-		} else if (type === 'link' && body && body.getBoundingClientRect().top < 0) {
-			body.scrollIntoView({ block: 'start' });
-		}
+		if (location.hash) await followHash();
 	});
 </script>
 
@@ -73,23 +74,39 @@
 <SeoHead seo={activeSeo} />
 
 <main class="bench">
-	<header class="hero">
+	<header class={['hero', { cover: activeRoute.id === 'summary' }]}>
 		<div class="hero-inner">
 			<div class="hero-text">
-				<p class="eyebrow">{copy.hero.eyebrow}</p>
-				<h1>{activeRoute.h1}</h1>
-				<p class="hero-summary">{activeRoute.heroSummary}</p>
+				{#if activeRoute.id === 'summary'}
+					<h1>{copy.hero.title.slice(0, titleBreak)} <em>{copy.hero.title.slice(titleBreak + 1)}</em></h1>
+					<dl class="verdict" aria-label={copy.summary.recommendationsHeading}>
+						{#each copy.hero.picks as pick (pick.name)}
+							<div>
+								<dt><img src="/logos/{pick.logo}.webp" alt="" width="30" height="30" />{pick.name}</dt>
+								<dd>{pick.role}</dd>
+							</div>
+						{/each}
+					</dl>
+				{:else}
+					<h1>{activeRoute.h1}</h1>
+					<p class="hero-summary">{activeRoute.heroSummary}</p>
+				{/if}
 				<p class="hero-meta">
-					<span>Written by <a href={resolve('/')}>{site.author.name}</a></span>
+					<span class="platform">{copy.hero.eyebrow}</span>
+					<a href={resolve('/')}>{site.author.name}</a>
 					<span class="meta-sep" aria-hidden="true">&middot;</span>
-					<span
-						>Published <time datetime={agentBrowsersPublished}>{formatFullDate(agentBrowsersPublished)}</time></span
-					>
+					<time datetime={agentBrowsersPublished}>{formatFullDate(agentBrowsersPublished)}</time>
 				</p>
 			</div>
-			<div class="hero-art">
-				<Plate name="fig-bench-automaton-wide" interactive={false} />
-			</div>
+			{#if data.figure}
+				{#key activeRoute.id}
+					<OpeningFigure figure={data.figure} />
+				{/key}
+			{:else}
+				<div class="hero-art">
+					<Plate name="fig-bench-automaton-wide" interactive={false} />
+				</div>
+			{/if}
 		</div>
 	</header>
 
@@ -99,8 +116,7 @@
 				<a
 					class="tab-link"
 					href={resolve(route.path)}
-					aria-current={activeRoute.id === route.id ? 'page' : undefined}
-					data-sveltekit-noscroll>{labels.tabs[route.tabLabelKey]}</a
+					aria-current={activeRoute.id === route.id ? 'page' : undefined}>{labels.tabs[route.tabLabelKey]}</a
 				>
 			{/each}
 		</div>
@@ -268,51 +284,93 @@
 		gap: 2rem;
 		max-width: 76rem;
 		margin: 0 auto;
-		padding: 4.5rem clamp(1.25rem, 4vw, 3rem) 3rem;
+		padding: clamp(2.25rem, 5vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
 	}
 
 	.hero-art {
-		width: min(100%, 30rem);
+		width: min(100%, 28rem);
 		justify-self: center;
 	}
 
-	.eyebrow {
-		font-family: var(--mono);
-		font-size: 0.75rem;
-		letter-spacing: 0.2em;
-		text-transform: uppercase;
-		color: var(--accent);
-	}
-
 	h1 {
-		margin-top: 1rem;
 		font-family: var(--display);
 		font-weight: 600;
-		font-size: clamp(2.05rem, 6vw, 3rem);
-		line-height: 1.04;
-		letter-spacing: -0.03em;
+		font-size: clamp(2.4rem, 4.4vw, 3.75rem);
+		line-height: 1.02;
+		letter-spacing: -0.032em;
 		color: var(--fg-strong);
 		text-wrap: balance;
 	}
 
+	.cover h1 {
+		font-size: clamp(2.2rem, 11vw, 4.75rem);
+		line-height: 0.98;
+	}
+
+	h1 em {
+		display: block;
+		font-weight: 500;
+		color: var(--accent-strong);
+	}
+
+	.verdict {
+		max-width: 29rem;
+		margin-top: clamp(1.5rem, 2.7vw, 2.25rem);
+		border-top: 1px solid var(--border-strong);
+	}
+
+	.verdict > div,
+	.verdict dt {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.verdict > div {
+		justify-content: space-between;
+		padding: 0.62rem 0;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.verdict dt {
+		font-family: var(--display);
+		font-size: 1.45rem;
+		font-weight: 600;
+		color: var(--fg-strong);
+		line-height: 1.2;
+	}
+
+	.verdict img {
+		border-radius: 7px;
+	}
+
+	.verdict dd {
+		font-size: clamp(1rem, 1.45vw, 1.15rem);
+		line-height: 1.25;
+		text-align: right;
+	}
+
 	.hero-summary {
-		margin-top: 1.5rem;
-		max-width: 38rem;
-		font-size: 1.16rem;
-		line-height: 1.65;
-		color: var(--fg);
+		max-width: 31rem;
+		margin-top: 1.25rem;
+		line-height: 1.5;
+		text-wrap: pretty;
 	}
 
 	.hero-meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem 0.6rem;
+		gap: 0.3rem 0.6rem;
 		margin-top: 1.5rem;
 		font-family: var(--mono);
-		font-size: 0.75rem;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		font-size: 0.72rem;
+		line-height: 1.5;
+		letter-spacing: 0.04em;
 		color: var(--fg-muted);
+	}
+
+	.platform {
+		width: 100%;
 	}
 
 	.hero-meta a,
@@ -333,17 +391,34 @@
 		color: var(--border-strong);
 	}
 
-	@media (min-width: 900px) {
+	@media (min-width: 52rem) {
 		.hero-inner {
-			grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+			grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.09fr);
 			align-items: center;
-			gap: 3.5rem;
-			padding-top: 5.5rem;
-			padding-bottom: 4rem;
+			gap: clamp(2rem, 4vw, 3.75rem);
+		}
+
+		.cover h1 {
+			font-size: min(5.1vw, 4.05rem);
 		}
 
 		.hero-art {
 			width: 100%;
+		}
+	}
+
+	@media (max-width: 51.99rem) {
+		.cover .hero-inner {
+			gap: 0.8rem;
+			padding-bottom: 1rem;
+		}
+
+		.hero-meta {
+			margin-top: 1.1rem;
+		}
+
+		.verdict {
+			max-width: none;
 		}
 	}
 

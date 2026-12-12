@@ -1,4 +1,14 @@
 export const labels = {
+	opening: {
+		drivers: 'Speed vs token use',
+		security: 'Security vs privacy',
+		memory: 'Idle vs peak RAM',
+		signedIn: 'Warm vs cold sign-in',
+		models: 'Speed and first-try passes',
+		cloud: 'Run time and estimated cost',
+		controls: 'Remote test setup',
+		details: 'Full results'
+	},
 	ogImageAlt: 'An engraved automaton seated at a desk, reaching towards five tall chart panels',
 	tabs: {
 		label: 'Benchmark results',

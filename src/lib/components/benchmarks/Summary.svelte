@@ -25,9 +25,25 @@
 		<ul class="use-case-grid">
 			{#each agentBrowsersCopy.summary.useCasePicks as pick (pick.useCase)}
 				<li class="use-case">
-					<h3>{pick.useCase}</h3>
-					<p class="use-case-pick">{pick.pick}</p>
-					<p class="use-case-detail">{pick.detail}</p>
+					<details>
+						<summary>
+							<span class="marks" aria-hidden="true">
+								{#each pick.card.logos as logo (logo)}
+									<img src="/logos/{logo}.webp" alt="" width="44" height="44" loading="lazy" />
+								{/each}
+							</span>
+							<span class="workload">{pick.card.label}</span>
+							<span class="use-case-pick">{'title' in pick.card ? pick.card.title : pick.pick}</span>
+							{#if 'highlight' in pick.card}
+								<span class="highlight">{pick.card.highlight}</span>
+							{/if}
+							<svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.5">
+								<path d="M3 10h14" />
+								<path class="vertical" d="M10 3v14" />
+							</svg>
+						</summary>
+						<p class="use-case-detail">{pick.detail}</p>
+					</details>
 				</li>
 			{/each}
 		</ul>
@@ -140,46 +156,122 @@
 
 	.use-case-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
 		gap: 1rem;
+		align-items: start;
 		list-style: none;
 	}
 
 	.use-case {
-		display: grid;
-		align-content: start;
-		gap: 0.6rem;
-		padding: 1.5rem 1.6rem;
+		--inset: clamp(1.15rem, 2vw, 1.6rem);
+		container-type: inline-size;
+		min-width: 0;
 		border: 1px solid var(--border);
-		border-top: 2px solid var(--accent);
 		border-radius: 6px;
 		background: var(--surface);
+		transition: border-color 180ms ease, transform 180ms var(--ease-out);
 	}
 
-	.use-case h3 {
+	.use-case summary:focus-visible {
+		outline: 2px solid var(--accent-strong);
+		outline-offset: 3px;
+	}
+
+	.use-case:focus-within,
+	.use-case:has(details[open]) {
+		border-color: var(--accent-soft);
+	}
+
+	@media (hover: hover) {
+		.use-case:has(summary:hover) {
+			border-color: var(--accent-soft);
+			transform: translateY(-2px);
+		}
+	}
+
+	.use-case summary {
+		display: grid;
+		position: relative;
+		align-content: start;
+		gap: 0.35rem;
+		min-height: 12.6rem;
+		padding: var(--inset);
+		border-radius: inherit;
+		list-style: none;
+		cursor: pointer;
+	}
+
+	.use-case summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.marks {
+		display: flex;
+		gap: 0.65rem;
+		align-items: center;
+		margin-bottom: 0.85rem;
+	}
+
+	.marks img {
+		display: block;
+		border-radius: 10px;
+		object-fit: contain;
+	}
+
+	.use-case svg {
+		position: absolute;
+		top: var(--inset);
+		right: var(--inset);
+		color: var(--accent);
+	}
+
+	.vertical {
+		transform-origin: center;
+		transition: transform 200ms var(--ease-out);
+	}
+
+	details[open] .vertical {
+		transform: rotate(90deg);
+	}
+
+	.workload {
 		font-family: var(--mono);
-		font-size: 0.75rem;
-		font-weight: 500;
-		letter-spacing: 0.14em;
+		font-size: 0.72rem;
+		letter-spacing: 0.1em;
 		line-height: 1.5;
 		text-transform: uppercase;
-		color: var(--fg-muted);
+		color: var(--accent-strong);
 	}
 
 	.use-case-pick {
 		font-family: var(--display);
-		font-size: 1.35rem;
+		font-size: clamp(1.25rem, 6.8cqi, 1.55rem);
 		font-weight: 600;
-		line-height: 1.25;
+		letter-spacing: -0.015em;
+		line-height: 1.1;
 		color: var(--fg-strong);
 		text-wrap: balance;
 	}
 
-	.use-case-detail {
-		font-size: 0.98rem;
-		line-height: 1.6;
+	.highlight {
+		font-size: 1rem;
+		line-height: 1.4;
 		color: var(--fg);
+	}
+
+	.use-case-detail {
+		margin: 0 var(--inset) var(--inset);
+		padding-top: 1rem;
+		border-top: 1px solid var(--border);
+		font-size: 1.05rem;
+		line-height: 1.5;
 		text-wrap: pretty;
+	}
+
+	@media (max-width: 42rem) {
+		.use-case summary {
+			min-height: 0;
+		}
 	}
 
 	.faq-list {
