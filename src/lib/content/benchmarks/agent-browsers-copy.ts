@@ -10,8 +10,8 @@ export const agentBrowsersCopy = {
 		summary: 'Which browser should you give to your AI agents?',
 		picks: [
 			{ name: 'Brave', logo: 'brave', role: 'External agent drivers' },
-			{ name: 'Firefox', logo: 'firefox', role: 'Traditional browsing' },
-			{ name: 'Cra', logo: 'cra', role: 'Built-in agent tools' }
+			{ name: 'Cra', logo: 'cra', role: 'Built-in agent tools' },
+			{ name: 'Firefox', logo: 'firefox', role: 'Traditional browsing' }
 		]
 	},
 	summary: {
