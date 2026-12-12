@@ -263,7 +263,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 			'18 browsers tested on logins, 1Password blind autofill and secret leaks. 16/18 kept cookies across 5/5 restarts, and BrowserSkill refused 15/15 decoys.',
 		h1: 'Signed-In Sessions, 1Password Autofill and Handoff',
 		heroSummary:
-			'Which browsers preserve logins across restarts, inject 1Password secrets without leaking them to the LLM, and block phishing decoys?',
+			'Which browsers preserve logins across restarts, inject 1Password secrets without leaking them, and block phishing decoys?',
 		sections: [
 			{
 				id: 'tier-signed-in-copilot',
