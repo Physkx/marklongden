@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { Figure } from './opening-figure.js';
-	import MethodDiagram from './MethodDiagram.svelte';
 	import OpeningMatrix from './OpeningMatrix.svelte';
 	import OpeningPlot from './OpeningPlot.svelte';
 	import { labels } from './labels.js';
@@ -12,7 +11,7 @@
 	<figcaption>
 		<span>{figure.title}</span>
 		<a href="#{figure.anchor}">
-			{figure.id === 'controls' ? 'Method' : labels.opening.details}
+			{labels.opening.details}
 			<svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4">
 				<path d="M8 2v12m-5-5 5 5 5-5" />
 			</svg>
@@ -22,8 +21,6 @@
 		<OpeningMatrix {figure} />
 	{:else if figure.kind === 'plot'}
 		<OpeningPlot {figure} />
-	{:else if figure.kind === 'method'}
-		<MethodDiagram {figure} />
 	{:else if figure.kind === 'pair'}
 		{@const max = Math.max(...figure.rows.flatMap((row) => [row.a, row.b]))}
 		{@const digits = figure.id === 'memory' ? 0 : 1}

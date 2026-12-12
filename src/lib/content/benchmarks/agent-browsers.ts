@@ -117,12 +117,6 @@ export interface MetricDefinition {
 export interface Method {
 	readonly benchmarkDates: RunDates;
 	readonly question: string;
-	readonly hardware: {
-		readonly browserHost: string;
-		readonly browserHostOs: string;
-		readonly driverHost: string;
-		readonly connection: string;
-	};
 	readonly profiles: string;
 	readonly ordinaryTasks: readonly TaskDefinition[];
 	readonly extraCoreTasks: readonly TaskDefinition[];
@@ -503,12 +497,6 @@ const nz = 'Pacific/Auckland' as const;
 export const method: Method = {
 	benchmarkDates: { start: '2026-11-30', end: '2026-12-02', timeZone: nz },
 	question: 'Which browser works best when an AI agent drives it, and does the driver change the answer?',
-	hardware: {
-		browserHost: 'Mac mini, Apple M6, 32 GB',
-		browserHostOs: 'macOS 27.2.1',
-		driverHost: 'Separate PC running Ubuntu 24.04 (Intel Core i5-13600KF, 62 GB) that runs the drivers and agents',
-		connection: 'BrowserSkill browsers connect in Remote mode to a single background service on the driver PC; CDP drivers connect over a temporary local-only tunnel'
-	},
 	profiles: 'Each browser runs a signed-out test profile with default settings and built-in ad blockers left on. Only one test browser runs at a time.',
 	ordinaryTasks: [
 		{ id: 'T0', name: 'Page title', description: 'Open example.com and read the page title Example Domain.', scored: true },

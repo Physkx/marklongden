@@ -5,7 +5,6 @@ export const labels = {
 		memory: 'Idle vs peak RAM',
 		signedIn: 'Warm vs cold sign-in',
 		models: 'Speed and first-try passes',
-		controls: 'Remote test setup',
 		details: 'Full results'
 	},
 	ogImageAlt: 'An engraved automaton seated at a desk, reaching towards five tall chart panels',

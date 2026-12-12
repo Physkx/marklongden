@@ -1,4 +1,4 @@
-import { method, security, stage0, stage1, stage2b } from '#lib/content/benchmarks/agent-browsers.js';
+import { security, stage0, stage1, stage2b } from '#lib/content/benchmarks/agent-browsers.js';
 import type { AgentBrowsersRouteId } from '#lib/content/benchmarks/agent-browsers-routes.js';
 import { driverPoints, timeTicks, tokenTicks } from './driver-plot.js';
 import { signedIn } from '#lib/content/benchmarks/agent-browsers-signed-in.js';
@@ -13,6 +13,7 @@ export function openingFigure(id: AgentBrowsersRouteId) {
 		case 'summary':
 		case 'scripting':
 		case 'cloud-apis':
+		case 'controls':
 			return null;
 		case 'data':
 			return openingMatrix();
@@ -75,16 +76,6 @@ export function openingFigure(id: AgentBrowsersRouteId) {
 						: null;
 					return { name: row.route, seconds: row.medianWallS, passed: fraction(row.strict), projected };
 				}).sort((a, b) => a.seconds - b.seconds)
-			} as const;
-		case 'controls':
-			return {
-				kind: 'method', id, title: l.controls, anchor: 'method',
-				host: method.hardware.browserHost, os: method.hardware.browserHostOs,
-				counts: [
-					{ label: 'Core', value: method.ordinaryTasks.length },
-					{ label: 'Coverage', value: method.coverageTasks.length },
-					{ label: 'Signed-in', value: method.signedInTasks.length }
-				]
 			} as const;
 	}
 }
