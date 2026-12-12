@@ -5,7 +5,6 @@ export const labels = {
 		memory: 'Idle vs peak RAM',
 		signedIn: 'Warm vs cold sign-in',
 		models: 'Speed and first-try passes',
-		cloud: 'Run time and estimated cost',
 		controls: 'Remote test setup',
 		details: 'Full results'
 	},

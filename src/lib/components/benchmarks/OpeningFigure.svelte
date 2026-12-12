@@ -55,34 +55,30 @@
 			</tbody>
 		</table>
 	{:else}
-		{@const cloud = figure.id === 'cloud-apis'}
 		{@const max = Math.max(...figure.rows.map((row) => row.seconds))}
-		<table class={['times', { cloud }]}>
+		<table class="times">
 			<thead>
 				<tr>
-					<th scope="col">{cloud ? 'Route' : 'Model / agent'}</th>
-					<th scope="col">{cloud ? 'Time' : 'Median'}</th>
-					<th scope="col">{cloud ? 'Passes' : 'First try'}</th>
-					{#if cloud}<th scope="col">USD/100</th>{/if}
+					<th scope="col">Model / agent</th>
+					<th scope="col">Median</th>
+					<th scope="col">First try</th>
 				</tr>
 			</thead>
 			<tbody>
 				{#each figure.rows as row (row.name)}
-					{@const projected = 'projected' in row ? row.projected : null}
 					<tr>
 						<th scope="row">
 							<span>
 								{row.name}
-								{#if projected}<small>{row.passed} tested</small>{/if}
+								{#if row.projected}<small>{row.passed} tested</small>{/if}
 							</span>
 							<span class="bar" style:--width="{row.seconds * 100 / max}%" aria-hidden="true"></span>
 						</th>
 						<td>{row.seconds.toFixed(1)} s</td>
 						<td class="second">
-							{projected ?? row.passed}
-							{#if projected}<small>Projected</small>{/if}
+							{row.projected ?? row.passed}
+							{#if row.projected}<small>Projected</small>{/if}
 						</td>
-						{#if 'price' in row}<td>{row.price}</td>{/if}
 					</tr>
 				{/each}
 			</tbody>
@@ -242,11 +238,6 @@
 		display: block;
 		height: 0.4rem;
 		background: linear-gradient(to right, var(--accent) var(--width), var(--border) 0);
-	}
-
-	.cloud tbody th {
-		padding-block: 0.65rem;
-		grid-template-columns: 1fr;
 	}
 
 	@container (width < 29rem) {

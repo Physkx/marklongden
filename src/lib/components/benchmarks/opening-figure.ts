@@ -1,5 +1,4 @@
 import { method, security, stage0, stage1, stage2b } from '#lib/content/benchmarks/agent-browsers.js';
-import { cloudLanes } from '#lib/content/benchmarks/agent-browsers-cloud.js';
 import type { AgentBrowsersRouteId } from '#lib/content/benchmarks/agent-browsers-routes.js';
 import { driverPoints, timeTicks, tokenTicks } from './driver-plot.js';
 import { signedIn } from '#lib/content/benchmarks/agent-browsers-signed-in.js';
@@ -13,6 +12,7 @@ export function openingFigure(id: AgentBrowsersRouteId) {
 	switch (id) {
 		case 'summary':
 		case 'scripting':
+		case 'cloud-apis':
 			return null;
 		case 'data':
 			return openingMatrix();
@@ -75,14 +75,6 @@ export function openingFigure(id: AgentBrowsersRouteId) {
 						: null;
 					return { name: row.route, seconds: row.medianWallS, passed: fraction(row.strict), projected };
 				}).sort((a, b) => a.seconds - b.seconds)
-			} as const;
-		case 'cloud-apis':
-			return {
-				kind: 'times', id, title: l.cloud, anchor: 'cloud-lanes-speed-chart',
-				rows: cloudLanes.executionRows.map((row) => ({
-					name: row.name.split(' (')[0], seconds: row.taskSeriesS, passed: fraction(row.passed),
-					price: row.usdPer100Runs === null ? labels.values.notAvailable : `$${num(row.usdPer100Runs, 2)}`
-				}))
 			} as const;
 		case 'controls':
 			return {
