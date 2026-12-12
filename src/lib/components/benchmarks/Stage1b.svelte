@@ -4,8 +4,6 @@
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
-	import { getCoverage } from './OpeningMatrix.svelte';
-	import { rankedCoverage } from './opening-matrix.js';
 	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import StatusChip from './StatusChip.svelte';
@@ -14,9 +12,15 @@
 
 	const l = labels.stage1b;
 	const h = l.headers;
-	const coverage = rankedCoverage();
-	const selection = getCoverage();
-	const result = $derived(coverage[selection.index]);
+	const coverage = stage1b.summary
+		.map((row) => ({
+			...row,
+			name: browserName(row.browser),
+			cells: stage1b.matrix.find(({ browser }) => browser === row.browser)!.cells
+		}))
+		.sort((a, b) => b.passed - a.passed || a.name.localeCompare(b.name));
+	let selected = $state(0);
+	const result = $derived(coverage[selected]);
 
 	const adRows: ChartRow[] = stage1b.adHeavyPage
 		.flatMap((row) => (row.networkResponses === null ? [] : [{ ...row, networkResponses: row.networkResponses }]))
@@ -111,7 +115,7 @@
 	<div class="pair">
 		<ChartFigure id="chart-s1b-coverage" title={l.coverageChart} table={summaryTables} tableLabel="Compare all browsers">
 			<div class="selection">
-				<select aria-label={h.browser} bind:value={selection.index} aria-controls="s1b-results">
+				<select aria-label={h.browser} bind:value={selected} aria-controls="s1b-results">
 					{#each coverage as row, i (row.browser)}
 						<option value={i}>{row.name}</option>
 					{/each}

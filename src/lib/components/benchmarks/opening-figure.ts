@@ -12,10 +12,10 @@ const l = labels.opening;
 export function openingFigure(id: AgentBrowsersRouteId) {
 	switch (id) {
 		case 'summary':
+		case 'scripting':
 			return null;
 		case 'data':
-		case 'scripting':
-			return openingMatrix(id);
+			return openingMatrix();
 		case 'drivers': {
 			const points = driverPoints.map(({ id, name, x, y }) => ({
 				id, name, x, y, value: `${num(y, 2)} s / ${num(x)} tokens`

@@ -6,7 +6,6 @@
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
 	import OpeningFigure from '#lib/components/benchmarks/OpeningFigure.svelte';
-	import { provideCoverage } from '#lib/components/benchmarks/OpeningMatrix.svelte';
 	import Plate from '#lib/components/Plate.svelte';
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import { labels } from '#lib/components/benchmarks/labels.js';
@@ -21,8 +20,6 @@
 	import { agentBrowsersSeo, agentBrowsersSeoByPath, site } from '#lib/seo.js';
 
 	let { children, data }: LayoutProps = $props();
-
-	provideCoverage();
 
 	const titleBreak = copy.hero.title.lastIndexOf(' ');
 
@@ -109,7 +106,7 @@
 				{#key activeRoute.id}
 					<OpeningFigure figure={data.figure} />
 				{/key}
-			{:else}
+			{:else if activeRoute.id === 'summary'}
 				<div class="hero-art">
 					<Plate name="fig-bench-automaton-wide" interactive={false} />
 				</div>
@@ -292,6 +289,14 @@
 		max-width: 76rem;
 		margin: 0 auto;
 		padding: clamp(2.25rem, 5vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
+	}
+
+	.hero-text:only-child {
+		grid-column: 1 / -1;
+	}
+
+	.hero-text:only-child .hero-summary {
+		max-width: 65ch;
 	}
 
 	.hero-art {
