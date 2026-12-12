@@ -158,7 +158,7 @@
 		/>
 	</details>
 
-	<ChartFigure id="chart-s3b-drivers" title={l.taskChart} subtitle={l.taskAxis} table={detailTables} tableLabel={labels.tablesToggle}>
+	<ChartFigure id="chart-s3b-drivers" title={l.taskChart} table={detailTables} tableLabel={labels.tablesToggle}>
 		<div class="board-scroll">
 			<table class="board">
 				<caption class="visually-hidden">{l.taskChart}</caption>

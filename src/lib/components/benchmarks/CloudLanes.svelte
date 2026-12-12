@@ -36,7 +36,7 @@
 </script>
 
 <StageSection id={cloudLanes.id} copy={copy.stages.cloudApis}>
-	<ChartFigure id="cloud-lanes-speed-chart" title={l.speedChart} subtitle={`${l.speedAxis}, ${labels.preliminary.toLowerCase()}`} footnote={l.speedFootnote}>
+	<ChartFigure id="cloud-lanes-speed-chart" title={l.speedChart} subtitle={labels.preliminary} footnote={l.speedFootnote}>
 		<RankedBars rows={executionChartRows} title={l.speedChart} />
 		{#snippet table()}
 			<DataTable caption={l.speedChart}>

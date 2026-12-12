@@ -93,7 +93,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		tabLabelKey: 'drivers',
 		seoTitle: 'Best Browser Drivers & MCPs for AI Agents: 33 Tested',
 		seoDescription:
-			'33 browser drivers, CLIs and MCPs tested on macOS. Playwright CDP leads at 11.64 s, BrowserSkill MCP cuts replies 15x to 28x, and agent-browser hit 62/63.',
+			'33 browser drivers, CLIs and MCPs tested on macOS. Playwright CDP leads at 11.64 s, BrowserSkill MCP cuts replies 15x to 28x, and agent-browser hit 82/84 with retries.',
 		h1: 'Browser Drivers and MCP Servers Compared',
 		heroSummary:
 			'How do 33 browser drivers, MCP servers, extensions and macOS desktop tools compare on speed, token overhead and reliability?',

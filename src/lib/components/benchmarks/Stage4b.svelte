@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { Fraction, OrdinaryTaskId } from '#lib/content/benchmarks/agent-browsers.js';
-	import { stage4b } from '#lib/content/benchmarks/agent-browsers-same-mac.js';
+	import { stage4b, type AgentCell } from '#lib/content/benchmarks/agent-browsers-same-mac.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
 	import Board, { type BoardCell, type BoardColumn, type BoardRow } from './Board.svelte';
 	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
-	import { taskText, accent, driverFill, fraction, muted, num, optionalNum, taskName, type ChartRow, type LegendItem } from './format.js';
+	import { taskText, accent, driverFill, fraction, median, muted, num, optionalNum, seconds, taskName, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.stage4b;
@@ -16,60 +16,57 @@
 	const taskIds: OrdinaryTaskId[] = ['T0', 'T1', 'T2a', 'T2b', 'T2c', 'T3', 'T4'];
 	const allPassed = ({ passed, total }: Fraction): boolean => passed === total;
 	const fillFor = (passed: Fraction): string => (allPassed(passed) ? accent : muted);
-	const seconds = (value: number): string => `${num(value, 1)} ${labels.units.seconds}`;
 	const pct = ({ passed, total }: Fraction): number => (passed / total) * 100;
 	const optionalFraction = (value: Fraction | null): string => (value ? fraction(value) : na);
 
 	const drivers = new Map(stage4b.drivers.map((row) => [row.id, row]));
 	const models = new Map(stage4b.models.map((row) => [row.id, row]));
 
-	const modelIds = stage4b.models.filter((row) => row.strict !== null).map((row) => row.id);
+	const scoredModels = stage4b.models.filter((row) => row.strict !== null);
 	const gridColumns: BoardColumn[] = [
-		{ id: 'all-strict', label: l.firstTry, group: l.allModels, better: 'high' },
-		{ id: 'all-time', label: l.wholeRun, group: l.allModels, better: 'low', bar: true },
-		...modelIds.map((id): BoardColumn => ({ id, label: models.get(id)?.model ?? id, group: id === 'hydrogen' ? 'Follow-up' : l.byModel, better: 'low' }))
+		{ id: 'all-strict', label: l.firstTry, better: 'high' },
+		{ id: 'all-time', label: l.wholeRun, better: 'low', bar: true },
+		...scoredModels.map(({ id, model }): BoardColumn => ({ id, label: model, shortLabel: id, better: 'low' }))
 	];
-	const strictCell = (value: Fraction): BoardCell => ({
-		value: pct(value),
-		display: `${num(pct(value), 1)}${labels.units.percent}`,
-		sub: fraction(value)
-	});
-	const gridRows: BoardRow[] = [...stage4b.drivers]
-		.sort((a, b) => pct(b.strict) - pct(a.strict) || pct(b.withRetry) - pct(a.withRetry))
-		.map((row) => ({
-			id: row.id,
-			label: row.driverName,
-			sub: row.browser,
-			swatch: driverFill(row.driver),
-			fill: driverFill(row.driver),
-			cells: {
-				'all-strict': strictCell(row.strict),
-				'all-time': { value: row.medianWholeRunS, display: num(row.medianWholeRunS, 1) },
-				...Object.fromEntries(
-					modelIds.map((model) => {
-						const cell = stage4b.cells.find((item) => item.row === row.id && item.model === model);
-						return [model, cell ? { value: cell.medianWholeRunS, display: num(cell.medianWholeRunS, 1), sub: `${fraction(cell.strict)} ${labels.values.strict}` } : null];
-					})
-				)
-			}
-		}));
+
+	const firstTry = (cells: readonly AgentCell[]): Fraction =>
+		cells.reduce((sum, { strict }) => ({
+			passed: sum.passed + strict.passed,
+			total: sum.total + strict.total
+		}), { passed: 0, total: 0 });
+
+	const totals = (strict: Fraction, wallMs: readonly number[]) => {
+		const time = median(wallMs) / 1000;
+		return {
+			'all-strict': { value: pct(strict), display: num(pct(strict), 1) + labels.units.percent, sub: fraction(strict) },
+			'all-time': { value: time, display: seconds(time) }
+		};
+	};
+	const result = (time: number, strict: Fraction): BoardCell => ({ display: seconds(time), value: time, sub: fraction(strict) });
+	const gridRows: BoardRow[] = stage4b.drivers
+		.map((row) => {
+			const cells = stage4b.cells.filter((cell) => cell.row === row.id);
+			return {
+				id: row.id,
+				label: row.driverName,
+				sub: row.browser,
+				swatch: driverFill(row.driver),
+				fill: driverFill(row.driver),
+				cells: {
+					...totals(firstTry(cells), stage4b.driverWallMs[row.id]),
+					...Object.fromEntries(cells.map((cell) => [cell.model, result(cell.medianWholeRunS, cell.strict)]))
+				}
+			};
+		})
+		.sort((a, b) => b.cells['all-strict'].value - a.cells['all-strict'].value || a.cells['all-time'].value - b.cells['all-time'].value);
 	const gridFooter: BoardRow = {
 		id: 'all',
 		label: l.allDrivers,
 		cells: {
-			'all-strict': { display: '' },
-			'all-time': { display: '' },
-			...Object.fromEntries(
-				modelIds.map((id) => {
-					const model = models.get(id);
-					return [
-						id,
-						model?.medianWholeRunS != null && model.strict
-							? { display: num(model.medianWholeRunS, 1), sub: `${fraction(model.strict)} ${labels.values.strict}` }
-							: null
-					];
-				})
-			)
+			...totals(firstTry(stage4b.cells), Object.values(stage4b.driverWallMs).flat()),
+			...Object.fromEntries(scoredModels.map(({ id, medianWholeRunS, strict }) => [
+				id, medianWholeRunS !== null && strict ? result(medianWholeRunS, strict) : null
+			]))
 		}
 	};
 
@@ -144,7 +141,7 @@
 				<tr style:--row={driverFill(row.driver)}>
 					<th scope="row">{row.driverName}</th>
 					{#each taskIds as task (task)}
-						<td class="num">{row.taskPasses[task].strict} / {row.taskPasses[task].withRetry}{row.id === 'B' && task === 'T3' ? '*2' : ''}</td>
+						<td class="num">{row.taskPasses[task].strict} / {row.taskPasses[task].withRetry}{row.id === 'B' && task === 'T3' ? '*' : ''}</td>
 					{/each}
 				</tr>
 			{/each}
@@ -215,7 +212,6 @@
 {/snippet}
 
 {#snippet gridTables()}
-	{@render driverTables()}
 	{@render cellTable()}
 	<DataTable caption={l.modelTable}>
 		<thead>
@@ -236,7 +232,7 @@
 					<th scope="row">{row.model}</th>
 					<td>{row.app}</td>
 					<td class="num">{fraction(row.runs)}</td>
-					<td class="num">{row.strict ? fraction(row.strict) : `${l.held}1`}</td>
+					<td class="num">{row.strict ? fraction(row.strict) : l.held}</td>
 					<td class="num">{optionalFraction(row.withRetry)}</td>
 					<td class="num">{optionalNum(row.medianWholeRunS, 3)}</td>
 					<td class="num">{optionalNum(row.medianTaskTotalS, 3)}</td>
@@ -246,6 +242,7 @@
 		</tbody>
 	</DataTable>
 
+	{@render driverTables()}
 	<DataTable caption={l.holdTable}>
 		<thead>
 			<tr>
@@ -269,12 +266,11 @@
 {/snippet}
 
 <StageSection id="stage-4b" copy={agentBrowsersCopy.stages.stage4b}>
-	<ChartFigure id="chart-s4b-pass" title={l.gridChart} subtitle={l.gridSubtitle} table={gridTables} tableLabel={labels.tablesToggle}>
+	<ChartFigure id="chart-s4b-pass" title={l.gridChart} table={gridTables} tableLabel={labels.tablesToggle}>
 		<Board caption={l.gridChart} rowHeader={h.driver} columns={gridColumns} rows={gridRows} footer={gridFooter} />
-		<p class="footnote">{l.hydrogenFootnote.replace(/^\*1 /, '')}</p>
 	</ChartFigure>
 
-	<ChartFigure id="chart-s4b-skyvern" title={l.skyvernChart} subtitle={l.skyvernAxis} legend={skyvernLegend} table={skyvernTable}>
+	<ChartFigure id="chart-s4b-skyvern" title={l.skyvernChart} legend={skyvernLegend} table={skyvernTable}>
 		<RankedBars rows={skyvernChart} title={l.skyvernChart} />
 	</ChartFigure>
 </StageSection>

@@ -80,7 +80,7 @@
 {/snippet}
 
 <StageSection id={extensionLane.id} copy={agentBrowsersCopy.stages.extensions}>
-	<ChartFigure id="chart-ext-drivers" title={l.taskChart} subtitle={l.taskAxis} table={detailTables} tableLabel={labels.tablesToggle}>
+	<ChartFigure id="chart-ext-drivers" title={l.taskChart} table={detailTables} tableLabel={labels.tablesToggle}>
 		<RankedBars rows={chartRows} title={l.taskChart} ranked />
 	</ChartFigure>
 </StageSection>

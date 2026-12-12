@@ -53,7 +53,7 @@
 {/snippet}
 
 <StageSection id="stage-0" copy={agentBrowsersCopy.stages.stage0}>
-	<ChartFigure id="chart-s0-speedometer" title={l.speedometerChart} subtitle={l.speedometerAxis} table={speedometerTable}>
+	<ChartFigure id="chart-s0-speedometer" title={l.speedometerChart} table={speedometerTable}>
 		<RankedBars rows={speedometerChartRows} domain={[0, 85]} title={l.speedometerChart} />
 	</ChartFigure>
 

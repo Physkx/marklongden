@@ -50,7 +50,7 @@ export const agentBrowsersCopy = {
 				useCase: 'Best browser for external agent drivers',
 				pick: 'Brave',
 				detail:
-					'Top security (97/100) and strong privacy (87/100) with built-in 1Password trust, 35/35 core tasks in 12.50 s, 62/63 same-Mac agent-browser runs (92.1 s), and 2,180.5 MB median peak RAM.'
+					'Top security (97/100) and strong privacy (87/100) with built-in 1Password trust, 35/35 core tasks in 12.50 s, 82/84 with retries on agent-browser (105.7 s), and 2,180.5 MB median peak RAM.'
 			},
 			{
 				card: { label: 'Built-in MCP & CLI', logos: ['cra', 'aside'], highlight: '627 MB at idle for Cra' },
@@ -64,7 +64,7 @@ export const agentBrowsersCopy = {
 				useCase: 'Best local driver and MCP',
 				pick: 'Playwright library, Vercel agent-browser, or BrowserSkill MCP',
 				detail:
-					'Playwright library / CDP is fastest and leanest (11.64 to 13.59 s, 427 agent tokens, zero schema) when you are happy to build higher-level helpers. Vercel agent-browser led local agent runs on Brave (62/63 in 92.1 s, daemon at 143.7 MB or less), while Tencent BrowserSkill MCP swept 35/35 across 9 browsers (10.84 s on Cra) and cut CLI reply sizes 15x to 28x.'
+					'Playwright library / CDP is fastest and leanest (11.64 to 13.59 s, 427 agent tokens, zero schema) when you are happy to build higher-level helpers. Vercel agent-browser led local agent runs on Brave (82/84 with retries in 105.7 s, daemon at 143.7 MB or less), while Tencent BrowserSkill MCP swept 35/35 across 9 browsers (10.84 s on Cra) and cut CLI reply sizes 15x to 28x.'
 			},
 			{
 				card: { label: '1Password & sign-in', logos: ['browserskill', '1password', 'kernel'], title: 'BrowserSkill or Kernel Cloud', highlight: '5/5 live logins with bsk-autofill' },
@@ -94,13 +94,13 @@ export const agentBrowsersCopy = {
 				id: 'best-browser-for-coding-agents',
 				question: 'Which browser should I give to Claude Code, Codex, or Antigravity?',
 				answer:
-					'Give them Brave if you drive the browser through an external tool, or Cra or Aside 2.0 if you want built-in MCP and CLI support. Brave topped security at 97/100, scored 87/100 on privacy, swept 35/35 scripted core tasks in 12.50 s, and led same-Mac agent-browser runs at 62/63. Cra idled lowest at 627 MB and led BrowserSkill core at 10.77 s with page JavaScript off by default.'
+					'Give them Brave if you drive the browser through an external tool, or Cra or Aside 2.0 if you want built-in MCP and CLI support. Brave topped security at 97/100, scored 87/100 on privacy, swept 35/35 scripted core tasks in 12.50 s, and passed 82/84 with retries using agent-browser. Cra idled lowest at 627 MB and led BrowserSkill core at 10.77 s with page JavaScript off by default.'
 			},
 			{
 				id: 'playwright-mcp-vs-chrome-devtools-mcp-vs-agent-browser',
 				question: 'Is Playwright MCP, Chrome DevTools MCP, or Vercel agent-browser better for AI agents?',
 				answer:
-					'Vercel agent-browser is the best local pick of the three. On Brave it led same-Mac agent runs at 62/63 with retries in 92.1 s with its daemon at 143.7 MB or less, though it uploaded zero-byte files in scripted checks. Playwright MCP passed remote uploads and scroll across six browsers, but carries 6,072 schema tokens. Chrome DevTools MCP carries 8,102 schema tokens, returned 1,142.7 KiB per run, and lacked a scroll tool.'
+					'Vercel agent-browser is the best local pick of the three. On Brave it led same-Mac agent runs at 82/84 with retries in 105.7 s with its daemon at 143.7 MB or less, though it uploaded zero-byte files in scripted checks. Playwright MCP passed remote uploads and scroll across six browsers, but carries 6,072 schema tokens. Chrome DevTools MCP carries 8,102 schema tokens, returned 1,142.7 KiB per run, and lacked a scroll tool.'
 			},
 			{
 				id: '1password-blind-agent-login',
@@ -276,8 +276,8 @@ export const agentBrowsersCopy = {
 			heading: 'Agents on the same Mac',
 			question: 'How do model-driven agents perform when browser, driver, and agent share one Mac?',
 			findings: [
-				'Across 36 runs, agent-browser on Brave led at 62/63 with retries (52/63 first-try, 92.1 s), while Playwright library matched its pace (92.2 s, 427 tokens) at 59/63.',
-				'Playwright MCP on WebKit led first-try passes (54/63) but failed Daily Mail every run (392.6 s), while browser-use trailed at 36/63 first-try (54/63 with retries, 167.0 s).',
+				'Playwright library led on the first try (73/84, 108.4 s). On Brave, agent-browser was fastest (105.7 s) and led with retries (82/84).',
+				'Playwright MCP on WebKit passed 70/84 first try but took 375.6 s. Browser-use went from 48/84 to 74/84 with retries (184.5 s).',
 				'Sonnet 5.5 passed the most tasks (81/84 with retries) and Mythos 5.2 was fastest (92.7 s). Gemini 4 Hydrogen came second (77/84, 178.8 s) with the only perfect cell, 21/21 on Playwright library, and closed cleanly in all 12 runs, as did Sol (216.7 s).',
 				'Skyvern on Chrome trailed at low effort: Sol passed 20/35 and Sonnet 5.5 passed 15/35.'
 			],

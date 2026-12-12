@@ -115,7 +115,7 @@
 {/snippet}
 
 <StageSection id="security" copy={agentBrowsersCopy.stages.security}>
-	<ChartFigure id="chart-sec-score" title={l.scatterChart} subtitle={l.scatterSubtitle} table={scoreTables} tableLabel={labels.tablesToggle}>
+	<ChartFigure id="chart-sec-score" title={l.scatterChart} table={scoreTables} tableLabel={labels.tablesToggle}>
 		<FrontierPlot
 			points={scorePoints}
 			title={l.scatterChart}

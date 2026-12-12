@@ -100,7 +100,7 @@
 {/snippet}
 
 <StageSection id="stage-2a" copy={agentBrowsersCopy.stages.stage2a}>
-	<ChartFigure id="chart-s2a-task-sum" title={l.taskSumChart} subtitle={l.taskSumAxis} {legend} {table}>
+	<ChartFigure id="chart-s2a-task-sum" title={l.taskSumChart} {legend} {table}>
 		<RankedBars rows={taskSumRows} title={l.taskSumChart} />
 	</ChartFigure>
 </StageSection>

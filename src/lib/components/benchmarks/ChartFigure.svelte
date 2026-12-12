@@ -19,25 +19,19 @@
 </script>
 
 <figure class="chart-figure" {id}>
-	{#if subtitle}
-		<figcaption class="chart-head">
-			<span class="chart-title">{title}</span>
-			<span class="chart-subtitle">{subtitle}</span>
-		</figcaption>
-	{:else}
-		<figcaption class="chart-title">{title}</figcaption>
-	{/if}
+	<figcaption class="chart-head">
+		<span class="chart-title">{title}</span>
+		{#if subtitle}<span class="chart-subtitle">{subtitle}</span>{/if}
+	</figcaption>
 	{#if legend}
 		<Legend items={legend} />
 	{/if}
 	{@render children()}
-	{#if footnote}
-		<p class="chart-footnote">{footnote}</p>
-	{/if}
 	{#if table}
 		<details class="chart-table">
 			<summary>{tableLabel}</summary>
 			{@render table()}
+			{#if footnote}<p class="chart-footnote">{footnote}</p>{/if}
 		</details>
 	{/if}
 </figure>
@@ -52,9 +46,9 @@
 	}
 
 	.chart-title {
-		margin-bottom: 0.75rem;
 		font-family: var(--mono);
-		font-size: 0.8rem;
+		font-size: 0.95rem;
+		font-weight: 500;
 		line-height: 1.45;
 		letter-spacing: 0.02em;
 		color: var(--fg-strong);
@@ -66,12 +60,6 @@
 		align-items: baseline;
 		gap: 0.2rem 0.8rem;
 		margin-bottom: 1rem;
-	}
-
-	.chart-head .chart-title {
-		margin-bottom: 0;
-		font-size: 0.95rem;
-		font-weight: 500;
 	}
 
 	.chart-subtitle {

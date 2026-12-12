@@ -79,7 +79,7 @@
 {/snippet}
 
 <StageSection id={desktopLane.id} copy={agentBrowsersCopy.stages.desktop}>
-	<ChartFigure id="chart-desktop-duel" title={l.compareChart} subtitle={l.compareSubtitle} table={detailTables} tableLabel={labels.tablesToggle}>
+	<ChartFigure id="chart-desktop-duel" title={l.compareChart} table={detailTables} tableLabel={labels.tablesToggle}>
 		<div class="duel" style:--cols={tools.length} role="table" aria-label={l.compareChart}>
 			<div class="duel-row duel-head" role="row">
 				<span class="measure" role="columnheader">{l.headers.measure}</span>

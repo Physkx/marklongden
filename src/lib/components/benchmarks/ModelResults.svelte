@@ -4,9 +4,8 @@
 	import { labels } from './labels.js';
 
 	type Result = Stage2bBrowserRow | Pick<Stage2bRoute, 'route' | 'harness' | 'strict' | 'medianWallS'>;
-	let { rows, label, setups = false, mcp = false }: {
+	let { rows, setups = false, mcp = false }: {
 		rows: readonly Result[];
-		label?: string;
 		setups?: boolean;
 		mcp?: boolean;
 	} = $props();
@@ -25,9 +24,6 @@
 		</tr>
 	</thead>
 	<tbody>
-		{#if label}
-			<tr><th scope="rowgroup" colspan="3">{label}</th></tr>
-		{/if}
 		{#each rows as row (name(row))}
 			{@const pct = 100 * row.strict.passed / row.strict.total}
 			<tr>
@@ -57,13 +53,6 @@
 	thead th:nth-child(2) { width: 26%; }
 	.setups thead th:first-child { width: 36%; }
 
-	th[scope='rowgroup'] {
-		color: var(--accent-strong);
-		font-size: 0.69rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-	}
-
 	small {
 		display: inline-block;
 		width: 8ch;
@@ -85,7 +74,6 @@
 		thead th:first-child { width: 35%; }
 		.setups thead th:first-child { width: 40%; }
 		.setups img { display: none; }
-		th[scope='rowgroup'] { letter-spacing: 0; }
 		img { width: 18px; height: 18px; }
 	}
 

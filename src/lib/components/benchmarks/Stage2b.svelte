@@ -4,6 +4,7 @@
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
 	import Comparison from './Comparison.svelte';
+	import ModelBrowserChart from './ModelBrowserChart.svelte';
 	import ModelResults from './ModelResults.svelte';
 	import StageSection from './StageSection.svelte';
 	import { taskText, browserFill, browserName, fraction, num, optionalNum, taskName } from './format.js';
@@ -11,38 +12,22 @@
 
 	const l = labels.stage2b;
 	const h = l.headers;
-	const combined = stage2b.browserTables.find((table) => table.id === 'combined') ?? stage2b.browserTables[0];
-
 	const followUp = stage2b.followUp;
 	const mcp = stage2b.mcp;
-	const preliminary = labels.preliminary;
 
-	const browserChoices = [
-		{ id: 'cli', label: 'CLI' },
-		{ id: 'terra', label: l.terraGroup },
-		{ id: 'mcp', label: l.mcpGroup }
-	] as const;
 	const setupChoices = [
 		{ id: 'cli', label: 'CLI' },
 		{ id: 'mcp', label: l.mcpGroup }
 	] as const;
-	let browserView = $state<(typeof browserChoices)[number]['id']>('cli');
 	let setupView = $state<(typeof setupChoices)[number]['id']>('cli');
 
-	const sweep = 'MCP / 4 setups / 5 repeats';
-	const browserGroups = {
-		cli: { rows: [...combined.rows, ...followUp.craBraveBrowsers] },
-		terra: { label: 'Same Mac / Terra on Codex / 3 repeats', rows: followUp.terraBrowsers },
-		mcp: { label: sweep, rows: mcp.browsers }
-	};
-
-	const setupGroups = {
-		cli: { rows: cliSetups },
-		mcp: { label: sweep, rows: [...mcp.routes].sort((a, b) => a.medianWallS - b.medianWallS) }
+	const setupRows = {
+		cli: cliSetups,
+		mcp: [...mcp.routes].sort((a, b) => a.medianWallS - b.medianWallS)
 	};
 </script>
 
-{#snippet browserTable(table: Pick<Stage2bBrowserTable, 'title' | 'rows' | 'total'>)}
+{#snippet browserTable(table: Pick<Stage2bBrowserTable, 'title' | 'rows' | 'total'>, inOrder: boolean)}
 	<DataTable caption="{table.title}: {labels.resultsCaption}">
 		<thead>
 			<tr>
@@ -50,7 +35,7 @@
 				<th scope="col">{h.versions}</th>
 				<th scope="col" class="num">{h.completed}</th>
 				<th scope="col" class="num">{h.exhausted}</th>
-				<th scope="col" class="num">{browserView === 'mcp' ? l.inOrder : h.strict}</th>
+				<th scope="col" class="num">{inOrder ? l.inOrder : h.strict}</th>
 				<th scope="col" class="num">{h.withRetry}</th>
 				<th scope="col" class="num">{h.cleanTimingN}</th>
 				<th scope="col" class="num">{h.medianWall}</th>
@@ -114,23 +99,6 @@
 {#snippet cpuMetrics(row: Omit<Stage2bBrowserRow, 'browser' | 'versions'>)}
 	<td class="num">{num(row.medianCpuPct, 1)}</td>
 	<td class="num">{optionalNum(row.maxCpuPct, 1)}</td>
-{/snippet}
-
-{#snippet browserBoardTables()}
-	{#if browserView === 'cli'}
-		{@render browserTable(combined)}
-		{@render browserTable({ title: l.followUpBrowsersTable, rows: followUp.craBraveBrowsers, total: followUp.craBraveTotal })}
-		{#each stage2b.browserTables.filter((table) => table.id !== 'combined') as table (table.id)}
-			<details>
-				<summary>{table.title}</summary>
-				{@render browserTable(table)}
-			</details>
-		{/each}
-	{:else if browserView === 'terra'}
-		{@render browserTable({ title: l.terraTable, rows: followUp.terraBrowsers, total: followUp.terraTotal })}
-	{:else}
-		{@render browserTable({ title: l.mcpBrowsersTable, rows: mcp.browsers, total: mcp.total })}
-	{/if}
 {/snippet}
 
 {#snippet setupBoardTables()}
@@ -254,25 +222,14 @@
 {/snippet}
 
 <StageSection id="stage-2b" copy={agentBrowsersCopy.stages.stage2b}>
-	<ChartFigure id="chart-s2b-browsers" title={l.browserBoard} subtitle={preliminary} table={browserBoardTables} tableLabel={labels.tablesToggle}>
-		<Comparison label={l.browserBoard} choices={browserChoices} bind:active={browserView}>
-			<ModelResults {...browserGroups[browserView]} mcp={browserView === 'mcp'} />
-		</Comparison>
-	</ChartFigure>
-	<ChartFigure id="chart-s2b-routes" title={l.setupBoard} subtitle={preliminary} table={setupBoardTables} tableLabel={labels.tablesToggle}>
+	<ModelBrowserChart id="chart-s2b-browsers" title={l.browserBoard} subtitle={labels.preliminary} {browserTable}>
+		{#snippet children(rows, inOrder)}
+			<ModelResults {rows} mcp={inOrder} />
+		{/snippet}
+	</ModelBrowserChart>
+	<ChartFigure id="chart-s2b-routes" title={l.setupBoard} subtitle={labels.preliminary} table={setupBoardTables} tableLabel={labels.tablesToggle}>
 		<Comparison label={l.setupBoard} choices={setupChoices} bind:active={setupView}>
-			<ModelResults {...setupGroups[setupView]} setups mcp={setupView === 'mcp'} />
+			<ModelResults rows={setupRows[setupView]} setups mcp={setupView === 'mcp'} />
 		</Comparison>
 	</ChartFigure>
 </StageSection>
-
-<style>
-	summary {
-		padding-block: 0.7rem;
-		color: var(--fg-muted);
-		font: 0.78rem/1.5 var(--mono);
-		cursor: pointer;
-	}
-
-	summary:hover, summary:focus-visible { color: var(--accent-strong); }
-</style>

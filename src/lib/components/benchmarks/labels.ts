@@ -155,7 +155,6 @@ export const labels = {
 		wallChart: 'Median total time by browser',
 		wallAxis: 'Median total time (s)',
 		peakRssChart: 'Median peak memory by browser',
-		peakRssAxis: 'Median peak memory (MB)',
 		cpuChart: 'Median CPU by browser',
 		cpuAxis: 'Median CPU (%)',
 		routesChart: 'Median total time by model setup',
@@ -207,8 +206,7 @@ export const labels = {
 	stage0: {
 		idleRssChart: 'Median idle memory by browser (60 s)',
 		idleRssAxis: 'Median idle memory (MB)',
-		speedometerChart: 'Speedometer 3.1 by browser',
-		speedometerAxis: 'Speedometer 3.1 (runs/min)',
+		speedometerChart: 'Speedometer 3.1 by browser (runs/min)',
 		speedometerTable: 'Speedometer 3.1 results (1280x820, 10 iterations)',
 		speedometerFootnote:
 			'* Signed-out Aside launches with no browser window, which pauses page animation frames on macOS.',
@@ -233,9 +231,7 @@ export const labels = {
 	},
 	stage1: {
 		taskSumChart: 'Seven-task median time by browser',
-		taskSumAxis: 'Seven-task median time (s)',
 		peakRamChart: 'Peak memory by browser',
-		peakRamAxis: 'Peak memory (MB)',
 		overviewTable: 'Overview',
 		tasksTable: 'Passes and median time per task (s)',
 		failuresTable: 'Failed tests',
@@ -266,7 +262,6 @@ export const labels = {
 		coverageChart: 'Feature tests passed by browser',
 		coverageAxis: 'Tests passed (of 42)',
 		adChart: 'Network responses on ad-heavy page',
-		adAxis: 'Network responses',
 		summaryTable: 'Summary',
 		matrixTable: 'Passes per feature test (of 3)',
 		domFrictionTable: 'Real-world DOM friction (C15-C18, local loopback fixture)',
@@ -297,7 +292,6 @@ export const labels = {
 		privacyChart: 'Privacy score by browser',
 		scoreAxis: 'Score (of 100)',
 		scatterChart: 'Security vs privacy',
-		scatterSubtitle: 'Up and right is better',
 		scatterX: 'Privacy score',
 		scatterY: 'Security score',
 		securityScorecardTable: 'Security scorecard (of 100)',
@@ -321,7 +315,6 @@ export const labels = {
 	},
 	stage2a: {
 		taskSumChart: 'Median task time by browser',
-		taskSumAxis: 'Median task time (s)',
 		headers: {
 			browser: 'Browser',
 			model: 'Model',
@@ -392,8 +385,7 @@ export const labels = {
 		}
 	},
 	stage3b: {
-		taskChart: 'Seven-task time by driver',
-		taskAxis: 'Median seven-task time (s)',
+		taskChart: 'Median seven-task time by driver',
 		frontierChart: 'Speed vs output size',
 		frontierSubtitle: 'Fastest route per driver',
 		frontierX: 'Est. tokens (log)',
@@ -424,28 +416,23 @@ export const labels = {
 	},
 	stage4b: {
 		gridChart: 'Results by driver and model',
-		gridSubtitle: 'Median whole run (s), first-try passes below',
-		allModels: 'Original 3 models',
-		byModel: 'By model',
 		allDrivers: 'All drivers',
-		firstTry: 'First-try',
-		wholeRun: 'Median time (s)',
+		firstTry: 'First try',
+		wholeRun: 'Median',
 		passChart: 'First-try pass rate by driver',
 		passAxis: 'Passed first time (%)',
 		cellChart: 'Median whole run by driver and model',
 		cellAxis: 'Median whole run (s)',
-		driverTable: 'Results by driver',
-		taskTable: 'Passes per task, first-try / with retries (of 9)',
+		driverTable: 'Driver details for Sonnet, Mythos and Sol',
+		taskTable: 'Sonnet, Mythos and Sol passes per task, first try / with retries (of 9)',
 		cellTable: 'Results by driver and model',
 		modelTable: 'Results by model',
 		holdTable: 'Teardown holds and held slots',
-		skyvernChart: 'Skyvern: median time by model',
-		skyvernAxis: 'Median time (s)',
+		skyvernChart: 'Median Skyvern time by model',
 		skyvernTable: 'Skyvern by model',
 		withRetry: 'With retries',
-		held: 'Held*',
-		hydrogenFootnote: '*1 Gemini 4 Hydrogen ran on 10 and 11 December, six days after the other models. Driver totals cover the other three models.',
-		webkitFootnote: '*2 WebKit failed 8 Daily Mail runs outright plus 1 unverified retry.',
+		held: 'Held',
+		webkitFootnote: '* WebKit failed 8 Daily Mail runs outright plus 1 unverified retry.',
 		headers: {
 			driver: 'Driver',
 			browser: 'Browser',
@@ -479,8 +466,7 @@ export const labels = {
 		}
 	},
 	extensions: {
-		taskChart: 'Seven-task time by extension driver',
-		taskAxis: 'Median seven-task time (s)',
+		taskChart: 'Median seven-task time by extension driver',
 		tasksTable: 'Median time per task (s)',
 		resultsTable: 'Results by extension driver',
 		headers: {
@@ -501,8 +487,7 @@ export const labels = {
 	},
 	desktop: {
 		table: 'Results on the synthetic test window (median of 5 runs)',
-		compareChart: 'Tool comparison',
-		compareSubtitle: 'Median of 5 runs, shorter bar wins',
+		compareChart: 'Median results by tool',
 		popup: {
 			refused: 'Refused',
 			notApplied: 'Not applied',
@@ -592,10 +577,9 @@ export const labels = {
 		}
 	},
 	signedIn: {
-		authChart: 'Sign-in time by browser',
+		authChart: 'Median sign-in time by browser',
 		authWarm: 'Warm: saved session',
 		authCold: 'Cold: full login',
-		authAxis: 'Median warm / cold (ms)',
 		authFootnote: '* Local macOS test site. Warm reopens a saved session after a restart. Cold includes page load, password and TOTP login through a local fixture broker, and passkey setup where enabled.',
 		persistenceTable: 'Cold start vs warm golden-profile persistence and tab privacy',
 		secretsHandoffTable: 'Cold sign-in and handoff timing',
@@ -657,8 +641,7 @@ export const labels = {
 		}
 	},
 	cloudApis: {
-		speedChart: 'Seven-task benchmark time and pass counts',
-		speedAxis: 'Median task time (s)',
+		speedChart: 'Median seven-task time and pass counts',
 		speedFootnote: '* Local macOS and cloud runs, including runs with failures. Counts show total checks passed.',
 		executionTable: 'Managed cloud microVMs, Stagehand v3 SDK, and local baselines and subagents',
 		extractionTable: 'Stateless read and PDF extraction APIs',

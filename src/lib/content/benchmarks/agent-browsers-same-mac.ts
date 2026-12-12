@@ -180,6 +180,7 @@ export interface Stage4b extends StageBase {
 	readonly dates: RunDates;
 	readonly harnesses: Readonly<Record<AgentDriverRow['harness'], string>>;
 	readonly drivers: readonly AgentDriverRow[];
+	readonly driverWallMs: Readonly<Record<AgentDriverRow['id'], readonly number[]>>;
 	readonly models: readonly AgentModelRow[];
 	readonly cells: readonly AgentCell[];
 	readonly holds: readonly AgentHold[];
@@ -295,6 +296,12 @@ export const stage4b: Stage4b = {
 		{ id: 'C', driver: 'agent-browser', driverName: 'agent-browser', driverVersion: '0.45.0', browser: 'Brave', browserVersion: '1.100.59', harness: 'amended', strict: of(52, 63), withRetry: of(62, 63), medianWholeRunS: 92.115, medianTaskTotalS: 45.828, medianStartMs: 439, medianTeardownS: 0.179, medianRssMiB: 896.4, medianPeakRssMiB: 1633.8, driverTokens: 7183, toolTokens: null, cleanTeardowns: of(7, 9), taskPasses: { T0: tp(9, 9), T1: tp(5, 9), T2a: tp(6, 9), T2b: tp(7, 8), T2c: tp(9, 9), T3: tp(8, 9), T4: tp(8, 9) } },
 		{ id: 'D', driver: 'browser-use', driverName: 'browser-use', driverVersion: '1.0.9', browser: 'Bundled Chromium', browserVersion: '159.0.8154.6', harness: 'amended', strict: of(36, 63), withRetry: of(54, 63), medianWholeRunS: 167.048, medianTaskTotalS: 71.191, medianStartMs: 436, medianTeardownS: 0.521, medianRssMiB: 1460.8, medianPeakRssMiB: 2113.2, driverTokens: 648, toolTokens: null, cleanTeardowns: of(4, 9), taskPasses: { T0: tp(8, 9), T1: tp(4, 7), T2a: tp(2, 8), T2b: tp(7, 7), T2c: tp(6, 8), T3: tp(5, 7), T4: tp(4, 8) } }
 	],
+	driverWallMs: {
+		A: [39684, 54383, 67808, 85049, 92213, 103738, 112977, 136016, 172303, 192491, 242494, 870615],
+		B: [221908, 233061, 235274, 344234, 364799, 365063, 386165, 392630, 447100, 463842, 522692, 664482],
+		C: [61786, 67071, 77193, 88417, 92115, 104651, 106772, 119030, 127146, 133641, 136594, 143142],
+		D: [67023, 84502, 93155, 124859, 165139, 167048, 201941, 206882, 211440, 299331, 305240, 401094]
+	},
 	models: [
 		{ id: 'sonnet', model: 'Claude Sonnet 5.5', app: 'Claude Code', runs: of(12, 12), strict: of(71, 84), withRetry: of(81, 84), medianWholeRunS: 104.681, medianTaskTotalS: 41.996, cleanTeardowns: of(5, 12) },
 		{ id: 'mythos', model: 'Claude Mythos 5.2', app: 'Claude Code', runs: of(12, 12), strict: of(64, 84), withRetry: of(76, 84), medianWholeRunS: 92.684, medianTaskTotalS: 38.518, cleanTeardowns: of(8, 12) },

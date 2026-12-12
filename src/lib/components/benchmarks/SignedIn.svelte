@@ -51,7 +51,7 @@
 </script>
 
 <StageSection id={signedIn.id} copy={copy.stages.signedIn}>
-	<ChartFigure id="signed-in-auth-chart" title={l.authChart} subtitle={`${l.authAxis}, ${labels.preliminary.toLowerCase()}`} legend={authLegend} footnote={l.authFootnote}>
+	<ChartFigure id="signed-in-auth-chart" title={l.authChart} subtitle={labels.preliminary} legend={authLegend} footnote={l.authFootnote}>
 		<RankedBars rows={authChartRows} title={l.authChart} />
 		{#snippet table()}
 			<DataTable caption={l.authChart}>

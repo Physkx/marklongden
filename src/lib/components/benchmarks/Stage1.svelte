@@ -119,7 +119,7 @@
 {/snippet}
 
 <StageSection id="stage-1" copy={agentBrowsersCopy.stages.stage1}>
-	<ChartFigure id="chart-s1-task-sum" title={l.taskSumChart} subtitle={`${l.taskSumAxis}, ${labels.preliminary.toLowerCase()}`} table={detailTables} tableLabel={labels.tablesToggle}>
+	<ChartFigure id="chart-s1-task-sum" title={l.taskSumChart} subtitle={labels.preliminary} table={detailTables} tableLabel={labels.tablesToggle}>
 		<RankedBars rows={taskSumRows} domain={[0, 20]} title={l.taskSumChart} />
 	</ChartFigure>
 	<p class="footnote">{l.footnote}</p>

@@ -138,7 +138,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'S',
 				items: [
-					item('Brave', ['brave'], 'Top security score, strong default privacy, and high scores across all tests.', '97/100 sec & 87/100 priv', '35/35 7-task core (12.50 s, plus 5/5 Cloudflare checks), 62/63 same-Mac agent-browser (92.1 s), 20/20 signed-in checks (101.8 ms warm sign-in), built-in 1Password desktop trust, native Rust Shields, and proxied Safe Browsing.', browser('brave')),
+					item('Brave', ['brave'], 'Top security score, strong default privacy, and high scores across all tests.', '97/100 sec & 87/100 priv', '35/35 7-task core (12.50 s, plus 5/5 Cloudflare checks), 82/84 with retries using agent-browser (105.7 s), 20/20 signed-in checks (101.8 ms warm sign-in), built-in 1Password desktop trust, native Rust Shields, and proxied Safe Browsing.', browser('brave')),
 					item('Cra', ['cra'], 'Lowest idle RAM, fastest at BrowserSkill, built-in CLI and MCP, JS off by default.', '10.77 s BSK core & 627 MB idle', 'MIT open-source Chromium 159.0.8154.74 (94/100 security, 78/100 privacy, 105.9 MB phys_footprint) sweeping BSK Local core (35/35 in 10.77 s, plus 5/5 Cloudflare checks), BSK MCP (10.84 s), BSK CLI (11.11 s), CDP (11.86 s), native Cra MCP (16.47 s) and Cra CLI (16.80 s) with allowsScripts=false, and 20/20 signed-in checks (104.2 ms warm sign-in).', browser('cra')),
 					item('Firefox', ['firefox'], 'Preliminary result, testing still in progress.', 'Testing in progress', 'Preliminary result, testing still in progress.', browser('firefox'))
 				]
@@ -203,7 +203,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'A',
 				items: [
-					item('agent-browser', ['agent-browser'], 'Near-perfect agent pass rate on Brave.', '62/63 with retries', '52/63 first try, 92.1 s wall on Brave.', driver('agent-browser')),
+					item('agent-browser', ['agent-browser'], 'Near-perfect agent pass rate on Brave.', '82/84 with retries', '72/84 first try, 105.7 s wall on Brave.', driver('agent-browser')),
 					item('Ardia CLI', ['ardia'], 'Zero-schema native CLI with fast warm opens, driving Ardia only.', '12.44 s', '35/35 on Ardia 0.2.51-nightly.5 with CLI 0.8.0 (67 ms warm open vs 575 ms on nightly.3), drives Ardia only.', driver('ardia-cli')),
 					item('Aside 2.0 exec', ['aside'], 'Built-in autonomous subagent that swept every task on Aside 2.0.', '21/21 in 34.30 s', 'Swept all 3 measured seven-task runs (32.56-40.00 s) on an empty agent profile, though --json omits token counts.', driver('aside-exec')),
 					item('Aside MCP', ['aside'], 'Fast native 4-tool MCP on an isolated Aside agent profile.', '13.43 s 7-task', '35/35 on Aside 2.0.2649.138 with 734 response tokens plus 2,390 schema tokens (3,124 total).', driver('aside-mcp')),
@@ -239,7 +239,7 @@ export const tierLists: readonly TierList[] = [
 				items: [
 					item('Browser Control CDP', [], 'Nearly 40 seconds for seven tasks over CDP.', '39.81 s', 'CDP daemon mode on Chrome.', driver('browser-control-extension')),
 					item('Browser Control extension', [], 'Slow, even in native extension mode.', '36.32 s', 'Native extension mode on Helium.', driver('browser-control-extension')),
-					item('browser-use', ['browser-use'], 'Passed most tasks only after retries.', '36/63 strict', '54/63 with retries in 167.0 s.', driver('browser-use')),
+					item('browser-use', ['browser-use'], 'Retries lifted passes from 48 to 74.', '48/84 strict', '74/84 with retries in 184.5 s.', driver('browser-use')),
 					item('Chrome DevTools MCP', ['chrome-devtools'], 'Slow, token-heavy and missing a scroll tool.', '17.46-19.88 s', '8,102 tool-definition tokens and no scroll tool.', driver('chrome-devtools-mcp'))
 				]
 			},
@@ -339,7 +339,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'C',
 				items: [
-					item('browser-use', ['browser-use'], 'Compact driver output. Model tokens unmeasured.', '648 driver tok/run', '36/63 first try and 54/63 with retries. Provider token usage was not recorded.', driver('browser-use')),
+					item('browser-use', ['browser-use'], 'Compact driver output. Model tokens unmeasured.', '648 driver tok/run', '48/84 first try and 74/84 with retries. Provider token usage was not recorded.', driver('browser-use')),
 					item('Chrome MCP Server', ['mcp-chrome'], 'Heavy output plus a heavy tool schema.', '7,917 scripted tok/run', 'Plus 8,302 schema tokens.', driver('mcp-chrome'))
 				]
 			},

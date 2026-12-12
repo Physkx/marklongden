@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { settledFootprints, stage0, stage1, stage2a, stage2b, stage3, stage4, type DriverId, type Stage2bBrowserRow, type Stage4BrowserId, type Stage4DriverId } from '#lib/content/benchmarks/agent-browsers.js';
+	import { settledFootprints, stage0, stage1, stage2a, stage3, stage4, type DriverId, type Stage2bBrowserRow, type Stage2bBrowserTable, type Stage4BrowserId, type Stage4DriverId } from '#lib/content/benchmarks/agent-browsers.js';
 	import { bskLocal, desktopLane, extensionLane, stage3b, stage4b } from '#lib/content/benchmarks/agent-browsers-same-mac.js';
 	import { signedIn } from '#lib/content/benchmarks/agent-browsers-signed-in.js';
 	import { agentBrowsersCopy as copy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
+	import ModelBrowserChart from './ModelBrowserChart.svelte';
 	import MemoryComparison from './MemoryComparison.svelte';
 	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
@@ -51,22 +52,14 @@
 	const modelNames = new Map(stage2a.models.map((model) => [model.id, model.name]));
 
 	const s2b = labels.stage2b;
-	const datasets = [
-		...stage2b.browserTables,
-		{ id: 'follow', title: s2b.followUpBrowsersTable, rows: stage2b.followUp.craBraveBrowsers, total: stage2b.followUp.craBraveTotal },
-		{ id: 'terra', title: s2b.terraTable, rows: stage2b.followUp.terraBrowsers, total: stage2b.followUp.terraTotal },
-		{ id: 'mcp', title: s2b.mcpBrowsersTable, rows: stage2b.mcp.browsers, total: stage2b.mcp.total }
-	];
-	let dataset = $state('combined');
-	const table = $derived(datasets.find((item) => item.id === dataset) ?? datasets[0]);
-	const peakRssRows: ChartRow[] = $derived(table.rows.map((row) => ({
+	const peakRssRows = (rows: readonly Stage2bBrowserRow[]): ChartRow[] => rows.map((row) => ({
 		id: row.browser,
 		label: browserName(row.browser),
 		value: row.medianPeakRssMiB,
 		display: `${num(row.medianPeakRssMiB, 1)} ${mib}`,
 		fill: browserFill(row.browser),
 		details: [`${s2b.headers.medianRss}: ${optionalNum(row.medianRssMiB, 1)}`, `${s2b.headers.maxPeakRss}: ${num(row.maxPeakRssMiB, 1)}`]
-	})));
+	}));
 
 	const s3 = labels.stage3.headers;
 	const driverNames = new Map(stage3.drivers.map((driver) => [driver.id, driver.name]));
@@ -166,33 +159,31 @@
 	</DataTable>
 {/snippet}
 
-{#snippet peakRssTable()}
-	{#key dataset}
-		<DataTable caption="{table.title}: {labels.memoryCaption}">
-			<thead>
-				<tr>
-					<th scope="col">{s2b.headers.browser}</th>
-					<th scope="col" class="num">{s2b.headers.medianRss}</th>
-					<th scope="col" class="num">{s2b.headers.medianPeakRss}</th>
-					<th scope="col" class="num">{s2b.headers.maxPeakRss}</th>
+{#snippet peakRssTable(table: Pick<Stage2bBrowserTable, 'title' | 'rows' | 'total'>)}
+	<DataTable caption="{table.title}: {labels.memoryCaption}">
+		<thead>
+			<tr>
+				<th scope="col">{s2b.headers.browser}</th>
+				<th scope="col" class="num">{s2b.headers.medianRss}</th>
+				<th scope="col" class="num">{s2b.headers.medianPeakRss}</th>
+				<th scope="col" class="num">{s2b.headers.maxPeakRss}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each table.rows as row (row.browser)}
+				<tr style:--row={browserFill(row.browser)}>
+					<th scope="row">{browserName(row.browser)}</th>
+					{@render stage2bMemory(row)}
 				</tr>
-			</thead>
-			<tbody>
-				{#each table.rows as row (row.browser)}
-					<tr style:--row={browserFill(row.browser)}>
-						<th scope="row">{browserName(row.browser)}</th>
-						{@render stage2bMemory(row)}
-					</tr>
-				{/each}
-			</tbody>
-			<tfoot>
-				<tr>
-					<th scope="row">{s2b.headers.total}</th>
-					{@render stage2bMemory(table.total)}
-				</tr>
-			</tfoot>
-		</DataTable>
-	{/key}
+			{/each}
+		</tbody>
+		<tfoot>
+			<tr>
+				<th scope="row">{s2b.headers.total}</th>
+				{@render stage2bMemory(table.total)}
+			</tr>
+		</tfoot>
+	</DataTable>
 {/snippet}
 
 <StageSection id="memory" copy={copy.memory}>
@@ -200,7 +191,7 @@
 	<section class="workload" id="memory-stage-0" aria-label={l.idleHeading}>
 		<div id="memory-stage-0-heading">
 			<div id="chart-summary-idle">
-				<ChartFigure id="chart-s0-idle-rss" title={l.idleHeading} subtitle="{stage0.rows.length} browsers" table={idleTable} tableLabel={labels.tablesToggle}>
+				<ChartFigure id="chart-s0-idle-rss" title={l.idleHeading} table={idleTable} tableLabel={labels.tablesToggle}>
 					<MemoryComparison />
 				</ChartFigure>
 			</div>
@@ -233,7 +224,7 @@
 
 	<section class="workload" id="memory-stage-1" aria-labelledby="memory-stage-1-heading">
 		<h4 id="memory-stage-1-heading">{heading('memory-stage-1')}</h4>
-		<ChartFigure id="chart-s1-peak-ram" title={s1.peakRamChart} subtitle={s1.peakRamAxis} table={peakRamTable}>
+		<ChartFigure id="chart-s1-peak-ram" title={s1.peakRamChart} table={peakRamTable}>
 			<RankedBars rows={peakRamRows} domain={[0, 8000]} title={s1.peakRamChart} />
 		</ChartFigure>
 	</section>
@@ -273,14 +264,11 @@
 
 	<section class="workload" id="memory-stage-2b" aria-labelledby="memory-stage-2b-heading">
 		<h4 id="memory-stage-2b-heading">{heading('memory-stage-2b')}</h4>
-		<ChartFigure id="chart-s2b-peak-rss" title={s2b.peakRssChart} subtitle={s2b.peakRssAxis} table={peakRssTable}>
-			<select aria-label="Model test set" bind:value={dataset}>
-				{#each datasets as item (item.id)}
-					<option value={item.id}>{item.title}</option>
-				{/each}
-			</select>
-			<RankedBars rows={peakRssRows} title={s2b.peakRssChart} />
-		</ChartFigure>
+		<ModelBrowserChart id="chart-s2b-peak-rss" title={s2b.peakRssChart} browserTable={peakRssTable}>
+			{#snippet children(rows)}
+				<RankedBars rows={peakRssRows(rows)} title={s2b.peakRssChart} />
+			{/snippet}
+		</ModelBrowserChart>
 	</section>
 
 	<details class="workload" id="memory-stage-4b" aria-labelledby="memory-stage-4b-heading">
@@ -544,19 +532,6 @@
 	}
 
 	summary:hover, summary:focus-visible { color: var(--accent-strong); }
-
-	select {
-		width: 100%;
-		max-width: 34rem;
-		min-height: 44px;
-		margin-bottom: 1rem;
-		padding-inline: 0.55rem;
-		font: 0.78rem var(--mono);
-		border: 1px solid var(--border);
-		border-radius: 4px;
-		background: var(--bg);
-		color: var(--fg-strong);
-	}
 
 	h3 {
 		margin-top: 1.25rem;

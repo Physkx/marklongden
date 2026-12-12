@@ -156,7 +156,7 @@
 				</tbody>
 			</table>
 		</ChartFigure>
-		<ChartFigure id="chart-s1b-ad-responses" title={l.adChart} subtitle={l.adAxis} table={adTable}>
+		<ChartFigure id="chart-s1b-ad-responses" title={l.adChart} table={adTable}>
 			<RankedBars rows={adRows} domain={[0, 400]} title={l.adChart} />
 		</ChartFigure>
 	</div>

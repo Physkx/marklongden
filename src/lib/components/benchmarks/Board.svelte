@@ -3,7 +3,7 @@
 	export type BoardColumn = {
 		id: string;
 		label: string;
-		group?: string;
+		shortLabel?: string;
 		better?: 'low' | 'high';
 		bar?: boolean;
 		text?: boolean;
@@ -51,17 +51,6 @@
 
 	const max = $derived(new Map(columns.filter((column) => column.bar).map((column) => [column.id, Math.max(...numbers(column.id))])));
 
-	const groups = $derived.by(() => {
-		const spans: { label: string; span: number }[] = [];
-		for (const column of columns) {
-			const label = column.group ?? '';
-			const last = spans.at(-1);
-			if (last && last.label === label) last.span += 1;
-			else spans.push({ label, span: 1 });
-		}
-		return spans.some((span) => span.label) ? spans : [];
-	});
-
 	const ranks = $derived.by(() => {
 		const first = columns.find((column) => column.better);
 		if (!first) return [];
@@ -87,6 +76,7 @@
 					!isFooter && cell.value !== undefined && best.get(column.id) === cell.value && 'best'
 				]}
 			>
+				{#if column.shortLabel}<span class="short" aria-hidden="true">{column.shortLabel}</span>{/if}
 				{#if column.bar && cell.value !== undefined}
 					<span class="cell">
 						<span class="meter" style:--w={cell.value / (max.get(column.id) || 1)} style:--fill={row.fill ?? 'var(--accent)'}></span>
@@ -106,20 +96,11 @@
 	<table class="board">
 		<caption class="visually-hidden">{caption}</caption>
 		<thead>
-			{#if groups.length}
-				<tr class="groups">
-					{#if ranked}<th scope="col" aria-hidden="true"></th>{/if}
-					<th scope="col" aria-hidden="true"></th>
-					{#each groups as group, index (index)}
-						<th scope="colgroup" colspan={group.span}>{group.label}</th>
-					{/each}
-				</tr>
-			{/if}
 			<tr>
 				{#if ranked}<th scope="col" class="rank">#</th>{/if}
 				<th scope="col">{rowHeader}</th>
 				{#each columns as column (column.id)}
-					<th scope="col" class={[column.text ? 'text' : 'num', column.bar && 'has-bar']}>{column.label}</th>
+					<th scope="col" class={[column.text ? 'text' : 'num', column.bar && 'has-bar', column.shortLabel && 'model']}>{column.label}</th>
 				{/each}
 			</tr>
 		</thead>
@@ -163,6 +144,7 @@
 	}
 
 	.board-scroll {
+		container-type: inline-size;
 		overflow-x: auto;
 	}
 
@@ -183,19 +165,7 @@
 		text-transform: uppercase;
 		vertical-align: bottom;
 		color: var(--fg-muted);
-	}
-
-	.board thead tr:last-child th {
 		border-bottom: 1px solid var(--border-strong);
-	}
-
-	.board thead .groups th {
-		padding-bottom: 0.35rem;
-		color: var(--accent);
-	}
-
-	.board thead .groups th[colspan] {
-		border-bottom: 1px solid var(--border);
 	}
 
 	.board thead th.num {
@@ -317,5 +287,59 @@
 		font-size: 0.68rem;
 		text-align: right;
 		color: var(--fg-muted);
+	}
+
+	.short { display: none; }
+
+	@container (max-width: 720px) {
+		.board, thead, tbody, tfoot { display: block; }
+
+		tr {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+
+		.board tr > :first-child {
+			grid-column: span 2;
+			white-space: normal;
+		}
+
+		.board tr > :is(th, td) { padding: 0.55rem 0.2rem; }
+
+		.board thead th {
+			letter-spacing: 0;
+			text-transform: none;
+			align-content: end;
+		}
+
+		.board thead .model {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+
+		.board .has-bar { min-width: 0; }
+
+		.cell {
+			display: flex;
+			flex-direction: column-reverse;
+			gap: 0.6rem;
+			align-items: stretch;
+		}
+
+		.meter { height: 5px; }
+		.swatch { display: none; }
+		.sub.indented { padding: 0; }
+		.board td:has(.short) { text-align: center; }
+
+		.short {
+			display: block;
+			margin-bottom: 0.15rem;
+			font-size: 0.66rem;
+			color: var(--fg-muted);
+			text-transform: capitalize;
+		}
 	}
 </style>

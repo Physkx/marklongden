@@ -34,6 +34,10 @@
 		border-bottom: 1px solid var(--border);
 	}
 
+	.choices + :global(ol) {
+		margin-top: 1rem;
+	}
+
 	button {
 		min-height: 44px;
 		padding: 0.45rem 1rem;
@@ -92,13 +96,13 @@
 		gap: 1rem;
 	}
 
-	.comparison :global(.track) {
+	.comparison :global(.meter .track) {
 		flex: 1;
 		height: 5px;
 		background: var(--border);
 	}
 
-	.comparison :global(.track span) {
+	.comparison :global(.meter .track span) {
 		display: block;
 		height: 100%;
 		background: var(--accent);
@@ -138,7 +142,7 @@
 			align-items: end;
 		}
 
-		.comparison :global(.track) {
+		.comparison :global(.meter .track) {
 			width: 85%;
 			flex: none;
 		}

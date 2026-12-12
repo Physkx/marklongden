@@ -505,7 +505,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '2.54 s/task, 567 ms start',
 		botVerification: '5/5 T5, randomises FP',
 		secretInjection: 'Cookies / profile',
-		summary: 'Privacy-first Chromium blocking ads, trackers, and fingerprinting by default, leading security (97/100) alongside 87/100 privacy, 101.8 ms S1 warm auth, and 62/63 with agent-browser.',
+		summary: 'Privacy-first Chromium blocking ads, trackers, and fingerprinting by default, leading security (97/100) alongside 87/100 privacy, 101.8 ms S1 warm auth, and 82/84 with retries using agent-browser.',
 		tradeoff: 'Ships wallet, rewards, and Leo AI surfaces that require admin policies or flags to suppress.',
 		color: 'var(--browser-brave)'
 	},
@@ -741,12 +741,12 @@ export const solutions: readonly Solution[] = [
 		...ossLaunchedDriver,
 		pricingCost: 'Free OSS (Apache-2.0)',
 		interfaces: ['CLI', 'CDP', 'BiDi'],
-		fastLatency: '14.17 s 7-task, 92.1 s agent',
+		fastLatency: '14.17 s 7-task, 105.7 s agent',
 		tokenDiet: '~2,000/task, 0 schema',
 		botVerification: 'Robot flagged (visible CDP)',
 		captchaHandling: 'Human handoff pause*',
 		takeoverMobile: 'Streamed web URL',
-		summary: 'Native Rust CLI and daemon over CDP/BiDi with compact @e1 snapshots, leading same-Mac model runs at 62/63 with retries on Brave.',
+		summary: 'Native Rust CLI and daemon over CDP/BiDi with compact @e1 snapshots, leading same-Mac model runs at 82/84 with retries on Brave.',
 		tradeoff: 'Uploaded zero-byte files in Stage 3 remote checks and can spike tokens on unpruned heavy DOMs.',
 		color: 'var(--driver-agent-browser)'
 	},
@@ -1076,7 +1076,7 @@ export const solutions: readonly Solution[] = [
 		location: 'local',
 		category: 'agent-desktop',
 		interfaces: ['SDK', 'CLI', 'CDP'],
-		fastLatency: '167.0 s model-driven med',
+		fastLatency: '184.5 s model-driven med',
 		tokenDiet: '648 med driver tokens',
 		botVerification: 'Standard CDP',
 		captchaHandling: 'None*',
@@ -1086,7 +1086,7 @@ export const solutions: readonly Solution[] = [
 		fileIsolation: 'Local I/O + 0700 profile',
 		testedStatus: 'Measured',
 		summary: '122k-star Python browser agent driving local Chromium over CDP with compact 648-token driver state.',
-		tradeoff: 'Scored 36/63 strict (54/63 with retries) at 167.0 s median and executes LLM-written Python in a live REPL.',
+		tradeoff: 'Scored 48/84 strict (74/84 with retries) at 184.5 s median and executes LLM-written Python in a live REPL.',
 		color: 'var(--driver-browser-use)'
 	},
 	{

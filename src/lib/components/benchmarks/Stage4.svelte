@@ -135,7 +135,7 @@
 		<p class="footnote">{l.bskTokenFootnote}</p>
 	</details>
 
-	<ChartFigure id="chart-s4-cold-start" title={l.coldStartChart} footnote={l.coldStartTable} table={coldStartTable}>
+	<ChartFigure id="chart-s4-cold-start" title={l.coldStartChart} table={coldStartTable}>
 		<HBarChart rows={coldStartRows} axisLabel={h.readyMedian} title={l.coldStartChart} />
 	</ChartFigure>
 
