@@ -37,11 +37,9 @@ export const agentBrowsersCopy = {
 			{ text: 'Tencent BrowserSkill', emphasis: 'pick' },
 			{ text: ' the most capable for shared and remote browsing. On BrowserSkill CLI, ' },
 			{ text: 'Claude Sonnet 5.5', emphasis: 'pick' },
-			{ text: ', ' },
-			{ text: 'Claude Opus 5.5', emphasis: 'pick' },
-			{ text: ', and ' },
+			{ text: ' and ' },
 			{ text: 'Gemini 4 Hydrogen', emphasis: 'pick' },
-			{ text: ' (along with Neon and Carbon) all completed every task in order.' }
+			{ text: ' each passed 105/105 tasks in order. They had the two lowest token rates among the five models with perfect scores.' }
 		] as readonly { readonly text: string; readonly emphasis?: 'pick' | 'metric' }[],
 		useCasePicksHeading: 'Quick picks by workload',
 		useCasePicks: [
@@ -81,11 +79,11 @@ export const agentBrowsersCopy = {
 					'Kernel Cloud microVMs passed all 25/25 interactive tasks, passed remote upload, survived 5/5 synthetic cold-VM profile reboots, and returned a live-view URL header in 575.9 ms (440.3 ms headless POST header, 205.2 ms CDP RTT). For stateless pages and PDFs, Jina Reader passed all 15/15 tasks on its free 20 requests/min tier (Wikipedia 1.15 s, headline 3.14 s, PDF 0.38 s).'
 			},
 			{
-				card: { label: 'LLM for browser tasks', logos: ['claude', 'antigravity'], title: 'Claude 5.5 or Gemini 4', highlight: '105/105 in order across five browsers' },
+				card: { label: 'LLM for browser tasks', logos: ['claude', 'antigravity'], title: 'Sonnet 5.5 or Gemini 4 Hydrogen', highlight: '105/105 in order across five browsers' },
 				useCase: 'Best LLM to drive a browser',
-				pick: 'Claude Sonnet 5.5, Claude Opus 5.5, or Gemini 4 Hydrogen',
+				pick: 'Claude Sonnet 5.5 or Gemini 4 Hydrogen',
 				detail:
-					'Five frontier models passed all 105/105 BrowserSkill CLI tasks in order across five browsers: Claude Sonnet 5.5, Claude Opus 5.5, Gemini 4 Hydrogen, Gemini 4 Neon, and Gemini 4 Carbon. Hydrogen also swept Playwright library on the same Mac (15/15 strict, 12/12 clean teardowns), while GPT 6.2 Astra missed once (104/105) and GPT 6.1 Terra recovered to 74/75 with retries.'
+					'Sonnet and Hydrogen each completed 105/105 BrowserSkill CLI tasks in order. Hydrogen costs 25% less per token than Sonnet and passed all 15 local Playwright library tasks. Sonnet led across four local drivers with 57/60 after retries. For lower-cost Codex runs, GPT 6 Luna passed 73/75 over BrowserSkill MCP.'
 			}
 		],
 		faqHeading: 'Frequently asked questions',

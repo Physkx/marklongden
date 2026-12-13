@@ -13,6 +13,7 @@ export interface TierItem {
 	readonly logos: readonly string[];
 	readonly note: string;
 	readonly metric: string;
+	readonly rates?: string;
 	readonly rationale: string;
 	readonly color?: string;
 	readonly href?: string;
@@ -33,6 +34,7 @@ export interface TierList {
 	readonly id: TierListId;
 	readonly name: string;
 	readonly heading?: string;
+	readonly ratesLabel?: string;
 	readonly leadingFootnotes?: readonly string[];
 	readonly footnotes?: readonly string[];
 	readonly omitPlatformNote?: boolean;
@@ -122,6 +124,17 @@ const item = (name: string, logos: readonly string[], note: string, metric: stri
 	const parts = nameParts(name);
 	return { name, parts, href: parts.length > 1 ? undefined : productLinks[name], logos, note, metric, rationale, color };
 };
+
+const anthropic = 'https://platform.claude.com/docs/en/about-claude/pricing';
+const google = 'https://ai.google.dev/gemini-api/docs/pricing';
+const openai = 'https://developers.openai.com/api/docs/pricing/';
+
+const model = (name: string, logo: string, href: string, rates: string, metric: string, note: string, rationale: string): TierItem => ({
+	...item(name, [logo], note, metric, rationale),
+	href,
+	rates
+});
+
 const browser = (id: string): string => `var(--browser-${id})`;
 const driver = (id: string): string => `var(--driver-${id})`;
 
@@ -300,37 +313,47 @@ export const tierLists: readonly TierList[] = [
 		id: 'models',
 		name: 'Models',
 		heading: 'Best Models to Drive your Browser',
-		leadingFootnotes: ['* Models are grouped by task completion and retry reliability across the five core tasks. High reasoning, native harness.'],
+		ratesLabel: 'USD per million tokens (input / output)',
+		leadingFootnotes: [
+			'API list prices as of 14 December 2026. * DeepSeek charges $0.30 / $1.20 at peak times. Haiku rates apply up to 100,000 input tokens.'
+		],
+		footnotes: [
+			'High effort, in-order scores. S tier requires results across five CLI browsers and multiple local drivers. The MCP runs covered three browsers. Times are median sums of the five CLI tasks.',
+			'GPT 6.1 Sol remains unranked with only preliminary results. GPT 6.3 Astra was tested separately at low effort.'
+		],
 		omitPlatformNote: true,
 		tiers: [
 			{
 				rank: 'S',
 				items: [
-					item('Claude Opus 5.5', ['claude'], 'No missed tasks across all five CLI browsers and screening.', '105/105 in order', '75/75 in the five-repeat Claude Code set, 30/30 on Cra and Brave, 65/65 through Antigravity before its quota ran out, and 45/45 ordinary tasks in nine-browser screening.'),
-					item('Claude Sonnet 5.5', ['claude'], 'No missed CLI tasks and top same-Mac retry score.', '105/105 CLI & 57/60 retry', '75/75 in order with a fresh browser per run in the five-repeat set, 30/30 on Cra and Brave, and the most same-Mac passes (47/60 strict, 57/60 with retries; 5/12 clean teardowns), though low-effort Skyvern managed 10/25.'),
-					item('Gemini 4 Carbon', ['antigravity'], 'No missed tasks across all five CLI browsers.', '105/105 in order', '75/75 in the five-repeat set and 30/30 on Cra and Brave.'),
-					item('Gemini 4 Hydrogen', ['antigravity'], 'No missed CLI tasks and cleanest same-Mac Playwright run.', '105/105 CLI & 15/15 PW', '75/75 in the five-repeat set and 30/30 on Cra and Brave, plus 46/60 strict and 53/60 with retries on same-Mac drivers with the only perfect cell (15/15 strict on Playwright library) and 12/12 clean teardowns.'),
-					item('Gemini 4 Neon', ['antigravity'], 'No missed tasks across all five CLI browsers and screening.', '105/105 in order', '75/75 in the five-repeat set, 30/30 on Cra and Brave, and 45/45 ordinary tasks in nine-browser screening.')
+					model('Claude Sonnet 5.5', 'claude', anthropic, '$2 / $10', 'CLI 105/105', '62 s median. Best local result with retries at 57/60.', 'Sonnet matched the best CLI score and had the fastest median among the perfect setups. Across four local drivers it passed 47/60 on the first attempt and 57/60 with retries.'),
+					model('Gemini 4 Hydrogen', 'antigravity', google, '$1.50 / $7.50', 'CLI 105/105', '64 s median. Passed all 15 Playwright tasks.', 'Hydrogen has 25% lower input and output rates than Sonnet. It passed 53/60 with retries across four local drivers and closed all 12 runs cleanly.')
 				]
 			},
 			{
 				rank: 'A',
 				items: [
-					item('Claude Mythos 5.2', ['claude'], 'One miss in the main CLI set, recovered on retry.', '74/75 strict (75/75 retry)', '74/75 in order and 75/75 with retry in the five-repeat set (one Ego Lite Daily Mail miss passed on retry), and 41/60 strict (52/60 with retries, 8/12 clean teardowns) in same-Mac runs.'),
-					item('GPT 6.2 Astra', ['codex'], 'One Chrome TodoMVC miss across all five CLI browsers.', '104/105 in order', '74/75 in the five-repeat set (one Chrome TodoMVC element-not-found failure), 30/30 on Cra and Brave, and the only screening miss (Daily Mail on Opera).')
+					model('DeepSeek V4.1 Flash', 'opencode', 'https://api-docs.deepseek.com/quick_start/pricing/', '$0.15 / $0.60*', 'MCP 75/75', 'Best budget result. Every first attempt passed.', 'The only model in the four-way MCP comparison with 75 confirmed first-attempt passes. Peak rates are twice the off-peak rates.'),
+					model('Claude Haiku 5.5', 'claude', anthropic, '$0.10 / $0.50', 'MCP 75/75', 'All passed in order. 22 first attempts were unclear.', 'Haiku matched Luna on price and completed two more tasks. Of 75 first attempts, 52 passed, one failed and 22 were unclear.'),
+					model('GPT 6 Luna', 'codex', openai, '$0.10 / $0.50', 'MCP 73/75', 'Budget Codex pick. Both misses came in one Ego Lite run.', 'Luna costs one twentieth as much per token as GPT 6.2 Sol. It missed the Wikipedia read and login in the same run and retried neither.'),
+					model('Claude Opus 5.5', 'claude', anthropic, '$4 / $20', 'CLI 105/105', '69 s median. Matched Sonnet at twice the price per token.', 'Opus completed all five tasks in order across five browsers in Claude Code. Sonnet achieved the same score seven seconds faster at the median.')
 				]
 			},
 			{
 				rank: 'B',
 				items: [
-					item('GPT 6.1 Sol', ['codex'], 'Preliminary Codex testing; fewer tool-calling issues than GPT 6.2 Sol.', 'Preliminary', 'Preliminary Codex observations only; not scored in confirmation.'),
-					item('GPT 6.1 Terra', ['codex'], 'Seven misses across five browsers, six recovered on retry.', '68/75 strict (74/75 retry)', '68/75 in order across five browsers (74/75 with retry), passing 15/15 on Brave while trailing on Helium (12/15 strict, 15/15 retry); Cra demo login was the only unrecovered miss in all 57 follow-up runs.')
+					model('MiniMax M3.1 Flash', 'opencode', 'https://platform.minimax.io/docs/pricing/overview', '$0.15 / $0.60', 'MCP 75/75', 'Low rates, but one run stalled for 36 minutes.', 'MiniMax passed 74 tasks on the first attempt with one unclear. A Helium run stalled while closing an extension window before recovering.'),
+					model('GPT 6.1 Terra', 'codex', openai, '$1 / $5', 'CLI 68/75', 'Recovered six of seven misses at half the rates of Sol.', 'Terra reached 74/75 with retries. It passed all 15 tasks on Brave but never recovered the missed login on Cra.'),
+					model('Gemini 4 Neon', 'antigravity', google, '$3 / $15', 'CLI 105/105', '108 s median. Same score as Hydrogen at twice the rates.', 'Neon also passed all 45 screening tasks across nine browsers. Hydrogen was 44 seconds faster at the median in the CLI comparison.')
 				]
 			},
 			{
 				rank: 'C',
 				items: [
-					item('GPT 6.2 Sol', ['codex'], 'Most missed CLI tasks on Codex, with four unrecovered Chrome failures.', '97/105 strict (101/105 retry)', '71/75 in the five-repeat set (four Chrome misses), 26/30 in order and 30/30 with retry on Cra and Brave, and 39/60 strict (49/60 with retries, 12/12 clean teardowns) in same-Mac runs; scored 20/25 on Stagehand v3 and 10/25 on Skyvern.')
+					model('GPT 6.2 Sol', 'codex', openai, '$2 / $10', 'CLI 97/105', 'Four misses remained after retries at Sonnet rates.', 'Sol recovered all four misses on Brave and Cra but left four Chrome tasks incomplete. Sonnet finished all 105 in order.'),
+					model('GPT 6.2 Astra', 'codex', 'https://developers.openai.com/api/docs/models/gpt-6.2-astra', '$8 / $40', 'CLI 104/105', '76 s median. One miss at four times Sonnet rates.', 'Astra missed TodoMVC on Chrome. Sonnet and Hydrogen both finished every task in order at lower rates and with shorter median task totals.'),
+					model('Claude Mythos 5.2', 'claude', anthropic, '$8 / $40', 'CLI 74/75', '63 s median. Close to Sonnet at four times the rates.', 'Mythos recovered its missed headline on retry. It reached 52/60 with retries on local drivers, five fewer passes than Sonnet.'),
+					model('Gemini 4 Carbon', 'antigravity', google, '$4 / $20', 'CLI 105/105', '195 s median. Slowest CLI setup despite a perfect score.', 'Carbon matched Hydrogen on all five browsers but took over three times as long at the median and has higher token rates.')
 				]
 			}
 		]

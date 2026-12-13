@@ -164,7 +164,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 				id: 'tier-models',
 				name: 'Best Models to Drive your Browser',
 				description:
-					'Model rankings for browser automation based on observed task results.'
+					'Browser automation models ranked by task completion, speed and API token prices.'
 			},
 			{
 				id: 'stage-2b',

@@ -319,8 +319,12 @@ test('the benchmark Markdown mirror is clean report text', () => {
 	assert.ok(markdown.includes(`Canonical: ${benchmarkUrl}`), 'Markdown canonical line');
 	assert.equal(
 		(markdown.match(/^\| Tier \| Name \| Key metric \| Note \| Rationale \|$/gm) || []).length,
-		7,
-		'seven tier tables'
+		6,
+		'six tier tables without model pricing'
+	);
+	assert.ok(
+		markdown.includes('### Best Models to Drive your Browser\n\n| Tier | Name | Key metric | USD per million tokens (input / output) | Note | Rationale |'),
+		'model tier table labels input and output prices'
 	);
 	for (const page of benchmarkPages()) {
 		assert.ok(markdown.includes(`(${page.url})`), `Markdown links ${page.url}`);

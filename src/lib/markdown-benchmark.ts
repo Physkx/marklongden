@@ -65,18 +65,20 @@ const tierSection = (): string[] =>
 		`### ${list.heading ?? list.name}`,
 		'',
 		...table(
-			['Tier', 'Name', 'Key metric', 'Note', 'Rationale'],
+			['Tier', 'Name', 'Key metric', ...(list.ratesLabel ? [list.ratesLabel] : []), 'Note', 'Rationale'],
 			list.tiers.flatMap((tier) =>
 				tier.items.map((item) => [
 					tier.rank,
-					item.name,
+					item.rates && item.href ? `[${item.name}](${item.href})` : item.name,
 					taskText(item.metric),
+					...(list.ratesLabel ? [item.rates ?? ''] : []),
 					taskText(item.note),
 					taskText(item.rationale)
 				])
 			)
 		),
-		''
+		'',
+		...(list.ratesLabel ? [...(list.leadingFootnotes ?? []), '', ...(list.footnotes ?? []), ''] : [])
 	]);
 
 const findingsSection = (): string[] =>

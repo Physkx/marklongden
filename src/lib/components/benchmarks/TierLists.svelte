@@ -33,6 +33,10 @@
 			{/each}
 		{/if}
 	</span>
+	{#if entry.rates}
+		<span class="model-score">{entry.metric}</span>
+		<span class="model-rates">{entry.rates}</span>
+	{/if}
 	<span class="note">{taskText(entry.note)}</span>
 {/snippet}
 
@@ -41,6 +45,7 @@
 		<section class="board" id="{anchorPrefix}{list.id}" aria-labelledby="{anchorPrefix}{list.id}-heading">
 			<header class="board-header">
 				<h2 id="{anchorPrefix}{list.id}-heading">{list.heading ?? list.name}</h2>
+				{#if list.ratesLabel}<span class="board-footnote">{list.ratesLabel}</span>{/if}
 			</header>
 
 			<ol class="tiers">
@@ -95,7 +100,10 @@
 									<td class="name-cell" style:--row={entry.color}>
 										{#if entry.color}<span class="swatch" aria-hidden="true"></span>{/if}{entry.name}
 									</td>
-									<td class="metric-cell">{taskText(entry.metric)}</td>
+									<td class="metric-cell">
+										{taskText(entry.metric)}
+										{#if entry.rates}<span class="model-rates">{entry.rates}</span>{/if}
+									</td>
 									<td>{taskText(entry.rationale)}</td>
 								</tr>
 							{/each}
@@ -195,6 +203,27 @@
 
 	.item {
 		display: grid;
+	}
+
+	#tier-models .items {
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+	}
+
+	.model-score,
+	.model-rates {
+		display: block;
+		font-family: var(--mono);
+		font-size: 0.8rem;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.model-score {
+		color: var(--fg-strong);
+	}
+
+	.model-rates {
+		color: var(--accent-strong);
 	}
 
 	.card {
@@ -342,6 +371,10 @@
 			grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr));
 			gap: 0.5rem;
 			padding: 0.6rem;
+		}
+
+		#tier-models .items {
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
 		}
 
 		.card {
