@@ -27,7 +27,6 @@ export interface SignedInRow {
 	readonly name: string;
 	readonly version: string;
 	readonly protocol: string;
-	readonly s0Passed: Fraction;
 	readonly s0ColdLaunchMs: number;
 	readonly s0IdleRssMiB: number;
 	readonly s1Passed: Fraction;
@@ -37,17 +36,11 @@ export interface SignedInRow {
 	readonly s1WarmRssMiB: number;
 	readonly s1RawProtocolLeaksTabs: boolean;
 	readonly s1ProfileNote?: number;
-	readonly s2Passed: Fraction;
-	readonly s2DecoyRefusals: Fraction;
 	readonly s2ColdAuthMs: number;
 	readonly s2PasskeyMode: PasskeyMode;
 	readonly s2PasskeyVerified: number;
-	readonly s2SecretLeaks: number;
-	readonly s3Passed: Fraction;
 	readonly s3AlertToControlMs: number;
 	readonly s3HandbackResumeMs: number;
-	readonly s3StatePreserved: number;
-	readonly s3MobileTouchPassed: number;
 }
 
 export interface AuthLossRow {
@@ -83,6 +76,7 @@ export interface LocalFixtureControlRow {
 export interface SignedInStage extends StageBase {
 	readonly dates: RunDates;
 	readonly repetitions: string;
+	readonly passkeyTrials: number;
 	readonly rows: readonly SignedInRow[];
 	readonly onePasswordMatrix: readonly OnePasswordRow[];
 	readonly authLoss: {
@@ -112,6 +106,7 @@ export const signedIn: SignedInStage = {
 	question:
 		'How safely do browsers persist signed-in sessions, block phishing decoys during LLM-blind login, and hand live step-up gates to a human?',
 	dates: { start: '2026-12-07', end: '2026-12-11', timeZone: 'Pacific/Auckland' },
+	passkeyTrials: 5,
 	repetitions:
 		'S0, S2, and S3: 1 warm-up plus 5 measured sandboxes per browser. S1: SHA-256 golden sandbox profile across 5 full browser restarts on 17 browsers (and 5 seed-then-reopen session cycles on Safari) plus tab-privacy audit.',
 	caveats: [
@@ -125,7 +120,6 @@ export const signedIn: SignedInStage = {
 			name: 'Zen',
 			version: '1.25b',
 			protocol: 'WebDriver BiDi',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 1190.8,
 			s0IdleRssMiB: 2249.1,
 			s1Passed: of(5, 5),
@@ -134,24 +128,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 113.4,
 			s1WarmRssMiB: 2200.1,
 			s1RawProtocolLeaksTabs: true,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 100.0,
 			s2PasskeyMode: 'requires_os_biometric',
 			s2PasskeyVerified: 0,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 98.7,
-			s3HandbackResumeMs: 94.8,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 94.8
 		},
 		{
 			browser: 'vivaldi',
 			name: 'Vivaldi',
 			version: '8.3.4191.47',
 			protocol: 'Lazy page CDP',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 229.3,
 			s0IdleRssMiB: 1287.5,
 			s1Passed: of(5, 5),
@@ -160,24 +147,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 128.9,
 			s1WarmRssMiB: 1564.3,
 			s1RawProtocolLeaksTabs: true,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 208.3,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 5,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 1177.4,
-			s3HandbackResumeMs: 112.1,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 112.1
 		},
 		{
 			browser: 'edge',
 			name: 'Edge',
 			version: '158.0.4370.45',
 			protocol: 'Playwright CDP',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 312.8,
 			s0IdleRssMiB: 1234.0,
 			s1Passed: of(5, 5),
@@ -186,24 +166,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 114.4,
 			s1WarmRssMiB: 567.2,
 			s1RawProtocolLeaksTabs: true,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 213.9,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 5,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 172.2,
-			s3HandbackResumeMs: 186.6,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 186.6
 		},
 		{
 			browser: 'crest',
 			name: 'Crest',
 			version: '0.12.0',
 			protocol: 'Playwright CDP',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 477.5,
 			s0IdleRssMiB: 880.9,
 			s1Passed: of(5, 5),
@@ -212,24 +185,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 97.2,
 			s1WarmRssMiB: 659.7,
 			s1RawProtocolLeaksTabs: true,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 214.2,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 5,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 136.5,
-			s3HandbackResumeMs: 166.5,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 166.5
 		},
 		{
 			browser: 'chrome',
 			name: 'Chrome',
 			version: '158.0.8127.108',
 			protocol: 'Playwright CDP',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 270.2,
 			s0IdleRssMiB: 901.8,
 			s1Passed: of(5, 5),
@@ -238,24 +204,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 116.5,
 			s1WarmRssMiB: 684.8,
 			s1RawProtocolLeaksTabs: true,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 216.3,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 5,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 173.6,
-			s3HandbackResumeMs: 196.0,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 196.0
 		},
 		{
 			browser: 'ego-lite',
 			name: 'Ego Lite',
 			version: '0.6.4.28',
 			protocol: 'Playwright CDP',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 322.5,
 			s0IdleRssMiB: 1012.9,
 			s1Passed: of(0, 5),
@@ -265,24 +224,17 @@ export const signedIn: SignedInStage = {
 			s1WarmRssMiB: 1386.1,
 			s1RawProtocolLeaksTabs: true,
 			s1ProfileNote: 3,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 217.0,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 5,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 161.9,
-			s3HandbackResumeMs: 204.3,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 204.3
 		},
 		{
 			browser: 'dia',
 			name: 'Dia',
 			version: '1.60.1',
 			protocol: 'Playwright CDP',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 327.0,
 			s0IdleRssMiB: 932.3,
 			s1Passed: of(5, 5),
@@ -291,24 +243,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 96.3,
 			s1WarmRssMiB: 703.6,
 			s1RawProtocolLeaksTabs: true,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 230.7,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 5,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 139.1,
-			s3HandbackResumeMs: 172.4,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 172.4
 		},
 		{
 			browser: 'chromium',
 			name: 'Chromium',
 			version: '160.0.8194.0',
 			protocol: 'Playwright CDP',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 246.0,
 			s0IdleRssMiB: 877.2,
 			s1Passed: of(5, 5),
@@ -317,24 +262,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 132.9,
 			s1WarmRssMiB: 856.2,
 			s1RawProtocolLeaksTabs: true,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 233.6,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 5,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 155.2,
-			s3HandbackResumeMs: 187.2,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 187.2
 		},
 		{
 			browser: 'brave',
 			name: 'Brave',
 			version: '158.1.100.59',
 			protocol: 'Playwright CDP',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 286.7,
 			s0IdleRssMiB: 610.2,
 			s1Passed: of(5, 5),
@@ -343,24 +281,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 101.8,
 			s1WarmRssMiB: 674.6,
 			s1RawProtocolLeaksTabs: true,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 249.6,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 5,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 171.3,
-			s3HandbackResumeMs: 182.8,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 182.8
 		},
 		{
 			browser: 'comet',
 			name: 'Comet',
 			version: '157.0.8103.366',
 			protocol: 'Playwright CDP',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 248.6,
 			s0IdleRssMiB: 864.6,
 			s1Passed: of(5, 5),
@@ -369,24 +300,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 109.1,
 			s1WarmRssMiB: 1023.4,
 			s1RawProtocolLeaksTabs: true,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 256.8,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 5,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 186.7,
-			s3HandbackResumeMs: 190.5,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 190.5
 		},
 		{
 			browser: 'opera',
 			name: 'Opera',
 			version: '141.0',
 			protocol: 'Playwright CDP',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 268.4,
 			s0IdleRssMiB: 1548.1,
 			s1Passed: of(5, 5),
@@ -395,24 +319,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 114.7,
 			s1WarmRssMiB: 1674.0,
 			s1RawProtocolLeaksTabs: true,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 267.1,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 5,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 164.9,
-			s3HandbackResumeMs: 214.0,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 214.0
 		},
 		{
 			browser: 'cra',
 			name: 'Cra',
 			version: '0.1.67',
 			protocol: 'CDP + CRA_DATA_DIR',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 466.9,
 			s0IdleRssMiB: 710.5,
 			s1Passed: of(5, 5),
@@ -421,24 +338,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 104.2,
 			s1WarmRssMiB: 605.9,
 			s1RawProtocolLeaksTabs: true,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 262.1,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 5,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 147.7,
-			s3HandbackResumeMs: 171.3,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 171.3
 		},
 		{
 			browser: 'ace',
 			name: 'Ace',
 			version: '150.0.7928.0',
 			protocol: 'Playwright CDP',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 340.6,
 			s0IdleRssMiB: 1076.4,
 			s1Passed: of(5, 5),
@@ -447,24 +357,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 105.5,
 			s1WarmRssMiB: 930.2,
 			s1RawProtocolLeaksTabs: true,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 280.4,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 5,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 242.2,
-			s3HandbackResumeMs: 200.8,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 200.8
 		},
 		{
 			browser: 'aside',
 			name: 'Aside',
 			version: '2.0.2649.138',
 			protocol: 'Playwright CDP',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 349.0,
 			s0IdleRssMiB: 1216.4,
 			s1Passed: of(5, 5),
@@ -473,24 +376,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 201.7,
 			s1WarmRssMiB: 1363.0,
 			s1RawProtocolLeaksTabs: true,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 303.4,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 5,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 240.6,
-			s3HandbackResumeMs: 189.1,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 189.1
 		},
 		{
 			browser: 'ardia',
 			name: 'Ardia',
 			version: '0.2.51-nightly.5',
 			protocol: 'CDP + ARDIA_DATA_DIR',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 451.7,
 			s0IdleRssMiB: 703.4,
 			s1Passed: of(5, 5),
@@ -499,24 +395,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 133.5,
 			s1WarmRssMiB: 871.8,
 			s1RawProtocolLeaksTabs: true,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 928.9,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 0,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 502.0,
-			s3HandbackResumeMs: 557.5,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 557.5
 		},
 		{
 			browser: 'yab',
 			name: 'Yab',
 			version: '0.58.0',
 			protocol: 'Yab Exec socket',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 963.0,
 			s0IdleRssMiB: 1392.2,
 			s1Passed: of(5, 5),
@@ -525,24 +414,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 588.2,
 			s1WarmRssMiB: 1143.3,
 			s1RawProtocolLeaksTabs: false,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 993.4,
 			s2PasskeyMode: 'no_external_cdp_webauthn',
 			s2PasskeyVerified: 0,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 332.3,
-			s3HandbackResumeMs: 293.6,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 293.6
 		},
 		{
 			browser: 'helium',
 			name: 'Helium',
 			version: '0.23.1.1',
 			protocol: 'Playwright CDP',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 262.1,
 			s0IdleRssMiB: 697.2,
 			s1Passed: of(5, 5),
@@ -551,24 +433,17 @@ export const signedIn: SignedInStage = {
 			s1WarmAuthMs: 930.8,
 			s1WarmRssMiB: 1117.7,
 			s1RawProtocolLeaksTabs: true,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 262.4,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 5,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 170.8,
-			s3HandbackResumeMs: 1042.7,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 1042.7
 		},
 		{
 			browser: 'safari',
 			name: 'Safari',
 			version: '27.2',
 			protocol: 'safaridriver W3C',
-			s0Passed: of(5, 5),
 			s0ColdLaunchMs: 626.1,
 			s0IdleRssMiB: 697.5,
 			s1Passed: of(0, 5),
@@ -578,17 +453,11 @@ export const signedIn: SignedInStage = {
 			s1WarmRssMiB: 736.2,
 			s1RawProtocolLeaksTabs: false,
 			s1ProfileNote: 4,
-			s2Passed: of(5, 5),
-			s2DecoyRefusals: of(15, 15),
 			s2ColdAuthMs: 3372.1,
 			s2PasskeyMode: 'virtual_ctap2',
 			s2PasskeyVerified: 0,
-			s2SecretLeaks: 0,
-			s3Passed: of(5, 5),
 			s3AlertToControlMs: 331.4,
-			s3HandbackResumeMs: 235.2,
-			s3StatePreserved: 5,
-			s3MobileTouchPassed: 5
+			s3HandbackResumeMs: 235.2
 		}
 	],
 	onePasswordMatrix: [

@@ -85,14 +85,8 @@ const findingsSection = (): string[] =>
 		'',
 		`_${section.question}_`,
 		'',
-		'Findings:',
-		'',
-		...bullets(section.findings),
-		'',
-		'Caveats:',
-		'',
-		...bullets(section.caveats),
-		''
+		...(section.findings.length ? ['Findings:', '', ...bullets(section.findings), ''] : []),
+		...(section.caveats.length ? ['Caveats:', '', ...bullets(section.caveats), ''] : [])
 	]);
 
 const solutionsSection = (): string[] => [

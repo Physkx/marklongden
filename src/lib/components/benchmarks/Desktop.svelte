@@ -11,7 +11,7 @@
 	const m = l.measures;
 
 	const measures: { label: string; value: (tool: DesktopToolRow) => string }[] = [
-		{ label: m.retriedRuns, value: (tool) => `${tool.retriedRuns}/${tool.passed.total}` },
+		{ label: m.retriedRuns, value: (tool) => `${tool.retriedRuns}/${tool.runs}` },
 		{ label: m.listWindows, value: (tool) => num(tool.listWindowsMs, 1) },
 		{ label: m.tree, value: (tool) => num(tool.treeMs, 1) },
 		{ label: m.treeNodes, value: (tool) => num(tool.treeNodes) },

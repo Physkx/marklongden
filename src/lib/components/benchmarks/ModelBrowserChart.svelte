@@ -1,17 +1,18 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { stage2b, type Stage2bBrowserRow, type Stage2bBrowserTable } from '#lib/content/benchmarks/agent-browsers.js';
+	import { stage2b, type BrowserResult, type BrowserTable } from '#lib/content/benchmarks/agent-browsers-models.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import Comparison from './Comparison.svelte';
 	import { labels } from './labels.js';
 
+	type TitledTable = BrowserTable & { readonly title: string };
 	let { id, title, subtitle, children, browserTable, low }: {
 		id: string;
 		title: string;
 		subtitle?: string;
 		low?: { label: string; chart: Snippet; table: Snippet };
-		children: Snippet<[readonly Stage2bBrowserRow[], boolean]>;
-		browserTable: Snippet<[Pick<Stage2bBrowserTable, 'title' | 'rows' | 'total'>, boolean]>;
+		children: Snippet<[readonly BrowserResult[]]>;
+		browserTable: Snippet<[TitledTable]>;
 	} = $props();
 
 	const l = labels.stage2b;
@@ -23,10 +24,10 @@
 		{ id: 'mcp', label: low ? l.mcpHigh : l.mcpGroup },
 		...(low ? [{ id: 'low' as const, label: low.label }] : [])
 	] as const);
-	const tables = {
-		cli: [combined, { title: l.followUpBrowsersTable, rows: followUp.craBraveBrowsers, total: followUp.craBraveTotal }],
-		terra: [{ title: l.terraTable, rows: followUp.terraBrowsers, total: followUp.terraTotal }],
-		mcp: [{ title: l.mcpBrowsersTable, rows: mcp.browsers, total: mcp.total }]
+	const tables: Record<'cli' | 'terra' | 'mcp', readonly TitledTable[]> = {
+		cli: [combined, { title: l.followUpBrowsersTable, ...followUp.braveCra }],
+		terra: [{ title: l.terraTable, ...followUp.terra }],
+		mcp: [{ title: l.mcpBrowsersTable, ...mcp.sweep }]
 	};
 	let active = $state<(typeof choices)[number]['id']>('cli');
 	const selected = $derived(active === 'low' ? [] : tables[active]);
@@ -38,7 +39,7 @@
 		{#if active === 'low' && low}
 			{@render low.chart()}
 		{:else}
-			{@render children(rows, active === 'mcp')}
+			{@render children(rows)}
 		{/if}
 	</Comparison>
 	{#snippet table()}
@@ -46,13 +47,13 @@
 			{@render low.table()}
 		{/if}
 		{#each selected as item (item.title)}
-			{@render browserTable(item, active === 'mcp')}
+			{@render browserTable(item)}
 		{/each}
 		{#if active === 'cli'}
 			{#each browserTables.filter((item) => item.id !== 'combined') as item (item.id)}
 				<details>
 					<summary>{item.title}</summary>
-					{@render browserTable(item, false)}
+					{@render browserTable(item)}
 				</details>
 			{/each}
 		{/if}

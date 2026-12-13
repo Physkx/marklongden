@@ -319,8 +319,8 @@ test('the benchmark Markdown mirror is clean report text', () => {
 	assert.ok(markdown.includes(`Canonical: ${benchmarkUrl}`), 'Markdown canonical line');
 	assert.equal(
 		(markdown.match(/^\| Tier \| Name \| Key metric \| Note \| Rationale \|$/gm) || []).length,
-		8,
-		'eight tier tables'
+		7,
+		'seven tier tables'
 	);
 	for (const page of benchmarkPages()) {
 		assert.ok(markdown.includes(`(${page.url})`), `Markdown links ${page.url}`);

@@ -3,7 +3,6 @@ export type TierListId =
 	| 'overall-browser'
 	| 'local-drivers'
 	| 'signed-in-copilot'
-	| 'token-diet'
 	| 'models'
 	| 'privacy'
 	| 'security'
@@ -72,6 +71,7 @@ const productLinks: Readonly<Record<string, string>> = {
 	'Cra CLI': 'https://crabrowser.app/',
 	'Cra MCP': 'https://crabrowser.app/',
 	'Crest': 'https://crestbrowser.com/',
+	'Crest MCP': 'https://crestbrowser.com/',
 	'Dia': 'https://www.diabrowser.com/',
 	'easi.run': 'https://docs.easi.run/',
 	'Edge': 'https://www.microsoft.com/edge',
@@ -138,50 +138,50 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'S',
 				items: [
-					item('Brave', ['brave'], 'Top security score, strong default privacy, and high scores across all tests.', '97/100 sec & 87/100 priv', '35/35 7-task core (12.50 s, plus 5/5 Cloudflare checks), 82/84 with retries using agent-browser (105.7 s), 20/20 signed-in checks (101.8 ms warm sign-in), built-in 1Password desktop trust, native Rust Shields, and proxied Safe Browsing.', browser('brave')),
-					item('Cra', ['cra'], 'Lowest idle RAM, fastest at BrowserSkill, built-in CLI and MCP, JS off by default.', '10.77 s BSK core & 627 MB idle', 'MIT open-source Chromium 159.0.8154.74 (94/100 security, 78/100 privacy, 105.9 MB phys_footprint) sweeping BSK Local core (35/35 in 10.77 s, plus 5/5 Cloudflare checks), BSK MCP (10.84 s), BSK CLI (11.11 s), CDP (11.86 s), native Cra MCP (16.47 s) and Cra CLI (16.80 s) with allowsScripts=false, and 20/20 signed-in checks (104.2 ms warm sign-in).', browser('cra')),
+					item('Brave', ['brave'], 'Top security score, strong default privacy, and high reliability across drivers.', '97/100 sec & 87/100 priv', '97/100 security, 87/100 privacy, built-in 1Password desktop trust, native Rust Shields (42 weather-page responses), proxied Safe Browsing, 101.8 ms warm sign-in, 5/5 Cloudflare checks, 58/60 with retries using same-Mac agent-browser, and 118/120 strict (120/120 with retry) in CLI follow-up runs.', browser('brave')),
+					item('Cra', ['cra'], 'Lowest Chromium idle RAM, top Speedometer 3.1, built-in CLI and MCP, JS off by default.', '627 MB idle & 94/100 sec', 'MIT open-source Chromium 159.0.8154.74 (94/100 security, 78/100 privacy, 627 MB idle RSS, 105.9 MB settled footprint, 76.2 top Speedometer 3.1) with built-in Cra MCP (25.4 ms warm tab open) and Cra CLI running with allowsScripts=false, 30/39 BrowserSkill Local features plus native download and PDF export, 5/5 Cloudflare checks, and 104.2 ms warm sign-in.', browser('cra')),
 					item('Firefox', ['firefox'], 'Preliminary result, testing still in progress.', 'Testing in progress', 'Preliminary result, testing still in progress.', browser('firefox'))
 				]
 			},
 			{
 				rank: 'A',
 				items: [
-					item('Ardia', ['ardia'], 'Swept native MCP/CLI, CDP & privacy tests, rapid updates.', '35/35 Ardia MCP (11.45 s) & CDP', 'Ardia 0.2.51-nightly.5 swept native Ardia MCP (11.45 s and 329 response tokens via browser_repl) and Ardia CLI 0.8.0 (12.44 s), after 0.2.51-nightly.3 swept BSK MCP (11.39 s), BSK Local core (35/35 in 11.67 s, 32/42 features, 10 ad-page responses), BSK CLI (11.70 s), and CDP (13.54 s), held warm sign-in at 133.5 ms (1,010.8 ms on 0.2.49), and scored 81/100 privacy with 74/100 security on an ungoogled-chromium base.', browser('ardia')),
-					item('Aside', ['aside'], 'Built-in vault, CLI, MCP and subagents.', '35/35 CDP (12.40 s) & 20/20 signed-in', 'Aside 2.0.2649.138 swept CDP (12.40 s), BSK Local core (35/35 in 13.28 s, 33/42 features), Aside MCP (13.43 s), Aside REPL (14.42 s), aside exec (21/21 in 34.30 s), and 20/20 signed-in checks, with 79/100 security and 52/100 privacy.', browser('aside')),
-					item('Crest', ['crest'], 'Low memory, zero vendor telemetry, and fail-closed per-Space MCP with JS off.', '13.18 s CDP & 648 MB idle', 'Open-source Chromium 158.0.8127.108 + WebKit (80/100 security with Safe Browsing off by default, 75/100 privacy, 0 Crest telemetry hosts, 181.9 MB 60 s phys_footprint) sweeping 7-task CDP (35/35 in 13.18 s, 32/42 features, 1,118.2 MB lowest CDP peak RSS) and 20/20 signed-in checks (97.2 ms warm sign-in).', browser('crest')),
-					item('Helium', ['helium'], 'Best privacy score, strong tracker blocking, and a clean sweep of model tasks.', '315/315 strict (93/100 priv)', '93/100 privacy, 315/315 model tasks, and 35/35 7-task scripted core (12.45 s, 5/5 Cloudflare checks). Scored 25/25 for ad and tracker blocking and contacted zero outbound hosts on first launch before setup consent.', browser('helium')),
-					item('Kernel*', ['kernel'], 'CAPTCHA solving, remote live view and official 1Password injection.', '35/35 cloud (58/76)', '44.82 s 7-task cloud microVM ($0.08/100 modelled*), 5/5 persistent profiles, 5/5 live 1Password Managed Auth (plus Cloudflare login), and LiveURL.', driver('kernel-cloud'))
+					item('Ardia', ['ardia'], 'Built-in MCP and CLI, strong tracker blocking, and rapid updates.', '81/100 priv & 10 ad hits', 'Ardia 0.2.51-nightly.5 ships native two-tool Ardia MCP and Ardia CLI 0.8.0 (67 ms warm open), scored 81/100 privacy (10 weather-page responses, EFF randomised) and 74/100 security on an ungoogled-chromium base, 29/39 BrowserSkill Local features, 5/5 Cloudflare checks, and 133.5 ms warm sign-in.', browser('ardia')),
+					item('Aside', ['aside'], 'Built-in vault, CLI, MCP, and autonomous subagent.', '15/15 subagent & 30/39 feat', 'Aside 2.0.2649.138 ships Aside Vault, 4-tool Aside MCP, incognito Aside REPL, and aside exec (15/15 tasks), alongside 30/39 BrowserSkill Local features (3/3 upload and download), 5/5 Cloudflare checks, 79/100 security, and 52/100 privacy.', browser('aside')),
+					item('Crest', ['crest'], 'Low idle memory, zero vendor telemetry, and fail-closed per-Space MCP with JS off.', '648 MB idle & 97 ms S1', 'Open-source Chromium 158.0.8127.108 + WebKit (80/100 security with Safe Browsing off by default, 75/100 privacy, 0 Crest telemetry hosts, 181.9 MB 60 s footprint, 75.1 Speedometer 3.1), 29/39 features, 97.2 ms warm sign-in, and Mach peer-verified per-Space MCP with runs_scripts=false.', browser('crest')),
+					item('Helium', ['helium'], 'Best privacy score, strong tracker blocking, and zero misses in main model runs.', '225/225 strict (93/100 priv)', '93/100 privacy, 225/225 in-order main model confirmation tasks, 5/5 Cloudflare checks, 25/25 ad and tracker blocking (41 weather-page responses), and zero outbound hosts on first launch before setup consent; 74/100 security.', browser('helium')),
+					item('Kernel*', ['kernel'], 'CAPTCHA handoff, remote live view, and official 1Password injection.', '58/76 rubric', 'Hosted cloud microVMs with 5/5 persistent cloud profiles, 5/5 live 1Password Managed Auth logins (plus Cloudflare login in 44.68 s), remote upload, and LiveURL (575.9 ms POST header response*).', driver('kernel-cloud'))
 				]
 			},
 			{
 				rank: 'B',
 				items: [
-					item('Browser Use*', ['browser-use'], 'Low-cost cloud CDP, 1Password and CAPTCHA solving.', '55/76 (doc audit*)', '$0.06/hr stealth cloud CDP with residential proxies ($5/GB), 1Password connector, CAPTCHA solver, and LiveURL (live tasks not yet measured*).'),
+					item('Browser Use*', ['browser-use'], 'Stealth cloud CDP, 1Password connector, and CAPTCHA solving.', '55/76 (doc audit*)', 'Stealth cloud CDP with residential proxies, 1Password connector, CAPTCHA solver, and LiveURL (live tasks not yet measured*).'),
 					item('Browserbase*', ['browserbase'], '1Password autofill and live view, though only an hour free.', '55/76 (doc audit*)', 'Cloud CDP with official 1Password autofill, live takeover, stealth, and saved contexts (1 hr/mo free cap, live tasks not yet measured*).'),
-					item('Chrome', ['chrome'], 'Reliable, but stock Chrome ads drove 6 of 7 navigation failures.', '302/308 strict', '113.7 s wall, 6 of the 7 model-confirmation misses (all on Codex), 35/35 7-task scripted core (12.85 s, 4/5 Cloudflare checks), 90/100 security, and 42/100 privacy.', browser('chrome')),
-					item('Dia', ['dia'], 'Fast CDP - 96 ms warm sign-in, 36/42 features, but weak privacy.', '35/35 CDP (12.17 s) & 96 ms warm sign-in', 'Upgraded to 1.60.1 (Chromium 158.0.8127.108, 0 missing CVEs, 81/100 security, 33/100 privacy, built-in 1Password desktop trust), sweeping 7-task CDP (12.17 s median sum, 12.26 s series), 36/42 features, 21/21 bot checks, and 20/20 signed-in checks (96.3 ms fastest warm sign-in).', browser('dia')),
-					item('Edge', ['edge'], 'Clean local runs and strong security, paired with weak default privacy.', '35/35 core (14.64 s)', '35/35 on local CDP (11.64 s) and 7-task BrowserSkill (14.64 s, 4/5 Cloudflare checks), 95/100 security, and 38/100 privacy.', browser('edge')),
-					item('Zen', ['zen'], 'Native Firefox-engine automation that tied 36/42 features, including PDF text.', '31/35 BiDi & 36/42 features', 'Native Gecko WebDriver BiDi (12.45 s 7-task median sum, 36/42 features including 3/3 in-browser PDF text via pdf.js) with 91/100 security, 87/100 privacy, and 4 demo-login misses.', browser('zen'))
+					item('Chrome', ['chrome'], 'Strong security and universal driver support, but five of the six main CLI misses occurred on Chrome.', '215/220 strict', '90/100 security, 42/100 privacy, 4/5 Cloudflare checks, and five missed tasks on Codex.', browser('chrome')),
+					item('Dia', ['dia'], '96 ms fastest warm sign-in and 33/39 features, offset by weak privacy.', '33/39 feat & 96 ms S1', 'Upgraded to 1.60.1 (Chromium 158.0.8127.108, 0 missing CVEs, 81/100 security, 33/100 privacy, built-in 1Password desktop trust, 70.4 Speedometer 3.1), tying the top 33/39 features with 96.3 ms fastest warm sign-in.', browser('dia')),
+					item('Edge', ['edge'], 'Strong security and built-in 1Password trust, paired with weak default privacy.', '95/100 sec & 38/100 priv', '95/100 security (SmartScreen threat feeds), 38/100 privacy, built-in 1Password desktop trust, and 4/5 Cloudflare checks.', browser('edge')),
+					item('Zen', ['zen'], 'Native Firefox-engine automation that tied 33/39 features, including PDF text.', '21/25 BiDi & 33/39 feat', 'Native Gecko WebDriver BiDi tying 33/39 features (including 3/3 in-browser PDF text via pdf.js) with 91/100 security, 87/100 privacy, and four demo-login misses in scripted core.', browser('zen'))
 				]
 			},
 			{
 				rank: 'C',
 				items: [
-					item('Browserless*', ['browserless'], 'Touch-friendly live view, but self-hosting needs Enterprise.', '53/76 (doc audit*)', 'Hosted CDP/REST browser platform with mobile touch LiveURL and stealth, paid units and Enterprise-only self-hosting (live tasks not yet measured*).'),
-					item('Chromium', ['chromium'], 'Perfect core run, but unsigned and never auto-updates.', '35/35 core (15.64 s)', '35/35 local CDP in 11.65 s and BSK Remote in 15.64 s (5/5 Cloudflare checks), but an unsigned snapshot with no auto-update (45/100 security, 56/100 privacy).', browser('chromium')),
-					item('Comet', [], 'Perfect core run, but behind on Chromium updates.', '35/35 core (12.94 s)', '35/35 local CDP in 11.86 s and BSK Remote in 12.94 s (5/5 Cloudflare checks) on Chromium 157 (434 missing M158 fixes), with 57/100 security and 37/100 privacy.', browser('comet')),
-					item('Ego Lite', ['ego-lite'], 'Near-perfect pass rate, but weak on privacy and security.', '307/308 strict', '115.7 s wall, 35/35 7-task scripted core (12.95 s, 5/5 Cloudflare checks), 46/100 security, and 30/100 privacy.', browser('ego-lite')),
-					item('Hyperbrowser*', ['hyperbrowser'], 'Stealth cloud browser with live view, no password vault.', '54/76 (doc audit*)', 'Managed stealth cloud browsers with liveUrl takeover, CAPTCHA solver, and MCP, paid-only with no vault integration (live tasks not yet measured*).'),
-					item('Safari', ['safari'], 'Clean WebDriver run, but no CDP or extension support.', '35/35 WebDriver (12.36 s)', '35/35 7-task safaridriver (12.36 s median sum, 12.85 s series, 30/42 features), 92/100 security, 76/100 privacy, and fresh-session cookie isolation (0/5 session restarts kept cookies), with no CDP or BrowserSkill extension.', browser('webkit')),
-					item('Yab', ['yab'], 'Zero-schema CLI and blind sign_in, but hundreds of Chromium fixes behind.', '51/100 sec (229-737 CVEs)', 'Swept Yab Exec CLI (35/35 in 18.35 s median sum, 347 tokens, 21/42 features including 3/3 PDF text), Yab MCP (18.92 s), and 20/20 signed-in checks (0 personal-tab leak), but Stable yab.dmg and appcast.json remain frozen on 0.51.0 (CEF 156.0.8078.48, 737+ missing fixes + wild KEV CVE-2026-125350), tested 0.58.0 misses 229-230 fixes (21-22 Critical) with no CEF patch schedule (#341) and no Safe Browsing, and GUI launches send a non-opt-out first-name stamp.', browser('yab'))
+					item('Browserless*', ['browserless'], 'Touch-friendly live view, but self-hosting needs Enterprise.', '53/76 (doc audit*)', 'Hosted CDP/REST browser platform with mobile touch LiveURL and stealth; Enterprise-only self-hosting (live tasks not yet measured*).'),
+					item('Chromium', ['chromium'], 'Unsigned development snapshot that never auto-updates.', '45/100 sec & 56/100 priv', '5/5 Cloudflare checks and 33/39 BrowserSkill Local features, but an unsigned snapshot rejected by Gatekeeper and 1Password Touch ID with no auto-updater and 0/5 TodoMVC in Stage 3 BrowserSkill Remote.', browser('chromium')),
+					item('Comet', [], 'Built-in tracker blocking, but behind on Chromium updates.', '57/100 sec (434 CVEs)', '5/5 Cloudflare checks and built-in 1Password trust, but trails on Chromium 157 (434 missing M158 fixes) with 57/100 security and 37/100 privacy.', browser('comet')),
+					item('Ego Lite', ['ego-lite'], 'High model pass rate undone by profile restart failures, skill symlinks, and weak security.', '219/220 strict (46/100 sec)', '219/220 strict (220/220 with retry) in main model confirmation and 5/5 Cloudflare checks, but restored cookies on 0/5 profile-only restarts, silently symlinks agent skills, and scored 46/100 security and 30/100 privacy.', browser('ego-lite')),
+					item('Hyperbrowser*', ['hyperbrowser'], 'Stealth cloud browser with live view, no password vault.', '54/76 (doc audit*)', 'Managed stealth cloud browsers with liveUrl takeover, CAPTCHA solver, and MCP; no vault integration (live tasks not yet measured*).'),
+					item('Safari', ['safari'], 'Lowest idle RAM and strong security, but wipes session cookies and lacks CDP.', '279 MB idle & 0/5 S1', '92/100 security, 76/100 privacy, 279 MB idle RSS (86.9 MB 60 s footprint), and 27/39 features over safaridriver, but wipes session cookies on close (0/5 restarts), fails upload/download, and lacks CDP or BrowserSkill.', browser('webkit')),
+					item('Yab', ['yab'], 'Zero CDP tab leak and blind sign_in tools, but hundreds of Chromium fixes behind.', '51/100 sec (229-737 CVEs)', '18/39 features including 3/3 in-browser PDF text, 0 personal-tab leak over its Unix socket, and blind sign_in(tab)/autofill(tab) tools, but Stable yab.dmg remains frozen on 0.51.0 (CEF 156, 737+ missing fixes + wild KEV CVE-2026-125350), tested 0.58.0 misses 229-230 fixes with no Safe Browsing or patch schedule, and GUI launches send a non-opt-out first-name ping.', browser('yab'))
 				]
 			},
 			{
 				rank: 'D',
 				items: [
-					item('Ace', ['ace'], 'Clean BrowserSkill and CDP runs undone by Chromium 150 and three wild 0-days.', '2,274 missing CVEs (3 KEVs)', 'Swept 35/35 BSK Local (12.79 s, 36/42 features), 35/35 CDP (12.36 s), and 20/20 signed-in checks, but ships on Chromium 150.0.7928.0 (eight milestones behind Chrome 158, 103 Critical fixes and 3 CISA KEV wild 0-days missing, 47/100 security, 30/100 privacy).', browser('ace')),
-					item('Opera', ['opera'], 'Passed 34/35 7-task core runs, but only 23/42 features and weak on privacy.', '34/35 core, 23/42 features', '14 navigate fallbacks in the core run (5/5 Cloudflare checks), a 2.5 s close, 68/100 security, and 26/100 privacy.', browser('opera')),
-					item('Vivaldi', ['vivaldi'], 'Old Chromium 156 base, 28/35 BSK Local core, and a broken pairing pop-up.', '28/35 BSK Local, 27/42 features', 'Chromium 156 extended-support base (71/100 security, 61/100 privacy), scoring 28/35 core (18.28 s, 10 fallbacks) and 27/42 features via BSK trust-local after its Remote pairing pop-up rejected paste (23/42 DevTools MCP).', browser('vivaldi'))
+					item('Ace', ['ace'], 'Tied top 33/39 features, undone by Chromium 150 and three wild 0-days.', '2,274 missing CVEs (3 KEVs)', '33/39 BrowserSkill Local features and 105.5 ms warm sign-in, but ships on Chromium 150.0.7928.0 (eight milestones behind Chrome 158, 103 Critical fixes and 3 CISA KEV wild 0-days missing, 47/100 security, 30/100 privacy).', browser('ace')),
+					item('Opera', ['opera'], 'Missed Daily Mail in core and Stage 3, 20/39 features, and last on privacy.', '24/25 core & 20/39 feat', '5/5 Cloudflare checks, 2.5 s close, 68/100 security, and 26/100 privacy.', browser('opera')),
+					item('Vivaldi', ['vivaldi'], 'Old Chromium 156 base, 18/25 BSK Local core, and a broken pairing pop-up.', '18/25 BSK Local & 24/39 feat', 'Chromium 156 extended-support base (71/100 security, 61/100 privacy), scoring 18/25 core and 24/39 features via BSK Local after its Remote pairing pop-up rejected paste.', browser('vivaldi'))
 				]
 			}
 		]
@@ -189,67 +189,68 @@ export const tierLists: readonly TierList[] = [
 	{
 		id: 'local-drivers',
 		name: 'Drivers & MCPs',
-		heading: 'Fastest and Most Reliable Browser Drivers and MCPs',
+		heading: 'Most Capable and Reliable Browser Drivers and MCPs',
 		tiers: [
 			{
 				rank: 'S',
 				items: [
-					item('Ardia MCP', ['ardia'], 'Native two-tool MCP with a tiny schema, driving Ardia only.', '11.45 s 7-task', '35/35 on Ardia 0.2.51-nightly.5 with 329 response tokens plus 379 schema tokens via browser_repl (browser_act 11.85 s), drives Ardia only.', driver('ardia-cli')),
-					item('Aside REPL CLI', ['aside'], 'Zero-schema incognito Playwright-style REPL inside Aside 2.0.', '14.42 s 7-task', '35/35 on Aside 2.0.2649.138 with 552 stdout tokens and zero schema.', driver('aside-repl')),
-					item('BrowserSkill MCP', ['browserskill'], 'Fastest single run, perfect across nine browsers.', '10.84 s on Cra', '35/35 across 9 browsers (6 Remote plus Cra 0.1.67 at 10.84 s, Ardia 0.2.51-nightly.3 at 11.39 s, and Aside 2.0 at 12.79 s Local) with 13.7-15.9 KB compact replies.', driver('bsk-mcp')),
-					item('Playwright library / CDP', ['playwright'], 'Fastest and leanest, perfect on every local browser.', '11.64-13.59 s 7-task', '35/35 across 11 local Chromium browsers (including Cra at 11.86 s, Dia 1.60.1 at 12.26 s, Ace at 12.36 s, and Crest at 13.59 s and 1,118.2 MB lowest CDP peak), 42/42 capability and 427 agent tokens.', driver('playwright-cdp'))
+					item('agent-browser', ['agent-browser'], 'Native Rust CLI with compact snapshots and top same-Mac retry reliability.', '58/60 with retries (Brave)', 'Led same-Mac agent retries on Brave (48/60 strict, 58/60 with retries across all 12 runs) with 124 to 129 ms remote attach and live-view handoff, though remote scripted checks uploaded zero-byte files.', driver('agent-browser')),
+					item('BrowserSkill MCP', ['browserskill'], 'Drives real paired browsers cleanly past bot checks with compact replies.', '65/76 handoff & 5/5 T5', 'Clears passive Cloudflare and BrowserScan checks on paired browsers, keeps replies compact versus BrowserSkill CLI, and pairs with bsk-autofill for live 1Password logins; remote mode blocks file I/O by design.', driver('bsk-mcp')),
+					item('Playwright library / CDP', ['playwright'], 'Highest local capability and lowest attach overhead across engines.', '39/39 local cap (7 browsers)', 'Hit 33/39 strict and 39/39 capability across seven local browsers with 21 to 28 ms remote attach; standard launches trip BrowserScan without stealth patches and remote downloads saved unreadable 31-byte files.', driver('playwright-cdp')),
+					item('Playwright MCP', ['playwright'], 'Cross-engine MCP passing remote uploads, scroll, and WebKit/Firefox capability.', '39/39 cap (WebKit & Firefox)', 'Passed remote upload and infinite scroll across all six browsers and hit 33/39 strict / 39/39 capability on WebKit and Firefox; missed Daily Mail on WebKit in same-Mac agent runs.', driver('playwright-mcp'))
 				]
 			},
 			{
 				rank: 'A',
 				items: [
-					item('agent-browser', ['agent-browser'], 'Near-perfect agent pass rate on Brave.', '82/84 with retries', '72/84 first try, 105.7 s wall on Brave.', driver('agent-browser')),
-					item('Ardia CLI', ['ardia'], 'Zero-schema native CLI with fast warm opens, driving Ardia only.', '12.44 s', '35/35 on Ardia 0.2.51-nightly.5 with CLI 0.8.0 (67 ms warm open vs 575 ms on nightly.3), drives Ardia only.', driver('ardia-cli')),
-					item('Aside 2.0 exec', ['aside'], 'Built-in autonomous subagent that swept every task on Aside 2.0.', '21/21 in 34.30 s', 'Swept all 3 measured seven-task runs (32.56-40.00 s) on an empty agent profile, though --json omits token counts.', driver('aside-exec')),
-					item('Aside MCP', ['aside'], 'Fast native 4-tool MCP on an isolated Aside agent profile.', '13.43 s 7-task', '35/35 on Aside 2.0.2649.138 with 734 response tokens plus 2,390 schema tokens (3,124 total).', driver('aside-mcp')),
-					item('Browser MCP', ['browsermcp'], 'A tiny tool footprint for an MCP.', '15.23 s', 'Only 291 tool-definition tokens.', driver('browsermcp')),
-					item('BrowserSkill CLI', ['browserskill'], 'Fast, with no tool definitions to load.', '10.77-15.64 s', '35/35 across 11 Stage 1 browsers (7 Remote plus Cra at 10.77 s, Ardia 0.2.51-nightly.3 at 11.67 s, Ace at 12.79 s, and Aside 2.0 at 13.28 s Local 7-task median sum) with zero tool-definition tokens.', driver('bsk-cli')),
-					item('cdp-share', [], 'Shares a browser at almost no speed cost.', '12.08 s', 'Only +0.10 s relay overhead.', driver('cdp-share')),
-					item('Cra CLI', ['cra'], 'Zero-schema built-in CLI over Cras local Unix socket with page JS off.', '16.80 s 7-task', '35/35 on Cra 0.1.67 with allowsScripts=false and zero schema tokens (15,521 stdout tokens, 829-token cra skill).', driver('cra-cli')),
-					item('Cra MCP', ['cra'], 'Built-in local MCP with page JS and history search off by default.', '16.47 s 7-task', '35/35 on Cra 0.1.67 with allowsScripts=false (25.4 ms background tab open, 7,906 default schema tokens, 15,259 text output tokens).', driver('cra-mcp')),
-					item('Patchright', ['patchright'], 'Fast stealth-patched Playwright with low token use.', '12.15 s 7-task', '3,476 tokens per run.', driver('patchright')),
-					item('Puppeteer', ['puppeteer'], 'Passed all seven scripted tasks across five repeats.', '12.88 s', '3,344 estimated tokens.', driver('puppeteer')),
-					item('safaridriver (W3C)', ['safari'], 'Perfect Safari run once Remote Automation is on.', '12.85 s on Safari', '35/35 tasks and 862 estimated W3C JSON tokens once Remote Automation is toggled.', driver('safaridriver')),
-					item('Vibium', ['vibium'], 'Drives Chrome over WebDriver BiDi.', '14.64 s BiDi', '35/35 scripted tasks.', driver('vibium')),
-					item('Yab Exec CLI', ['yab'], 'Zero-schema CLI over Yabs Unix socket with tiny 347-token replies.', '18.37 s 7-task', '35/35 on Yab 0.58.0 with 347 stdout tokens, zero tool schema (1,785-token yab skill), 85 ms cold socket launch, and 3/3 in-browser PDF text extraction.', driver('yab-exec')),
-					item('Zendriver', ['zendriver'], 'Pure async CDP with no WebDriver binary to manage.', '12.59 s', 'Pure async CDP with no WebDriver binary.', driver('zendriver'))
+					item('Ardia CLI', ['ardia'], 'Native CLI with 67 ms warm opens on Ardia 0.2.51-nightly.5.', '67 ms warm open', 'Native CLI 0.8.0 driving Ardia over --port DevTools (67 ms warm open vs 575 ms on nightly.3); drives Ardia only and the native socket needs GUI consent.', driver('ardia-cli')),
+					item('Ardia MCP', ['ardia'], 'Native two-tool stdio MCP (browser_repl and browser_act), driving Ardia only.', '2-tool native MCP', 'Compact two-tool MCP driving Ardia 0.2.51-nightly.5; works exclusively with Ardia.', driver('ardia-cli')),
+					item('Aside 2.0 exec', ['aside'], 'Built-in autonomous subagent that passed all 15/15 tasks.', '15/15 tasks', 'Passed all three measured autonomous runs on an empty dedicated Aside 2.0 agent profile.', driver('aside-exec')),
+					item('Aside MCP', ['aside'], 'Native 4-tool stdio MCP on an isolated Aside agent profile.', '4-tool isolated MCP', 'Drives an isolated Aside 2.0 agent profile over stdio JSON-RPC (browser_profiles, repl, memory_search, exec); coupled to Aside.', driver('aside-mcp')),
+					item('Aside REPL CLI', ['aside'], 'Incognito Playwright-style REPL bundled inside Aside 2.0.', 'Incognito REPL', 'Runs Playwright-style commands inside an incognito Aside 2.0 context; omits the Aside Vault passwordManager global.', driver('aside-repl')),
+					item('BrowserSkill CLI', ['browserskill'], 'Same paired-browser stealth and handoff as MCP, with verbose JSON replies.', '5/5 T5 (paired browsers)', 'Shares BrowserSkill\'s paired-browser stealth and request-help handoff without MCP setup, but returns verbose JSON compared with BrowserSkill MCP.', driver('bsk-cli')),
+					item('Cra CLI', ['cra'], 'Built-in CLI over Cra\'s 0700 Unix socket with page JS off by default.', 'allowsScripts=false', 'Runs over Cra\'s local Unix socket with 42 ms warm background tab opens, allowsScripts=false, native upload/download/PDF, and clean=true isolated tabs; macOS and Cra only.', driver('cra-cli')),
+					item('Cra MCP', ['cra'], 'Built-in 34-tool local MCP with page JS and history search off by default.', '25 ms warm tab, JS off', 'Hardened default mode (allowsScripts=false, allowsHistory=false) with 25.4 ms warm background tab opens and native file/PDF support; macOS and Cra only.', driver('cra-mcp')),
+					item('Patchright', ['patchright'], 'Drop-in Playwright fork patching CDP Runtime.enable leaks.', '44 ms warm open (stealth)', 'Stealth-patched Chromium CDP library with 44 ms warm tab opens; Chromium only.', driver('patchright')),
+					item('Puppeteer', ['puppeteer'], 'Cross-engine Node CDP and BiDi library with fast warm opens.', '42 ms warm open', '42 ms warm tab open and 0.48 s teardown on Chrome; Chromium and Firefox only.', driver('puppeteer')),
+					item('Vibium', ['vibium'], 'Go CLI and MCP speaking W3C WebDriver BiDi.', '92 ms warm open (BiDi)', 'W3C WebDriver BiDi CLI/MCP; vibium install strips macOS quarantine, so testing used chromedriver connect mode.', driver('vibium')),
+					item('Yab Exec CLI', ['yab'], 'Unix-socket JS-batch CLI with 85 ms cold launch and zero CDP tab leak.', '85 ms cold & 3/3 PDF', '85 ms cold daemon socket launch, 0 personal-tab exposure, and 3/3 in-browser PDF text; 742 ms warm CEF tab open and Yab/macOS only.', driver('yab-exec')),
+					item('Zendriver', ['zendriver'], 'Pure async Python CDP with no WebDriver binary, but disables site isolation.', '40 ms warm open (stealth)', '40 ms warm tab open over direct async CDP without WebDriver; AGPL-3.0 and disables Chrome site isolation by default.', driver('zendriver'))
 				]
 			},
 			{
 				rank: 'B',
 				items: [
-					item('agent-chrome', [], 'Opens background tabs in 20 ms.', '15.19 s', '20 ms background tab open.', driver('agent-chrome')),
-					item('Chrome MCP Server', ['mcp-chrome'], 'Heavy tool definitions eat context before any work starts.', '16.58 s on Helium', '8,302 tool-definition tokens.', driver('mcp-chrome')),
-					item('OpenCode Browse', ['opencode'], 'Mid-pack speed through an extension relay.', '14.42 s', 'Extension and loopback relay.', driver('opencode-browse')),
-					item('PinchTab', ['pinchtab'], 'Quick warm opens at mid-pack speed.', '15.89 s', '2.13 s warm open.', driver('pinchtab')),
-					item('Playwright MCP', ['playwright'], 'Perfect on WebKit and Firefox, but heavy on tool tokens.', '17.48-19.87 s', '42/42 on WebKit and Firefox, but 6,072 tool-definition tokens.', driver('playwright-mcp')),
-					item('Scrapling', ['scrapling'], 'Decent speed, but pages are reachable only through callbacks.', '13.93 s', 'Callback-only page access.', driver('scrapling')),
-					item('Stagehand browse CLI', ['stagehand'], 'Slow, but free when run locally.', '20.92 s', 'Zero cloud spend when run locally.', driver('stagehand-browse')),
-					item('WebDriver BiDi (Gecko)', ['firefox'], 'Native Firefox-engine control with no geckodriver, but four misses.', '12.42 s on Zen', '31/35 core and 36/42 features (including 3/3 PDF text) over native W3C BiDi with no geckodriver.', driver('webdriver-bidi')),
-					item('Yab MCP', ['yab'], 'Swept every task on Yab, but loads 79 tools and verbose replies.', '18.92 s 7-task', '35/35 on Yab 0.58.0, carrying 16,176 initial schema tokens across 79 tools and 45,894 response tokens.', driver('yab-mcp'))
+					item('agent-chrome', [], 'Opens background tabs in 20 ms, but transport-only and unauthenticated.', '20 ms warm tab', '20 ms warm tab open with isolated profiles, but listens unauthenticated on loopback with no snapshot CLI.', driver('agent-chrome')),
+					item('Browser MCP', ['browsermcp'], 'Single-tool extension MCP, but attaches to your active personal profile.', '224 ms warm open', 'Single-tool MCP extension driving Chrome; shares personal cookies and open tabs with the agent.', driver('browsermcp')),
+					item('cdp-share', [], 'Lightweight CDP multiplexer with no auth or pause controls.', '35 ms warm open', 'Shares one running Chrome over loopback or tunnel, but raw unauthenticated CDP with no audit log or secret isolation.', driver('cdp-share')),
+					item('Chrome MCP Server', ['mcp-chrome'], '27-tool extension MCP on Helium; blocked by signed Chrome 158.', '293 ms warm open (Helium)', '9 ms tab close and strong per-task responsiveness on Helium (3.64 s login, 3.89 s headline), but cannot open a blank tab and signed Chrome blocks unpacked extensions.', driver('mcp-chrome')),
+					item('Crest MCP', ['crest'], '3 ms warm opens and Mach peer-verified isolation, but no file-upload tool.', '3 ms warm open, JS off', '29-tool stdio MCP with runs_scripts=false and form-value stripping; fails closed behind per-Space consent and lacks a file-upload tool (0/3 iframe upload).', driver('crest-mcp')),
+					item('OpenCode Browse', ['opencode'], 'MV3 extension and loopback CLI relay bound to its custom protocol.', '92 ms warm open', '92 ms warm tab open on Chrome via its extension relay; no standard MCP server.', driver('opencode-browse')),
+					item('PinchTab', ['pinchtab'], 'Go CDP orchestrator, but 2.13 s warm opens and host-wide Chrome SIGKILL.', '2.13 s warm open', 'HTTP/CLI CDP orchestrator, but slow warm opens (2.13 s) and server stop SIGKILLs matching Chrome processes host-wide.', driver('pinchtab')),
+					item('safaridriver (W3C)', ['safari'], 'Built-in Safari WebDriver, but wipes cookies on close and fails file I/O.', '9 ms warm open, 0/5 S1', '9 ms warm tab open once Remote Automation is enabled, but wipes session cookies on close (0/5 restarts) and fails upload/download.', driver('safaridriver')),
+					item('Scrapling', ['scrapling'], 'Patchright-backed stealth session, but pages live only inside callbacks.', 'Callback-only access', 'Stealth Python scraping toolkit; callback-only page lifetime prevents persistent multi-turn warm tabs.', driver('scrapling')),
+					item('Stagehand browse CLI', ['stagehand'], 'Offline local CLI over CDP, but 530 ms warm opens and host-wide --force kill.', '530 ms warm open', 'Standalone local CLI over Chrome CDP; --force can kill matching Chrome processes machine-wide.', driver('stagehand-browse')),
+					item('WebDriver BiDi (Gecko)', ['firefox'], 'Native Firefox-engine control with 3/3 PDF text, but four demo-login misses.', '21/25 core & 33/39 feat', 'Native W3C BiDi with no geckodriver and 33/39 features (3/3 PDF text), but missed four demo-login redirects on Zen.', driver('webdriver-bidi')),
+					item('Yab MCP', ['yab'], '79-tool stdio MCP with user-confirmed vault tools and slow warm tab opens.', '762 ms warm open (79 tools)', 'Ships user-confirmed sign_in(tab) and autofill(tab) tools with zero CDP tab leak; 762 ms warm CEF tab open and Yab/macOS only.', driver('yab-mcp'))
 				]
 			},
 			{
 				rank: 'C',
 				items: [
-					item('Browser Control CDP', [], 'Nearly 40 seconds for seven tasks over CDP.', '39.81 s', 'CDP daemon mode on Chrome.', driver('browser-control-extension')),
-					item('Browser Control extension', [], 'Slow, even in native extension mode.', '36.32 s', 'Native extension mode on Helium.', driver('browser-control-extension')),
-					item('browser-use', ['browser-use'], 'Retries lifted passes from 48 to 74.', '48/84 strict', '74/84 with retries in 184.5 s.', driver('browser-use')),
-					item('Chrome DevTools MCP', ['chrome-devtools'], 'Slow, token-heavy and missing a scroll tool.', '17.46-19.88 s', '8,102 tool-definition tokens and no scroll tool.', driver('chrome-devtools-mcp'))
+					item('Browser Control CDP', [], 'Slow warm opens and needed tab-close confirmation fixes.', '877 ms warm open', 'CDP daemon mode on Chrome; earlier runs failed tab-close checks before confirmation polling was added.', driver('browser-control-extension')),
+					item('Browser Control extension', [], 'Much slower per-task responsiveness than Chrome MCP Server on Helium.', '8.06 s login / 11.53 s news', 'Native extension mode on Helium took 8.06 s on login, 11.53 s on Daily Mail headline, and 6.69 s on TodoMVC versus 3.64 s, 3.89 s, and 1.12 s on Chrome MCP Server.', driver('browser-control-extension')),
+					item('browser-use', ['browser-use'], 'Low first-try pass rate in same-Mac agent runs; relies heavily on retries.', '29/60 strict (51/60 retry)', '29/60 strict and 51/60 with retries across all 12 same-Mac runs, and executes LLM-written Python in a live REPL.', driver('browser-use')),
+					item('Chrome DevTools MCP', ['chrome-devtools'], 'Missing a scroll tool and trailed Playwright MCP on capability.', 'No scroll tool', '287 to 296 ms remote attach, lacks a mouse-wheel or scroll tool (0/6 infinite scroll), enables telemetry by default, and trailed Playwright MCP on Stage 4 capability.', driver('chrome-devtools-mcp')),
+					item('Playwright CLI', ['playwright'], 'Spawns a new process per call with slow warm opens and heavy per-task waits.', '997 ms open / 20.25 s news', 'Per-call process spawns and 500 ms settle waits pushed Daily Mail headline to 20.25 s and TodoMVC to 8.72 s on Chrome.', driver('playwright-cli'))
 				]
 			},
 			{
 				rank: 'D',
 				items: [
-					item('Chrome DevTools AXI', ['chrome-devtools'], 'The slowest run here.', '89.85 s', '107.1 s for the whole test.'),
-					item('Playwright CLI', ['playwright'], 'Slow, with a new process per call and huge token use.', '49.64 s', '90,828 tokens and a new process per call.', driver('playwright-cli')),
-					item('Skyvern', ['skyvern'], 'Missed 15 of 35 tasks.', '20/35 Sol', '15/35 with Sonnet.'),
-					item('Stagehand v3 SDK', ['stagehand'], 'Slow and prompt-hungry.', '25/35 Sol (65.99 s)', 'Sent 59,172 median prompt tokens per run on GPT 6.2 Sol.', driver('stagehand-sdk'))
+					item('Chrome DevTools AXI', ['chrome-devtools'], '3.56 s warm opens and required four harness revisions.', '3.56 s warm open', 'CLI wrapper over Chrome DevTools MCP with 3.56 s warm opens and 1.00 s teardown; earlier runs dropped TodoMVC checks.', undefined),
+					item('Skyvern', ['skyvern'], 'Missed 15 of 25 tasks at low effort on Chrome.', '10/25 Sol & Sonnet', 'Vision + LLM workflow loop scoring 10/25 on Chrome under both GPT 6.2 Sol and Claude Sonnet 5.5 at low effort.'),
+					item('Stagehand v3 SDK', ['stagehand'], 'Missed Daily Mail headline on every run with GPT 6.2 Sol.', '20/25 Sol (0/5 headline)', 'Passed Wikipedia, demo login, dropdown, and TodoMVC 5/5 each on local headless Chrome with selfHeal=false, but missed Daily Mail headline on all five runs.', driver('stagehand-sdk'))
 				]
 			}
 		]
@@ -267,19 +268,19 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'A',
 				items: [
-					item('Aside', ['aside'], 'Swept all signed-in checks, built in Vault bundles a blind skill API.', '20/20 S0-S3 (202 ms S1)', 'Aside 2.0.2649.138 passed 5/5 across full-HOME (201.7 ms), in-place (191.8 ms), and profile-only (207.5 ms) S1 restarts plus S2 and S3, and bundles Aside Vault 2.26.1205.915 with a documented passwordManager skill API for signed-in non-incognito sessions (probed absent in incognito repl, signed-in autofill unexercised*).', browser('aside')),
-					item('Cra', ['cra'], 'Swept all signed-in checks in 104 ms warm sign-in with clean isolation.', '20/20 S0-S3 (104 ms S1)', 'Cra 0.1.67 passed 20/20 across S0 to S3 (104.2 ms CRA_DATA_DIR warm auth, 15/15 phishing decoys refused, 5/5 virtual CTAP2 passkeys, 147.7 ms S3 alert) plus verified clean=true windowless cookie isolation.', browser('cra')),
-					item('Crest', ['crest'], '97 ms warm sign-in, per-Space profiles, MCP strips form values with JS off.', '20/20 S0-S3 (97 ms S1)', 'Crest 0.12.0 passed 20/20 across S0 to S3 (97.2 ms S1 warm auth, 15/15 phishing decoys refused, 5/5 virtual CTAP2 passkeys), while Crest MCP strips form field values with runs_scripts=false behind per-Space consent (*).', browser('crest')),
-					item('Kernel*', ['kernel'], 'Fast cloud browsers with saved profiles and managed 1Password logins.', '58/76 rubric (35/35 cloud)', '440.3 ms POST /browsers header response plus 1,269.5 ms connectOverCDP, 5/5 persistent cloud profiles, 5/5 live 1Password Managed Auth (plus Cloudflare login), headful live-view URL field, and documented $5/mo credit.', driver('kernel-cloud')),
+					item('Aside', ['aside'], 'Passed all restart modes and bundles Aside Vault with a blind skill API.', '202 ms warm sign-in', 'Aside 2.0.2649.138 passed all three restart modes across full-HOME (201.7 ms), in-place (191.8 ms), and profile-only (207.5 ms) restarts, and bundles Aside Vault 2.26.1205.915 with a documented passwordManager skill API for signed-in non-incognito sessions (probed absent in incognito repl, signed-in autofill unexercised*).', browser('aside')),
+					item('Cra', ['cra'], '104 ms warm sign-in and clean windowless isolation.', '104 ms warm sign-in', 'Cra 0.1.67 kept cookies and IndexedDB across 5/5 CRA_DATA_DIR restarts (104.2 ms warm auth), verified 5/5 virtual CTAP2 passkeys, alerted in 147.7 ms, and supports clean=true windowless cookie isolation.', browser('cra')),
+					item('Crest', ['crest'], '97 ms warm sign-in, per-Space profiles, and MCP form-value stripping with JS off.', '97 ms warm sign-in', 'Crest 0.12.0 kept cookies and IndexedDB across 5/5 restarts (97.2 ms warm auth), and verified 5/5 virtual CTAP2 passkeys, while Crest MCP strips form field values with runs_scripts=false behind per-Space consent (*).', browser('crest')),
+					item('Kernel*', ['kernel'], 'Cloud microVMs with persistent profiles and official 1Password Managed Auth.', '58/76 rubric', '440.3 ms POST /browsers header response plus 1,269.5 ms connectOverCDP, 5/5 persistent cloud profiles, 5/5 live 1Password Managed Auth logins (plus Cloudflare login in 44.68 s), and headful LiveURL (575.9 ms POST header*).', driver('kernel-cloud')),
 					item('Orca Browser', ['orca'], 'Watch sessions on desktop or phone, but tied to the Orca app.', '57/76', 'Desktop plus iOS and Android session view, bound to the Orca app.'),
 					item('Playwriter', ['playwriter'], 'Real Chrome with handoff cards, but it takes the whole browser.', '57/76', 'Real Chrome over a tunnel with handoff cards, but whole-browser scope.'),
-					item('Yab', ['yab'], 'No CDP tab leak, plus user-confirmed blind sign_in and autofill MCP tools.', '20/20 S0-S3 (0 tab leak)', 'Yab 0.58.0 passed 20/20 across S0 to S3 without exposing personal tabs over a CDP /json/list port and ships native user-confirmed sign_in(tab) and autofill(tab) blind vault tools.', browser('yab'))
+					item('Yab', ['yab'], 'No CDP tab leak, plus user-confirmed blind sign_in and autofill MCP tools.', '0 CDP tab leak', 'Yab 0.58.0 kept cookies across 5/5 restarts without exposing personal tabs over a CDP /json/list port and ships native user-confirmed sign_in(tab) and autofill(tab) blind vault tools.', browser('yab'))
 				]
 			},
 			{
 				rank: 'B',
 				items: [
-					item('Browser Use*', ['browser-use'], 'Cheap stealth browsers with CAPTCHA solving.', '55/76', '$0.06/hr stealth CDP with a 1Password connector and CAPTCHA solving.'),
+					item('Browser Use*', ['browser-use'], 'Stealth cloud browsers with CAPTCHA solving and 1Password connector.', '55/76', 'Stealth cloud CDP with a 1Password connector, residential proxies, and CAPTCHA solving.'),
 					item('Browserbase*', ['browserbase'], 'Official 1Password autofill, but only an hour a month free.', '55/76', 'Official 1Password agentic autofill and live view, with a 1 hr/mo free cap.'),
 					item('easi.run', ['easi-run'], 'Self-hosted Chrome per agent with one-click takeover.', '56/76', 'Self-hosted Linux Chrome per agent with one-click takeover.')
 				]
@@ -296,100 +297,40 @@ export const tierLists: readonly TierList[] = [
 		]
 	},
 	{
-		id: 'token-diet',
-		name: 'Context & Token Usage',
-		heading: 'Most Token-Efficient Drivers and MCPs for Browsers',
-		tiers: [
-			{
-				rank: 'S',
-				items: [
-					item('Ardia MCP', ['ardia'], 'Tiny one-call-per-task replies with a two-tool schema.', '329 scripted tok/run', 'Plus 379 tool-definition tokens (577 with server instructions); the one-command-per-call browser_act lane used 8,262.', driver('ardia-cli')),
-					item('Aside MCP', ['aside'], 'Tiny replies paired with a compact 4-tool schema.', '734 scripted tok/run', 'Plus 2,390 tool-definition tokens (3,124 total across 7 tasks).', driver('aside-mcp')),
-					item('Aside REPL CLI', ['aside'], 'Tiny stdout replies and zero tool schema.', '552 scripted tok/run', '2,242 B stdout across 7 tasks on Aside 2.0 with zero schema (16.4 KB internal T3 ARIA snapshot).', driver('aside-repl')),
-					item('BrowserSkill MCP', ['browserskill'], 'Compact replies keep the whole run small.', '~3,440 scripted tok/run', '13.7-14.1 KB of compact replies across 7 tasks.', driver('bsk-mcp')),
-					item('Playwright library', ['playwright'], 'Leanest by far, with no tool schema.', '427 agent tok/run', '14 median output tokens per scripted task and zero schema.', driver('playwright-cdp')),
-					item('Yab Exec CLI', ['yab'], '347 stdout tokens, plus 1,785 if the skill loads.', '347 scripted tok/run', '1,386 B JSON stdout across 7 tasks on Yab 0.58.0 with zero tool schema (1,785-token yab skill).', driver('yab-exec'))
-				]
-			},
-			{
-				rank: 'A',
-				items: [
-					item('agent-chrome', [], 'Moderate output and no tool schema.', '4,671 scripted tok/run', '7-task scripted run with zero schema.', driver('agent-chrome')),
-					item('Patchright', ['patchright'], 'Light output and no tool schema.', '3,476 scripted tok/run', '7-task scripted run with zero schema.', driver('patchright')),
-					item('Playwright over CDP / cdp-share', ['playwright'], 'The relay adds no tokens.', '4,150-4,717 scripted tok/run', 'Identical 7-task Stage 3b JSONL output with or without the relay (4,150 on Cra 0.1.67).', driver('cdp-share')),
-					item('Puppeteer', ['puppeteer'], 'Light output and no tool schema.', '3,344 scripted tok/run', '7-task scripted run with zero schema.', driver('puppeteer')),
-					item('Vibium', ['vibium'], 'Compact replies and no tool schema.', '3,806 scripted tok/run', 'Compact BiDi replies across 7 tasks with zero schema.', driver('vibium')),
-					item('Zendriver', ['zendriver'], 'Moderate output and no tool schema.', '4,499 scripted tok/run', '7-task scripted run with zero schema.', driver('zendriver'))
-				]
-			},
-			{
-				rank: 'B',
-				items: [
-					item('agent-browser', ['agent-browser'], 'Moderate, but full-page snapshots can spike.', '7,183 agent tok/run', 'About 2,000-2,094 tokens per scripted task, though full-page snapshots can spike.', driver('agent-browser')),
-					item('Ardia CLI', ['ardia'], 'Moderate text output and no tool schema.', '8,596 scripted tok/run', 'Text output on Ardia 0.2.51-nightly.5 (11,079 with --json); the earlier 16,250 on nightly.3 counted the harness\'s own tab checks (52% of bytes).', driver('ardia-cli')),
-					item('Browser Control extension', [], 'Heavy output plus a sizeable skill file.', '10,395 scripted tok/run', 'Plus about 4,324 skill tokens.', driver('browser-control-extension')),
-					item('Browser MCP', ['browsermcp'], 'Moderate output with a tiny tool schema.', '7,630 scripted tok/run', 'Plus only 291 tool-definition tokens.', driver('browsermcp')),
-					item('Cra CLI', ['cra'], 'Excessive tokens from verbose JSON.', '15,521 scripted tok/run', '62.5 KB JSON stdout across 7 tasks on Cra 0.1.67 with zero schema (829-token cra skill).', driver('cra-cli')),
-					item('Cra MCP', ['cra'], '34-tool default schema plus inline base64 screenshots on visual tasks.', '15,259 text tok/run', 'Plus 7,906 default schema tokens (8,027 with +scripts, 50,281 wire tokens when T4 returns inline base64 JPEG).', driver('cra-mcp')),
-					item('PinchTab', ['pinchtab'], 'Moderate output and no tool schema.', '5,744 scripted tok/run', '7-task scripted run with zero schema.', driver('pinchtab')),
-					item('Playwright MCP', ['playwright'], 'Light runs undone by a heavy tool schema.', '4,876 agent tok/run', 'Plus 6,072 schema tokens (7,078 median output tokens per scripted task).', driver('playwright-mcp')),
-					item('Scrapling', ['scrapling'], 'Lean for extraction. Page access is limited to fetch callbacks.', '3,400 scripted tok/run', '7-task scripted run with zero schema.', driver('scrapling'))
-				]
-			},
-			{
-				rank: 'C',
-				items: [
-					item('browser-use', ['browser-use'], 'Compact driver output. Model tokens unmeasured.', '648 driver tok/run', '48/84 first try and 74/84 with retries. Provider token usage was not recorded.', driver('browser-use')),
-					item('Chrome MCP Server', ['mcp-chrome'], 'Heavy output plus a heavy tool schema.', '7,917 scripted tok/run', 'Plus 8,302 schema tokens.', driver('mcp-chrome'))
-				]
-			},
-			{
-				rank: 'D',
-				items: [
-					item('BrowserSkill CLI', ['browserskill'], 'Verbose JSON, about 90k tokens a run.', '~82k-97k scripted tok/run', '328-388 KB of compact CLI JSON across 7 tasks (332-392 KB raw, 366.5 KB on Cra 0.1.67).', driver('bsk-cli')),
-					item('Chrome DevTools MCP', ['chrome-devtools'], 'About 9.2k tokens per task, plus a large schema.', '9,191-9,294 tok/task', 'Per scripted Stage 4 task, plus 8,102 schema tokens (1,142.7 KiB over 7 tasks).', driver('chrome-devtools-mcp')),
-					item('Playwright CLI', ['playwright'], 'Whole-page snapshots cost about 90k tokens a run.', '90,828 scripted tok/run', 'Driven by a 355 KB Daily Mail snapshot.', driver('playwright-cli')),
-					item('Stagehand browse CLI', ['stagehand'], 'Heavy, and one snapshot hit 365k tokens.', '18,481 scripted tok/run', 'Median 7-task run, though one snapshot spiked to 365k tokens.', driver('stagehand-browse')),
-					item('Yab MCP', ['yab'], '79 initial tools plus 45.9k response tokens across seven tasks.', '45,894 scripted tok/run', 'Plus 16,176 initial tool-definition tokens across 79 tools (62,070 total).', driver('yab-mcp'))
-				]
-			}
-		]
-	},
-	{
 		id: 'models',
 		name: 'Models',
 		heading: 'Best Models to Drive your Browser',
-		leadingFootnotes: ['* Models are scored on capability driving a browser, performance, and price. High reasoning and standard speed, native harness.'],
+		leadingFootnotes: ['* Models are grouped by task completion and retry reliability across the five core tasks. High reasoning, native harness.'],
 		omitPlatformNote: true,
 		tiers: [
 			{
 				rank: 'S',
 				items: [
-					item('Claude Sonnet 5.5', ['claude'], 'Fastest perfect run.', '147/147 first try (90.5 s)', '105/105 first try with a fresh browser per run (91.3 s median), 42/42 on Cra and Brave (81.4 s, fastest follow-up), and the most same-Mac passes (81/84 with retries, 104.7 s), though low-effort Skyvern managed only 15/35, at $2/$10 per million tokens.')
+					item('Claude Opus 5.5', ['claude'], 'No missed tasks across all five CLI browsers and screening.', '105/105 in order', '75/75 in the five-repeat Claude Code set, 30/30 on Cra and Brave, 65/65 through Antigravity before its quota ran out, and 45/45 ordinary tasks in nine-browser screening.'),
+					item('Claude Sonnet 5.5', ['claude'], 'No missed CLI tasks and top same-Mac retry score.', '105/105 CLI & 57/60 retry', '75/75 in order with a fresh browser per run in the five-repeat set, 30/30 on Cra and Brave, and the most same-Mac passes (47/60 strict, 57/60 with retries; 5/12 clean teardowns), though low-effort Skyvern managed 10/25.'),
+					item('Gemini 4 Carbon', ['antigravity'], 'No missed tasks across all five CLI browsers.', '105/105 in order', '75/75 in the five-repeat set and 30/30 on Cra and Brave.'),
+					item('Gemini 4 Hydrogen', ['antigravity'], 'No missed CLI tasks and cleanest same-Mac Playwright run.', '105/105 CLI & 15/15 PW', '75/75 in the five-repeat set and 30/30 on Cra and Brave, plus 46/60 strict and 53/60 with retries on same-Mac drivers with the only perfect cell (15/15 strict on Playwright library) and 12/12 clean teardowns.'),
+					item('Gemini 4 Neon', ['antigravity'], 'No missed tasks across all five CLI browsers and screening.', '105/105 in order', '75/75 in the five-repeat set, 30/30 on Cra and Brave, and 45/45 ordinary tasks in nine-browser screening.')
 				]
 			},
 			{
 				rank: 'A',
 				items: [
-					item('Claude Opus 5.5', ['claude'], 'Fast perfect run, but twice Sonnets price for no benefit.', '147/147 first try (100.0 s)', '105/105 in the five-repeat Claude Code set (120.7 s median), 42/42 on Cra and Brave (90.8 s, 63.1 s lowest task total), 91/91 through Antigravity before its quota ran out, and 63/63 ordinary tasks in nine-browser screening, at $4/$20 per million tokens (twice Sonnet).'),
-					item('Gemini 4 Hydrogen', ['antigravity'], 'Perfect run, but middling price & average speed.', '147/147 first try (118.8 s)', '105/105 in the five-repeat set (124.6 s) and 42/42 on Cra and Brave (113.4 s, 108.1 s on Brave), plus the second-most same-Mac passes (77/84 with retries, 178.8 s) and a perfect 21/21 on Playwright library.'),
-					item('GPT 6.1 Terra', ['codex'], 'Seven first-try fails, recovered fine, fast.', '98/105 first try (103.7 s)', '98/105 first try across five browsers (104/105 with retry), sweeping Brave 21/21 in 93.5 s but trailing on Helium (18/21, 129.6 s), and Cra T2a was the only unrecovered miss in all 57 follow-up runs.')
+					item('Claude Mythos 5.2', ['claude'], 'One miss in the main CLI set, recovered on retry.', '74/75 strict (75/75 retry)', '74/75 in order and 75/75 with retry in the five-repeat set (one Ego Lite Daily Mail miss passed on retry), and 41/60 strict (52/60 with retries, 8/12 clean teardowns) in same-Mac runs.'),
+					item('GPT 6.2 Astra', ['codex'], 'One Chrome TodoMVC miss across all five CLI browsers.', '104/105 in order', '74/75 in the five-repeat set (one Chrome TodoMVC element-not-found failure), 30/30 on Cra and Brave, and the only screening miss (Daily Mail on Opera).')
 				]
 			},
 			{
 				rank: 'B',
 				items: [
-					item('Claude Mythos 5.2', ['claude'], 'Fastest overall, but four times Sonnets price.', '84.7 s (104/105 first try)', '104/105 first try and 105/105 with retry in the five-repeat set (fastest at 84.7 s median), and the fastest same-Mac model (92.7 s), but only 64/84 first try there (76/84 with retries), at $8/$40 per million tokens (four times Sonnet) with access limited to verified organisations.'),
-					item('Gemini 4 Neon', ['antigravity'], 'Passed everything, but slow.', '147/147 first try (197.2 s)', '105/105 in the five-repeat set (204.7 s), 42/42 on Cra and Brave (163.8 s), and 63/63 ordinary tasks in nine-browser screening, though Antigravity reported no token counts.'),
-					item('GPT 6.1 Sol', ['codex'], 'Fast, slightly better than 6.2 Sol at tool calling.', 'Preliminary', 'Fast in Codex with fewer tool-calling issues than GPT 6.2 Sol.')
+					item('GPT 6.1 Sol', ['codex'], 'Preliminary Codex testing; fewer tool-calling issues than GPT 6.2 Sol.', 'Preliminary', 'Preliminary Codex observations only; not scored in confirmation.'),
+					item('GPT 6.1 Terra', ['codex'], 'Seven misses across five browsers, six recovered on retry.', '68/75 strict (74/75 retry)', '68/75 in order across five browsers (74/75 with retry), passing 15/15 on Brave while trailing on Helium (12/15 strict, 15/15 retry); Cra demo login was the only unrecovered miss in all 57 follow-up runs.')
 				]
 			},
 			{
 				rank: 'C',
 				items: [
-					item('Gemini 4 Carbon', ['antigravity'], 'No misses, slowest by far.', '147/147 first try (281.0 s)', '105/105 in the five-repeat set (290.0 s median, 277.5 s task total) and 42/42 on Cra and Brave (214.7 s), two to three times Sonnets run time.'),
-					item('GPT 6.2 Astra', ['codex'], 'Fast, one Chrome failure. Too expensive for this task.', '145/147 first try (102.0 s)', '104/105 in the five-repeat set (98.9 s, one Chrome T4 element not found), 41/42 first try and 42/42 with retry on Cra and Brave (118.2 s), and the only screening miss (Daily Mail on Opera).'),
-					item('GPT 6.2 Sol', ['codex'], 'Most first-try misses and tool calling issues in codex; recovers on retry. Fast.', '138/147 first try (96.3 s)', '100/105 in the five-repeat set (5 Chrome misses), 38/42 first try and 42/42 with retry on Cra and Brave (181.5 s), and 59/84 same-Mac (72/84 with retries, 216.7 s), though it was the only model to close cleanly in all 12 same-Mac runs and led Skyvern (20/35) and Stagehand (25/35).')
+					item('GPT 6.2 Sol', ['codex'], 'Most missed CLI tasks on Codex, with four unrecovered Chrome failures.', '97/105 strict (101/105 retry)', '71/75 in the five-repeat set (four Chrome misses), 26/30 in order and 30/30 with retry on Cra and Brave, and 39/60 strict (49/60 with retries, 12/12 clean teardowns) in same-Mac runs; scored 20/25 on Stagehand v3 and 10/25 on Skyvern.')
 				]
 			}
 		]
@@ -512,7 +453,7 @@ export const tierLists: readonly TierList[] = [
 				rank: 'A',
 				items: [
 					item('Comet + BrowserSkill', [], 'Passed every Cloudflare check and blocked most trackers.', '5/5 Cloudflare checks', 'Normal BrowserScan, 61% AdBlockTest and EFF strong.', browser('comet')),
-					item('Patchright / Zendriver / Scrapling', ['patchright', 'zendriver', 'scrapling'], 'Stealth-patched libraries that hide the usual automation leaks.', '35/35 tasks', 'Stealth-patched CDP and Nodriver libraries that avoid standard WebDriver leaks.')
+					item('Patchright / Zendriver / Scrapling', ['patchright', 'zendriver', 'scrapling'], 'Stealth-patched libraries that hide the usual automation leaks.', 'Stealth CDP libraries', 'Stealth-patched CDP and Nodriver libraries that avoid standard WebDriver leaks.')
 				]
 			},
 			{

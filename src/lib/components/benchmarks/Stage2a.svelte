@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { stage2a, stage2b, type BrowserId, type Stage2aTokens } from '#lib/content/benchmarks/agent-browsers.js';
+	import type { BrowserId } from '#lib/content/benchmarks/agent-browsers.js';
+	import { stage2a, stage2b, type ScreeningBattery } from '#lib/content/benchmarks/agent-browsers-models.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
@@ -11,18 +12,17 @@
 	const l = labels.stage2a;
 	const h = l.headers;
 	const modelNames = new Map(stage2a.models.map((model) => [model.id, model.name]));
-	const advanced = new Set<BrowserId>(stage2b.run.browsers);
+	const advanced = new Set<BrowserId>(stage2b.browsers);
 
-	const byBrowser = new Map<BrowserId, (typeof stage2a.batteries)[number][]>();
-	for (const battery of stage2a.batteries) {
-		byBrowser.set(battery.browser, [...(byBrowser.get(battery.browser) ?? []), battery]);
-	}
+	const byBrowser = [...new Set(stage2a.batteries.map((battery) => battery.browser))].map(
+		(browser): [BrowserId, ScreeningBattery[]] => [browser, stage2a.batteries.filter((battery) => battery.browser === browser)]
+	);
 
-	const taskSumRows: ChartRow[] = [...byBrowser]
+	const taskSumRows: ChartRow[] = byBrowser
 		.map(([browser, batteries]) => ({
 			browser,
 			batteries,
-			value: median(batteries.map((battery) => battery.ordinaryTasks.taskSumS))
+			value: median(batteries.map((battery) => battery.taskSumS))
 		}))
 		.sort((a, b) => a.value - b.value)
 		.map(({ browser, batteries, value }) => ({
@@ -32,14 +32,11 @@
 			display: `${num(value, 1)} ${labels.units.seconds}`,
 			fill: advanced.has(browser) ? browserFill(browser) : muted,
 			details: batteries.map(
-				(battery) => `${modelNames.get(battery.model) ?? battery.model}: ${num(battery.ordinaryTasks.taskSumS, 1)} ${labels.units.seconds}`
+				(battery) => `${modelNames.get(battery.model) ?? battery.model}: ${num(battery.taskSumS, 1)} ${labels.units.seconds}`
 			)
 		}));
 
 	const legend = [{ label: labels.legend.screenedOut, fill: muted }];
-
-	const outputTokens = (tokens: Stage2aTokens): string =>
-		tokens.kind === 'unavailable' ? labels.values.notAvailable : num(tokens.outputTokens);
 </script>
 
 {#snippet table()}
@@ -48,13 +45,10 @@
 			<tr>
 				<th scope="col">{h.browser}</th>
 				<th scope="col">{h.model}</th>
-				<th scope="col" class="num">{h.battery}</th>
-				<th scope="col" class="num">{h.wall}</th>
 				<th scope="col" class="num">{h.ordinary}</th>
 				<th scope="col" class="num">{h.taskSum}</th>
 				<th scope="col" class="num">{h.cliCalls}</th>
 				<th scope="col">{h.t5Mode}</th>
-				<th scope="col" class="num">{h.outputTokens}</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -62,37 +56,10 @@
 				<tr style:--row={browserFill(battery.browser)}>
 					<th scope="row">{browserName(battery.browser)}</th>
 					<td>{modelNames.get(battery.model)}</td>
-					<td class="num">{fraction(battery.battery)}</td>
-					<td class="num">{num(battery.batteryWallS, 1)}</td>
-					<td class="num">{battery.ordinaryTasks.passed}/{battery.ordinaryTasks.total}</td>
-					<td class="num">{num(battery.ordinaryTasks.taskSumS, 1)}</td>
-					<td class="num">{battery.ordinaryTasks.cliCalls}</td>
-					<td>{battery.t5Mode}</td>
-					<td class="num">{outputTokens(battery.tokens)}</td>
-				</tr>
-			{/each}
-		</tbody>
-	</DataTable>
-	<DataTable caption="{stage2a.title}: {labels.cpuCaption}">
-		<thead>
-			<tr>
-				<th scope="col">{h.browser}</th>
-				<th scope="col">{h.model}</th>
-				<th scope="col" class="num">{h.medianCpu}</th>
-				<th scope="col" class="num">{h.peakCpu}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each stage2a.batteries as battery (`${battery.browser}-${battery.model}`)}
-				<tr style:--row={browserFill(battery.browser)}>
-					<th scope="row">{browserName(battery.browser)}</th>
-					<td>{modelNames.get(battery.model)}</td>
-					{#if battery.resources}
-						<td class="num">{num(battery.resources.medianCpuPct, 1)}</td>
-						<td class="num">{num(battery.resources.peakCpuPct, 1)}</td>
-					{:else}
-						<td class="num" colspan="2">{labels.values.notAvailable}</td>
-					{/if}
+					<td class="num">{fraction(battery.tasks)}</td>
+					<td class="num">{num(battery.taskSumS, 1)}</td>
+					<td class="num">{battery.cliCalls}</td>
+					<td>{battery.t5}</td>
 				</tr>
 			{/each}
 		</tbody>

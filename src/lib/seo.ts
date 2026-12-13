@@ -310,9 +310,9 @@ const defineBenchmarkSeo = (route: AgentBrowsersRoute): SeoEntry =>
 				contentUrl: absoluteUrl(agentBrowsersMarkdownPath),
 				encodingFormat: 'text/markdown',
 				variableMeasured: [
-					'Scripted 7-task completion time and pass rate',
+					'Five scripted task medians and pass rates',
 					'Task pass rates across 15 model setups',
-					'Browser and driver idle physical memory footprint and peak RSS',
+					'Idle memory footprint and sampled task peak RSS',
 					'Driver response and MCP schema token consumption',
 					'1Password autofill, passkey login, and snapshot password redaction',
 					'Chromium CVE patch gap, Safe Browsing state, and first-launch telemetry'

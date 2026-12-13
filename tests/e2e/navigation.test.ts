@@ -216,18 +216,18 @@ test('benchmark data tables sort by clicked column headers', async ({ page }) =>
 
 	const bskRegion = page.getByRole('region', { name: 'BrowserSkill CLI vs MCP' });
 	const bskTable = bskRegion.locator('table');
-	const cliMedianButton = bskTable.getByRole('button', { name: 'CLI median time (s)' });
-	const cliMedianHeader = bskTable.locator('thead th', { hasText: 'CLI median time (s)' });
+	const cliMedianButton = bskTable.getByRole('button', { name: 'CLI five-task sum (s)' });
+	const cliMedianHeader = bskTable.locator('thead th', { hasText: 'CLI five-task sum (s)' });
 	const cliPassedButton = bskTable.getByRole('button', { name: 'CLI passed' });
 	const cliPassedHeader = bskTable.locator('thead th', { hasText: 'CLI passed' });
-	const cliDiffButton = bskTable.getByRole('button', { name: 'CLI minus MCP (s)' });
+	const cliSizeButton = bskTable.getByRole('button', { name: 'CLI Wikipedia sync (B)' });
 	const rowNames = () => bskTable.locator('tbody th[scope="row"]').allTextContents();
 
 	await cliMedianButton.click();
 	await expect(cliMedianHeader).toHaveAttribute('aria-sort', 'ascending');
 	await expect(cliMedianButton).toBeFocused();
 	await expect(bskRegion.getByRole('status')).toHaveText(
-		'Sorted by CLI median time (s), ascending, 13 rows'
+		'Sorted by CLI five-task sum (s), ascending, 13 rows'
 	);
 	let names = await rowNames();
 	expect(names[0]?.trim()).toBe('Cra');
@@ -236,8 +236,8 @@ test('benchmark data tables sort by clicked column headers', async ({ page }) =>
 	await cliMedianButton.click();
 	await expect(cliMedianHeader).toHaveAttribute('aria-sort', 'descending');
 	names = await rowNames();
-	expect(names[0]?.trim()).toBe('Chromium');
-	expect(names.at(-1)?.trim()).toBe('Cra');
+	expect(names[0]?.trim()).toBe('Vivaldi');
+	expect(names.at(-1)?.trim()).toBe('Chromium');
 
 	await cliPassedButton.click();
 	await expect(cliPassedHeader).toHaveAttribute('aria-sort', 'ascending');
@@ -245,9 +245,9 @@ test('benchmark data tables sort by clicked column headers', async ({ page }) =>
 	names = await rowNames();
 	expect(names[0]?.trim()).toBe('Vivaldi');
 
-	await cliDiffButton.click();
+	await cliSizeButton.click();
 	names = await rowNames();
-	expect(names[0]?.trim()).toBe('Vivaldi');
+	expect(names[0]?.trim()).toBe('Chrome');
 
 	await page.locator('#chart-desktop-duel summary').click();
 	const desktopRegion = page.getByRole('region', {

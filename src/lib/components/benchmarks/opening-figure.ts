@@ -1,8 +1,9 @@
-import { cliSetups, security, stage0, stage1, stage2b } from '#lib/content/benchmarks/agent-browsers.js';
+import { security, stage0 } from '#lib/content/benchmarks/agent-browsers.js';
 import type { AgentBrowsersRouteId } from '#lib/content/benchmarks/agent-browsers-routes.js';
-import { driverPoints, timeTicks, tokenTicks } from './driver-plot.js';
+import { cliSetups } from '#lib/content/benchmarks/agent-browsers-models.js';
+import { stage3b } from '#lib/content/benchmarks/agent-browsers-drivers.js';
 import { signedIn } from '#lib/content/benchmarks/agent-browsers-signed-in.js';
-import { browserName, fraction, num } from './format.js';
+import { browserName, fraction } from './format.js';
 import { labels } from './labels.js';
 import { openingMatrix } from './opening-matrix.js';
 
@@ -18,13 +19,14 @@ export function openingFigure(id: AgentBrowsersRouteId) {
 		case 'data':
 			return openingMatrix();
 		case 'drivers': {
-			const points = driverPoints.map(({ id, name, x, y }) => ({
-				id, name, x, y, value: `${num(y, 2)} s / ${num(x)} tokens`
-			}));
+			const rows = stage3b.rows.map((row) => ({
+				name: row.driverName + ' / ' + browserName(row.browser),
+				seconds: Object.values(row.taskMedianS).reduce((sum, value) => sum + value, 0),
+				passed: fraction(row.passed)
+			})).sort((a, b) => a.seconds - b.seconds).slice(0, 6);
 			return {
-				kind: 'plot', id, title: l.drivers, anchor: 'chart-s3b-frontier',
-				xLabel: 'Estimated tokens', yLabel: 'Seconds', xTicks: tokenTicks,
-				yTicks: timeTicks, focus: 'playwright-cdp', points
+				kind: 'times', id, title: l.drivers, anchor: 'stage-3b',
+				name: 'Driver / browser', duration: 'Sum', rows
 			} as const;
 		}
 		case 'security': {
@@ -44,19 +46,16 @@ export function openingFigure(id: AgentBrowsersRouteId) {
 			} as const;
 		}
 		case 'memory': {
-			const rows = stage0.rows.flatMap(({ browser, idleRssMedianMiB }) => {
-				const peak = stage1.overview.find((row) => row.browser === browser)?.peakRamMB;
-				return peak == null ? [] : [{
-					browser, name: browserName(browser), a: idleRssMedianMiB, b: peak
-				}];
-			}).sort((a, b) => a.a - b.a).slice(0, 6);
+			const rows = stage0.rows.map(({ browser, idleRssMedianMiB, idleRssPeakMiB }) => ({
+				browser, name: browserName(browser), a: idleRssMedianMiB, b: idleRssPeakMiB
+			})).sort((a, b) => a.a - b.a).slice(0, 6);
 			return {
-				kind: 'pair', id, title: l.memory, anchor: 'chart-s1-peak-ram',
-				unit: 'MB', first: 'Idle', second: 'Peak', rows
+				kind: 'pair', id, title: l.memory, anchor: 'chart-s0-idle-rss',
+				unit: 'MiB', first: 'Median', second: 'Peak', rows
 			} as const;
 		}
 		case 'signed-in': {
-			const rows = signedIn.rows.filter((row) => row.s1Passed.passed && row.s2Passed.passed)
+			const rows = signedIn.rows.filter((row) => row.s1Passed.passed)
 				.sort((a, b) => a.s2ColdAuthMs - b.s2ColdAuthMs).slice(0, 6)
 				.map(({ browser, s1WarmAuthMs, s2ColdAuthMs }) => ({
 					browser, name: browserName(browser), a: s1WarmAuthMs, b: s2ColdAuthMs
@@ -68,14 +67,11 @@ export function openingFigure(id: AgentBrowsersRouteId) {
 		}
 		case 'models':
 			return {
-				kind: 'times', id, title: l.models, anchor: 'chart-s2b-routes',
-				rows: cliSetups.map((row) => {
-					const skipped = row.exhausted * stage2b.run.tasks.length;
-					const projected = row.route === 'Opus / Antigravity' && skipped > 0 && row.strict.total > 0
-						? fraction({ passed: row.strict.passed + skipped, total: row.strict.total + skipped })
-						: null;
-					return { name: row.route, seconds: row.medianWallS, passed: fraction(row.strict), projected };
-				})
+				kind: 'times', id, title: l.models, anchor: 'stage-2b',
+				name: 'Model / agent', duration: 'Median',
+				rows: cliSetups.flatMap((row) => row.medianTaskSumS == null ? [] : [{
+					name: row.route, seconds: row.medianTaskSumS, passed: fraction(row.strict)
+				}]).sort((a, b) => a.seconds - b.seconds)
 			} as const;
 	}
 }

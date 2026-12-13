@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { astraLowBrowsers, cliSetups, stage2b, type Stage2bBrowserRow, type Stage2bBrowserTable, type Stage2bRoute } from '#lib/content/benchmarks/agent-browsers.js';
+	import type { Fraction } from '#lib/content/benchmarks/agent-browsers.js';
+	import { cliSetups, stage2b, type BrowserTable, type ModelResult, type RouteResult, type TaskMiss } from '#lib/content/benchmarks/agent-browsers-models.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
@@ -7,7 +8,7 @@
 	import ModelBrowserChart from './ModelBrowserChart.svelte';
 	import ModelResults from './ModelResults.svelte';
 	import StageSection from './StageSection.svelte';
-	import { taskText, browserFill, browserName, fraction, num, optionalNum, taskName } from './format.js';
+	import { taskText, browserFill, browserName, fraction, num, taskName } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.stage2b;
@@ -23,11 +24,13 @@
 
 	const setupRows = {
 		cli: cliSetups,
-		mcp: [...mcp.routes].sort((a, b) => a.medianWallS - b.medianWallS)
+		mcp: [...mcp.routes].sort((a, b) => a.medianTaskSumS - b.medianTaskSumS)
 	};
+
+	const withPct = (value: Fraction): string => `${fraction(value)} (${num((100 * value.passed) / value.total, 1)}%)`;
 </script>
 
-{#snippet browserTable(table: Pick<Stage2bBrowserTable, 'title' | 'rows' | 'total'>, inOrder: boolean)}
+{#snippet browserTable(table: BrowserTable & { readonly title: string })}
 	<DataTable caption="{table.title}: {labels.resultsCaption}">
 		<thead>
 			<tr>
@@ -35,11 +38,9 @@
 				<th scope="col">{h.versions}</th>
 				<th scope="col" class="num">{h.completed}</th>
 				<th scope="col" class="num">{h.exhausted}</th>
-				<th scope="col" class="num">{inOrder ? l.inOrder : h.strict}</th>
+				<th scope="col" class="num">{l.inOrder}</th>
 				<th scope="col" class="num">{h.withRetry}</th>
 				<th scope="col" class="num">{h.cleanTimingN}</th>
-				<th scope="col" class="num">{h.medianWall}</th>
-				<th scope="col" class="num">{h.meanWall}</th>
 				<th scope="col" class="num">{h.medianTaskSum}</th>
 			</tr>
 		</thead>
@@ -60,49 +61,19 @@
 			</tr>
 		</tfoot>
 	</DataTable>
-	<DataTable caption="{table.title}: {labels.cpuCaption}">
-		<thead>
-			<tr>
-				<th scope="col">{h.browser}</th>
-				<th scope="col" class="num">{h.medianCpu}</th>
-				<th scope="col" class="num">{h.maxCpu}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each table.rows as row (row.browser)}
-				<tr style:--row={browserFill(row.browser)}>
-					<th scope="row">{browserName(row.browser)}</th>
-					{@render cpuMetrics(row)}
-				</tr>
-			{/each}
-		</tbody>
-		<tfoot>
-			<tr>
-				<th scope="row">{h.total}</th>
-				{@render cpuMetrics(table.total)}
-			</tr>
-		</tfoot>
-	</DataTable>
 {/snippet}
 
-{#snippet resultMetrics(row: Omit<Stage2bBrowserRow, 'browser' | 'versions'>)}
-	<td class="num">{row.completed}</td>
+{#snippet resultMetrics(row: ModelResult)}
+	<td class="num">{row.runs}</td>
 	<td class="num">{row.exhausted}</td>
-	<td class="num">{fraction(row.strict)} ({num(row.strictPct, 1)}%)</td>
-	<td class="num">{row.withRetry ? `${fraction(row.withRetry)} (${optionalNum(row.withRetryPct, 1)}%)` : labels.values.notAvailable}</td>
-	<td class="num">{row.cleanTimingN}</td>
-	<td class="num">{num(row.medianWallS, 1)}</td>
-	<td class="num">{optionalNum(row.meanWallS, 1)}</td>
+	<td class="num">{withPct(row.strict)}</td>
+	<td class="num">{row.withRetry ? withPct(row.withRetry) : labels.values.notAvailable}</td>
+	<td class="num">{row.timedRuns}</td>
 	<td class="num">{num(row.medianTaskSumS, 1)}</td>
 {/snippet}
 
-{#snippet cpuMetrics(row: Omit<Stage2bBrowserRow, 'browser' | 'versions'>)}
-	<td class="num">{num(row.medianCpuPct, 1)}</td>
-	<td class="num">{optionalNum(row.maxCpuPct, 1)}</td>
-{/snippet}
-
 {#snippet astraChart()}
-	<ModelResults rows={astraLowBrowsers} mcp />
+	<ModelResults rows={mcp.astraLow.rows} />
 {/snippet}
 
 {#snippet astraTable()}
@@ -114,20 +85,18 @@
 				<th scope="col" class="num">{h.unclear}</th>
 				<th scope="col" class="num">{l.inOrder}</th>
 				<th scope="col" class="num">{h.withRetry}</th>
-				<th scope="col" class="num">{h.medianWall}</th>
-				<th scope="col" class="num">{h.range}</th>
+				<th scope="col" class="num">{h.medianTaskSum}</th>
 			</tr>
 		</thead>
 		<tbody>
-			{#each astraLowBrowsers as row (row.browser)}
+			{#each mcp.astraLow.rows as row (row.browser)}
 				<tr style:--row={browserFill(row.browser)}>
 					<th scope="row">{browserName(row.browser)}</th>
-					<td class="num">{row.first}/{row.strict.total}</td>
-					<td class="num">{row.unclear}</td>
+					<td class="num">{row.first?.confirmed}/{row.strict.total}</td>
+					<td class="num">{row.first?.unclear}</td>
 					<td class="num">{fraction(row.strict)}</td>
-					<td class="num">{fraction(row.withRetry)}</td>
-					<td class="num">{num(row.medianWallS, 1)}</td>
-					<td class="num">{num(row.minWallS, 1)} - {num(row.maxWallS, 1)}</td>
+					<td class="num">{row.withRetry ? fraction(row.withRetry) : labels.values.notAvailable}</td>
+					<td class="num">{num(row.medianTaskSumS, 1)}</td>
 				</tr>
 			{/each}
 		</tbody>
@@ -136,14 +105,14 @@
 
 {#snippet setupBoardTables()}
 	{#if setupView === 'cli'}
-		{@render routeTables(stage2b.routes, stage2b.failures, l.routesTable, l.routeResultsTable, l.failuresTable)}
+		{@render routeTables(stage2b.routes, stage2b.misses, l.routesTable, l.routeResultsTable, l.failuresTable)}
 		{@render followUpTables()}
 	{:else}
-		{@render routeTables(setupRows.mcp, mcp.failures, l.mcpRoutesTable, l.mcpRouteResultsTable, l.mcpFailuresTable)}
+		{@render routeTables(setupRows.mcp, mcp.misses, l.mcpRoutesTable, l.mcpRouteResultsTable, l.mcpFailuresTable)}
 	{/if}
 {/snippet}
 
-{#snippet routeTables(routes: readonly Stage2bRoute[], failures: typeof stage2b.failures, routesCaption: string, resultsCaption: string, failuresCaption: string)}
+{#snippet routeTables(routes: readonly RouteResult[], misses: readonly TaskMiss[], routesCaption: string, resultsCaption: string, failuresCaption: string)}
 	<DataTable caption={routesCaption}>
 		<thead>
 			<tr>
@@ -172,11 +141,9 @@
 				<th scope="col">{h.route}</th>
 				<th scope="col" class="num">{h.completed}</th>
 				<th scope="col" class="num">{h.exhausted}</th>
-				<th scope="col" class="num">{setupView === 'mcp' ? l.inOrder : h.strict}</th>
+				<th scope="col" class="num">{l.inOrder}</th>
 				<th scope="col" class="num">{h.withRetry}</th>
 				<th scope="col" class="num">{h.cleanTimingN}</th>
-				<th scope="col" class="num">{h.medianWall}</th>
-				<th scope="col" class="num">{h.meanWall}</th>
 				<th scope="col" class="num">{h.medianTaskSum}</th>
 			</tr>
 		</thead>
@@ -184,23 +151,16 @@
 			{#each routes as route (route.route)}
 				<tr>
 					<th scope="row">{route.route}</th>
-					<td class="num">{route.completed}</td>
-					<td class="num">{route.exhausted}</td>
-					<td class="num">{fraction(route.strict)}</td>
-					<td class="num">{fraction(route.withRetry)}</td>
-					<td class="num">{route.cleanTimingN}</td>
-					<td class="num">{num(route.medianWallS, 1)}</td>
-					<td class="num">{optionalNum(route.meanWallS, 1)}</td>
-					<td class="num">{num(route.medianTaskSumS, 1)}</td>
+					{@render resultMetrics(route)}
 				</tr>
 			{/each}
 		</tbody>
 	</DataTable>
-	{@render failureTable(failures, failuresCaption)}
+	{@render missTable(misses, failuresCaption)}
 {/snippet}
 
-{#snippet failureTable(failures: typeof stage2b.failures, failuresCaption: string)}
-	<DataTable caption={failuresCaption}>
+{#snippet missTable(misses: readonly TaskMiss[], caption: string)}
+	<DataTable {caption}>
 		<thead>
 			<tr>
 				<th scope="col">{h.browser}</th>
@@ -211,13 +171,13 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each failures as failure, index (index)}
-				<tr style:--row={browserFill(failure.browser)}>
-					<th scope="row">{browserName(failure.browser)}</th>
-					<td>{failure.route}</td>
-					<td class="num">{fraction(failure.passed)}</td>
-					<td>{failure.failedTasks.map(taskName).join(', ')}</td>
-					<td>{taskText(failure.note)}</td>
+			{#each misses as miss, index (index)}
+				<tr style:--row={browserFill(miss.browser)}>
+					<th scope="row">{browserName(miss.browser)}</th>
+					<td>{miss.route}</td>
+					<td class="num">{fraction(miss.passed)}</td>
+					<td>{miss.failedTasks.map(taskName).join(', ')}</td>
+					<td>{taskText(miss.note)}</td>
 				</tr>
 			{/each}
 		</tbody>
@@ -230,39 +190,39 @@
 			<tr>
 				<th scope="col">{h.route}</th>
 				<th scope="col">{h.model}</th>
-				<th scope="col" class="num">{h.strict}</th>
+				<th scope="col" class="num">{l.inOrder}</th>
 				<th scope="col" class="num">{h.withRetry}</th>
-				<th scope="col" class="num">{h.medianWall}</th>
+				<th scope="col" class="num">{h.medianTaskSum}</th>
 				<th scope="col" class="num">{h.braveResult}</th>
 				<th scope="col" class="num">{h.craResult}</th>
 			</tr>
 		</thead>
 		<tbody>
-			{#each followUp.craBraveRoutes as route (route.route)}
+			{#each followUp.routes as route (route.route)}
 				<tr>
 					<th scope="row">{route.route}</th>
 					<td>{route.modelName}</td>
 					<td class="num">{fraction(route.strict)}</td>
 					<td class="num">{fraction(route.withRetry)}</td>
-					<td class="num">{num(route.medianWallS, 1)}</td>
-					<td class="num">{fraction(route.braveStrict)} ({num(route.braveMedianWallS, 1)} s)</td>
-					<td class="num">{fraction(route.craStrict)} ({num(route.craMedianWallS, 1)} s)</td>
+					<td class="num">{num(route.medianTaskSumS, 1)}</td>
+					<td class="num">{fraction(route.brave.strict)} ({num(route.brave.medianTaskSumS, 1)} s)</td>
+					<td class="num">{fraction(route.cra.strict)} ({num(route.cra.medianTaskSumS, 1)} s)</td>
 				</tr>
 			{/each}
 		</tbody>
 	</DataTable>
-	{@render failureTable(followUp.failures, l.followUpFailuresTable)}
+	{@render missTable(followUp.misses, l.followUpFailuresTable)}
 {/snippet}
 
 <StageSection id="stage-2b" copy={agentBrowsersCopy.stages.stage2b}>
 	<ModelBrowserChart id="chart-s2b-browsers" title={l.browserBoard} subtitle={labels.preliminary} {browserTable} low={{ label: l.astraLow, chart: astraChart, table: astraTable }}>
-		{#snippet children(rows, inOrder)}
-			<ModelResults {rows} mcp={inOrder} />
+		{#snippet children(rows)}
+			<ModelResults {rows} />
 		{/snippet}
 	</ModelBrowserChart>
 	<ChartFigure id="chart-s2b-routes" title={l.setupBoard} subtitle={labels.preliminary} table={setupBoardTables} tableLabel={labels.tablesToggle}>
 		<Comparison label={l.setupBoard} choices={setupChoices} bind:active={setupView}>
-			<ModelResults rows={setupRows[setupView]} setups mcp={setupView === 'mcp'} />
+			<ModelResults rows={setupRows[setupView]} setups />
 		</Comparison>
 	</ChartFigure>
 </StageSection>

@@ -3,7 +3,7 @@ import type { RouteId } from '$app/types';
 import type { labels } from '#lib/components/benchmarks/labels.js';
 
 export const agentBrowsersPublished = '2026-12-03';
-export const agentBrowsersModified = '2026-12-13';
+export const agentBrowsersModified = '2026-12-14';
 export const agentBrowsersMarkdownPath = '/benchmarks/agent-browsers.md';
 
 export type AgentBrowsersRouteId =
@@ -83,7 +83,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 				id: 'faq',
 				name: 'Frequently asked questions',
 				description:
-					'Direct answers on coding-agent browsers, MCP token overhead, 1Password secret safety, idle and peak RAM, Chrome ad failures, and Chromium CVE gaps.'
+					'Browser and driver choices, saved sessions, memory, Chrome errors and Chromium patch gaps.'
 			}
 		]
 	},
@@ -93,22 +93,16 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		tabLabelKey: 'drivers',
 		seoTitle: 'Best Browser Drivers & MCPs for AI Agents: 33 Tested',
 		seoDescription:
-			'33 browser drivers, CLIs and MCPs tested on macOS. Playwright CDP leads at 11.64 s, BrowserSkill MCP cuts replies 15x to 28x, and agent-browser hit 82/84 with retries.',
+			'Compare pass rates and task times across browser drivers, CLIs and MCPs on macOS, including Playwright, agent-browser and BrowserSkill.',
 		h1: 'Browser Drivers and MCP Servers Compared',
 		heroSummary:
-			'How do 33 browser drivers, MCP servers, extensions and macOS desktop tools compare on speed, token overhead and reliability?',
+			'Which browser drivers, MCP servers and desktop tools finish the tasks quickly and reliably?',
 		sections: [
 			{
 				id: 'tier-local-drivers',
 				name: 'Fastest and Most Reliable Browser Drivers and MCPs',
 				description:
-					'S-to-D tier ranking of browser libraries, CLIs, and MCP servers on task speed and completion rate.'
-			},
-			{
-				id: 'tier-token-diet',
-				name: 'Most Token-Efficient Drivers and MCPs for Browsers',
-				description:
-					'S-to-D tier ranking of drivers by response and tool-schema token consumption across seven tasks.'
+					'S-to-D tier ranking of browser libraries, CLIs, and MCP servers on capabilities and reliability.'
 			},
 			{
 				id: 'stage-3',
@@ -120,7 +114,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 				id: 'stage-3b',
 				name: 'More drivers on the same Mac',
 				description:
-					'Thirty-four local automation routes benchmarked on speed versus output token size.'
+					'Local driver task times and completion rates on the same Mac.'
 			},
 			{
 				id: 'helium-extensions',
@@ -142,16 +136,16 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		tabLabelKey: 'memory',
 		seoTitle: 'AI Agent Browser RAM Benchmarks: Idle & Peak Memory',
 		seoDescription:
-			'Idle and peak RAM for 18 macOS browsers and drivers. Cra idles at 627 MB, Zen uses 2,983 MB, Helium peaks at 2,048.3 MB, and Opera hits 9,183.1 MB.',
+			'Compare 60-second idle RAM, signed-in memory use and sampled task peaks across macOS browsers and drivers.',
 		h1: 'Browser and Driver RAM Benchmarks',
 		heroSummary:
-			'How much RAM do 18 browsers and their local drivers use at idle and under peak agent load?',
+			'How much memory do browsers use at idle, after sign-in and during scripted tasks?',
 		sections: [
 			{
 				id: 'memory',
 				name: 'Memory use',
 				description:
-					'Idle physical footprint, multi-process RSS, and peak memory under scripted and model-driven runs across 18 browsers and local drivers.'
+					'Idle physical footprint, multi-process RSS, signed-in sessions and sampled memory peaks during local automation.'
 			}
 		]
 	},
@@ -161,16 +155,16 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		tabLabelKey: 'models',
 		seoTitle: 'Best LLMs for Browser Automation: 15 Setups Tested',
 		seoDescription:
-			'Claude Sonnet 5.5 passed 147/147 browser tasks first try in a median 90.5 s. Compare 10 CLI and 5 MCP setups, including GPT 6.3 Astra Low.',
+			'Compare 10 CLI and 5 MCP setups, including GPT 6.3 Astra Low, on five browser tasks with in-order and retry results.',
 		h1: 'Best LLM Models for Driving a Browser',
 		heroSummary:
-			'Claude Sonnet 5.5 leads browser automation on speed, pass rate and price, with GPT 6.1 Terra and Claude Opus 5.5 close behind.',
+			'Which model and driver combinations complete the five browser tasks, and where do retries help?',
 		sections: [
 			{
 				id: 'tier-models',
 				name: 'Best Models to Drive your Browser',
 				description:
-					'S-to-C tier ranking of frontier models driving browsers on capability, wall-clock speed, and token cost.'
+					'Model rankings for browser automation based on observed task results.'
 			},
 			{
 				id: 'stage-2b',
@@ -198,7 +192,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		tabLabelKey: 'scripting',
 		seoTitle: '18 Browsers Benchmarked: Speed, PDF Text & DOM Edge Cases',
 		seoDescription:
-			'18 macOS browsers tested without an LLM on 35 core tasks and 42 feature checks: popups, iframes, uploads, PDF text extraction and ad-heavy page blocking.',
+			'18 macOS browsers tested without a model on 25 core attempts and 39 feature checks each, including frames, uploads and PDF text extraction.',
 		h1: 'Scripted Core Tasks and Browser Feature Checks',
 		heroSummary:
 			'Without an LLM in the loop, how fast and cleanly do all 18 local browsers finish core workflows, PDFs and tricky DOM edge cases?',
@@ -207,13 +201,13 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 				id: 'stage-1',
 				name: 'Scripted core tasks',
 				description:
-					'Deterministic seven-task core pass rates, timings, Cloudflare checks, and peak memory across all 18 local browsers.'
+					'Pass rates and timings for five core tasks across 18 local browsers, with separate Cloudflare checks.'
 			},
 			{
 				id: 'stage-1b',
 				name: 'Edge cases and browser features',
 				description:
-					'Forty-two feature checks covering popups, shadow DOM, frames, uploads, downloads, in-browser PDF text, and ad-blocker network cuts.'
+					'Thirteen feature tests covering popups, frames, uploads, downloads, PDF text and network traffic.'
 			}
 		]
 	},
@@ -260,7 +254,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		tabLabelKey: 'signedIn',
 		seoTitle: '1Password AI Agent Login, Signed-In Profiles & Handoff',
 		seoDescription:
-			'18 browsers tested on logins, 1Password blind autofill and secret leaks. 16/18 kept cookies across 5/5 restarts, and BrowserSkill refused 15/15 decoys.',
+			'18 browsers tested on saved logins, 1Password autofill, passkeys and handback. Sixteen kept their sessions across five restarts.',
 		h1: 'Signed-In Sessions, 1Password Autofill and Handoff',
 		heroSummary:
 			'Which browsers preserve logins across restarts, inject 1Password secrets without leaking them, and block phishing decoys?',
@@ -285,10 +279,10 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		tabLabelKey: 'cloudApis',
 		seoTitle: 'Cloud Browsers, Agent SDKs & Web Extraction APIs Tested',
 		seoDescription:
-			'Kernel Cloud swept 35/35 in 44.82 s ($0.08/100 modelled), Aside 2.0 hit 21/21 in 34.30 s, Stagehand v3 scored 25/35, and Jina Reader swept 20/20 in 4.71 s.',
+			'Compare Kernel Cloud, Stagehand, Aside and local browsers on five tasks, plus Jina Reader and Firecrawl on three extraction tasks.',
 		h1: 'Cloud Browsers, Agent SDKs and Extraction APIs',
 		heroSummary:
-			'How do cloud microVMs, autonomous agent frameworks and read-only extraction APIs compare against local browsers on speed, pass rate and cost?',
+			'How do cloud browsers, agents and extraction APIs compare on task speed and reliability?',
 		sections: [
 			{
 				id: 'cloud-apis',
@@ -341,7 +335,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		tabLabelKey: 'machines',
 		seoTitle: 'AI Browser & Driver Feature Matrix: Pricing, Speed & Bots',
 		seoDescription:
-			'Filterable comparison matrix and pairing data across AI browsers, MCPs, CLIs and cloud microVMs: pricing, latency, token diet, CAPTCHA and secret vaults.',
+			'Browser and driver pairings, supported interfaces, pricing, local and hosted execution, bot checks and sign-in options.',
 		h1: 'Browser and Driver Pairing Data and Feature Matrix',
 		heroSummary:
 			'Compare every scored browser-driver pairing and filter all measured solutions by pricing tier, execution location and category.',
@@ -375,8 +369,6 @@ export const hashToSubroute: Readonly<Record<string, AgentBrowsersPath>> = {
 	'panel-drivers': '/benchmarks/agent-browsers/drivers',
 	'tier-local-drivers': '/benchmarks/agent-browsers/drivers',
 	'tier-local-drivers-heading': '/benchmarks/agent-browsers/drivers',
-	'tier-token-diet': '/benchmarks/agent-browsers/drivers',
-	'tier-token-diet-heading': '/benchmarks/agent-browsers/drivers',
 	'stage-3': '/benchmarks/agent-browsers/drivers',
 	'stage-3-heading': '/benchmarks/agent-browsers/drivers',
 	'chart-s3-drivers': '/benchmarks/agent-browsers/drivers',
@@ -394,7 +386,6 @@ export const hashToSubroute: Readonly<Record<string, AgentBrowsersPath>> = {
 	'chart-s3-bsk-replies': '/benchmarks/agent-browsers/drivers',
 	'stage-3b': '/benchmarks/agent-browsers/drivers',
 	'stage-3b-heading': '/benchmarks/agent-browsers/drivers',
-	'chart-s3b-frontier': '/benchmarks/agent-browsers/drivers',
 	'chart-s3b-drivers': '/benchmarks/agent-browsers/drivers',
 	'helium-extensions': '/benchmarks/agent-browsers/drivers',
 	'helium-extensions-heading': '/benchmarks/agent-browsers/drivers',
@@ -409,6 +400,10 @@ export const hashToSubroute: Readonly<Record<string, AgentBrowsersPath>> = {
 	'memory-stage-0': '/benchmarks/agent-browsers/memory',
 	'memory-stage-0-heading': '/benchmarks/agent-browsers/memory',
 	'chart-summary-idle': '/benchmarks/agent-browsers/memory',
+	'memory-stage-3b': '/benchmarks/agent-browsers/memory',
+	'memory-stage-3b-heading': '/benchmarks/agent-browsers/memory',
+	'chart-s1-peak-ram': '/benchmarks/agent-browsers/memory',
+	'chart-s2b-peak-rss': '/benchmarks/agent-browsers/memory',
 	'chart-s0-idle-rss': '/benchmarks/agent-browsers/memory',
 	'chart-signed-in-idle-rss': '/benchmarks/agent-browsers/memory',
 	'chart-settled-rss': '/benchmarks/agent-browsers/memory',
@@ -417,22 +412,6 @@ export const hashToSubroute: Readonly<Record<string, AgentBrowsersPath>> = {
 	'table-memory-footprint-table': '/benchmarks/agent-browsers/memory',
 	'memory-signed-in': '/benchmarks/agent-browsers/memory',
 	'memory-signed-in-heading': '/benchmarks/agent-browsers/memory',
-	'memory-stage-1': '/benchmarks/agent-browsers/memory',
-	'memory-stage-1-heading': '/benchmarks/agent-browsers/memory',
-	'chart-s1-peak-ram': '/benchmarks/agent-browsers/memory',
-	'memory-stage-2a': '/benchmarks/agent-browsers/memory',
-	'memory-stage-2a-heading': '/benchmarks/agent-browsers/memory',
-	'memory-stage-2b': '/benchmarks/agent-browsers/memory',
-	'memory-stage-2b-heading': '/benchmarks/agent-browsers/memory',
-	'chart-s2b-peak-rss': '/benchmarks/agent-browsers/memory',
-	'memory-stage-4b': '/benchmarks/agent-browsers/memory',
-	'memory-stage-4b-heading': '/benchmarks/agent-browsers/memory',
-	'memory-stage-3': '/benchmarks/agent-browsers/memory',
-	'memory-stage-3-heading': '/benchmarks/agent-browsers/memory',
-	'memory-stage-3b': '/benchmarks/agent-browsers/memory',
-	'memory-stage-3b-heading': '/benchmarks/agent-browsers/memory',
-	'memory-extensions': '/benchmarks/agent-browsers/memory',
-	'memory-extensions-heading': '/benchmarks/agent-browsers/memory',
 	'memory-desktop': '/benchmarks/agent-browsers/memory',
 	'memory-desktop-heading': '/benchmarks/agent-browsers/memory',
 	'memory-stage-4': '/benchmarks/agent-browsers/memory',

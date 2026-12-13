@@ -6,7 +6,7 @@
 	import TierLists from '#lib/components/benchmarks/TierLists.svelte';
 </script>
 
-<TierLists ids={['local-drivers', 'token-diet']} />
+<TierLists ids={['local-drivers']} />
 <Stage3 />
 <Stage3b />
 <Extensions />

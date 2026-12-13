@@ -1,82 +1,67 @@
 <script lang="ts">
 	import type { Fraction, OrdinaryTaskId } from '#lib/content/benchmarks/agent-browsers.js';
-	import { stage4b, type AgentCell } from '#lib/content/benchmarks/agent-browsers-same-mac.js';
+	import { stage4b } from '#lib/content/benchmarks/agent-browsers-models.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
 	import Board, { type BoardCell, type BoardColumn, type BoardRow } from './Board.svelte';
 	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
-	import { taskText, accent, driverFill, fraction, median, muted, num, optionalNum, seconds, taskName, type ChartRow } from './format.js';
+	import { taskText, accent, driverFill, fraction, muted, num, seconds, taskName, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
 
 	const l = labels.stage4b;
 	const h = l.headers;
-	const na = labels.values.notAvailable;
-	const taskIds: OrdinaryTaskId[] = ['T0', 'T1', 'T2a', 'T2b', 'T2c', 'T3', 'T4'];
+	const taskIds: OrdinaryTaskId[] = ['T1', 'T2a', 'T2b', 'T3', 'T4'];
 	const allPassed = ({ passed, total }: Fraction): boolean => passed === total;
 	const fillFor = (passed: Fraction): string => (allPassed(passed) ? accent : muted);
 	const pct = ({ passed, total }: Fraction): number => (passed / total) * 100;
-	const optionalFraction = (value: Fraction | null): string => (value ? fraction(value) : na);
 
 	const drivers = new Map(stage4b.drivers.map((row) => [row.id, row]));
 	const models = new Map(stage4b.models.map((row) => [row.id, row]));
 
-	const scoredModels = stage4b.models.filter((row) => row.strict !== null);
 	const gridColumns: BoardColumn[] = [
 		{ id: 'all-strict', label: l.firstTry, better: 'high' },
-		{ id: 'all-time', label: l.wholeRun, better: 'low', bar: true },
-		...scoredModels.map(({ id, model }): BoardColumn => ({ id, label: model, shortLabel: id, better: 'low' }))
+		{ id: 'all-time', label: l.taskSum, better: 'low', bar: true },
+		...stage4b.models.map(({ id, model }): BoardColumn => ({ id, label: model, shortLabel: id, better: 'low' }))
 	];
 
-	const firstTry = (cells: readonly AgentCell[]): Fraction =>
-		cells.reduce((sum, { strict }) => ({
-			passed: sum.passed + strict.passed,
-			total: sum.total + strict.total
-		}), { passed: 0, total: 0 });
-
-	const totals = (strict: Fraction, wallMs: readonly number[]) => {
-		const time = median(wallMs) / 1000;
-		return {
-			'all-strict': { value: pct(strict), display: num(pct(strict), 1) + labels.units.percent, sub: fraction(strict) },
-			'all-time': { value: time, display: seconds(time) }
-		};
-	};
+	const totals = (strict: Fraction, time: number) => ({
+		'all-strict': { value: pct(strict), display: num(pct(strict), 1) + labels.units.percent, sub: fraction(strict) },
+		'all-time': { value: time, display: seconds(time) }
+	});
 	const result = (time: number, strict: Fraction): BoardCell => ({ display: seconds(time), value: time, sub: fraction(strict) });
 	const gridRows: BoardRow[] = stage4b.drivers
-		.map((row) => {
-			const cells = stage4b.cells.filter((cell) => cell.row === row.id);
-			return {
-				id: row.id,
-				label: row.driverName,
-				sub: row.browser,
-				swatch: driverFill(row.driver),
-				fill: driverFill(row.driver),
-				cells: {
-					...totals(firstTry(cells), stage4b.driverWallMs[row.id]),
-					...Object.fromEntries(cells.map((cell) => [cell.model, result(cell.medianWholeRunS, cell.strict)]))
-				}
-			};
-		})
+		.map((row) => ({
+			id: row.id,
+			label: row.driverName,
+			sub: row.browser,
+			swatch: driverFill(row.driver),
+			fill: driverFill(row.driver),
+			cells: {
+				...totals(row.strict, row.medianTaskSumS),
+				...Object.fromEntries(
+					stage4b.cells.filter((cell) => cell.row === row.id).map((cell) => [cell.model, result(cell.medianTaskSumS, cell.strict)])
+				)
+			}
+		}))
 		.sort((a, b) => b.cells['all-strict'].value - a.cells['all-strict'].value || a.cells['all-time'].value - b.cells['all-time'].value);
 	const gridFooter: BoardRow = {
 		id: 'all',
 		label: l.allDrivers,
 		cells: {
-			...totals(firstTry(stage4b.cells), Object.values(stage4b.driverWallMs).flat()),
-			...Object.fromEntries(scoredModels.map(({ id, medianWholeRunS, strict }) => [
-				id, medianWholeRunS !== null && strict ? result(medianWholeRunS, strict) : null
-			]))
+			...totals(stage4b.total.strict, stage4b.total.medianTaskSumS),
+			...Object.fromEntries(stage4b.models.map(({ id, medianTaskSumS, strict }) => [id, result(medianTaskSumS, strict)]))
 		}
 	};
 
-	const skyvernRows = [...stage4b.skyvern.rows].sort((a, b) => a.medianEndToEndS - b.medianEndToEndS);
+	const skyvernRows = [...stage4b.skyvern.rows].sort((a, b) => a.medianTaskSumS - b.medianTaskSumS);
 
 	const skyvernChart: ChartRow[] = skyvernRows.map((row) => ({
 		id: row.id,
 		label: row.model,
-		value: row.medianEndToEndS,
-		display: seconds(row.medianEndToEndS),
+		value: row.medianTaskSumS,
+		display: seconds(row.medianTaskSumS),
 		note: row.where,
 		fill: fillFor(row.passed),
 		details: [`${h.passed}: ${fraction(row.passed)}`]
@@ -99,12 +84,7 @@
 				<th scope="col">{h.harness}</th>
 				<th scope="col" class="num">{h.strict}</th>
 				<th scope="col" class="num">{h.withRetry}</th>
-				<th scope="col" class="num">{h.wholeRun}</th>
-				<th scope="col" class="num">{h.taskTotal}</th>
-				<th scope="col" class="num">{h.start}</th>
-				<th scope="col" class="num">{h.teardown}</th>
-				<th scope="col" class="num">{h.driverTokens}</th>
-				<th scope="col" class="num">{h.toolTokens}</th>
+				<th scope="col" class="num">{h.taskSeries}</th>
 				<th scope="col" class="num">{h.cleanTeardowns}</th>
 			</tr>
 		</thead>
@@ -116,12 +96,7 @@
 					<td>{stage4b.harnesses[row.harness]}</td>
 					<td class="num">{fraction(row.strict)}</td>
 					<td class="num">{fraction(row.withRetry)}</td>
-					<td class="num">{num(row.medianWholeRunS, 3)}</td>
-					<td class="num">{num(row.medianTaskTotalS, 3)}</td>
-					<td class="num">{optionalNum(row.medianStartMs)}</td>
-					<td class="num">{num(row.medianTeardownS, 3)}</td>
-					<td class="num">{num(row.driverTokens)}</td>
-					<td class="num">{optionalNum(row.toolTokens)}</td>
+					<td class="num">{num(row.medianTaskSumS, 3)}</td>
 					<td class="num">{fraction(row.cleanTeardowns)}</td>
 				</tr>
 			{/each}
@@ -158,7 +133,7 @@
 				<th scope="col">{h.model}</th>
 				<th scope="col" class="num">{h.strict}</th>
 				<th scope="col" class="num">{h.withRetry}</th>
-				<th scope="col" class="num">{h.wholeRun}</th>
+				<th scope="col" class="num">{h.taskSeries}</th>
 				<th scope="col" class="num">{h.teardownHolds}</th>
 			</tr>
 		</thead>
@@ -170,7 +145,7 @@
 					<td>{models.get(cell.model)?.model}</td>
 					<td class="num">{fraction(cell.strict)}</td>
 					<td class="num">{fraction(cell.withRetry)}</td>
-					<td class="num">{num(cell.medianWholeRunS, 3)}</td>
+					<td class="num">{num(cell.medianTaskSumS, 3)}</td>
 					<td class="num">{cell.teardownHolds}</td>
 				</tr>
 			{/each}
@@ -187,10 +162,8 @@
 				<th scope="col">{h.effort}</th>
 				<th scope="col" class="num">{h.runs}</th>
 				<th scope="col" class="num">{h.passed}</th>
-				<th scope="col" class="num">{h.endToEnd}</th>
 				<th scope="col" class="num">{h.taskSeries}</th>
 				<th scope="col" class="num">{h.calls}</th>
-				<th scope="col" class="num">{h.outputTokens}</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -198,13 +171,11 @@
 				<tr>
 					<th scope="row">{row.model}</th>
 					<td>{row.where}</td>
-					<td>{row.effort ?? na}</td>
+					<td>{row.effort}</td>
 					<td class="num">{fraction(row.runs)}</td>
 					<td class="num">{fraction(row.passed)}</td>
-					<td class="num">{num(row.medianEndToEndS, 3)}</td>
-					<td class="num">{num(row.medianTaskSeriesS, 3)}</td>
-					<td class="num">{optionalNum(row.modelCalls)}</td>
-					<td class="num">{optionalNum(row.outputTokens)}</td>
+					<td class="num">{num(row.medianTaskSumS, 3)}</td>
+					<td class="num">{row.modelCalls}</td>
 				</tr>
 			{/each}
 		</tbody>
@@ -221,8 +192,7 @@
 				<th scope="col" class="num">{h.runs}</th>
 				<th scope="col" class="num">{h.strict}</th>
 				<th scope="col" class="num">{h.withRetry}</th>
-				<th scope="col" class="num">{h.wholeRun}</th>
-				<th scope="col" class="num">{h.taskTotal}</th>
+				<th scope="col" class="num">{h.taskSeries}</th>
 				<th scope="col" class="num">{h.cleanTeardowns}</th>
 			</tr>
 		</thead>
@@ -232,11 +202,10 @@
 					<th scope="row">{row.model}</th>
 					<td>{row.app}</td>
 					<td class="num">{fraction(row.runs)}</td>
-					<td class="num">{row.strict ? fraction(row.strict) : l.held}</td>
-					<td class="num">{optionalFraction(row.withRetry)}</td>
-					<td class="num">{optionalNum(row.medianWholeRunS, 3)}</td>
-					<td class="num">{optionalNum(row.medianTaskTotalS, 3)}</td>
-					<td class="num">{optionalFraction(row.cleanTeardowns)}</td>
+					<td class="num">{fraction(row.strict)}</td>
+					<td class="num">{fraction(row.withRetry)}</td>
+					<td class="num">{num(row.medianTaskSumS, 3)}</td>
+					<td class="num">{fraction(row.cleanTeardowns)}</td>
 				</tr>
 			{/each}
 		</tbody>

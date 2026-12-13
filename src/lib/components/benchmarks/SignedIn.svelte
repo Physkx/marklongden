@@ -23,7 +23,7 @@
 			const warm = row.s1Passed.passed > 0 ? row.s1WarmAuthMs : undefined;
 			const passkeys =
 				row.s2PasskeyMode === 'virtual_ctap2'
-					? `${row.s2PasskeyVerified}/${row.s2Passed.total} passkeys verified`
+					? `${row.s2PasskeyVerified}/${signedIn.passkeyTrials} passkeys verified`
 					: skippedPasskeyLabel(row.s2PasskeyMode);
 			return {
 				id: row.browser,
@@ -73,10 +73,10 @@
 							<td class="num">{num(row.s2ColdAuthMs, 1)}</td>
 							<td>
 								{#if row.s2PasskeyMode === 'virtual_ctap2' && row.s2PasskeyVerified > 0}
-									{fraction({ passed: row.s2PasskeyVerified, total: row.s2Passed.total })} {l.virtualPasskey}
+									{fraction({ passed: row.s2PasskeyVerified, total: signedIn.passkeyTrials })} {l.virtualPasskey}
 								{:else if row.s2PasskeyMode === 'virtual_ctap2'}
 									<StatusChip
-										label="{fraction({ passed: row.s2PasskeyVerified, total: row.s2Passed.total })} {l.virtualPasskey}"
+										label="{fraction({ passed: row.s2PasskeyVerified, total: signedIn.passkeyTrials })} {l.virtualPasskey}"
 										note={2}
 										{anchorPrefix}
 									/>
@@ -192,10 +192,10 @@
 					<td class="num">{num(row.s2ColdAuthMs, 1)}</td>
 					<td>
 						{#if row.s2PasskeyMode === 'virtual_ctap2' && row.s2PasskeyVerified > 0}
-							{fraction({ passed: row.s2PasskeyVerified, total: row.s2Passed.total })} {l.virtualPasskey}
+							{fraction({ passed: row.s2PasskeyVerified, total: signedIn.passkeyTrials })} {l.virtualPasskey}
 						{:else if row.s2PasskeyMode === 'virtual_ctap2'}
 							<StatusChip
-								label="{fraction({ passed: row.s2PasskeyVerified, total: row.s2Passed.total })} {l.virtualPasskey}"
+								label="{fraction({ passed: row.s2PasskeyVerified, total: signedIn.passkeyTrials })} {l.virtualPasskey}"
 								note={2}
 								{anchorPrefix}
 							/>

@@ -56,26 +56,20 @@
 		<table class="times">
 			<thead>
 				<tr>
-					<th scope="col">Model / agent</th>
-					<th scope="col">Median</th>
-					<th scope="col">First try</th>
+					<th scope="col">{figure.name}</th>
+					<th scope="col">{figure.duration}</th>
+					<th scope="col">Passed</th>
 				</tr>
 			</thead>
 			<tbody>
 				{#each figure.rows as row (row.name)}
 					<tr>
 						<th scope="row">
-							<span>
-								{row.name}
-								{#if row.projected}<small>{row.passed} tested</small>{/if}
-							</span>
+							<span>{row.name}</span>
 							<span class="bar" style:--width="{row.seconds * 100 / max}%" aria-hidden="true"></span>
 						</th>
 						<td>{row.seconds.toFixed(1)} s</td>
-						<td class="second">
-							{row.projected ?? row.passed}
-							{#if row.projected}<small>Projected</small>{/if}
-						</td>
+						<td class="second">{row.passed}</td>
 					</tr>
 				{/each}
 			</tbody>
@@ -222,13 +216,6 @@
 		align-items: center;
 		grid-template-columns: 10rem 1fr;
 		gap: 0.5rem;
-	}
-
-	.times small {
-		display: block;
-		margin-top: 0.15rem;
-		font: 0.72rem/1.25 var(--mono);
-		color: var(--fg-muted);
 	}
 
 	.bar {

@@ -171,7 +171,6 @@
 					<th scope="col" class="num">{h.c15}</th>
 					<th scope="col" class="num">{h.c16}</th>
 					<th scope="col" class="num">{h.c17}</th>
-					<th scope="col" class="num">{h.c18}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -195,7 +194,6 @@
 							{/if}
 						</td>
 						<td class="num">{frictionLabel(row.c17)}</td>
-						<td class="num">{frictionLabel(row.c18)}</td>
 					</tr>
 				{/each}
 			</tbody>
@@ -204,25 +202,25 @@
 					<th scope="row">Playwright total</th>
 					<td>10 browsers</td>
 					<td class="num">{domFriction.playwrightTotal.passed}/{domFriction.playwrightTotal.total}</td>
-					<td colspan="4"></td>
+					<td colspan="3"></td>
 				</tr>
 				<tr>
 					<th scope="row">Raw CDP total</th>
 					<td>11 browsers</td>
 					<td class="num">{domFriction.rawCdpTotal.passed}/{domFriction.rawCdpTotal.total}</td>
-					<td colspan="4"></td>
+					<td colspan="3"></td>
 				</tr>
 				<tr>
 					<th scope="row">WebDriver BiDi total</th>
 					<td>2 browsers</td>
 					<td class="num">{domFriction.webDriverBidiTotal.passed}/{domFriction.webDriverBidiTotal.total}</td>
-					<td colspan="4"></td>
+					<td colspan="3"></td>
 				</tr>
 				<tr>
 					<th scope="row">Playwright MCP 0.0.86 total</th>
 					<td>2 browsers</td>
 					<td class="num">{domFriction.playwrightMcpTotal.passed}/{domFriction.playwrightMcpTotal.total}</td>
-					<td colspan="4"></td>
+					<td colspan="3"></td>
 				</tr>
 			</tfoot>
 		</DataTable>

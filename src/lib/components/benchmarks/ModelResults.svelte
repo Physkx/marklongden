@@ -1,25 +1,25 @@
 <script lang="ts">
-	import type { Stage2bBrowserRow, Stage2bRoute } from '#lib/content/benchmarks/agent-browsers.js';
+	import type { BrowserId, Fraction, HarnessId } from '#lib/content/benchmarks/agent-browsers.js';
 	import { browserName, fraction, num } from './format.js';
 	import { labels } from './labels.js';
 
-	type Result = Pick<Stage2bBrowserRow, 'browser' | 'strict' | 'medianWallS'> | Pick<Stage2bRoute, 'route' | 'harness' | 'strict' | 'medianWallS'>;
-	let { rows, setups = false, mcp = false }: {
+	type Timed = { readonly strict: Fraction; readonly medianTaskSumS: number | null };
+	type Result = (Timed & { readonly browser: BrowserId }) | (Timed & { readonly route: string; readonly harness: HarnessId });
+	let { rows, setups = false }: {
 		rows: readonly Result[];
 		setups?: boolean;
-		mcp?: boolean;
 	} = $props();
 
 	const l = labels.stage2b;
 	const name = (row: Result) => 'browser' in row ? browserName(row.browser) : row.route;
-	const maxTime = $derived(Math.max(setups ? 300 : 150, ...rows.map((row) => row.medianWallS)));
+	const maxTime = $derived(Math.max(setups ? 200 : 100, ...rows.map((row) => row.medianTaskSumS ?? 0)));
 </script>
 
 <table class={{ setups }} aria-label={setups ? l.setupBoard : l.browserBoard}>
 	<thead>
 		<tr>
 			<th scope="col">{setups ? l.setupHeader : l.headers.browser}</th>
-			<th scope="col">{mcp ? l.inOrder : l.firstTry}</th>
+			<th scope="col">{l.inOrder}</th>
 			<th scope="col">{l.time}</th>
 		</tr>
 	</thead>
@@ -38,10 +38,14 @@
 					<small>{fraction(row.strict)}</small>
 				</td>
 				<td>
-					<div class="meter">
-						<span class="track" aria-hidden="true"><span style:width={`${row.medianWallS / maxTime * 100}%`}></span></span>
-						<span class="time">{num(row.medianWallS, 1)} s</span>
-					</div>
+					{#if row.medianTaskSumS !== null}
+						<div class="meter">
+							<span class="track" aria-hidden="true"><span style:width={`${row.medianTaskSumS / maxTime * 100}%`}></span></span>
+							<span class="time">{num(row.medianTaskSumS, 1)} s</span>
+						</div>
+					{:else}
+						{labels.values.notAvailable}
+					{/if}
 				</td>
 			</tr>
 		{/each}

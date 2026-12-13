@@ -39,12 +39,9 @@
 				<th scope="col">{h.identity}</th>
 				<th scope="col" class="num">{h.scored}</th>
 				<th scope="col" class="num">{h.taskSum}</th>
-				<th scope="col" class="num">{h.tokens}</th>
 				<th scope="col" class="num">{h.t5Cleared}</th>
 				<th scope="col" class="num">{h.t3Page}</th>
 				<th scope="col" class="num">{h.t2xProbe}</th>
-				<th scope="col" class="num">{h.fallbacks}</th>
-				<th scope="col" class="num">{h.peakCpu}</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -55,12 +52,9 @@
 					<td>{row.identity}</td>
 					<td class="num">{fraction(row.scored)}</td>
 					<td class="num">{num(row.sumOfTaskMediansS, 2)}</td>
-					<td class="num">{num(row.tokensPerBattery)}</td>
 					<td class="num">{optFraction(row.t5Cleared)}</td>
 					<td class="num">{optionalNum(row.t3PageKB)}</td>
 					<td class="num">{optFraction(row.t2xProbe)}</td>
-					<td class="num">{row.navigateFallbacks}</td>
-					<td class="num">{optionalNum(row.peakCpuPct)}</td>
 				</tr>
 			{/each}
 		</tbody>
@@ -120,7 +114,7 @@
 
 <StageSection id="stage-1" copy={agentBrowsersCopy.stages.stage1}>
 	<ChartFigure id="chart-s1-task-sum" title={l.taskSumChart} subtitle={labels.preliminary} table={detailTables} tableLabel={labels.tablesToggle}>
-		<RankedBars rows={taskSumRows} domain={[0, 20]} title={l.taskSumChart} />
+		<RankedBars rows={taskSumRows} title={l.taskSumChart} />
 	</ChartFigure>
 	<p class="footnote">{l.footnote}</p>
 </StageSection>

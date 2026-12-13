@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
-	import { stage3, type BrowserId, type DriverId, type DriverPhases, type MatrixStatus } from '#lib/content/benchmarks/agent-browsers.js';
+	import type { BrowserId, DriverId, MatrixStatus } from '#lib/content/benchmarks/agent-browsers.js';
+	import { stage3, sumOfTaskMedians, type DriverPhases } from '#lib/content/benchmarks/agent-browsers-drivers.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
@@ -49,10 +50,16 @@
 	}
 
 	const sides = ['cli', 'mcp'] as const;
-	const pairedRows = [...stage3.bskComparisons].sort((a, b) => a.cli.medianBatteryS - b.cli.medianBatteryS);
-	const pairedMax = Math.max(...pairedRows.flatMap((row) => sides.map((side) => row[side].medianBatteryS)));
+	const bskSums = stage3.bskComparisons.map((row) => ({
+		row,
+		cli: sumOfTaskMedians(row.cli.taskMedianS),
+		mcp: sumOfTaskMedians(row.mcp.taskMedianS)
+	}));
+	const pairedRows = [...bskSums].sort((a, b) => (a.cli ?? Infinity) - (b.cli ?? Infinity));
+	const pairedMax = Math.max(...bskSums.flatMap((sums) => sides.map((side) => sums[side] ?? 0)));
 	const bothFull = stage3.bskComparisons.filter(({ cli, mcp }) => cli.passed === cli.total && mcp.passed === mcp.total);
-	const replyKB = (side: 'cli' | 'mcp'): number => median(bothFull.map((row) => row[side].compactTaskRepliesB)) / 1000;
+	const replyKB = (side: 'cli' | 'mcp'): number =>
+		median(bothFull.flatMap((row) => (row[side].t1SyncCompactB === null ? [] : [row[side].t1SyncCompactB]))) / 1000;
 	const replyRows: ChartRow[] = sides
 		.map((side) => ({
 			id: side,
@@ -70,11 +77,22 @@
 		{ field: 'shutdownMs', id: 'chart-s3-shutdown', title: l.shutdownChart, short: 'Exit', label: h.shutdown, axis: l.shutdownAxis }
 	] as const;
 
+	const cohortSum = (browser: BrowserId, driver: DriverId): number | null => {
+		const row = stage3.cohorts.find((cohort) => cohort.browser === browser)?.rows.find((entry) => entry.driver === driver);
+		if (row) return sumOfTaskMedians(row.taskMedianS);
+		const side = driver === 'bsk-cli' ? 'cli' : driver === 'bsk-mcp' ? 'mcp' : null;
+		const bsk = side && stage3.bskComparisons.find((comparison) => comparison.browser === browser);
+		return bsk && side ? sumOfTaskMedians(bsk[side].taskMedianS) : null;
+	};
+
+	const phaseValue = (phase: DriverPhases, field: (typeof metrics)[number]['field']): number | null =>
+		field === 'taskS' ? cohortSum(phase.browser, phase.driver) : phase[field];
+
 	const driverRows = stage3.drivers.flatMap((driver) => {
 		const phases = stage3.phases.filter((phase) => phase.driver === driver.id);
 		if (!phases.length) return [];
 		const values = metrics.map(({ field }) => {
-			const measured = phases.map((phase) => phase[field]).filter((value) => value !== null);
+			const measured = phases.map((phase) => phaseValue(phase, field)).filter((value) => value !== null);
 			return measured.length ? median(measured) : null;
 		});
 		return [{ driver, values }];
@@ -110,6 +128,7 @@
 	const phaseOf = (browser: BrowserId, driver: DriverId): DriverPhases | undefined =>
 		stage3.phases.find((phase) => phase.browser === browser && phase.driver === driver);
 	const optionalMs = (value: number | null | undefined): string => (value == null ? labels.values.notAvailable : num(value));
+	const optionalS = (value: number | null): string => (value === null ? labels.values.notAvailable : num(value, 2));
 </script>
 
 <svelte:window onhashchange={selectMetric} />
@@ -132,9 +151,6 @@
 				<th scope="col" class="num">{h.coldStart}</th>
 				<th scope="col" class="num">{h.warmStart}</th>
 				<th scope="col" class="num">{h.shutdown}</th>
-				<th scope="col" class="num">{h.medianBattery}</th>
-				<th scope="col" class="num">{h.calls}</th>
-				<th scope="col" class="num">{h.replies}</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -145,13 +161,10 @@
 						<th scope="row">{browserName(cohort.browser)}</th>
 						<td>{driverName(row.driver)}</td>
 						<td class="num">{row.passed}/{row.total}</td>
-						<td class="num">{phase ? num(phase.taskS, 2) : labels.values.notAvailable}</td>
+						<td class="num">{optionalS(sumOfTaskMedians(row.taskMedianS))}</td>
 						<td class="num">{optionalMs(phase?.coldStartMs)}</td>
 						<td class="num">{optionalMs(phase?.warmStartMs)}</td>
 						<td class="num">{optionalMs(phase?.shutdownMs)}</td>
-						<td class="num">{num(row.medianBatteryS, 2)}</td>
-						<td class="num">{optionalNum(row.nativeTaskCalls)}</td>
-						<td class="num">{optionalNum(row.nativeTaskRepliesKiB, 1)}</td>
 					</tr>
 				{/each}
 			{/each}
@@ -167,9 +180,6 @@
 				<th scope="col" class="num">{h.coldStart}</th>
 				<th scope="col" class="num">{h.warmStart}</th>
 				<th scope="col" class="num">{h.shutdown}</th>
-				<th scope="col" class="num">{h.medianBattery}</th>
-				<th scope="col" class="num">{h.calls}</th>
-				<th scope="col" class="num">{h.replies}</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -178,13 +188,10 @@
 					<th scope="row">{browserName(row.browser)}</th>
 					<td>{driverName(row.driver)}</td>
 					<td class="num">{row.passed}/{row.total}</td>
-					<td class="num">{num(row.taskS, 2)}</td>
+					<td class="num">{optionalS(sumOfTaskMedians(row.taskMedianS))}</td>
 					<td class="num">{num(row.coldStartMs)}</td>
 					<td class="num">{num(row.warmStartMs)}</td>
 					<td class="num">{num(row.shutdownMs)}</td>
-					<td class="num">{num(row.medianBatteryS, 2)}</td>
-					<td class="num">{optionalNum(row.nativeTaskCalls)}</td>
-					<td class="num">{optionalNum(row.nativeTaskRepliesKiB, 1)}</td>
 				</tr>
 			{/each}
 		</tbody>
@@ -209,23 +216,21 @@
 				<th scope="col" class="num">{h.cliMedian}</th>
 				<th scope="col" class="num">{h.mcpPassed}</th>
 				<th scope="col" class="num">{h.mcpMedian}</th>
-				<th scope="col" class="num">{h.paired}</th>
 				<th scope="col" class="num">{h.cliReplies}</th>
 				<th scope="col" class="num">{h.mcpReplies}</th>
 			</tr>
 		</thead>
 		<tbody>
-			{#each stage3.bskComparisons as row (row.browser)}
+			{#each bskSums as { row, cli, mcp } (row.browser)}
 				{@const n = row.note ? bskNoteIndex.get(row.note) : undefined}
 				<tr style:--row={browserFill(row.browser)}>
 					<th scope="row">{browserName(row.browser)}</th>
 					<td class="num">{row.cli.passed}/{row.cli.total}{n ? `*${n}` : ''}</td>
-					<td class="num">{num(row.cli.medianBatteryS, 3)}</td>
+					<td class="num">{optionalS(cli)}</td>
 					<td class="num">{row.mcp.passed}/{row.mcp.total}{n ? `*${n}` : ''}</td>
-					<td class="num">{num(row.mcp.medianBatteryS, 3)}</td>
-					<td class="num">{num(row.medianPairedCliMinusMcpS, 3)}</td>
-					<td class="num">{num(row.cli.compactTaskRepliesB)}</td>
-					<td class="num">{num(row.mcp.compactTaskRepliesB)}</td>
+					<td class="num">{optionalS(mcp)}</td>
+					<td class="num">{optionalNum(row.cli.t1SyncCompactB)}</td>
+					<td class="num">{optionalNum(row.mcp.t1SyncCompactB)}</td>
 				</tr>
 			{/each}
 		</tbody>
@@ -314,29 +319,32 @@
 
 	<ChartFigure id="chart-s3-bsk" title={l.bskTable} subtitle={l.bskSubtitle} table={bskTable}>
 		<div class="comparison">
-			<table class="paired" aria-label="BrowserSkill median seven-task times in seconds">
+			<table class="paired" aria-label="BrowserSkill sums of five task medians in seconds">
 				<thead>
 					<tr>
 						<th scope="col">{h.browser}</th>
 						<th scope="col" aria-sort="ascending">CLI</th>
 						<th scope="col" id="chart-s3-bsk-mcp">MCP</th>
-						<th scope="col" title="Median of paired differences in seconds">Paired <span class="unit">CLI - MCP</span></th>
 					</tr>
 				</thead>
 				<tbody>
-					{#each pairedRows as row (row.browser)}
-						<tr style:--fill={browserFill(row.browser)}>
-							<th scope="row">{browserName(row.browser)}</th>
+					{#each pairedRows as sums (sums.row.browser)}
+						<tr style:--fill={browserFill(sums.row.browser)}>
+							<th scope="row">{browserName(sums.row.browser)}</th>
 							{#each sides as side (side)}
-								{@const result = row[side]}
-								<td>
-									{@render timing(result.medianBatteryS, pairedMax, 3)}
+								{@const result = sums.row[side]}
+								{@const seconds = sums[side]}
+								<td class={{ missing: seconds === null }}>
+									{#if seconds === null}
+										{labels.values.notAvailable}
+									{:else}
+										{@render timing(seconds, pairedMax, 2)}
+									{/if}
 									{#if result.passed < result.total}
 										<small>{fraction(result)} <span class="visually-hidden">checks passed</span></small>
 									{/if}
 								</td>
 							{/each}
-							<td>{row.medianPairedCliMinusMcpS > 0 ? '+' : ''}{num(row.medianPairedCliMinusMcpS, 3)}</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -485,10 +493,6 @@
 			width: 31%;
 		}
 
-		.paired thead th:last-child {
-			width: max(23%, 4.25rem);
-		}
-
 		.comparison th,
 		.comparison td {
 			padding-left: 0.22rem;
@@ -506,14 +510,6 @@
 	@container (max-width: 285px) {
 		.drivers .unit span {
 			display: block;
-		}
-
-		.paired thead th:last-child {
-			width: 24%;
-		}
-
-		.paired .unit {
-			white-space: normal;
 		}
 	}
 

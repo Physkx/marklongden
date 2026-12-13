@@ -115,6 +115,7 @@
 				<tr>
 					<th scope="col">{h.browser}</th>
 					<th scope="col">{h.build}</th>
+					<th scope="col" class="num">{h.strict}</th>
 					<th scope="col" class="num">{h.medianTask}</th>
 					<th scope="col" class="num">{h.p90Task}</th>
 					<th scope="col" class="num">{h.outputTokens}</th>
@@ -125,6 +126,7 @@
 					<tr style:--row={browserFill(row.browser)}>
 						<th scope="row">{baseBrowserName(row.browser)}</th>
 						<td>{row.version}</td>
+						<td class="num">{fraction(row.strict)}</td>
 						<td class="num">{num(row.medianTaskS, 2)}</td>
 						<td class="num">{num(row.p90TaskS, 2)}</td>
 						<td class="num">{num(row.medianOutputTokens)}*</td>

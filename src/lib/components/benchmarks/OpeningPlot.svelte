@@ -6,15 +6,14 @@
 	const active = $derived(figure.points.find(({ id }) => id === (selected ?? figure.focus)) ?? figure.points[0]);
 
 	function percent(value: number, ticks: readonly number[]) {
-		const scale = figure.id === 'drivers' ? Math.log10 : (n: number) => n;
-		const start = scale(ticks[0]);
-		return 100 * (scale(value) - start) / (scale(ticks[ticks.length - 1]) - start);
+		const start = ticks[0];
+		return 100 * (value - start) / (ticks[ticks.length - 1] - start);
 	}
 </script>
 
 <div class="axes">
 	<span>{figure.yLabel}</span>
-	<span>{figure.id === 'drivers' ? 'Log scales' : 'Scores out of 100'}</span>
+	<span>Scores out of 100</span>
 </div>
 <div class="plot">
 	{#each figure.yTicks as tick (tick)}
@@ -38,7 +37,7 @@
 			style:top="{percent(point.y, figure.yTicks)}%"
 			onclick={() => selected = point.id}
 		>
-			{#if figure.id === 'security' && (point.id === 'brave' || point.id === 'helium')}
+			{#if point.id === 'brave' || point.id === 'helium'}
 				<img src="/logos/{point.id}.webp" alt="" width="24" height="24" />
 			{/if}
 		</button>
@@ -46,7 +45,7 @@
 </div>
 <div class="axis">{figure.xLabel}</div>
 <div class="readout">
-	<select aria-label={figure.id === 'drivers' ? 'Driver' : 'Browser'} value={active.id} onchange={(event) => selected = event.currentTarget.value}>
+	<select aria-label="Browser" value={active.id} onchange={(event) => selected = event.currentTarget.value}>
 		{#each figure.points as point (point.id)}
 			<option value={point.id}>{point.name}</option>
 		{/each}
