@@ -15,7 +15,7 @@ const benchmarkRoutes = [
 	{ slug: '', title: 'Best Browsers for AI Agents: 2026 Benchmark | Mark Longden', h1: 'AI Agent Browser Benchmarks' },
 	{ slug: 'drivers', title: 'Best Browser Drivers & MCPs for AI Agents: 33 Tested', h1: 'Browser Drivers and MCP Servers Compared' },
 	{ slug: 'memory', title: 'AI Agent Browser RAM Benchmarks: Idle & Peak Memory', h1: 'Browser and Driver RAM Benchmarks' },
-	{ slug: 'models', title: 'Best LLM Models for AI Browser Automation: 10 Tested', h1: 'Best LLM Models for Driving a Browser' },
+	{ slug: 'models', title: 'Best LLMs for Browser Automation: 15 Setups Tested', h1: 'Best LLM Models for Driving a Browser' },
 	{ slug: 'scripting', title: '18 Browsers Benchmarked: Speed, PDF Text & DOM Edge Cases', h1: 'Scripted Core Tasks and Browser Feature Checks' },
 	{ slug: 'security', title: 'AI Browser Security, Privacy & Chromium CVE Patch Gaps', h1: 'AI Browser Security, Privacy and Patch Gaps' },
 	{ slug: 'signed-in', title: '1Password AI Agent Login, Signed-In Profiles & Handoff', h1: 'Signed-In Sessions, 1Password Autofill and Handoff' },

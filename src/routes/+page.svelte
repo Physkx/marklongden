@@ -221,7 +221,7 @@
 							>
 							<h3>Best Browsers for AI Agents</h3>
 							<p class="experiment-blurb">
-								18 browsers, 33 MCP and CLI drivers, and 10 models tested on macOS for speed, RAM, token cost,
+								18 browsers, 33 MCP and CLI drivers, and 15 model setups tested on macOS for speed, RAM, token cost,
 								1Password autofill, and security.
 							</p>
 						</div>

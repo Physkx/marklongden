@@ -2,7 +2,7 @@ export const agentBrowsersCopy = {
 	seo: {
 		title: 'Best Browsers for AI Agents: 2026 Benchmark | Mark Longden',
 		description:
-			'18 macOS browsers, 33 drivers and 10 LLMs tested for AI agents: speed, RAM, token cost, 1Password autofill, bot checks and Chromium CVE patch gaps.'
+			'18 macOS browsers, 33 drivers and 15 model setups tested for AI agents. Compare speed, RAM, token cost, 1Password autofill, bot checks and Chromium CVE patch gaps.'
 	},
 	hero: {
 		eyebrow: 'macOS results | Linux & Windows in progress',
@@ -216,18 +216,20 @@ export const agentBrowsersCopy = {
 		},
 		stage2b: {
 			heading: 'Model-driven confirmation',
-			question: 'Which browsers and model setups completed the most tasks on the first try?',
+			question: 'Which browsers and model setups completed the most tasks, and how fast were they?',
 			findings: [
 				'In the five-repeat set (133 runs), Helium passed 315/315 tasks first time at 2.4% median CPU, ahead of Ego Lite (307/308, 115.7 s, 20.6% CPU) and Chrome (302/308, 113.7 s, 6 of 7 failures, all on Codex).',
 				'In the three-repeat Mac follow-up (387/399 first-try, 398/399 with retry), Brave and Cra tied at 165/168 first-try (98.2%), with Brave faster overall (106.0 s vs 118.0 s median) and sweeping 168/168 with retry.',
 				'All 18 Antigravity follow-up runs (Gemini 4 Hydrogen, Neon, and Carbon) passed 126/126 first-try, led by Hydrogen at 108.1 s on Brave and 115.0 s on Cra, matching Claude Sonnet 5.5 (42/42, 81.4 s) and Claude Opus 5.5 (42/42, 90.8 s).',
 				'With GPT 6.1 Terra across five browsers (98/105 first-try, 104/105 with retry), Brave swept 21/21 in 93.5 s, ahead of Cra (20/21, 102.2 s), Ego Lite (20/21, 100.2 s), Chrome (19/21, 113.7 s), and Helium (18/21, 129.6 s).',
-				'Over BrowserSkill MCP (60 runs), DeepSeek V4.1 Flash (96.7 s), Claude Haiku 5.5 (98.8 s), and MiniMax M3.1 Flash (165.1 s) each passed 105/105 in order, and GPT 6 Luna passed 103/105 (177.8 s), for 418/420 overall and 367/420 on the first attempt.'
+				'GPT 6.3 Astra Low on Codex passed 83/84 tasks in order over BrowserSkill MCP and 84/84 with retries. The 12 runs took 73.8 to 127.6 s, with a 95.2 s median. Only the Helium login needed a later retry.',
+				'At high effort over BrowserSkill MCP (60 runs), DeepSeek V4.1 Flash (96.7 s), Claude Haiku 5.5 (98.8 s), and MiniMax M3.1 Flash (165.1 s) each passed 105/105 in order, and GPT 6 Luna passed 103/105 (177.8 s), for 418/420 overall and 367/420 on the first attempt.'
 			],
 			caveats: [
 				'CLI results combine 133 runs across two hosts with 57 runs on the same Mac. Three runs with overlapping sessions or incomplete timing count towards passes only.',
 				'Two Opus 5.5 runs hit Anthropic quota limits, and Chrome and Ego Lite auto-updated mid-run in the five-repeat set.',
-				'The MCP sweep ran on newer Chrome 159, Ego Lite 0.6.4.33, and Helium 0.23.1.1 builds, and earlier setups used BrowserSkill CLI, so its rows compare at route level only. Two Haiku runs were rerun after stopping to question the request.'
+				'Astra Low ran three times each on Helium (85.3 s median), Chrome (92.8 s), Ardia (105.4 s) and Brave (106.8 s). Of 84 first attempts, 70 passed, 13 were unclear and one failed. Codex memory was enabled.',
+				'The high-effort MCP runs used Chrome, Ego Lite and Helium. Two Haiku runs stopped to question the request and were rerun.'
 			]
 		},
 		stage3: {
@@ -351,9 +353,9 @@ export const agentBrowsersCopy = {
 	method: {
 		heading: 'How I ran it',
 		paragraphs: [
-			'Every local test ran sequentially on one Mac mini (Apple M6, 32 GB RAM, macOS) from 30 November to 9 December 2026 using isolated profiles and shipped defaults. All 18 browsers also went through local sign-in checks, 1Password and password-redaction checks, security patch and Safe Browsing audits, 10 s first-launch network captures, macOS memory footprint checks, and Speedometer 3.1.',
-			'Scripted tasks ran one warm-up plus five repeats (three for feature checks and Safari) on fixed public sites. Model runs used one seven-task prompt at high effort in randomised order (five repeats in main confirmation, three in the Cra/Brave, GPT 6.1 Terra, and same-Mac follow-ups), while Stagehand v3 ran scripted calls.',
-			'Browser-driver pairs have two scores: strict mode keeps defaults, while capability mode pre-approves location and reads downloaded PDFs. Model runs report both first-try and with-retry passes.'
+			'Every local test ran sequentially on one Mac mini (Apple M6, 32 GB RAM, macOS) from 30 November to 13 December 2026 using isolated profiles and shipped defaults. All 18 browsers also went through local sign-in checks, 1Password and password-redaction checks, security patch and Safe Browsing audits, 10 s first-launch network captures, macOS memory footprint checks, and Speedometer 3.1.',
+			'Scripted tasks ran one warm-up plus five repeats (three for feature checks and Safari) on fixed public sites. Model runs used a seven-task prompt with high reasoning except for GPT 6.3 Astra Low. Main confirmation used five repeats. Cra, Brave, GPT 6.1 Terra, Astra Low and the same-Mac driver tests used three. Stagehand v3 ran scripted calls.',
+			'Browser-driver pairs have two scores: strict mode keeps defaults, while capability mode pre-approves location and reads downloaded PDFs. CLI scores count first tries. MCP scores count tasks completed before the next task starts. Both also count passes after retries.'
 		]
 	},
 	next: {

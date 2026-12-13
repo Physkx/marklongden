@@ -40,7 +40,7 @@ export const GET: RequestHandler = () => {
 	const lines = [
 		`# ${site.name}`,
 		'',
-		`> ${site.author.name} is an ${site.author.jobTitle} in New Zealand who builds AI agent systems and full-stack software. He publishes hands-on AI agent engineering benchmarks, led by "${agentBrowsersSeo.headline}" (18 macOS browsers, 33 drivers and MCP servers, and 10 LLMs tested for speed, RAM, token cost, 1Password autofill, and security), and long-form writing on computation, physics, emergence, and consciousness, led by the essay "${essay.headline}".`,
+		`> ${site.author.name} is an ${site.author.jobTitle} in New Zealand who builds AI agent systems and full-stack software. He publishes hands-on AI agent engineering benchmarks, led by "${agentBrowsersSeo.headline}" (18 macOS browsers, 33 drivers and MCP servers, and 15 model setups tested for speed, RAM, token cost, 1Password autofill, and security), and long-form writing on computation, physics, emergence, and consciousness, led by the essay "${essay.headline}".`,
 		'',
 		'## Pages',
 		'',

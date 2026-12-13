@@ -3,7 +3,7 @@ import type { RouteId } from '$app/types';
 import type { labels } from '#lib/components/benchmarks/labels.js';
 
 export const agentBrowsersPublished = '2026-12-03';
-export const agentBrowsersModified = '2026-12-12';
+export const agentBrowsersModified = '2026-12-13';
 export const agentBrowsersMarkdownPath = '/benchmarks/agent-browsers.md';
 
 export type AgentBrowsersRouteId =
@@ -159,9 +159,9 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		id: 'models',
 		path: '/benchmarks/agent-browsers/models',
 		tabLabelKey: 'models',
-		seoTitle: 'Best LLM Models for AI Browser Automation: 10 Tested',
+		seoTitle: 'Best LLMs for Browser Automation: 15 Setups Tested',
 		seoDescription:
-			'Claude Sonnet 5.5 passed 147/147 browser tasks first try in a median 90.5 s. Compare 10 CLI setups, including Claude Opus 5.5 and GPT 6.1 Terra.',
+			'Claude Sonnet 5.5 passed 147/147 browser tasks first try in a median 90.5 s. Compare 10 CLI and 5 MCP setups, including GPT 6.3 Astra Low.',
 		h1: 'Best LLM Models for Driving a Browser',
 		heroSummary:
 			'Claude Sonnet 5.5 leads browser automation on speed, pass rate and price, with GPT 6.1 Terra and Claude Opus 5.5 close behind.',
@@ -176,7 +176,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 				id: 'stage-2b',
 				name: 'Model-driven confirmation',
 				description:
-					'Five-repeat confirmation, three-repeat Cra, Brave, and GPT 6.1 Terra follow-up, and BrowserSkill MCP sweep results across coding-agent harnesses.'
+					'Browser and model results for BrowserSkill CLI and MCP, including GPT 6.1 Terra and GPT 6.3 Astra Low.'
 			},
 			{
 				id: 'stage-4b',

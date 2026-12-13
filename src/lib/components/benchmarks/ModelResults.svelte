@@ -3,7 +3,7 @@
 	import { browserName, fraction, num } from './format.js';
 	import { labels } from './labels.js';
 
-	type Result = Stage2bBrowserRow | Pick<Stage2bRoute, 'route' | 'harness' | 'strict' | 'medianWallS'>;
+	type Result = Pick<Stage2bBrowserRow, 'browser' | 'strict' | 'medianWallS'> | Pick<Stage2bRoute, 'route' | 'harness' | 'strict' | 'medianWallS'>;
 	let { rows, setups = false, mcp = false }: {
 		rows: readonly Result[];
 		setups?: boolean;

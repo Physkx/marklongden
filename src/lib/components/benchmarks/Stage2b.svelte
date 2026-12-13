@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cliSetups, stage2b, type Stage2bBrowserRow, type Stage2bBrowserTable, type Stage2bRoute } from '#lib/content/benchmarks/agent-browsers.js';
+	import { astraLowBrowsers, cliSetups, stage2b, type Stage2bBrowserRow, type Stage2bBrowserTable, type Stage2bRoute } from '#lib/content/benchmarks/agent-browsers.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
@@ -101,12 +101,45 @@
 	<td class="num">{optionalNum(row.maxCpuPct, 1)}</td>
 {/snippet}
 
+{#snippet astraChart()}
+	<ModelResults rows={astraLowBrowsers} mcp />
+{/snippet}
+
+{#snippet astraTable()}
+	<DataTable caption={l.astraLowTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.browser}</th>
+				<th scope="col" class="num">{h.confirmed}</th>
+				<th scope="col" class="num">{h.unclear}</th>
+				<th scope="col" class="num">{l.inOrder}</th>
+				<th scope="col" class="num">{h.withRetry}</th>
+				<th scope="col" class="num">{h.medianWall}</th>
+				<th scope="col" class="num">{h.range}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each astraLowBrowsers as row (row.browser)}
+				<tr style:--row={browserFill(row.browser)}>
+					<th scope="row">{browserName(row.browser)}</th>
+					<td class="num">{row.first}/{row.strict.total}</td>
+					<td class="num">{row.unclear}</td>
+					<td class="num">{fraction(row.strict)}</td>
+					<td class="num">{fraction(row.withRetry)}</td>
+					<td class="num">{num(row.medianWallS, 1)}</td>
+					<td class="num">{num(row.minWallS, 1)} - {num(row.maxWallS, 1)}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+{/snippet}
+
 {#snippet setupBoardTables()}
 	{#if setupView === 'cli'}
 		{@render routeTables(stage2b.routes, stage2b.failures, l.routesTable, l.routeResultsTable, l.failuresTable)}
 		{@render followUpTables()}
 	{:else}
-		{@render routeTables(mcp.routes, mcp.failures, l.mcpRoutesTable, l.mcpRouteResultsTable, l.mcpFailuresTable)}
+		{@render routeTables(setupRows.mcp, mcp.failures, l.mcpRoutesTable, l.mcpRouteResultsTable, l.mcpFailuresTable)}
 	{/if}
 {/snippet}
 
@@ -222,7 +255,7 @@
 {/snippet}
 
 <StageSection id="stage-2b" copy={agentBrowsersCopy.stages.stage2b}>
-	<ModelBrowserChart id="chart-s2b-browsers" title={l.browserBoard} subtitle={labels.preliminary} {browserTable}>
+	<ModelBrowserChart id="chart-s2b-browsers" title={l.browserBoard} subtitle={labels.preliminary} {browserTable} low={{ label: l.astraLow, chart: astraChart, table: astraTable }}>
 		{#snippet children(rows, inOrder)}
 			<ModelResults {rows} mcp={inOrder} />
 		{/snippet}

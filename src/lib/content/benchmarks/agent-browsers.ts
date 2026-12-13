@@ -653,6 +653,13 @@ const combinedRows: readonly Stage2bBrowserRow[] = [
 	{ browser: 'chrome', versions: '158.0.8127.37 -> 158.0.8127.107', completed: 44, exhausted: 1, strict: { passed: 302, total: 308 }, strictPct: 98.1, withRetry: { passed: 302, total: 308 }, withRetryPct: 98.1, cleanTimingN: 44, medianWallS: 113.7, meanWallS: 143.3, medianTaskSumS: 95.7, medianRssMiB: 1812.0, medianPeakRssMiB: 4140.4, maxPeakRssMiB: 5443.3, medianCpuPct: 4.0, maxCpuPct: 270.9 }
 ];
 
+export const astraLowBrowsers = [
+	{ browser: 'helium', first: 17, unclear: 3, strict: { passed: 20, total: 21 }, withRetry: { passed: 21, total: 21 }, medianWallS: 85.33, minWallS: 73.788, maxWallS: 89.242 },
+	{ browser: 'chrome', first: 19, unclear: 2, strict: { passed: 21, total: 21 }, withRetry: { passed: 21, total: 21 }, medianWallS: 92.845, minWallS: 92.54, maxWallS: 103.659 },
+	{ browser: 'ardia', first: 18, unclear: 3, strict: { passed: 21, total: 21 }, withRetry: { passed: 21, total: 21 }, medianWallS: 105.427, minWallS: 92.832, maxWallS: 119.011 },
+	{ browser: 'brave', first: 16, unclear: 5, strict: { passed: 21, total: 21 }, withRetry: { passed: 21, total: 21 }, medianWallS: 106.759, minWallS: 97.549, maxWallS: 127.592 }
+] as const;
+
 export const stage2b: Stage2b = {
 	id: 'stage-2b',
 	title: 'Model-driven confirmation',
@@ -756,12 +763,14 @@ export const stage2b: Stage2b = {
 		],
 		total: { completed: 60, exhausted: 0, strict: { passed: 418, total: 420 }, strictPct: 99.5, withRetry: { passed: 418, total: 420 }, withRetryPct: 99.5, cleanTimingN: 60, medianWallS: 131.3, meanWallS: null, medianTaskSumS: 86.7, medianRssMiB: null, medianPeakRssMiB: 4096.6, maxPeakRssMiB: 5635.4, medianCpuPct: 8.2, maxCpuPct: null },
 		routes: [
-			{ order: 1, route: 'DeepSeek / OpenCode', modelName: 'DeepSeek V4.1 Flash', modelId: 'deepseek-v4.1-flash', harness: 'opencode', suite: 'mcp', reasoning: 'effort: high', completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 15, medianWallS: 96.7, meanWallS: null, medianTaskSumS: 71.3, note: 'Fastest MCP setup: 104/105 on the first attempt with no ambiguous tasks, 426 BrowserSkill MCP calls and US$0.596 across 15 runs on OpenRouter.' },
+			{ order: 1, route: 'DeepSeek / OpenCode', modelName: 'DeepSeek V4.1 Flash', modelId: 'deepseek-v4.1-flash', harness: 'opencode', suite: 'mcp', reasoning: 'effort: high', completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 15, medianWallS: 96.7, meanWallS: null, medianTaskSumS: 71.3, note: '104/105 on the first attempt with no ambiguous tasks, 426 BrowserSkill MCP calls and US$0.596 across 15 runs on OpenRouter.' },
 			{ order: 2, route: 'Haiku / Claude', modelName: 'Claude Haiku 5.5', modelId: 'claude-haiku-5-5', harness: 'claude', suite: 'mcp', reasoning: 'effort: high', completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 15, medianWallS: 98.8, meanWallS: null, medianTaskSumS: 70.7, note: '79/105 on the first attempt, with 22 ambiguous (half were full-page reads Claude Code refused as too large). Two runs stopped before any browser call to ask whether the benchmark request was genuine; both reruns passed 7/7.' },
 			{ order: 3, route: 'MiniMax / OpenCode', modelName: 'MiniMax M3.1 Flash', modelId: 'minimax-m3.1-flash', harness: 'opencode', suite: 'mcp', reasoning: 'effort: high', completed: 15, exhausted: 0, strict: { passed: 105, total: 105 }, strictPct: 100.0, withRetry: { passed: 105, total: 105 }, withRetryPct: 100.0, cleanTimingN: 15, medianWallS: 165.1, meanWallS: null, medianTaskSumS: 113.9, note: '100/105 on the first attempt and US$0.803 across 15 runs on OpenRouter. One Helium run stalled for about 36 minutes on an extension window close, then recovered and passed 7/7.' },
-			{ order: 4, route: 'Luna / Codex', modelName: 'GPT 6 Luna', modelId: 'gpt-6-luna', harness: 'codex', suite: 'mcp', reasoning: 'reasoningEffort: high', completed: 15, exhausted: 0, strict: { passed: 103, total: 105 }, strictPct: 98.1, withRetry: { passed: 103, total: 105 }, withRetryPct: 98.1, cleanTimingN: 15, medianWallS: 177.8, meanWallS: null, medianTaskSumS: 92.7, note: '84/105 on the first attempt. Both misses came from one Ego Lite run, and Luna moved on without retrying either task.' }
+			{ order: 4, route: 'Luna / Codex', modelName: 'GPT 6 Luna', modelId: 'gpt-6-luna', harness: 'codex', suite: 'mcp', reasoning: 'reasoningEffort: high', completed: 15, exhausted: 0, strict: { passed: 103, total: 105 }, strictPct: 98.1, withRetry: { passed: 103, total: 105 }, withRetryPct: 98.1, cleanTimingN: 15, medianWallS: 177.8, meanWallS: null, medianTaskSumS: 92.7, note: '84/105 on the first attempt. Both misses came from one Ego Lite run, and Luna moved on without retrying either task.' },
+			{ order: 5, route: 'GPT 6.3 Astra Low / Codex', modelName: 'GPT 6.3 Astra', modelId: 'gpt-6.3-astra', harness: 'codex', suite: 'mcp', reasoning: 'reasoningEffort: low', completed: 12, exhausted: 0, strict: { passed: 83, total: 84 }, strictPct: 98.8, withRetry: { passed: 84, total: 84 }, withRetryPct: 100.0, cleanTimingN: 12, medianWallS: 95.197, meanWallS: 98.881, medianTaskSumS: 70.841, note: 'Three runs per browser on Ardia, Brave, Chrome and Helium. First attempts included 70 confirmed passes, 13 unclear outcomes and one failure. Codex memory was enabled. All 94 browser sessions closed.' }
 		],
 		failures: [
+			{ browser: 'helium', route: 'GPT 6.3 Astra Low / Codex', passed: { passed: 6, total: 7 }, failedTasks: ['T2a'], note: 'Run 2 completed the login task on a later retry.' },
 			{ browser: 'ego-lite', route: 'Luna / Codex', passed: { passed: 5, total: 7 }, failedTasks: ['T1', 'T2a'], note: 'Repetition 1; T1 sent an invalid read parameter and T2a was blocked by its own click guard, with neither retried' }
 		]
 	},

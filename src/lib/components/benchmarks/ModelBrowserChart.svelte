@@ -5,10 +5,11 @@
 	import Comparison from './Comparison.svelte';
 	import { labels } from './labels.js';
 
-	let { id, title, subtitle, children, browserTable }: {
+	let { id, title, subtitle, children, browserTable, low }: {
 		id: string;
 		title: string;
 		subtitle?: string;
+		low?: { label: string; chart: Snippet; table: Snippet };
 		children: Snippet<[readonly Stage2bBrowserRow[], boolean]>;
 		browserTable: Snippet<[Pick<Stage2bBrowserTable, 'title' | 'rows' | 'total'>, boolean]>;
 	} = $props();
@@ -16,26 +17,35 @@
 	const l = labels.stage2b;
 	const { browserTables, followUp, mcp } = stage2b;
 	const combined = browserTables.find((table) => table.id === 'combined') ?? browserTables[0];
-	const choices = [
+	const choices = $derived([
 		{ id: 'cli', label: 'CLI' },
 		{ id: 'terra', label: l.terraGroup },
-		{ id: 'mcp', label: l.mcpGroup }
-	] as const;
+		{ id: 'mcp', label: low ? l.mcpHigh : l.mcpGroup },
+		...(low ? [{ id: 'low' as const, label: low.label }] : [])
+	] as const);
 	const tables = {
 		cli: [combined, { title: l.followUpBrowsersTable, rows: followUp.craBraveBrowsers, total: followUp.craBraveTotal }],
 		terra: [{ title: l.terraTable, rows: followUp.terraBrowsers, total: followUp.terraTotal }],
 		mcp: [{ title: l.mcpBrowsersTable, rows: mcp.browsers, total: mcp.total }]
 	};
 	let active = $state<(typeof choices)[number]['id']>('cli');
-	const rows = $derived(tables[active].flatMap((table) => table.rows));
+	const selected = $derived(active === 'low' ? [] : tables[active]);
+	const rows = $derived(selected.flatMap((item) => item.rows));
 </script>
 
 <ChartFigure {id} {title} {subtitle} tableLabel={active === 'cli' ? labels.tablesToggle : labels.tableToggle}>
 	<Comparison label={title} {choices} bind:active>
-		{@render children(rows, active === 'mcp')}
+		{#if active === 'low' && low}
+			{@render low.chart()}
+		{:else}
+			{@render children(rows, active === 'mcp')}
+		{/if}
 	</Comparison>
 	{#snippet table()}
-		{#each tables[active] as item (item.title)}
+		{#if active === 'low' && low}
+			{@render low.table()}
+		{/if}
+		{#each selected as item (item.title)}
 			{@render browserTable(item, active === 'mcp')}
 		{/each}
 		{#if active === 'cli'}

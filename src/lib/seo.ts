@@ -311,7 +311,7 @@ const defineBenchmarkSeo = (route: AgentBrowsersRoute): SeoEntry =>
 				encodingFormat: 'text/markdown',
 				variableMeasured: [
 					'Scripted 7-task completion time and pass rate',
-					'Model-driven task pass rate across 10 LLMs',
+					'Task pass rates across 15 model setups',
 					'Browser and driver idle physical memory footprint and peak RSS',
 					'Driver response and MCP schema token consumption',
 					'1Password autofill, passkey login, and snapshot password redaction',
