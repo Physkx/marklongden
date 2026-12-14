@@ -1,18 +1,30 @@
 <script lang="ts">
-	import { candidates } from '#lib/content/benchmarks/agent-browsers.js';
+	import { candidates, stage0 } from '#lib/content/benchmarks/agent-browsers.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import DataTable from './DataTable.svelte';
+	import Evidence from './Evidence.svelte';
+	import PlainSection from './PlainSection.svelte';
 	import { taskText, browserColour, browserName } from './format.js';
 	import { labels } from './labels.js';
 
 	const copy = agentBrowsersCopy.candidates;
 	const h = labels.candidates.headers;
+	const exceptions = new Set(candidates.map((row) => row.browser));
+	const measured = [...stage0.rows].sort((a, b) => browserName(a.browser).localeCompare(browserName(b.browser)));
 </script>
 
-<section class="plain-section" id="candidates" aria-labelledby="candidates-heading">
-	<h2 id="candidates-heading">{copy.heading}</h2>
-	<div class="card">
-		<DataTable caption={copy.heading}>
+<PlainSection id="candidates" heading={copy.heading}>
+	<ul class="browsers">
+		{#each measured as row (row.browser)}
+			<li style:--row={browserColour[row.browser]}>
+				<span class="name">{browserName(row.browser)}{exceptions.has(row.browser) ? '*' : ''}</span>
+				<span class="version">{row.version}</span>
+			</li>
+		{/each}
+	</ul>
+
+	<Evidence id="candidates-exceptions" summary="Setup exceptions* ({candidates.length})">
+		<DataTable caption="Setup exceptions">
 			<thead>
 				<tr>
 					<th scope="col">{h.browser}</th>
@@ -23,43 +35,43 @@
 			<tbody>
 				{#each candidates as row (row.browser)}
 					<tr style:--row={browserColour[row.browser]}>
-						<th scope="row">{browserName(row.browser)}*</th>
+						<th scope="row">{browserName(row.browser)}</th>
 						<td class="num">{row.version ?? labels.values.notAvailable}</td>
 						<td>{taskText(row.reason)}</td>
 					</tr>
 				{/each}
 			</tbody>
 		</DataTable>
-	</div>
-	<p>{copy.body}</p>
-</section>
+		<p>{copy.body}</p>
+	</Evidence>
+</PlainSection>
 
 <style>
-	.plain-section {
-		padding-top: 4.5rem;
-		scroll-margin-top: 1rem;
+	.browsers {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+		gap: 0.5rem;
+		padding: 0;
+		list-style: none;
 	}
 
-	h2 {
-		padding-bottom: 0.9rem;
-		border-bottom: 1px solid var(--border);
-		font-family: var(--display);
-		font-weight: 500;
-		font-size: clamp(1.7rem, 4vw, 2.35rem);
-		line-height: 1.12;
-		color: var(--fg-strong);
-		text-wrap: balance;
-	}
-
-	p {
-		margin-top: 1.25rem;
-	}
-
-	.card {
-		margin-top: 2rem;
-		padding: 1.1rem 1.1rem 0.5rem;
+	.browsers li {
+		display: grid;
+		gap: 0.1rem;
+		padding: 0.5rem 0.75rem;
 		border: 1px solid var(--border);
-		border-radius: 6px;
+		border-left: 3px solid var(--row, var(--border-strong));
+		border-radius: 4px;
 		background: var(--surface);
+	}
+
+	.name {
+		color: var(--fg-strong);
+	}
+
+	.version {
+		font: 0.72rem/1.4 var(--mono);
+		font-variant-numeric: tabular-nums;
+		color: var(--fg-muted);
 	}
 </style>

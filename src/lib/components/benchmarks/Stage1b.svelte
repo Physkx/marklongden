@@ -4,6 +4,8 @@
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
+	import Evidence from './Evidence.svelte';
+	import KeyFigures from './KeyFigures.svelte';
 	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import StatusChip from './StatusChip.svelte';
@@ -19,6 +21,12 @@
 			cells: stage1b.matrix.find(({ browser }) => browser === row.browser)!.cells
 		}))
 		.sort((a, b) => b.passed - a.passed || a.name.localeCompare(b.name));
+	const featureTotal = coverage.reduce(
+		(sum, row) => ({ passed: sum.passed + row.passed, total: sum.total + row.total }),
+		{ passed: 0, total: 0 }
+	);
+	const headlineFigures = [{ value: `${featureTotal.passed}/${featureTotal.total}`, label: 'Feature trials passed' }];
+	const networkCap = 'BrowserSkill caps its network log at 200 entries.';
 	let selected = $state(0);
 	const result = $derived(coverage[selected]);
 
@@ -55,65 +63,10 @@
 	};
 </script>
 
-{#snippet summaryTables()}
-	<DataTable id="table-s1b-summary" caption={l.summaryTable}>
-		<thead>
-			<tr>
-				<th scope="col">{h.browser}</th>
-				<th scope="col" class="num">{h.passed}</th>
-				<th scope="col" class="num">{h.unsupported}</th>
-				<th scope="col" class="num">{h.approvalRequired}</th>
-				<th scope="col" class="num">{h.otherFailure}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each coverage as row (row.browser)}
-				<tr style:--row={browserFill(row.browser)}>
-					<th scope="row">{row.name}</th>
-					<td class="num">{row.passed}</td>
-					<td class="num">{row.unsupported}</td>
-					<td class="num">{row.approvalRequired}</td>
-					<td class="num">{row.otherFailure}</td>
-				</tr>
-			{/each}
-		</tbody>
-	</DataTable>
-{/snippet}
-
-{#snippet adTable()}
-	<DataTable caption={l.adTable}>
-		<thead>
-			<tr>
-				<th scope="col">{h.browser}</th>
-				<th scope="col" class="num">{h.snapshot}</th>
-				<th scope="col" class="num">{h.observe}</th>
-				<th scope="col" class="num">{h.getHtml}</th>
-				<th scope="col" class="num">{h.readH1}</th>
-				<th scope="col" class="num">{h.responses}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each stage1b.adHeavyPage as row (row.browser)}
-				<tr style:--row={browserFill(row.browser)}>
-					<th scope="row">{browserName(row.browser)}</th>
-					{#if row.networkResponses === null}
-						<td class="num" colspan="5">{labels.values.noReading}</td>
-					{:else}
-						<td class="num">{optionalNum(row.snapshotKB)}</td>
-						<td class="num">{optionalNum(row.observeKB)}</td>
-						<td class="num">{optionalNum(row.getHtmlKB)}</td>
-						<td class="num">{optionalNum(row.readH1KB)}</td>
-						<td class="num">{row.networkResponses}</td>
-					{/if}
-				</tr>
-			{/each}
-		</tbody>
-	</DataTable>
-{/snippet}
-
 <StageSection id="stage-1b" copy={agentBrowsersCopy.stages.stage1b}>
+	<KeyFigures figures={headlineFigures} />
 	<div class="pair">
-		<ChartFigure id="chart-s1b-coverage" title={l.coverageChart} table={summaryTables} tableLabel="Compare all browsers">
+		<ChartFigure id="chart-s1b-coverage" title={l.coverageChart}>
 			<div class="selection">
 				<select aria-label={h.browser} bind:value={selected} aria-controls="s1b-results">
 					{#each coverage as row, i (row.browser)}
@@ -156,12 +109,70 @@
 				</tbody>
 			</table>
 		</ChartFigure>
-		<ChartFigure id="chart-s1b-ad-responses" title={l.adChart} table={adTable}>
+		<ChartFigure id="chart-s1b-ad-responses" title={l.adChart}>
 			<RankedBars rows={adRows} domain={[0, 400]} title={l.adChart} />
+			<p class="cap">{networkCap}</p>
 		</ChartFigure>
 	</div>
-	<p class="footnote">{l.footnote}</p>
-	<div class="matrix-card">
+
+	<Evidence id="stage-1b-summary" summary="Feature results by browser">
+		<DataTable id="table-s1b-summary" caption={l.summaryTable}>
+			<thead>
+				<tr>
+					<th scope="col">{h.browser}</th>
+					<th scope="col" class="num">{h.passed}</th>
+					<th scope="col" class="num">{h.unsupported}</th>
+					<th scope="col" class="num">{h.approvalRequired}</th>
+					<th scope="col" class="num">{h.otherFailure}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each coverage as row (row.browser)}
+					<tr style:--row={browserFill(row.browser)}>
+						<th scope="row">{row.name}</th>
+						<td class="num">{row.passed}</td>
+						<td class="num">{row.unsupported}</td>
+						<td class="num">{row.approvalRequired}</td>
+						<td class="num">{row.otherFailure}</td>
+					</tr>
+				{/each}
+			</tbody>
+		</DataTable>
+	</Evidence>
+
+	<Evidence id="stage-1b-ad-heavy" summary={l.adTable}>
+		<DataTable caption={l.adTable}>
+			<thead>
+				<tr>
+					<th scope="col">{h.browser}</th>
+					<th scope="col" class="num">{h.snapshot}</th>
+					<th scope="col" class="num">{h.observe}</th>
+					<th scope="col" class="num">{h.getHtml}</th>
+					<th scope="col" class="num">{h.readH1}</th>
+					<th scope="col" class="num">{h.responses}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each stage1b.adHeavyPage as row (row.browser)}
+					<tr style:--row={browserFill(row.browser)}>
+						<th scope="row">{browserName(row.browser)}</th>
+						{#if row.networkResponses === null}
+							<td class="num" colspan="5">{labels.values.noReading}</td>
+						{:else}
+							<td class="num">{optionalNum(row.snapshotKB)}</td>
+							<td class="num">{optionalNum(row.observeKB)}</td>
+							<td class="num">{optionalNum(row.getHtmlKB)}</td>
+							<td class="num">{optionalNum(row.readH1KB)}</td>
+							<td class="num">{row.networkResponses}</td>
+						{/if}
+					</tr>
+				{/each}
+			</tbody>
+		</DataTable>
+		<p>{l.footnote}</p>
+	</Evidence>
+
+	<Evidence id="stage-1b-dom-friction" summary={l.domFrictionTable}>
 		<DataTable id="table-s1b-dom-friction" caption={l.domFrictionTable}>
 			<thead>
 				<tr>
@@ -224,8 +235,8 @@
 				</tr>
 			</tfoot>
 		</DataTable>
-		<p class="footnote">{domFriction.note}</p>
-	</div>
+		<p>{domFriction.note}</p>
+	</Evidence>
 </StageSection>
 
 <style>
@@ -312,27 +323,16 @@
 		color: var(--accent);
 	}
 
-	.footnote {
-		margin: 0.15rem 0 0;
-		font-size: 0.88rem;
-		line-height: 1.55;
+	.cap {
+		margin-top: 0.8rem;
+		font: 0.78rem/1.5 var(--mono);
 		color: var(--fg-muted);
 	}
+
 	.pair {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
 		gap: 1rem;
 		align-items: start;
-	}
-
-	.pair :global(.chart-figure:has(> .chart-table[open])) {
-		grid-column: 1 / -1;
-	}
-
-	.matrix-card {
-		padding: 1.1rem 1.1rem 0.25rem;
-		border: 1px solid var(--border);
-		border-radius: 6px;
-		background: var(--surface);
 	}
 </style>
