@@ -4,45 +4,30 @@
 </script>
 
 <div class="summary">
-	<section class="use-cases" id="use-case-picks" aria-label={agentBrowsersCopy.summary.useCasePicksHeading}>
+	<TierLists ids={['overall-browser']} />
+
+	<section class="recommendations" id="summary-recommendations" aria-labelledby="summary-recommendations-heading">
+		<h2 id="summary-recommendations-heading">{agentBrowsersCopy.summary.recommendationsHeading}</h2>
 		<ul class="use-case-grid">
-			{#each agentBrowsersCopy.summary.useCasePicks as pick (pick.useCase)}
+			{#each agentBrowsersCopy.summary.recommendations as pick (pick.useCase)}
 				<li class="use-case">
-					<details>
-						<summary>
-							<span class="marks" aria-hidden="true">
-								{#each pick.card.logos as logo (logo)}
-									<img src="/logos/{logo}.webp" alt="" width="36" height="36" loading="lazy" />
-								{/each}
-							</span>
-							<span class="workload">{pick.card.label}</span>
-							<span class="use-case-pick">{'title' in pick.card ? pick.card.title : pick.pick}</span>
-							{#if 'highlight' in pick.card}
-								<span class="highlight">{pick.card.highlight}</span>
-							{/if}
-							{@render plus()}
-						</summary>
-						<p class="use-case-detail">{pick.detail}</p>
-					</details>
+					{#if 'detail' in pick}
+						<details>
+							<summary class="face">
+								{@render face(pick.card, pick.pick)}
+								{@render plus()}
+							</summary>
+							<p class="use-case-detail">{pick.detail}</p>
+						</details>
+					{:else}
+						<div class="face">
+							{@render face(pick.card, pick.pick)}
+						</div>
+					{/if}
 				</li>
 			{/each}
 		</ul>
 	</section>
-
-	<TierLists ids={['overall-browser']} />
-
-	<aside class="recommendations" id="summary-recommendations" aria-labelledby="summary-recommendations-heading">
-		<h2 id="summary-recommendations-heading">{agentBrowsersCopy.summary.recommendationsHeading}</h2>
-		<dl class="choices">
-			{#each agentBrowsersCopy.summary.recommendations as choice (choice.label)}
-				<div class="choice">
-					<dt>{choice.label}</dt>
-					<dd class="pick">{choice.pick}</dd>
-					<dd class="metric">{choice.metric}</dd>
-				</div>
-			{/each}
-		</dl>
-	</aside>
 
 	<details class="disclosure notable-mentions">
 		<summary>
@@ -72,6 +57,19 @@
 	</section>
 </div>
 
+{#snippet face(card: { label: string; logos: readonly string[]; title?: string; highlight?: string }, pick: string)}
+	<span class="marks" aria-hidden="true">
+		{#each card.logos as logo (logo)}
+			<img src="/logos/{logo}.webp" alt="" width="36" height="36" loading="lazy" />
+		{/each}
+	</span>
+	<span class="workload">{card.label}</span>
+	<span class="use-case-pick">{card.title ?? pick}</span>
+	{#if card.highlight}
+		<span class="highlight">{card.highlight}</span>
+	{/if}
+{/snippet}
+
 {#snippet plus()}
 	<svg class="plus" aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.5">
 		<path d="M3 10h14" />
@@ -85,44 +83,6 @@
 		gap: 2.5rem;
 	}
 
-	.recommendations {
-		display: grid;
-		gap: 1.1rem;
-		padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 3.5vw, 2.25rem);
-		border: 1px solid var(--border);
-		border-radius: 6px;
-		background: var(--surface);
-		color: var(--fg);
-	}
-
-	:global(:root[data-theme='light']) .recommendations {
-		background: var(--surface-2);
-	}
-
-	div.summary aside.recommendations h2 {
-		padding-bottom: 0.75rem;
-		border-bottom: 1px solid var(--accent-soft);
-		font-family: var(--display);
-		font-size: 1.6rem;
-		font-weight: 600;
-		line-height: 1.15;
-		letter-spacing: -0.02em;
-		color: var(--accent);
-	}
-
-	.choices {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-		gap: 1rem 1.5rem;
-	}
-
-	.choice {
-		display: grid;
-		align-content: start;
-		gap: 0.2rem;
-	}
-
-	.choice dt,
 	.workload {
 		font-family: var(--mono);
 		font-size: 0.72rem;
@@ -132,29 +92,14 @@
 		color: var(--accent-strong);
 	}
 
-	.pick {
-		font-family: var(--display);
-		font-size: 1.2rem;
-		font-weight: 600;
-		line-height: 1.2;
-		color: var(--fg-strong);
-		text-wrap: balance;
-	}
-
-	.metric {
-		font-family: var(--mono);
-		font-size: 0.8rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--fg-muted);
-	}
-
-	.use-cases,
+	.recommendations,
 	.faq {
 		display: grid;
 		gap: 1.25rem;
 		scroll-margin-top: 4rem;
 	}
 
+	.recommendations h2,
 	.faq h2 {
 		padding-bottom: 0.9rem;
 		border-bottom: 1px solid var(--border);
@@ -205,7 +150,8 @@
 		display: none;
 	}
 
-	.use-case summary {
+	.face {
+		position: relative;
 		display: grid;
 		align-content: start;
 		gap: 0.3rem;
@@ -269,7 +215,7 @@
 	}
 
 	@media (max-width: 42rem) {
-		.use-case summary {
+		.face {
 			min-height: 0;
 		}
 	}

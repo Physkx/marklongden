@@ -304,7 +304,6 @@ test('the benchmark Markdown mirror is clean report text', () => {
 
 	assert.ok(markdown.startsWith('# AI Agent Browser Benchmarks'), 'Markdown title');
 	for (const heading of [
-		'## Quick picks by workload',
 		'## Recommendations',
 		'## Tier lists',
 		'## Findings and caveats',

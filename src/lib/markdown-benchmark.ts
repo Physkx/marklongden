@@ -55,9 +55,6 @@ const bullets = (items: readonly string[]): string[] => items.map((item) => `- $
 
 const categoryName = new Map(featureCategories.map((category) => [category.id, category.name]));
 
-const recommendationsText = (): string[] =>
-	copy.summary.recommendations.map(({ label, pick, metric }) => `- ${label}: **${pick}** (${metric})`);
-
 const tierSection = (): string[] =>
 	tierLists.flatMap((list) => [
 		`### ${list.heading ?? list.name}`,
@@ -122,16 +119,12 @@ export function benchmarkMarkdown({ author, canonical }: MarkdownMeta): string {
 			(route) => `- [${route.h1}](${absoluteUrl(route.path)}): ${route.heroSummary}`
 		),
 		'',
-		`## ${copy.summary.useCasePicksHeading}`,
+		`## ${copy.summary.recommendationsHeading}`,
 		'',
 		...table(
 			['Workload', 'Pick', 'Why'],
-			copy.summary.useCasePicks.map((pick) => [pick.useCase, pick.pick, pick.detail])
+			copy.summary.recommendations.map((pick) => [pick.useCase, pick.pick, 'detail' in pick ? pick.detail : pick.card.highlight])
 		),
-		'',
-		`## ${copy.summary.recommendationsHeading}`,
-		'',
-		...recommendationsText(),
 		'',
 		`## ${copy.summary.notableMentionsHeading}`,
 		'',

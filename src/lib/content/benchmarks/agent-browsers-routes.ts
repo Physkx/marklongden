@@ -62,12 +62,6 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		heroSummary: agentBrowsersCopy.hero.summary,
 		sections: [
 			{
-				id: 'use-case-picks',
-				name: 'Quick picks by workload',
-				description:
-					'Recommended browser, driver, 1Password setup, cloud microVM, extraction API, and LLM model by agent use case.'
-			},
-			{
 				id: 'tier-overall-browser',
 				name: 'Best Browsers to give your AI Agent',
 				description:
@@ -77,7 +71,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 				id: 'summary-recommendations',
 				name: 'Recommendations',
 				description:
-					'Direct browser, local driver, remote co-piloting, and model picks from the macOS benchmark runs.'
+					'Recommended browser, driver, 1Password setup, cloud microVM, extraction API, and LLM model by agent use case.'
 			},
 			{
 				id: 'faq',

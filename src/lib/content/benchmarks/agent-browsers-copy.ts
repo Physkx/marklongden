@@ -19,15 +19,6 @@ export const agentBrowsersCopy = {
 		],
 		recommendationsHeading: 'Recommendations',
 		recommendations: [
-			{ label: 'External agent driver', pick: 'Brave', metric: '97/100 security' },
-			{ label: 'Traditional browser', pick: 'Firefox', metric: 'Preliminary, testing in progress' },
-			{ label: 'Agentic browser', pick: 'Cra', metric: 'Built-in MCP & CLI, 627 MB idle' },
-			{ label: 'Local driver', pick: 'Vercel agent-browser', metric: '58/60 with retries' },
-			{ label: 'Shared & remote browsing', pick: 'Tencent BrowserSkill', metric: '65/76 handoff' },
-			{ label: 'Model', pick: 'Claude Sonnet 5.5 or Gemini 4 Hydrogen', metric: '105/105 in order' }
-		] as readonly { readonly label: string; readonly pick: string; readonly metric: string }[],
-		useCasePicksHeading: 'Quick picks by workload',
-		useCasePicks: [
 			{
 				card: { label: 'Browser for external drivers', logos: ['brave'], highlight: '97/100 security & 87/100 privacy' },
 				useCase: 'Best browser for external agent drivers',
@@ -36,11 +27,16 @@ export const agentBrowsersCopy = {
 					'Top security (97/100) and strong privacy (87/100) with built-in 1Password trust, 101.8 ms warm sign-in, 5/5 Cloudflare checks, 42 weather-page responses, 58/60 with retries on same-Mac agent-browser, and 118/120 strict (120/120 with retry) in follow-up model runs.'
 			},
 			{
-				card: { label: 'Built-in MCP & CLI', logos: ['cra', 'aside'], highlight: '627 MB at idle for Cra' },
+				card: { label: 'Traditional browser', logos: ['firefox'], highlight: 'Preliminary, testing in progress' },
+				useCase: 'Best traditional browser',
+				pick: 'Firefox'
+			},
+			{
+				card: { label: 'Built-in MCP & CLI', logos: ['cra'], highlight: '627 MB at idle' },
 				useCase: 'Best native agentic browser (built-in MCP and CLI)',
-				pick: 'Cra or Aside 2.0',
+				pick: 'Cra',
 				detail:
-					'Cra idles lowest among Chromium browsers at 627 MB (105.9 MB settled footprint), leads Speedometer 3.1 (76.2 runs/min), and ships built-in MCP/CLI with page JS off by default and 25.4 ms warm tab opens. Aside 2.0 adds a built-in subagent that passed all 15/15 tasks, plus a 4-tool MCP and incognito REPL CLI.'
+					'Cra idles lowest among Chromium browsers at 627 MB (105.9 MB settled footprint), leads Speedometer 3.1 (76.2 runs/min), and ships built-in MCP/CLI with page JS off by default and 25.4 ms warm tab opens.'
 			},
 			{
 				card: { label: 'Local drivers & MCP', logos: ['playwright', 'agent-browser', 'browserskill'], title: 'Playwright or agent-browser', highlight: '39/39 capability on Playwright' },
