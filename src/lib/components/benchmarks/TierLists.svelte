@@ -216,7 +216,7 @@
 
 	.tier {
 		display: grid;
-		grid-template-columns: 3.5rem minmax(0, 1fr);
+		grid-template-columns: 5rem minmax(0, 1fr);
 		border-bottom: 1px solid var(--border);
 		--rank-bg: var(--border-strong);
 		--rank-ink: var(--fg-strong);
@@ -251,7 +251,7 @@
 		place-items: center;
 		background: var(--rank-bg);
 		font-family: var(--display);
-		font-size: 2rem;
+		font-size: 2.7rem;
 		font-weight: 700;
 		line-height: 1;
 		color: var(--rank-ink);
@@ -259,9 +259,9 @@
 
 	.items {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-		gap: 0.4rem;
-		padding: 0.5rem;
+		grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr));
+		gap: 0.6rem;
+		padding: 0.7rem;
 		list-style: none;
 	}
 
@@ -271,10 +271,10 @@
 
 	.card {
 		display: grid;
-		grid-template-columns: 2.25rem minmax(0, 1fr);
+		grid-template-columns: minmax(3.1rem, auto) minmax(0, 1fr);
 		align-items: center;
-		gap: 0.65rem;
-		padding: 0.45rem 0.6rem;
+		gap: 0.85rem;
+		padding: 0.75rem 0.85rem;
 		border: 1px solid transparent;
 		border-radius: 6px;
 		background: var(--surface-2);
@@ -299,13 +299,13 @@
 	.logos {
 		display: flex;
 		justify-content: center;
-		height: 2.25rem;
+		height: 3.1rem;
 	}
 
 	.logos img {
-		width: 2.25rem;
-		height: 2.25rem;
-		border-radius: 8px;
+		width: 3.1rem;
+		height: 3.1rem;
+		border-radius: 11px;
 		object-fit: contain;
 	}
 
@@ -314,12 +314,12 @@
 	}
 
 	.stacked img {
-		width: 1.5rem;
-		height: 1.5rem;
+		width: 2.1rem;
+		height: 2.1rem;
 		align-self: center;
-		margin-left: -1rem;
-		border-radius: 6px;
-		box-shadow: 0 0 0 2px var(--surface-2);
+		margin-left: -1.1rem;
+		border-radius: 8px;
+		box-shadow: 0 0 0 2.5px var(--surface-2);
 		background: var(--surface-2);
 	}
 
@@ -330,12 +330,12 @@
 	.monogram {
 		display: grid;
 		place-items: center;
-		width: 2.25rem;
+		width: 3.1rem;
 		border: 1px solid color-mix(in srgb, var(--row, var(--accent)) 55%, transparent);
-		border-radius: 8px;
+		border-radius: 11px;
 		background: color-mix(in srgb, var(--row, var(--accent)) 14%, var(--surface-2));
 		font-family: var(--display);
-		font-size: 1.15rem;
+		font-size: 1.5rem;
 		font-weight: 600;
 		color: var(--row, var(--accent-strong));
 	}
@@ -363,7 +363,7 @@
 	}
 
 	.item-name {
-		font-size: 0.95rem;
+		font-size: 1.02rem;
 		font-weight: 500;
 		line-height: 1.25;
 		color: var(--fg-strong);
@@ -372,7 +372,7 @@
 	.metric,
 	.rates {
 		font-family: var(--mono);
-		font-size: 0.72rem;
+		font-size: 0.78rem;
 		font-variant-numeric: tabular-nums;
 		line-height: 1.4;
 	}
@@ -419,45 +419,50 @@
 
 	@media (max-width: 40rem) {
 		.tier {
-			grid-template-columns: 2.5rem minmax(0, 1fr);
+			grid-template-columns: 2.9rem minmax(0, 1fr);
 		}
 
 		.rank {
-			font-size: 1.5rem;
+			font-size: 1.75rem;
 		}
 
 		.items {
 			grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr));
-			gap: 0.35rem;
-			padding: 0.35rem;
+			gap: 0.45rem;
+			padding: 0.5rem;
 		}
 
 		.card {
-			grid-template-columns: 1.75rem minmax(0, 1fr);
-			gap: 0.5rem;
-			padding: 0.4rem 0.45rem;
+			grid-template-columns: minmax(0, 1fr);
+			align-content: start;
+			gap: 0.45rem;
+			padding: 0.65rem 0.6rem 0.7rem;
+		}
+
+		.logos {
+			justify-content: start;
 		}
 
 		.logos,
 		.logos img,
 		.monogram {
-			width: 1.75rem;
-			height: 1.75rem;
+			width: 2.3rem;
+			height: 2.3rem;
 		}
 
 		.stacked img {
-			width: 1.2rem;
-			height: 1.2rem;
-			margin-left: -0.8rem;
+			width: 1.55rem;
+			height: 1.55rem;
+			margin-left: -0.85rem;
 		}
 
 		.item-name {
-			font-size: 0.85rem;
+			font-size: 0.9rem;
 		}
 
 		.metric,
 		.rates {
-			font-size: 0.66rem;
+			font-size: 0.7rem;
 		}
 	}
 
