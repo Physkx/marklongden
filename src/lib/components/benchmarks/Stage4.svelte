@@ -11,7 +11,9 @@
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
-	import HBarChart from './HBarChart.svelte';
+	import OpeningMatrix from './OpeningMatrix.svelte';
+	import RankedBars from './RankedBars.svelte';
+	import { openingMatrix } from './opening-matrix.js';
 	import StageSection from './StageSection.svelte';
 	import { browserFill, browserName as baseBrowserName, fraction, num, optionalNum, type ChartRow } from './format.js';
 	import { labels } from './labels.js';
@@ -26,6 +28,8 @@
 	const driverName = (id: Stage4DriverId): string => driverNames.get(id) ?? id;
 
 	let privacy = $state(false);
+	const matrix = openingMatrix();
+	const assessedPairings = 126;
 
 	const coldStartRows: ChartRow[] = [...stage4.coldStart]
 		.sort((a, b) => a.readyMedianMs - b.readyMedianMs)
@@ -74,6 +78,12 @@
 {/snippet}
 
 <StageSection id="stage-4" copy={agentBrowsersCopy.stages.stage4}>
+	<ChartFigure id="chart-s4-matrix" title={matrix.title} subtitle="{stage4.scored.length} of {assessedPairings} pairings scored">
+		<div class="matrix">
+			<OpeningMatrix figure={matrix} />
+		</div>
+	</ChartFigure>
+
 	<details class="card" id="chart-s4-scored-pairs">
 		<summary>{l.scoredTable} ({stage4.scored.length})</summary>
 		<DataTable caption={l.scoredTable}>
@@ -137,9 +147,13 @@
 		<p class="footnote">{l.bskTokenFootnote}</p>
 	</details>
 
-	<ChartFigure id="chart-s4-cold-start" title={l.coldStartChart} table={coldStartTable}>
-		<HBarChart rows={coldStartRows} axisLabel={h.readyMedian} title={l.coldStartChart} />
-	</ChartFigure>
+	<details class="card" id="chart-s4-cold-start">
+		<summary>{l.coldStartChart}</summary>
+		<RankedBars rows={coldStartRows} title={l.coldStartChart} ranked />
+		<div class="card-table">
+			{@render coldStartTable()}
+		</div>
+	</details>
 
 	<details class="card">
 		<summary>Unscored observations ({stage4.diagnostics.length} pairs)</summary>
@@ -209,6 +223,8 @@
 
 	summary:hover, summary:focus-visible { color: var(--accent-strong); }
 	details[open] summary { margin-bottom: 1rem; }
+	.card-table { margin-top: 1.25rem; }
+	.matrix :global(th:first-child) { background: var(--surface); }
 
 	select {
 		min-height: 44px;

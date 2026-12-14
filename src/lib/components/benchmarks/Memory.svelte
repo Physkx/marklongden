@@ -15,15 +15,17 @@
 	const stages = copy.stages;
 
 	const workloads = [
-		{ id: 'memory-stage-0', heading: l.idleHeading },
-		{ id: 'memory-signed-in', heading: stages.signedIn.heading },
-		{ id: 'memory-desktop', heading: stages.desktop.heading },
-		{ id: 'memory-stage-3b', heading: stages.stage3b.heading },
-		{ id: 'memory-stage-4', heading: stages.stage4.heading }
+		{ id: 'memory-stage-0', heading: l.idleHeading, summary: l.idleHeading },
+		{ id: 'memory-signed-in', heading: stages.signedIn.heading, summary: 'Signed-in profiles' },
+		{ id: 'memory-desktop', heading: stages.desktop.heading, summary: 'Desktop tools' },
+		{ id: 'memory-stage-3b', heading: stages.stage3b.heading, summary: 'Local drivers' },
+		{ id: 'memory-stage-4', heading: stages.stage4.heading, summary: 'Pairing peaks' }
 	] as const;
 
 	type WorkloadId = (typeof workloads)[number]['id'];
-	const heading = (id: WorkloadId): string => workloads.find((workload) => workload.id === id)?.heading ?? id;
+	const workload = (id: WorkloadId) => workloads.find((item) => item.id === id) ?? workloads[0];
+	const heading = (id: WorkloadId): string => workload(id).heading;
+	const summary = (id: WorkloadId): string => workload(id).summary;
 	const caption = (id: WorkloadId): string => `${heading(id)}: ${labels.memoryCaption}`;
 
 	const s0 = labels.stage0.headers;
@@ -104,7 +106,7 @@
 	</section>
 
 	<details class="workload" id="memory-signed-in" aria-labelledby="memory-signed-in-heading">
-		<summary id="memory-signed-in-heading">{heading('memory-signed-in')}</summary>
+		<summary id="memory-signed-in-heading">{summary('memory-signed-in')}</summary>
 		<div class="card">
 			<DataTable caption={caption('memory-signed-in')}>
 				<thead>
@@ -129,7 +131,7 @@
 
 	<h3>Drivers</h3>
 	<details class="workload" id="memory-desktop" aria-labelledby="memory-desktop-heading">
-		<summary id="memory-desktop-heading">{heading('memory-desktop')}</summary>
+		<summary id="memory-desktop-heading">{summary('memory-desktop')}</summary>
 		<div class="card">
 			<DataTable caption={caption('memory-desktop')}>
 				<thead>
@@ -153,7 +155,7 @@
 	</details>
 
 	<details class="workload" id="memory-stage-3b" aria-labelledby="memory-stage-3b-heading">
-		<summary id="memory-stage-3b-heading">{heading('memory-stage-3b')}</summary>
+		<summary id="memory-stage-3b-heading">{summary('memory-stage-3b')}</summary>
 		<div class="card">
 			<DataTable caption={caption('memory-stage-3b')}>
 				<thead>
@@ -177,7 +179,7 @@
 	</details>
 
 	<details class="workload" id="memory-stage-4" aria-labelledby="memory-stage-4-heading">
-		<summary id="memory-stage-4-heading"><span id="chart-s1-peak-ram"><span id="chart-s2b-peak-rss">{heading('memory-stage-4')}</span></span></summary>
+		<summary id="memory-stage-4-heading"><span id="chart-s1-peak-ram"><span id="chart-s2b-peak-rss">{summary('memory-stage-4')}</span></span></summary>
 		<div class="card">
 			<DataTable caption="{labels.stage4.scoredTable}: {labels.memoryCaption}">
 				<thead>
