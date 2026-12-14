@@ -54,8 +54,11 @@
 				{/each}
 			{/if}
 		</span>
-		<span class="metric">{taskText(entry.metric)}</span>
-		{#if entry.rates}<span class="rates">{entry.rates}</span>{/if}
+		{#if entry.rates}
+			<span class="metric">{entry.metric}</span>
+			<span class="rates">{entry.rates}</span>
+		{/if}
+		<span class="note">{taskText(entry.note)}</span>
 	</span>
 {/snippet}
 
@@ -87,11 +90,11 @@
 							{#each tier.items as entry (entry.name)}
 								<li class="item" style:--row={entry.color}>
 									{#if entry.href}
-										<a class="card linked" href={entry.href} target="_blank" rel="noopener noreferrer" title={taskText(entry.note)}>
+										<a class="card linked" href={entry.href} target="_blank" rel="noopener noreferrer">
 											{@render card(entry)}
 										</a>
 									{:else}
-										<div class="card" title={taskText(entry.note)}>{@render card(entry)}</div>
+										<div class="card">{@render card(entry)}</div>
 									{/if}
 								</li>
 							{/each}
@@ -131,7 +134,7 @@
 										{taskText(entry.metric)}
 										{#if entry.rates}<span class="rates">{entry.rates}</span>{/if}
 									</td>
-									<td>{taskText(entry.note === entry.rationale ? entry.rationale : `${entry.note} ${entry.rationale}`)}</td>
+									<td>{taskText(entry.rationale)}</td>
 								</tr>
 							{/each}
 						{/each}
@@ -378,7 +381,15 @@
 	}
 
 	.metric {
+		color: var(--fg-strong);
+	}
+
+	.note {
+		margin-top: 0.15rem;
+		font-size: 0.86rem;
+		line-height: 1.4;
 		color: var(--fg-muted);
+		text-wrap: pretty;
 	}
 
 	.rates {
@@ -463,6 +474,10 @@
 		.metric,
 		.rates {
 			font-size: 0.7rem;
+		}
+
+		.note {
+			font-size: 0.8rem;
 		}
 	}
 
