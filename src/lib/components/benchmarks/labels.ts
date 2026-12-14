@@ -1,12 +1,4 @@
 export const labels = {
-	opening: {
-		drivers: 'Fastest sums of task medians',
-		security: 'Security vs privacy',
-		memory: 'Idle RAM over 60 seconds',
-		signedIn: 'Warm vs cold sign-in',
-		models: 'Median task sums and in-order passes',
-		details: 'Full results'
-	},
 	ogImageAlt: 'An engraved automaton seated at a desk, reaching towards five tall chart panels',
 	tabs: {
 		label: 'Benchmark results',
@@ -89,7 +81,8 @@ export const labels = {
 	},
 	sectionParts: {
 		findings: 'Findings',
-		caveats: 'Caveats'
+		caveats: 'Caveats',
+		findingsAndCaveats: 'Findings & caveats'
 	},
 	tableToggle: 'Show data table',
 	tablesToggle: 'Show data tables',

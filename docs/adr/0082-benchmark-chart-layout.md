@@ -6,7 +6,6 @@ Where one chart answers a question better than several, the report combines them
 
 ## Considered options
 
-- Restyling `HBarChart.svelte` in place: rejected because the Data tab uses it and was out of scope for this pass, so it keeps the axis layout.
 - A dot strip of every browser and driver time: rejected after review because overlapping dots were hard to read. The Drivers tab ranks drivers by their median across browsers and lists per-browser times in each row's hover detail and the data tables.
 - A dumbbell of BrowserSkill CLI against MCP: rejected because the gaps are a few tenths of a second and the dots overlapped. Paired rows put both times on the same scale and show the median of paired differences directly.
 
@@ -14,7 +13,8 @@ Where one chart answers a question better than several, the report combines them
 
 - The core consists of Wikipedia, login, dropdown, headline and TodoMVC. Keep stable task IDs across runs. Count Cloudflare separately except in the six-task Stage 4 core. The feature grid has 13 checks and the DOM grid has three.
 - Historical comparisons use only retained observations. For scripted comparisons, sum the five per-task medians. For model runs with complete task timings, sum each run before taking the median. Count misses even if timing is unavailable. Keep first-try, in-order and eventual results distinct. Never project quota-skipped passes or prorate whole-run timings, memory, tokens or costs.
-- Opening figures use the same measurements as the detailed results. Drivers shows the six lowest same-Mac sums. Models pairs CLI times with measured pass counts. Security shows supported scores on linear axes. Browser comparisons show the six lowest idle medians alongside peaks, or the six fastest cold sign-ins with a successful restore.
+- Each `StageSection` shows one takeaway (the copy's optional `takeaway`, else its first finding) above its data. The remaining findings and caveats sit in a closed `<details>` below; the stage question renders only when a caller passes `showQuestion`. The Markdown mirror keeps every finding and caveat.
+- `ChartFigure` takes named `disclosures` (label, snippet, optional id) alongside the `table` snippet, and visible `notes`. A disclosure id is a hash target; the layout opens its `<details>` on hash navigation.
 - Tier lists show each product in a separate card with its logo, name and note. The data table below each list includes metrics and rationale. The six workload picks keep their evidence in native disclosures and use local product logos, including the [Jina Reader icon](https://jina.ai/icons/favicon-128x128.png).
 - Visible prose stays short and plain. Full detail, version strings, holds and footnote reasons live in the "Show data table" dropdowns under each chart, where verbosity is acceptable.
 - The repeated macOS-only chart footnote is dropped from the charts in scope, because the page hero already says the results are macOS only.
