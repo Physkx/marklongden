@@ -99,7 +99,8 @@ export const muted = 'var(--chart-muted)';
 
 const driverAliases: Readonly<Record<string, string>> = {
 	playwright: 'playwright-cdp',
-	'devtools-mcp': 'chrome-devtools-mcp'
+	'devtools-mcp': 'chrome-devtools-mcp',
+	'ardia-mcp': 'ardia-cli'
 };
 
 export const driverFill = (id: string): string => `var(--driver-${driverAliases[id] ?? id}, ${accent})`;

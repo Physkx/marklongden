@@ -216,8 +216,8 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'A',
 				items: [
-					item('Ardia CLI', ['ardia'], 'Native CLI with 67 ms warm opens on Ardia 0.2.51-nightly.5.', '67 ms warm open', 'Native CLI 0.8.0 driving Ardia over --port DevTools (67 ms warm open vs 575 ms on nightly.3); drives Ardia only and the native socket needs GUI consent.', driver('ardia-cli')),
-					item('Ardia MCP', ['ardia'], 'Native two-tool stdio MCP (browser_repl and browser_act), driving Ardia only.', '2-tool native MCP', 'Compact two-tool MCP driving Ardia 0.2.51-nightly.5; works exclusively with Ardia.', driver('ardia-cli')),
+					item('Ardia CLI', ['ardia'], 'Native CLI with 67 ms warm opens on Ardia 0.2.51-nightly.5.', '67 ms warm open', 'Native CLI 0.8.0 with a 67 ms warm open over --port DevTools on nightly.5 (575 ms on nightly.3) and 103 ms over the native socket on 0.2.51 (build 155), passing 25/25 on an idle Mac; drives Ardia only and the native socket needs one-time GUI consent.', driver('ardia-cli')),
+					item('Ardia MCP', ['ardia'], 'Native two-tool stdio MCP (browser_repl and browser_act), driving Ardia only.', '2-tool native MCP', 'Compact two-tool MCP; on Ardia 0.2.51 (build 155) browser_repl passed 25/25 in 5.86 s across the five tasks with 329 task tokens per run, and browser_act passed 25/25 in 7.00 s; works exclusively with Ardia.', driver('ardia-cli')),
 					item('Aside 2.0 exec', ['aside'], 'Built-in autonomous subagent that passed all 15/15 tasks.', '15/15 tasks', 'Passed all three measured autonomous runs on an empty dedicated Aside 2.0 agent profile.', driver('aside-exec')),
 					item('Aside MCP', ['aside'], 'Native 4-tool stdio MCP on an isolated Aside agent profile.', '4-tool isolated MCP', 'Drives an isolated Aside 2.0 agent profile over stdio JSON-RPC (browser_profiles, repl, memory_search, exec); coupled to Aside.', driver('aside-mcp')),
 					item('Aside REPL CLI', ['aside'], 'Incognito Playwright-style REPL bundled inside Aside 2.0.', 'Incognito REPL', 'Runs Playwright-style commands inside an incognito Aside 2.0 context; omits the Aside Vault passwordManager global.', driver('aside-repl')),

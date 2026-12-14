@@ -887,8 +887,8 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '491 ms cold, 67 ms CLI warm open',
 		tokenDiet: '2-tool MCP / text or JSON CLI',
 		fileIsolation: 'Local I/O + ARDIA_DATA_DIR',
-		summary: 'Ardia\'s Command Line 0.8.0 plugin, with a native CLI (67 ms warm open on 0.2.51-nightly.5 vs 575 ms on nightly.3) and a two-tool stdio MCP server (browser_repl and browser_act), driving Ardia over --port DevTools.',
-		tradeoff: 'Works exclusively with Ardia, and the native control socket needs a GUI consent click in a fresh data dir.',
+		summary: 'Ardia\'s Command Line 0.8.0 plugin, with a native CLI (67 ms warm open over --port on 0.2.51-nightly.5 and 103 ms over the native socket on 0.2.51 build 155, vs 575 ms on nightly.3) and a two-tool stdio MCP server (browser_repl and browser_act, both 25/25 on build 155), driving Ardia over --port DevTools or its native control socket.',
+		tradeoff: 'Works exclusively with Ardia, and the native control socket needs a one-time GUI consent click in a fresh data dir.',
 		color: 'var(--driver-ardia-cli)'
 	},
 	{

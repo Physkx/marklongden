@@ -246,9 +246,9 @@ export const agentBrowsersCopy = {
 			heading: 'More drivers on the same Mac',
 			question: 'How do other local drivers compare on reliability, tab startup, and isolation?',
 			findings: [
-				'Thirty-two of 34 local routes passed all 25/25 tasks; only Interceptor CLI (24/25 in active-tab parity mode, missing one TodoMVC run; Daily Mail stayed blank in default background-tab mode) and Zen (21/25 over WebDriver BiDi, missing four demo logins) dropped tasks.',
+				'Thirty-five of 37 local routes passed all 25/25 tasks; only Interceptor CLI (24/25 in active-tab parity mode, missing one TodoMVC run; Daily Mail stayed blank in default background-tab mode) and Zen (21/25 over WebDriver BiDi, missing four demo logins) dropped tasks.',
 				'Warm tab open latency separated lightweight native and loopback bridges - Crest MCP (3 ms), safaridriver (9 ms), agent-chrome (20 ms), Cra MCP (25 ms), and Ardia CLI 0.8.0 (67 ms) - from heavier launchers like Yab CEF (742 to 762 ms), Playwright CLI (997 ms), PinchTab (2.13 s), and Chrome DevTools AXI (3.56 s).',
-				'Built-in drivers (Aside MCP, Aside REPL, Cra MCP, Cra CLI, Ardia CLI, Yab Exec CLI, Yab MCP, and attended Crest MCP) all passed 25/25 once approved.',
+				'Built-in drivers (Aside MCP, Aside REPL, Cra MCP, Cra CLI, Ardia CLI, Ardia MCP, Yab Exec CLI, Yab MCP, and attended Crest MCP) all passed 25/25 once approved.',
 				'Distinct per-task timings on Chrome showed Playwright CLI slowing sharply on Daily Mail headline (20.25 s) and TodoMVC (8.72 s) compared with Playwright CDP (1.74 s and 0.20 s).'
 			],
 			caveats: [
