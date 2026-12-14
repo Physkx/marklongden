@@ -189,6 +189,36 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		]
 	},
 	{
+		id: 'privacy',
+		path: '/benchmarks/agent-browsers/privacy',
+		tabLabelKey: 'privacy',
+		seoTitle: 'Most Private AI Browsers: Telemetry, Tracking & Bot Checks',
+		seoDescription:
+			'Privacy audits for 18 browsers and bot-check results for agent browsers. Helium leads privacy (93/100) and contacts 0 hosts on first launch.',
+		h1: 'AI Browser Privacy and Bot Checks',
+		heroSummary:
+			'Which browsers block tracking, stay quiet on first launch and pass bot checks, and which phone home?',
+		sections: [
+			{
+				id: 'tier-privacy',
+				name: 'Most Private Browsers for AI Agents',
+				description:
+					'S-to-D privacy ranking across tracker blocking, first-launch outbound telemetry, fingerprint hygiene, and AI context isolation.'
+			},
+			{
+				id: 'tier-stealth-privacy',
+				name: 'Best Agent Browsers for Passing Bot Checks',
+				description:
+					'S-to-D ranking of browser and driver combinations on Cloudflare challenges, BrowserScan, Sannysoft, and WebRTC IP hygiene.'
+			},
+			{
+				id: 'privacy',
+				name: 'Privacy',
+				description: '100-point privacy scorecard and 10-second first-launch network captures.'
+			}
+		]
+	},
+	{
 		id: 'scripting',
 		path: '/benchmarks/agent-browsers/scripting',
 		tabLabelKey: 'scripting',
@@ -241,36 +271,6 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 				name: 'Security',
 				description:
 					'100-point security scorecard, empirical Chromium CVE patch gaps, wild 0-day exposure, and engine evidence.'
-			}
-		]
-	},
-	{
-		id: 'privacy',
-		path: '/benchmarks/agent-browsers/privacy',
-		tabLabelKey: 'privacy',
-		seoTitle: 'Most Private AI Browsers: Telemetry, Tracking & Bot Checks',
-		seoDescription:
-			'Privacy audits for 18 browsers and bot-check results for agent browsers. Helium leads privacy (93/100) and contacts 0 hosts on first launch.',
-		h1: 'AI Browser Privacy and Bot Checks',
-		heroSummary:
-			'Which browsers block tracking, stay quiet on first launch and pass bot checks, and which phone home?',
-		sections: [
-			{
-				id: 'tier-privacy',
-				name: 'Most Private Browsers for AI Agents',
-				description:
-					'S-to-D privacy ranking across tracker blocking, first-launch outbound telemetry, fingerprint hygiene, and AI context isolation.'
-			},
-			{
-				id: 'tier-stealth-privacy',
-				name: 'Best Agent Browsers for Passing Bot Checks',
-				description:
-					'S-to-D ranking of browser and driver combinations on Cloudflare challenges, BrowserScan, Sannysoft, and WebRTC IP hygiene.'
-			},
-			{
-				id: 'privacy',
-				name: 'Privacy',
-				description: '100-point privacy scorecard and 10-second first-launch network captures.'
 			}
 		]
 	},
