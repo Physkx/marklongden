@@ -115,7 +115,7 @@ export const agentBrowsersCopy = {
 			question: 'How much disk space does each browser take, how fast does it start, and how does it score on Speedometer 3.1?',
 			findings: [
 				'Helium had the smallest install at 334 MB, ahead of Chromium (378 MB), Ardia (407 MB), and Cra (410 MB), while Dia took 1,323 MB and Chrome took 1,486 MB.',
-				'On Speedometer 3.1 (mean of six foreground runs), Opera led at 75.8 runs/min, well ahead of Edge (63.8). Chrome, Cra, Safari, Ardia, and Helium sat between 62.7 and 62.9, while Zen (53.3), Yab (50.9), and the unsigned Chromium snapshot (46.5) trailed.'
+				'On Speedometer 3.1 (mean of six foreground runs), Edge led at 63.8 runs/min, just ahead of Chrome, Cra, Safari, Ardia, and Helium (62.7 to 62.9), while Zen (53.3), Yab (50.9), and the unsigned Chromium snapshot (46.5) trailed.'
 			],
 			caveats: [
 				'Start-up checks polled every 0.5 s for the initial nine browsers (making 953 ms to 980 ms an upper bound), compared with 40 ms polling for the later eight, where Yab was fastest at 139 ms median.',

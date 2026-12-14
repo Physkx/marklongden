@@ -118,7 +118,6 @@ export const speedometer31: Speedometer31Stage = {
 	iterations: 10,
 	viewport: 'Default window per browser',
 	rows: [
-		{ browser: 'opera', version: '142.0', score: 75.8, confidence: '74.2-77.3', wallS: 24.65, note: null },
 		{ browser: 'edge', version: '159.0.4402.55', score: 63.8, confidence: '62.5-65.0', wallS: 29.7, note: null },
 		{ browser: 'chrome', version: '159.0.8154.58', score: 62.9, confidence: '61.9-63.9', wallS: 29.65, note: null },
 		{ browser: 'cra', version: '0.1.71', score: 62.9, confidence: '61.5-64.2', wallS: 31.2, note: null },

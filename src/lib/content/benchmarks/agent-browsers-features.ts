@@ -673,7 +673,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '268 ms cold, 2.50 s close, 115 ms S1',
 		botVerification: '5/5 T5, 11 incomplete checks',
 		secretInjection: 'Cookies / profile',
-		summary: 'Consumer Chromium browser passing 39/39 capability on local Playwright library and a top 75.8 on Speedometer 3.1.',
+		summary: 'Consumer Chromium browser passing 39/39 capability on local Playwright library.',
 		tradeoff: 'Takes 2.5 s to close, scored 24/25 core and 20/39 features, missed Daily Mail in Stage 3 BrowserSkill, scores 68/100 on security, and finishes last on privacy (26/100).',
 		color: 'var(--browser-opera)'
 	},
