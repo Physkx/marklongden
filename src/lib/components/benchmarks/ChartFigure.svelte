@@ -4,18 +4,37 @@
 	import type { LegendItem } from './format.js';
 	import { labels } from './labels.js';
 
+	type Disclosure = {
+		readonly label: string;
+		readonly body: Snippet;
+		readonly id?: string;
+	};
+
 	type Props = {
 		id: string;
 		title: string;
 		subtitle?: string;
 		legend?: readonly LegendItem[];
 		footnote?: string;
+		notes?: readonly string[];
 		children: Snippet;
 		table?: Snippet;
 		tableLabel?: string;
+		disclosures?: readonly Disclosure[];
 	};
 
-	let { id, title, subtitle, legend, footnote, children, table, tableLabel = labels.tableToggle }: Props = $props();
+	let {
+		id,
+		title,
+		subtitle,
+		legend,
+		footnote,
+		notes = [],
+		children,
+		table,
+		tableLabel = labels.tableToggle,
+		disclosures = []
+	}: Props = $props();
 </script>
 
 <figure class="chart-figure" {id}>
@@ -27,6 +46,16 @@
 		<Legend items={legend} />
 	{/if}
 	{@render children()}
+	{#each notes as note (note)}
+		<p class="chart-footnote">{note}</p>
+	{/each}
+	{#if footnote && !table}<p class="chart-footnote">{footnote}</p>{/if}
+	{#each disclosures as disclosure (disclosure.label)}
+		<details class="chart-table" id={disclosure.id}>
+			<summary>{disclosure.label}</summary>
+			{@render disclosure.body()}
+		</details>
+	{/each}
 	{#if table}
 		<details class="chart-table">
 			<summary>{tableLabel}</summary>
@@ -79,6 +108,7 @@
 
 	.chart-table {
 		margin-top: 1rem;
+		scroll-margin-top: 4.5rem;
 		border-top: 1px solid var(--border);
 		padding-top: 0.6rem;
 	}
@@ -95,6 +125,10 @@
 	.chart-table summary:hover,
 	.chart-table summary:focus-visible {
 		color: var(--accent-strong);
+	}
+
+	.chart-table + .chart-table {
+		margin-top: 0;
 	}
 
 	.chart-table[open] summary {

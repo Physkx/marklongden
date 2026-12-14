@@ -5,6 +5,7 @@
 	type StageCopy = {
 		readonly heading: string;
 		readonly question: string;
+		readonly takeaway?: string;
 		readonly findings: readonly string[];
 		readonly caveats: readonly string[];
 	};
@@ -12,39 +13,62 @@
 	type Props = {
 		id: string;
 		copy: StageCopy;
+		showQuestion?: boolean;
 		children?: Snippet;
 	};
 
-	let { id, copy, children }: Props = $props();
+	let { id, copy, showQuestion = false, children }: Props = $props();
+
+	const takeaway = $derived(copy.takeaway ?? copy.findings[0]);
+	const findings = $derived(copy.takeaway ? copy.findings : copy.findings.slice(1));
+	const disclosureLabel = $derived(
+		findings.length && copy.caveats.length
+			? labels.sectionParts.findingsAndCaveats
+			: findings.length
+				? labels.sectionParts.findings
+				: labels.sectionParts.caveats
+	);
 </script>
 
 <section class="stage" {id} aria-labelledby="{id}-heading">
 	<header class="stage-header">
 		<h2 id="{id}-heading">{copy.heading}</h2>
 	</header>
-	<p class="stage-question">{copy.question}</p>
+	{#if showQuestion}
+		<p class="stage-question">{copy.question}</p>
+	{/if}
+	{#if takeaway}
+		<p class="stage-takeaway">{takeaway}</p>
+	{/if}
 	{#if children}
 		<div class="stage-data">
 			{@render children()}
 		</div>
 	{/if}
-	<div class="stage-findings">
-		<h3>{labels.sectionParts.findings}</h3>
-		<ul>
-			{#each copy.findings as finding (finding)}
-				<li>{finding}</li>
-			{/each}
-		</ul>
-	</div>
-	{#if copy.caveats.length}
-		<div class="stage-caveats">
-			<h3>{labels.sectionParts.caveats}</h3>
-			<ul>
-				{#each copy.caveats as caveat (caveat)}
-					<li>{caveat}</li>
-				{/each}
-			</ul>
-		</div>
+	{#if findings.length || copy.caveats.length}
+		<details class="stage-notes">
+			<summary>{disclosureLabel}</summary>
+			{#if findings.length}
+				<div class="stage-findings">
+					{#if copy.caveats.length}<h3>{labels.sectionParts.findings}</h3>{/if}
+					<ul>
+						{#each findings as finding (finding)}
+							<li>{finding}</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
+			{#if copy.caveats.length}
+				<div class="stage-caveats">
+					{#if findings.length}<h3>{labels.sectionParts.caveats}</h3>{/if}
+					<ul>
+						{#each copy.caveats as caveat (caveat)}
+							<li>{caveat}</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
+		</details>
 	{/if}
 </section>
 
@@ -87,9 +111,38 @@
 		color: var(--fg-muted);
 	}
 
+	.stage-takeaway {
+		margin-top: 1.1rem;
+		max-width: 70ch;
+		font-size: 1.1rem;
+		line-height: 1.55;
+		color: var(--fg);
+		text-wrap: pretty;
+	}
+
+	.stage-notes {
+		margin-top: 2rem;
+		border-top: 1px solid var(--border);
+		padding-top: 0.75rem;
+	}
+
+	.stage-notes summary {
+		cursor: pointer;
+		width: fit-content;
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		letter-spacing: 0.06em;
+		color: var(--fg-muted);
+	}
+
+	.stage-notes summary:hover,
+	.stage-notes summary:focus-visible {
+		color: var(--accent-strong);
+	}
+
 	.stage-findings,
 	.stage-caveats {
-		margin-top: 1.75rem;
+		margin-top: 1.25rem;
 	}
 
 	ul {

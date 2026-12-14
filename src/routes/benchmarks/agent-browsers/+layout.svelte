@@ -5,7 +5,6 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
-	import OpeningFigure from '#lib/components/benchmarks/OpeningFigure.svelte';
 	import Plate from '#lib/components/Plate.svelte';
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import { labels } from '#lib/components/benchmarks/labels.js';
@@ -19,7 +18,7 @@
 	import { formatFullDate } from '#lib/content/essays.js';
 	import { agentBrowsersSeo, agentBrowsersSeoByPath, site } from '#lib/seo.js';
 
-	let { children, data }: LayoutProps = $props();
+	let { children }: LayoutProps = $props();
 
 	const titleBreak = copy.hero.title.lastIndexOf(' ');
 
@@ -99,15 +98,9 @@
 					<time datetime={agentBrowsersPublished}>{formatFullDate(agentBrowsersPublished)}</time>
 				</p>
 			</div>
-			{#if data.figure}
-				{#key activeRoute.id}
-					<OpeningFigure figure={data.figure} />
-				{/key}
-			{:else if activeRoute.id === 'summary'}
-				<div class="hero-art">
-					<Plate name="fig-bench-automaton-wide" interactive={false} />
-				</div>
-			{/if}
+			<div class="hero-art">
+				<Plate name="fig-bench-automaton-wide" interactive={false} />
+			</div>
 		</div>
 	</header>
 
@@ -275,27 +268,24 @@
 		overflow-x: clip;
 	}
 
+	.hero {
+		--hero-height: 15.5rem;
+		--hero-pad: clamp(1.25rem, 3svh, 2rem);
+	}
+
 	.hero-text {
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
 		align-self: stretch;
-		min-height: 36rem;
-		padding-block: 2rem;
-	}
-
-	.hero-text:only-child {
-		grid-column: 1 / -1;
-	}
-
-	.hero-text:only-child .hero-summary {
-		max-width: 65ch;
+		min-height: calc(var(--hero-height) + 2 * var(--hero-pad));
+		padding-block: var(--hero-pad);
 	}
 
 	h1 {
 		font-family: var(--display);
 		font-weight: 600;
-		font-size: clamp(2.4rem, 4.4vw, 3.75rem);
+		font-size: clamp(2.1rem, 3.4vw, 2.9rem);
 		line-height: 1.02;
 		letter-spacing: -0.032em;
 		color: var(--fg-strong);
@@ -303,7 +293,7 @@
 	}
 
 	.cover h1 {
-		font-size: clamp(2.2rem, 11vw, 4.75rem);
+		font-size: clamp(2.2rem, 10vw, 3.5rem);
 		line-height: 0.98;
 	}
 
@@ -314,8 +304,8 @@
 	}
 
 	.hero-summary {
-		max-width: 31rem;
-		margin-top: 1.25rem;
+		max-width: 40rem;
+		margin-top: 0.9rem;
 		line-height: 1.5;
 		text-wrap: pretty;
 	}
@@ -324,7 +314,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.3rem 0.6rem;
-		margin-top: 1.5rem;
+		margin-top: 1rem;
 		font-family: var(--mono);
 		font-size: 0.72rem;
 		line-height: 1.5;
@@ -357,7 +347,7 @@
 	@media (min-width: 52rem) {
 		.hero-inner {
 			display: grid;
-			grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.09fr);
+			grid-template-columns: minmax(0, 1fr) auto;
 			align-items: center;
 			gap: clamp(2rem, 4vw, 3.75rem);
 			max-width: 76rem;
@@ -365,18 +355,12 @@
 			padding-inline: var(--gutter);
 		}
 
-		.hero-inner > :global(.opening) {
-			margin-block: 1rem;
+		.hero-art {
+			width: min(calc(var(--hero-height) * 4 / 3), 32vw);
 		}
 
 		.cover h1 {
-			font-size: min(5.1vw, 4.05rem);
-		}
-	}
-
-	@media (min-width: 62rem) {
-		.hero-text {
-			min-height: clamp(31rem, 100svh - 9rem, 36rem);
+			font-size: min(4.4vw, 3.5rem);
 		}
 	}
 
@@ -392,24 +376,24 @@
 			display: contents;
 		}
 
+		.hero {
+			--hero-height: 16rem;
+			--hero-pad: 1.25rem;
+		}
+
 		.hero-text {
-			min-height: 31rem;
-			padding: 1.5rem var(--gutter);
+			padding-inline: var(--gutter);
 		}
 
 		.tabbar {
 			grid-row: 2;
 		}
 
-		.hero-art,
-		.hero-inner > :global(.opening) {
-			width: calc(100% - 2 * var(--gutter));
-			justify-self: center;
-			margin-top: 2rem;
-		}
-
 		.hero-art {
-			max-width: 28rem;
+			width: calc(100% - 2 * var(--gutter));
+			max-width: 20rem;
+			justify-self: center;
+			margin-top: 1.5rem;
 		}
 
 		.hero-meta {
@@ -418,9 +402,9 @@
 	}
 
 	@media (width < 32rem) {
-		.hero-text {
-			min-height: clamp(27rem, 100svh - 9rem, 31rem);
-			padding-block: 0.75rem;
+		.hero {
+			--hero-height: 19rem;
+			--hero-pad: 0.75rem;
 		}
 	}
 
