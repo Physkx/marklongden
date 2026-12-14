@@ -114,34 +114,34 @@ export const stage0: Stage0 = {
 };
 
 export const speedometer31: Speedometer31Stage = {
-	dates: { start: '2026-12-08', end: '2026-12-08', timeZone: nz },
+	dates: { start: '2026-12-14', end: '2026-12-14', timeZone: nz },
 	iterations: 10,
-	viewport: '1280x820',
+	viewport: 'Default window per browser',
 	rows: [
-		{ browser: 'cra', version: '0.1.67', score: 76.2, confidence: '+/- 8.9', wallS: 25.15, note: null },
-		{ browser: 'crest', version: '0.12.0', score: 75.1, confidence: '+/- 9.0', wallS: 24.9, note: null },
-		{ browser: 'yab', version: '0.58.0', score: 73.6, confidence: '+/- 8.6', wallS: 30.79, note: null },
-		{ browser: 'opera', version: '141.0', score: 71.8, confidence: '+/- 7.8', wallS: 24.93, note: null },
-		{ browser: 'dia', version: '1.60.1', score: 70.4, confidence: '+/- 8.6', wallS: 25.1, note: null },
-		{ browser: 'safari', version: '27.2', score: 59.9, confidence: '+/- 6.7', wallS: 26.2, note: null },
-		{ browser: 'zen', version: '1.25b', score: 59.5, confidence: '+/- 6.4', wallS: 27.98, note: null },
-		{ browser: 'chrome', version: '158.0.8127.108', score: 59.3, confidence: '+/- 5.8', wallS: 25.48, note: null },
-		{ browser: 'helium', version: '0.23.1.1', score: 59.0, confidence: '+/- 6.5', wallS: 25.62, note: null },
-		{ browser: 'edge', version: '158.0.4370.45', score: 58.8, confidence: '+/- 6.9', wallS: 25.25, note: null },
-		{ browser: 'brave', version: '158.1.100.59', score: 57.4, confidence: '+/- 5.8', wallS: 25.71, note: null },
-		{ browser: 'ardia', version: '0.2.51-nightly.3', score: 55.7, confidence: '+/- 5.2', wallS: 27.06, note: null },
-		{ browser: 'ego-lite', version: '0.6.4.28', score: 55.3, confidence: '+/- 5.3', wallS: 25.66, note: null },
-		{ browser: 'vivaldi', version: '8.3.4191.47', score: 54.7, confidence: '+/- 4.9', wallS: 25.04, note: null },
-		{ browser: 'comet', version: '157.0.8103.366', score: 52.1, confidence: '+/- 4.5', wallS: 27.19, note: null },
-		{ browser: 'ace', version: '150.0.7928.0', score: 47.2, confidence: '+/- 4.5', wallS: 26.49, note: null },
-		{ browser: 'chromium', version: '160.0.8194.0', score: 45.0, confidence: '+/- 3.7', wallS: 26.84, note: null },
+		{ browser: 'opera', version: '142.0', score: 75.8, confidence: '74.2-77.3', wallS: 24.65, note: null },
+		{ browser: 'edge', version: '159.0.4402.55', score: 63.8, confidence: '62.5-65.0', wallS: 29.7, note: null },
+		{ browser: 'chrome', version: '159.0.8154.58', score: 62.9, confidence: '61.9-63.9', wallS: 29.65, note: null },
+		{ browser: 'cra', version: '0.1.71', score: 62.9, confidence: '61.5-64.2', wallS: 31.2, note: null },
+		{ browser: 'safari', version: '27.2', score: 62.8, confidence: '62.2-63.4', wallS: 27.2, note: null },
+		{ browser: 'ardia', version: '0.2.51', score: 62.7, confidence: '61.6-63.8', wallS: 35.05, note: null },
+		{ browser: 'helium', version: '0.23.1.1', score: 62.7, confidence: '61.2-64.2', wallS: 29.65, note: 'uBlock Origin off: 63.1 (61.7-64.4)' },
+		{ browser: 'aside', version: '2.0.2650.118', score: 61.6, confidence: '60.8-62.5', wallS: 29.65, note: null },
+		{ browser: 'ego-lite', version: '0.6.5.30', score: 61.1, confidence: '60.1-62.1', wallS: 29.6, note: null },
+		{ browser: 'comet', version: '158.0.8127.331', score: 60.0, confidence: '59.9-60.2', wallS: 29.7, note: null },
+		{ browser: 'dia', version: '1.61.0', score: 59.8, confidence: '59.7-59.9', wallS: 32.8, note: null },
+		{ browser: 'brave', version: '159.1.101.63', score: 59.5, confidence: '58.7-60.4', wallS: 29.6, note: 'Shields off: 61.4 (60.2-62.7)' },
+		{ browser: 'crest', version: '0.12.0', score: 58.2, confidence: '57.3-59.2', wallS: 32.65, note: null },
+		{ browser: 'vivaldi', version: '8.3.4191.57', score: 55.9, confidence: '55.1-56.8', wallS: 29.7, note: null },
+		{ browser: 'zen', version: '1.26b', score: 53.3, confidence: '52.5-54.0', wallS: 29.7, note: null },
+		{ browser: 'yab', version: '0.51.0', score: 50.9, confidence: '50.1-51.6', wallS: 30.6, note: null },
+		{ browser: 'chromium', version: '161.0.8217.0', score: 46.5, confidence: '45.6-47.5', wallS: 29.6, note: null },
 		{
-			browser: 'aside',
-			version: '2.0.2649.138',
+			browser: 'ace',
+			version: '150.0.7928.0',
 			score: null,
 			confidence: null,
 			wallS: null,
-			note: 'Fresh signed-out Aside 2.0.2649.138 --user-data-dir launches open 0 window targets and suspend macOS CompositorFrameSink rAF ticks on unwindowed Target.createTarget tabs; passing Speedometer 3.1 directly on the CLI restores 60 Hz rAF and runs through TodoMVC and Editor-TipTap before stalling on Charts-chartjs*'
+			note: 'Not rerun: the current Ace download is an online installer only*'
 		}
 	]
 };

@@ -324,7 +324,7 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		tabLabelKey: 'controls',
 		seoTitle: 'AI Browser Benchmark Methodology, Setup & Speedometer 3.1',
 		seoDescription:
-			'Methodology, hardware setup, install sizes and Speedometer 3.1 across 18 macOS browsers on an Apple M6 Mac mini (32 GB RAM), led by Cra at 76.2 runs/min.',
+			'Methodology, hardware setup, install sizes and Speedometer 3.1 across 18 macOS browsers on an Apple M6 Mac mini (32 GB RAM), led by Opera at 75.8 runs/min.',
 		h1: 'Benchmark Methodology, Setup and Speedometer 3.1',
 		heroSummary:
 			'How the 18 macOS browsers were configured and scored, alongside install sizes, cold-start times and Speedometer 3.1.',

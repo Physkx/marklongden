@@ -521,7 +521,7 @@ export const solutions: readonly Solution[] = [
 		secretInjection: 'Keychain + JS off',
 		takeoverMobile: 'Native Cmd+. pill*',
 		fileIsolation: '5/5 S1, clean=true + native PDF/dl',
-		summary: 'MIT open-source Swift + Chromium 159.0.8154.74 macOS browser (0.1.67, 94/100 security, 78/100 privacy, 627 MB lowest Chromium Stage 0 idle RSS, 105.9 MB settled footprint, 76.2 top Speedometer 3.1) with hardened allowsScripts=false native Cra MCP (25.4 ms warm tab) and Cra CLI, plus 104.2 ms S1 warm auth.',
+		summary: 'MIT open-source Swift + Chromium 159.0.8154.74 macOS browser (0.1.67, 94/100 security, 78/100 privacy, 627 MB lowest Chromium Stage 0 idle RSS, 105.9 MB settled footprint, 62.9 Speedometer 3.1 on 0.1.71) with hardened allowsScripts=false native Cra MCP (25.4 ms warm tab) and Cra CLI, plus 104.2 ms S1 warm auth.',
 		tradeoff: 'macOS only, requires manual Add Browser in 1Password.app, bridges only AuthServerAllowlist from MDM, sends an opt-out daily random install-ID ping by default, and scored 30/39 under BrowserSkill Local (though native Cra MCP/CLI passed windowless download and PDF export).*',
 		color: 'var(--browser-cra)'
 	},
@@ -536,7 +536,7 @@ export const solutions: readonly Solution[] = [
 		botVerification: 'Normal scan, 0.9 v3, 0 pings',
 		secretInjection: 'Crest Vault + JS off*',
 		fileIsolation: '5/5 S1, per-Space profiles',
-		summary: 'Open-source macOS Swift + Chromium 158.0.8127.108 + WebKit browser (0.12.0, 0 missing CVEs, 0 Crest telemetry hosts, 648 MB Stage 0 idle RSS, 181.9 MB 60 s footprint, 75.1 Speedometer 3.1), 29/39 browser features, and 97.2 ms S1 warm auth.',
+		summary: 'Open-source macOS Swift + Chromium 158.0.8127.108 + WebKit browser (0.12.0, 0 missing CVEs, 0 Crest telemetry hosts, 648 MB Stage 0 idle RSS, 181.9 MB 60 s footprint, 58.2 Speedometer 3.1), 29/39 browser features, and 97.2 ms S1 warm auth.',
 		tradeoff: 'Ships safebrowsing.enabled disabled by default (80/100 security), needs manual Add Browser in 1Password.app, blocks 5.4% on AdBlockTest before custom filter lists (75/100 privacy), and gates its 29-tool Crest MCP behind interactive per-Space consent.*',
 		color: 'var(--browser-crest)'
 	},
@@ -552,7 +552,7 @@ export const solutions: readonly Solution[] = [
 		secretInjection: 'Yab sign_in (confirm)*',
 		remoteAccess: 'Local Unix socket only',
 		fileIsolation: '5/5 S1, 0 CDP tab leak',
-		summary: 'Apache-2.0 open-source macOS browser (0.58.0, embedded CEF 158.0.8127.89 [UA .36] + WebKit, 98.0 MB daemon / 322.0 MB 1-tab footprint, 73.6 Speedometer 3.1, 51/100 security, 67/100 privacy) with zero /json/list personal-tab exposure, 3/3 in-browser PDF text, and native blind sign_in(tab) / autofill(tab) tools.',
+		summary: 'Apache-2.0 open-source macOS browser (0.58.0, embedded CEF 158.0.8127.89 [UA .36] + WebKit, 98.0 MB daemon / 322.0 MB 1-tab footprint, 50.9 Speedometer 3.1 on 0.51.0, 51/100 security, 67/100 privacy) with zero /json/list personal-tab exposure, 3/3 in-browser PDF text, and native blind sign_in(tab) / autofill(tab) tools.',
 		tradeoff: 'Public Stable download and appcast.json remain frozen on 0.51.0 (CEF 156.0.8078.48, missing 737+ fixes and wild KEV CVE-2026-125350), even 0.58.0 misses 229 to 230 fixes (21 to 22 Critical) with no CEF patch schedule (#341), SHA-1 CEF tarball checks, and no Safe Browsing, scored 18/39 features, partial CEF MV3 skips 1Password, and GUI launches send a non-opt-out POST /api/invites/stamp with your Mac account first name.*',
 		color: 'var(--browser-yab)'
 	},
@@ -609,7 +609,7 @@ export const solutions: readonly Solution[] = [
 		secretInjection: 'Aside Vault (exec)*',
 		fileIsolation: '5/5 S1, 3/3 BSK C08 & C09',
 		summary: 'AI Chromium 159 browser with Aside Vault 2.26.1205.915 and native CLI, 4-tool MCP, and autonomous subagent tools (15/15 tasks on aside exec), plus 30/39 features in BrowserSkill Local (3/3 upload and download) and 5/5 restart survival across all modes.',
-		tradeoff: 'Closed source (79/100 security), allows trackers by default (52/100 privacy), held on Speedometer 3.1 due to unwindowed signed-out launches, and documents its blind passwordManager API for signed-in non-incognito Aside Agent sessions (unexercised in signed-out tests).*',
+		tradeoff: 'Closed source (79/100 security), allows trackers by default (52/100 privacy), and documents its blind passwordManager API for signed-in non-incognito Aside Agent sessions (unexercised in signed-out tests).*',
 		color: 'var(--browser-aside)'
 	},
 	{
@@ -673,7 +673,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '268 ms cold, 2.50 s close, 115 ms S1',
 		botVerification: '5/5 T5, 11 incomplete checks',
 		secretInjection: 'Cookies / profile',
-		summary: 'Consumer Chromium browser passing 39/39 capability on local Playwright library and 71.8 on Speedometer 3.1.',
+		summary: 'Consumer Chromium browser passing 39/39 capability on local Playwright library and a top 75.8 on Speedometer 3.1.',
 		tradeoff: 'Takes 2.5 s to close, scored 24/25 core and 20/39 features, missed Daily Mail in Stage 3 BrowserSkill, scores 68/100 on security, and finishes last on privacy (26/100).',
 		color: 'var(--browser-opera)'
 	},
@@ -718,7 +718,7 @@ export const solutions: readonly Solution[] = [
 		botVerification: 'Normal scan, 0.9 v3, allows ads',
 		secretInjection: '1Password built-in*',
 		testedStatus: 'Measured',
-		summary: 'The Browser Company\'s AI-native Chromium 158.0.8127.108 browser (1.60.1, 0 missing CVEs, 81/100 security, built-in 1Password desktop trust, 70.4 Speedometer 3.1), tying top 33/39 features with 96.3 ms fastest S1 warm auth.',
+		summary: 'The Browser Company\'s AI-native Chromium 158.0.8127.108 browser (1.60.1, 0 missing CVEs, 81/100 security, built-in 1Password desktop trust, 59.8 Speedometer 3.1 on 1.61.0), tying top 33/39 features with 96.3 ms fastest S1 warm auth.',
 		tradeoff: 'Scores 33/100 on privacy (allows ad trackers by default, 379 uncapped weather-page responses, proactive AI tab context) and omits the Chrome NativeMessagingHosts fallback path.*',
 		color: 'var(--browser-dia)'
 	},
@@ -733,7 +733,7 @@ export const solutions: readonly Solution[] = [
 		secretInjection: 'Cookies / profile',
 		testedStatus: 'Measured',
 		summary: 'Proprietary AI Chromium browser (150.0.7928.0) tying top 33/39 features in BrowserSkill Local with 105.5 ms S1 warm auth.',
-		tradeoff: 'Ships on Chromium 150.0.7928.0 (eight major milestones behind Chrome 158 Stable, missing 2,274 Chrome security fixes including 103 Critical fixes and 3 active CISA KEV wild 0-days, 47.2 Speedometer 3.1, 47/100 security, and 30/100 privacy with 9 first-launch browser.ace.ai pings).',
+		tradeoff: 'Ships on Chromium 150.0.7928.0 (eight major milestones behind Chrome 158 Stable, missing 2,274 Chrome security fixes including 103 Critical fixes and 3 active CISA KEV wild 0-days, 47/100 security, and 30/100 privacy with 9 first-launch browser.ace.ai pings).',
 		color: 'var(--browser-ace)'
 	},
 	{

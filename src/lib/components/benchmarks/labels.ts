@@ -168,9 +168,9 @@ export const labels = {
 		idleRssChart: 'Median idle memory by browser (60 s)',
 		idleRssAxis: 'Median idle memory (MB)',
 		speedometerChart: 'Speedometer 3.1 by browser (runs/min)',
-		speedometerTable: 'Speedometer 3.1 results (1280x820, 10 iterations)',
+		speedometerTable: 'Speedometer 3.1 results (mean of 6 foreground runs, 10 iterations each)',
 		speedometerFootnote:
-			'* Signed-out Aside launches with no browser window, which pauses page animation frames on macOS.',
+			'* Ace was not rerun on 14 December because its only current download is an online installer.',
 		headers: {
 			browser: 'Browser',
 			version: 'Version',

@@ -36,7 +36,7 @@ export const agentBrowsersCopy = {
 				useCase: 'Best native agentic browser (built-in MCP and CLI)',
 				pick: 'Cra',
 				detail:
-					'Cra idles lowest among Chromium browsers at 627 MB (105.9 MB settled footprint), leads Speedometer 3.1 (76.2 runs/min), and ships built-in MCP/CLI with page JS off by default and 25.4 ms warm tab opens.'
+					'Cra idles lowest among Chromium browsers at 627 MB (105.9 MB settled footprint) and ships built-in MCP/CLI with page JS off by default and 25.4 ms warm tab opens.'
 			},
 			{
 				card: { label: 'Local drivers & MCP', logos: ['playwright', 'agent-browser', 'browserskill'], title: 'Playwright or agent-browser', highlight: '39/39 capability on Playwright' },
@@ -66,7 +66,7 @@ export const agentBrowsersCopy = {
 				id: 'best-browser-for-coding-agents',
 				question: 'Which browser should I give to Claude Code, Codex, or Antigravity?',
 				answer:
-					'Give them Brave if you drive the browser through an external tool, or Cra or Aside 2.0 if you want built-in MCP and CLI support. Brave topped security at 97/100, scored 87/100 on privacy, and passed 58/60 with retries using same-Mac agent-browser. Cra idled lowest among Chromium browsers at 627 MB, led Speedometer 3.1 at 76.2 runs/min, and keeps page JavaScript off by default.'
+					'Give them Brave if you drive the browser through an external tool, or Cra or Aside 2.0 if you want built-in MCP and CLI support. Brave topped security at 97/100, scored 87/100 on privacy, and passed 58/60 with retries using same-Mac agent-browser. Cra idled lowest among Chromium browsers at 627 MB and keeps page JavaScript off by default.'
 			},
 			{
 				id: 'playwright-mcp-vs-chrome-devtools-mcp-vs-agent-browser',
@@ -115,11 +115,12 @@ export const agentBrowsersCopy = {
 			question: 'How much disk space does each browser take, how fast does it start, and how does it score on Speedometer 3.1?',
 			findings: [
 				'Helium had the smallest install at 334 MB, ahead of Chromium (378 MB), Ardia (407 MB), and Cra (410 MB), while Dia took 1,323 MB and Chrome took 1,486 MB.',
-				'On Speedometer 3.1, Cra led at 76.2 runs/min ahead of Crest (75.1), Yab (73.6), Opera (71.8), and Dia (70.4). Safari (59.9), Zen (59.5), Chrome (59.3), Edge (58.8), and Brave (57.4) sat in the middle, while Ace on Chromium 150 (47.2) and the unsigned Chromium snapshot (45.0) trailed.'
+				'On Speedometer 3.1 (mean of six foreground runs), Opera led at 75.8 runs/min, well ahead of Edge (63.8). Chrome, Cra, Safari, Ardia, and Helium sat between 62.7 and 62.9, while Zen (53.3), Yab (50.9), and the unsigned Chromium snapshot (46.5) trailed.'
 			],
 			caveats: [
 				'Start-up checks polled every 0.5 s for the initial nine browsers (making 953 ms to 980 ms an upper bound), compared with 40 ms polling for the later eight, where Yab was fastest at 139 ms median.',
-				'Signed-out Aside launches with no browser window, which pauses page animation frames on macOS, so Aside is held (*) on Speedometer 3.1.'
+				'Single 8 December runs launched Yab and Zen headless and Cra and Crest in the background, which put Cra (76.2), Crest (75.1), and Yab (73.6) on top; as foreground windows they scored 62.9, 58.2, and 50.9.',
+				'Speedometer window size varied by browser, and Ace was not rerun (*).'
 			]
 		},
 		stage1: {
@@ -324,7 +325,7 @@ export const agentBrowsersCopy = {
 	method: {
 		heading: 'How I ran it',
 		paragraphs: [
-			'Every local test ran sequentially on one Mac mini (Apple M6, 32 GB RAM, macOS) from 30 November to 13 December 2026 using isolated profiles and shipped defaults. The local controls covered sign-in, 1Password, password redaction, security patches, Safe Browsing, launch traffic, memory and Speedometer 3.1.',
+			'Every local test ran sequentially on one Mac mini (Apple M6, 32 GB RAM, macOS) from 30 November to 14 December 2026 using isolated profiles and shipped defaults. The local controls covered sign-in, 1Password, password redaction, security patches, Safe Browsing, launch traffic, memory and Speedometer 3.1.',
 			'Scripted tasks ran one warm-up plus five repeats (three for feature checks) on fixed public sites. Core scoring covers five tasks (Wikipedia, demo login, dropdown, Daily Mail headline, and TodoMVC), with the live Cloudflare challenge scored separately. The local capability matrix includes it as a sixth core task. The main CLI runs used high reasoning effort and five repeats, while Cra, Brave, GPT 6.1 Terra, Astra Low, and the same-Mac driver tests used three. Stagehand v3 ran scripted calls.',
 			'For feature checks, strict mode uses browser defaults. Capability mode pre-approves location and reads downloaded PDFs. BrowserSkill CLI and MCP count a task as passed in order if it succeeds before the next task starts. The same-Mac model comparison counts only first attempts. Retry scores include later successes.'
 		]
