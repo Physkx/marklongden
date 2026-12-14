@@ -41,7 +41,7 @@
 
 </script>
 
-<StageSection id="stage-1" copy={agentBrowsersCopy.stages.stage1}>
+<StageSection id="stage-1" copy={agentBrowsersCopy.stages.stage1} dataFirst>
 	<KeyFigures figures={headlineFigures} />
 	<ChartFigure id="chart-s1-task-sum" title={l.taskSumChart} subtitle={labels.preliminary}>
 		<RankedBars rows={taskSumRows} title={l.taskSumChart} />

@@ -63,7 +63,7 @@
 	};
 </script>
 
-<StageSection id="stage-1b" copy={agentBrowsersCopy.stages.stage1b}>
+<StageSection id="stage-1b" copy={agentBrowsersCopy.stages.stage1b} dataFirst>
 	<KeyFigures figures={headlineFigures} />
 	<div class="pair">
 		<ChartFigure id="chart-s1b-coverage" title={l.coverageChart}>

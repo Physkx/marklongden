@@ -204,6 +204,12 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 			'Without an LLM in the loop, how fast and cleanly do all 18 local browsers finish core workflows, PDFs and tricky DOM edge cases?',
 		sections: [
 			{
+				id: 'tier-scripting',
+				name: 'Best Browsers for Scripted Automation',
+				description:
+					'S-to-D ranking of 18 browsers on scripted core task passes and speed, plus 39 feature checks each.'
+			},
+			{
 				id: 'stage-1',
 				name: 'Scripted core tasks',
 				description:
@@ -439,6 +445,8 @@ export const hashToSubroute: Readonly<Record<string, AgentBrowsersPath>> = {
 	'stage-2a-heading': '/benchmarks/agent-browsers/models',
 	'chart-s2a-task-sum': '/benchmarks/agent-browsers/models',
 	'panel-scripting': '/benchmarks/agent-browsers/scripting',
+	'tier-scripting': '/benchmarks/agent-browsers/scripting',
+	'tier-scripting-heading': '/benchmarks/agent-browsers/scripting',
 	'stage-1': '/benchmarks/agent-browsers/scripting',
 	'stage-1-heading': '/benchmarks/agent-browsers/scripting',
 	'chart-s1-task-sum': '/benchmarks/agent-browsers/scripting',

@@ -54,7 +54,6 @@
 		{/if}
 	</span>
 	{#if entry.rates}
-		<span class="model-score">{entry.metric}</span>
 		<span class="model-rates">{entry.rates}</span>
 	{/if}
 	<span class="note">{taskText(entry.note)}</span>
@@ -270,21 +269,12 @@
 		display: grid;
 	}
 
-	#tier-models .items {
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-	}
-
-	.model-score,
 	.model-rates {
 		display: block;
 		font-family: var(--mono);
 		font-size: 0.8rem;
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
-	}
-
-	.model-score {
-		color: var(--fg-strong);
 	}
 
 	.model-rates {
@@ -436,10 +426,6 @@
 			grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr));
 			gap: 0.5rem;
 			padding: 0.6rem;
-		}
-
-		#tier-models .items {
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
 		}
 
 		.card {

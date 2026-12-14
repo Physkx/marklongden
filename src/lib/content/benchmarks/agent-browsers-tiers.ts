@@ -7,7 +7,8 @@ export type TierListId =
 	| 'privacy'
 	| 'security'
 	| 'stealth-privacy'
-	| 'memory';
+	| 'memory'
+	| 'scripting';
 
 export interface TierItem {
 	readonly name: string;
@@ -548,6 +549,56 @@ export const tierLists: readonly TierList[] = [
 					item('Opera', ['opera'], 'Over 2.5 GB idle across 16 processes.', '2,557 MB idle', '2,557 MB median idle RSS across 16 processes and a 677.0 MB settled footprint.', browser('opera')),
 					item('Comet', [], 'Over 2.5 GB idle across the most processes of any browser tested.', '2,579 MB idle', '2,579 MB median idle RSS across 19 processes and a 562.8 MB settled footprint.', browser('comet')),
 					item('Zen', ['zen'], 'Highest idle RAM of any browser tested.', '2,983 MB idle', '2,983 MB median idle RSS across 12 processes, an 877.0 MB 60 s footprint and a 667.0 MB settled footprint.', browser('zen'))
+				]
+			}
+		]
+	},
+	{
+		id: 'scripting',
+		name: 'Scripting',
+		heading: 'Best Browsers for Scripted Automation',
+		tiers: [
+			{
+				rank: 'S',
+				items: [
+					item('Cra', ['cra'], 'Fastest scripted core run, with 30/39 features and built-in ad blocking.', '25/25 core & 5.11 s', '25/25 core tasks with the fastest sum of task medians (5.11 s) over BrowserSkill Local, 1.12 s demo login, 5/5 Cloudflare checks, 30/39 feature passes, and 72 weather-page responses. Its custom download handler blocked BrowserSkill\'s download hook, though its native MCP and CLI passed download and PDF export.', browser('cra')),
+					item('Ardia', ['ardia'], 'Second-fastest core run and the fewest ad-page network responses.', '25/25 core & 5.98 s', '25/25 core tasks in 5.98 s over BrowserSkill Local, 5/5 Cloudflare checks, 29/39 feature passes, and 10 weather-page network responses.', browser('ardia')),
+					item('Dia', ['dia'], 'Tied top feature score with a fast core run over Playwright CDP.', '25/25 core & 33/39 feat', '25/25 core tasks in 6.42 s and 33/39 feature passes over Playwright CDP, with a 0.16 s TodoMVC median.', browser('dia'))
+				]
+			},
+			{
+				rank: 'A',
+				items: [
+					item('Ace', ['ace'], 'Tied top feature score, with upload and download unlocked.', '25/25 core & 33/39 feat', '25/25 core tasks in 7.07 s and 33/39 feature passes over BrowserSkill Local, which unlocked file upload and isolated download.', browser('ace')),
+					item('Aside', ['aside'], 'Clean core run and 30/39 features, a little slower.', '25/25 core & 30/39 feat', '25/25 core tasks in 7.42 s over BrowserSkill Local, 5/5 Cloudflare checks, and 30/39 feature passes with file upload and isolated download unlocked.', browser('aside')),
+					item('Crest', ['crest'], 'Clean core run and 29/39 features over Playwright CDP.', '25/25 core & 29/39 feat', '25/25 core tasks in 6.93 s and 29/39 feature passes over Playwright CDP.', browser('crest'))
+				]
+			},
+			{
+				rank: 'B',
+				items: [
+					item('Helium', ['helium'], 'Fast core run, but six features unsupported over BrowserSkill Remote.', '25/25 core & 27/39 feat', '25/25 core tasks in 6.61 s over BrowserSkill Remote, 5/5 Cloudflare checks, 27/39 feature passes (6 unsupported), 41 weather-page responses, and 6/9 DOM friction checks headless after aborting the cascading-select submit (9/9 headful).', browser('helium')),
+					item('Brave', ['brave'], 'Fast core run and strong ad blocking, with 27/39 features.', '25/25 core & 27/39 feat', '25/25 core tasks in 6.70 s over BrowserSkill Remote, 5/5 Cloudflare checks, 27/39 feature passes (6 unsupported), and 42 weather-page responses.', browser('brave')),
+					item('Zen', ['zen'], 'Tied top feature score with readable PDF text, but missed four demo logins.', '21/25 core & 33/39 feat', '21/25 core tasks in 6.87 s over WebDriver BiDi, missing four demo logins, with 33/39 feature passes, the fastest TodoMVC median (0.10 s), and readable in-browser PDF text (3/3 in 1.58 s).', browser('zen')),
+					item('Safari', ['safari'], 'Fastest Daily Mail headline, with 27/39 features over safaridriver.', '25/25 core & 27/39 feat', '25/25 core tasks in 6.99 s over safaridriver, the fastest Daily Mail headline median (1.49 s), and 27/39 feature passes (3 unsupported).', browser('safari')),
+					item('Comet', [], 'Clean core run and 27/39 features over BrowserSkill Remote.', '25/25 core & 27/39 feat', '25/25 core tasks in 6.99 s over BrowserSkill Remote, 5/5 Cloudflare checks, and 27/39 feature passes (6 unsupported).', browser('comet')),
+					item('Chrome', ['chrome'], 'Clean core run, but cleared only 4/5 Cloudflare checks.', '25/25 core & 27/39 feat', '25/25 core tasks in 7.07 s over BrowserSkill Remote, 4/5 Cloudflare checks, and 27/39 feature passes (6 unsupported).', browser('chrome')),
+					item('Ego Lite', ['ego-lite'], 'Clean core run at 7.15 s, with 27/39 features.', '25/25 core & 27/39 feat', '25/25 core tasks in 7.15 s over BrowserSkill Remote, 5/5 Cloudflare checks, and 27/39 feature passes (6 unsupported).', browser('ego-lite'))
+				]
+			},
+			{
+				rank: 'C',
+				items: [
+					item('Edge', ['edge'], 'Clean core run, but slow at 8.82 s with 4/5 Cloudflare checks.', '25/25 core & 8.82 s', '25/25 core tasks in 8.82 s over BrowserSkill Remote, 4/5 Cloudflare checks, and 27/39 feature passes (6 unsupported).', browser('edge')),
+					item('Chromium', ['chromium'], 'Clean core run, but the slowest Daily Mail headline.', '25/25 core & 9.87 s', '25/25 core tasks in 9.87 s over BrowserSkill Remote, 5/5 Cloudflare checks, 27/39 feature passes (6 unsupported), and the slowest Daily Mail headline median (6.01 s).', browser('chromium')),
+					item('Opera', ['opera'], 'Missed one Daily Mail check and passed only 20/39 features.', '24/25 core & 20/39 feat', '24/25 core tasks in 7.29 s over BrowserSkill Remote, missing one Daily Mail headline check, with 5/5 Cloudflare checks and 20/39 feature passes.', browser('opera'))
+				]
+			},
+			{
+				rank: 'D',
+				items: [
+					item('Vivaldi', ['vivaldi'], 'Missed seven core runs and trailed on features.', '18/25 core & 24/39 feat', '18/25 core tasks in 9.91 s over BrowserSkill Local, missing three demo logins and four TodoMVC runs, with 24/39 feature passes and 6/9 DOM friction checks on Raw CDP after missing iframe upload.', browser('vivaldi')),
+					item('Yab', ['yab'], 'Slowest core run and fewest features, despite readable PDF text.', '25/25 core & 18/39 feat', '25/25 core tasks in the slowest 11.88 s over Yab Exec CLI, with the slowest demo login (4.21 s) and TodoMVC (1.80 s) medians, 18/39 feature passes, and readable in-browser PDF text (3/3 in 0.56 s).', browser('yab'))
 				]
 			}
 		]
