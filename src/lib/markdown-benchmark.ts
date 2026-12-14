@@ -28,6 +28,7 @@ const findingSections: readonly FindingsCopy[] = [
 	stages.stage1,
 	stages.stage1b,
 	stages.security,
+	stages.privacy,
 	stages.stage2a,
 	stages.stage2b,
 	stages.stage4b,

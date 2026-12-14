@@ -10,7 +10,8 @@ export const labels = {
 		drivers: 'Drivers',
 		scripting: 'Scripting',
 		machines: 'Data',
-		security: 'Security & Privacy',
+		security: 'Security',
+		privacy: 'Privacy',
 		controls: 'Controls'
 	},
 	memory: {

@@ -3,5 +3,5 @@
 	import TierLists from '#lib/components/benchmarks/TierLists.svelte';
 </script>
 
-<TierLists ids={['privacy', 'security', 'stealth-privacy']} switcher="Tier lists" />
+<TierLists ids={['security']} />
 <Security />

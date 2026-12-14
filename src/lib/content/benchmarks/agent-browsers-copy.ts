@@ -165,18 +165,25 @@ export const agentBrowsersCopy = {
 			]
 		},
 		security: {
-			heading: 'Security and privacy',
-			question: 'Which browsers defend against exploits, phishing, and supply-chain risks versus tracking and data collection?',
+			heading: 'Security',
+			question: 'Which browsers defend against exploits, phishing, and supply-chain risks?',
 			findings: [
 				'On the 100-point security score, Brave (97), Edge (95), Cra (94), Safari (92), Zen (91), Chrome (90), and upgraded Dia (81, 0 missing security fixes) led Crest (80, 0 missing fixes and locked-down MCP, held back by Safe Browsing shipping off), Aside (79), and Ardia (74).',
-				'Helium led on privacy at 93/100 (ahead of Brave and Zen at 87, and Ardia at 81), and scored 74/100 on security, level with Ardia. Chromium security releases reach it about a day after Chrome, and its built-in uBlock fork runs with most component privileges removed. It loses points because its ungoogled-chromium base strips out Safe Browsing and its updates stay pointed at a dummy URL until you accept cloud services in helium://setup.',
-				'Chromium security patch checks separated up-to-date builds with 0 missing fixes (Cra, Aside, Helium, Chrome, Crest, Dia, Ardia, and Chromium) from lagging builds: Comet on Chromium 157 missed 434 fixes, Vivaldi on Extended 156 missed 737 (1 known exploited flaw unless backported*), Yab scored 51/100 (its public 0.51.0 download misses 737+ fixes and an exploited flaw, and even tested 0.58.0 misses 229 fixes with no Safe Browsing or patch schedule), and Ace on Chromium 150 (47 security, 30 privacy) sat eight milestones behind Chrome 158, missing 2,274 fixes including 103 critical and 3 actively exploited flaws.',
-				'In 10 s first-launch network captures, Helium contacted 0 external hosts and Crest contacted only 2 Chromium updater hosts. Yab\'s headless daemon made 0 requests, but every GUI launch sends a non-opt-out ping with a persistent install ID and your Mac account first name. Comet phoned Datadog and Sentry (57 security, 37 privacy), Ego Lite phoned Sentry (46 security, 30 privacy), Ace made 9 requests to browser.ace.ai, and Opera hit 11 proxy hosts plus 7 direct bypass hosts (68 security, 26 privacy).'
+				'Chromium security patch checks separated up-to-date builds with 0 missing fixes (Cra, Aside, Helium, Chrome, Crest, Dia, Ardia, and Chromium) from lagging builds: Comet on Chromium 157 missed 434 fixes, Vivaldi on Extended 156 missed 737 (1 known exploited flaw unless backported*), Yab scored 51/100 (its public 0.51.0 download misses 737+ fixes and an exploited flaw, and even tested 0.58.0 misses 229 fixes with no Safe Browsing or patch schedule), and Ace on Chromium 150 (47 security, 30 privacy) sat eight milestones behind Chrome 158, missing 2,274 fixes including 103 critical and 3 actively exploited flaws.'
 			],
 			caveats: [
-				'Scores cover all 18 local browsers on two separate 100-point scales.',
+				'Scores cover all 18 local browsers on a 100-point security scale.',
 				'Fresh profiles had not finished downloading Safe Browsing blocklists within 2.5 s of launch, so Safe Browsing defaults were checked directly in each browser\'s runtime settings where exposed.'
 			]
+		},
+		privacy: {
+			heading: 'Privacy',
+			question: 'Which browsers block tracking and keep data collection to a minimum?',
+			findings: [
+				'Helium led on privacy at 93/100 (ahead of Brave and Zen at 87, and Ardia at 81), and scored 74/100 on security, level with Ardia. Chromium security releases reach it about a day after Chrome, and its built-in uBlock fork runs with most component privileges removed. It loses points because its ungoogled-chromium base strips out Safe Browsing and its updates stay pointed at a dummy URL until you accept cloud services in helium://setup.',
+				'In 10 s first-launch network captures, Helium contacted 0 external hosts and Crest contacted only 2 Chromium updater hosts. Yab\'s headless daemon made 0 requests, but every GUI launch sends a non-opt-out ping with a persistent install ID and your Mac account first name. Comet phoned Datadog and Sentry (57 security, 37 privacy), Ego Lite phoned Sentry (46 security, 30 privacy), Ace made 9 requests to browser.ace.ai, and Opera hit 11 proxy hosts plus 7 direct bypass hosts (68 security, 26 privacy).'
+			],
+			caveats: ['Scores cover all 18 local browsers on a 100-point privacy scale.']
 		},
 		stage2a: {
 			heading: 'Nine-browser agent screening',

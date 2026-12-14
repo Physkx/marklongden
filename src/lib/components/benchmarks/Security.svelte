@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { security, type RubricRow, type ScoreCell } from '#lib/content/benchmarks/agent-browsers.js';
+	import { security } from '#lib/content/benchmarks/agent-browsers.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
 	import Evidence from './Evidence.svelte';
 	import FrontierPlot, { type FrontierPoint } from './FrontierPlot.svelte';
+	import Scorecard from './Scorecard.svelte';
 	import StageSection from './StageSection.svelte';
 	import { browserFill, browserName, num } from './format.js';
 	import { labels } from './labels.js';
@@ -28,14 +29,6 @@
 		];
 	});
 
-	const cell = (score: ScoreCell): string => (score === 'n/a' ? labels.values.notAvailable : String(score.verified));
-	const totalText = <Id extends string>(row: RubricRow<Id>): string =>
-		row.supportedMin === null
-			? labels.values.notAvailable
-			: row.supportedMin === row.supportedMax
-				? String(row.supportedMin)
-				: `${row.supportedMin}-${row.supportedMax}`;
-
 	const formatMissingCves = (missing: number | null, critical: number | null, note?: string): string => {
 		if (missing === null) return `${labels.values.notAvailable}*`;
 		if (missing === 0) return '0';
@@ -46,7 +39,6 @@
 	const sections = {
 		empirical: 'Patch, Safe Browsing and launch traffic audit',
 		security: 'Security scorecard',
-		privacy: 'Privacy scorecard',
 		evidence: 'Engine evidence'
 	};
 
@@ -57,14 +49,6 @@
 	const patchGaps = security.empiricalAudit
 		.flatMap((row) => (row.missingSecurityFixes ? [{ ...row, missing: row.missingSecurityFixes }] : []))
 		.sort((a, b) => b.missing - a.missing);
-	const launchTraffic = security.empiricalAudit
-		.flatMap((row) =>
-			row.launchHosts10s !== null && (row.launchHosts10s >= 10 || row.directBypassEndpoints > 0)
-				? [{ ...row, hosts: row.launchHosts10s + row.directBypassEndpoints }]
-				: []
-		)
-		.sort((a, b) => b.hosts - a.hosts);
-
 </script>
 
 <StageSection id="security" copy={agentBrowsersCopy.stages.security}>
@@ -103,14 +87,6 @@
 					<span class="chip" class:severe={row.exploitedInWildMissing}>
 						{browserName(row.browser)} {num(row.missing)}{row.exploitedInWildMissing ? ` + ${row.missingWildCves.length} exploited` : ''}
 					</span>
-				{/each}
-			</dd>
-		</div>
-		<div>
-			<dt>{h.launchHosts}</dt>
-			<dd>
-				{#each launchTraffic as row (row.browser)}
-					<span class="chip">{browserName(row.browser)} {row.hosts}</span>
 				{/each}
 			</dd>
 		</div>
@@ -162,53 +138,7 @@
 	</Evidence>
 
 	<Evidence id="security-scorecard" summary={sections.security}>
-		<DataTable id="table-sec-score" caption={l.securityScorecardTable}>
-			<thead>
-				<tr>
-					<th scope="col">{h.browser}</th>
-					{#each security.categories as category (category.id)}
-						<th scope="col" class="num" title={category.checks}>{category.name} ({category.weight})</th>
-					{/each}
-					<th scope="col" class="num">{h.score}</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each security.scorecard as row (row.browser)}
-					<tr style:--row={browserFill(row.browser)}>
-						<th scope="row">{browserName(row.browser)}</th>
-						{#each security.categories as category (category.id)}
-							<td class="num">{cell(row.cells[category.id])}</td>
-						{/each}
-						<td class="num">{totalText(row)}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</DataTable>
-	</Evidence>
-
-	<Evidence id="privacy-scorecard" summary={sections.privacy}>
-		<DataTable id="table-priv-score" caption={l.privacyScorecardTable}>
-			<thead>
-				<tr>
-					<th scope="col">{h.browser}</th>
-					{#each security.privacyCategories as category (category.id)}
-						<th scope="col" class="num" title={category.checks}>{category.name} ({category.weight})</th>
-					{/each}
-					<th scope="col" class="num">{h.score}</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each security.privacyScorecard as row (row.browser)}
-					<tr style:--row={browserFill(row.browser)}>
-						<th scope="row">{browserName(row.browser)}</th>
-						{#each security.privacyCategories as category (category.id)}
-							<td class="num">{cell(row.cells[category.id])}</td>
-						{/each}
-						<td class="num">{totalText(row)}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</DataTable>
+		<Scorecard id="table-sec-score" caption={l.securityScorecardTable} categories={security.categories} rows={security.scorecard} />
 	</Evidence>
 
 	<Evidence id="security-engine-evidence" summary={sections.evidence}>

@@ -13,6 +13,7 @@ export type AgentBrowsersRouteId =
 	| 'models'
 	| 'scripting'
 	| 'security'
+	| 'privacy'
 	| 'signed-in'
 	| 'cloud-apis'
 	| 'controls'
@@ -26,6 +27,7 @@ export type AgentBrowsersPath = Extract<
 	| '/benchmarks/agent-browsers/models'
 	| '/benchmarks/agent-browsers/scripting'
 	| '/benchmarks/agent-browsers/security'
+	| '/benchmarks/agent-browsers/privacy'
 	| '/benchmarks/agent-browsers/signed-in'
 	| '/benchmarks/agent-browsers/cloud-apis'
 	| '/benchmarks/agent-browsers/controls'
@@ -221,12 +223,37 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 		id: 'security',
 		path: '/benchmarks/agent-browsers/security',
 		tabLabelKey: 'security',
-		seoTitle: 'AI Browser Security, Privacy & Chromium CVE Patch Gaps',
+		seoTitle: 'AI Browser Security & Chromium CVE Patch Gaps: 18 Tested',
 		seoDescription:
-			'Security, privacy and Chromium CVE audits for 18 browsers. Brave leads security (97/100), Helium leads privacy (93/100), and Ace misses 2,274 fixes.',
-		h1: 'AI Browser Security, Privacy and Patch Gaps',
+			'Security and Chromium CVE audits for 18 browsers. Brave leads security (97/100), and Ace misses 2,274 fixes including 3 actively exploited flaws.',
+		h1: 'AI Browser Security and Patch Gaps',
 		heroSummary:
-			'Which browsers keep Chromium patched, enable Safe Browsing and stay quiet on launch, and which ship with missing CVEs or telemetry?',
+			'Which browsers keep Chromium patched, enable Safe Browsing and sign their updates, and which ship with missing CVEs?',
+		sections: [
+			{
+				id: 'tier-security',
+				name: 'Most Secure Browsers for AI Agents',
+				description:
+					'S-to-D security ranking across Chromium CVE currency, Safe Browsing, code signing, auto-updates, and agent and AI controls.'
+			},
+			{
+				id: 'security',
+				name: 'Security',
+				description:
+					'100-point security scorecard, empirical Chromium CVE patch gaps, wild 0-day exposure, and engine evidence.'
+			}
+		]
+	},
+	{
+		id: 'privacy',
+		path: '/benchmarks/agent-browsers/privacy',
+		tabLabelKey: 'privacy',
+		seoTitle: 'Most Private AI Browsers: Telemetry, Tracking & Bot Checks',
+		seoDescription:
+			'Privacy audits for 18 browsers and bot-check results for agent browsers. Helium leads privacy (93/100) and contacts 0 hosts on first launch.',
+		h1: 'AI Browser Privacy and Bot Checks',
+		heroSummary:
+			'Which browsers block tracking, stay quiet on first launch and pass bot checks, and which phone home?',
 		sections: [
 			{
 				id: 'tier-privacy',
@@ -235,22 +262,15 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 					'S-to-D privacy ranking across tracker blocking, first-launch outbound telemetry, fingerprint hygiene, and AI context isolation.'
 			},
 			{
-				id: 'tier-security',
-				name: 'Most Secure Browsers for AI Agents',
-				description:
-					'S-to-D security ranking across Chromium CVE currency, Safe Browsing, code signing, auto-updates, and agent and AI controls.'
-			},
-			{
 				id: 'tier-stealth-privacy',
 				name: 'Best Agent Browsers for Passing Bot Checks',
 				description:
 					'S-to-D ranking of browser and driver combinations on Cloudflare challenges, BrowserScan, Sannysoft, and WebRTC IP hygiene.'
 			},
 			{
-				id: 'security',
-				name: 'Security and privacy',
-				description:
-					'100-point security and privacy scorecards, empirical Chromium CVE patch gaps, wild 0-day exposure, and 10-second launch captures.'
+				id: 'privacy',
+				name: 'Privacy',
+				description: '100-point privacy scorecard and 10-second first-launch network captures.'
 			}
 		]
 	},
@@ -451,19 +471,19 @@ export const hashToSubroute: Readonly<Record<string, AgentBrowsersPath>> = {
 	'table-s1b-dom-friction': '/benchmarks/agent-browsers/scripting',
 	'table-s1b-dom-friction-table': '/benchmarks/agent-browsers/scripting',
 	'panel-security': '/benchmarks/agent-browsers/security',
-	'tier-privacy': '/benchmarks/agent-browsers/security',
-	'tier-privacy-heading': '/benchmarks/agent-browsers/security',
+	'tier-privacy': '/benchmarks/agent-browsers/privacy',
+	'tier-privacy-heading': '/benchmarks/agent-browsers/privacy',
 	'tier-security': '/benchmarks/agent-browsers/security',
 	'tier-security-heading': '/benchmarks/agent-browsers/security',
-	'tier-stealth-privacy': '/benchmarks/agent-browsers/security',
-	'tier-stealth-privacy-heading': '/benchmarks/agent-browsers/security',
+	'tier-stealth-privacy': '/benchmarks/agent-browsers/privacy',
+	'tier-stealth-privacy-heading': '/benchmarks/agent-browsers/privacy',
 	'security': '/benchmarks/agent-browsers/security',
 	'security-heading': '/benchmarks/agent-browsers/security',
 	'chart-sec-score': '/benchmarks/agent-browsers/security',
 	'table-sec-score': '/benchmarks/agent-browsers/security',
 	'table-sec-score-table': '/benchmarks/agent-browsers/security',
-	'table-priv-score': '/benchmarks/agent-browsers/security',
-	'table-priv-score-table': '/benchmarks/agent-browsers/security',
+	'table-priv-score': '/benchmarks/agent-browsers/privacy',
+	'table-priv-score-table': '/benchmarks/agent-browsers/privacy',
 	'table-sec-empirical': '/benchmarks/agent-browsers/security',
 	'table-sec-empirical-table': '/benchmarks/agent-browsers/security',
 	'panel-signed-in': '/benchmarks/agent-browsers/signed-in',
