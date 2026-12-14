@@ -4,6 +4,7 @@
 	import { stage3, sumOfTaskMedians, type DriverPhases } from '#lib/content/benchmarks/agent-browsers-drivers.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
+	import Comparison from './Comparison.svelte';
 	import DataTable from './DataTable.svelte';
 	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
@@ -70,6 +71,12 @@
 		}))
 		.sort((a, b) => a.value - b.value);
 
+	const bskViews = [
+		{ id: 'timings', label: 'Five-task sum' },
+		{ id: 'replies', label: 'Reply size', anchor: 'chart-s3-bsk-replies' }
+	] as const;
+	let bskView = $state<(typeof bskViews)[number]['id']>('timings');
+
 	const metrics = [
 		{ field: 'taskS', id: undefined, title: l.speedChart, short: 'Task', label: h.taskTime, axis: l.driversAxis },
 		{ field: 'coldStartMs', id: 'chart-s3-cold', title: l.coldChart, short: 'Cold', label: h.coldStart, axis: l.coldAxis },
@@ -116,6 +123,8 @@
 
 	function selectMetric() {
 		const hash = location.hash.slice(1);
+		if (hash === 'chart-s3-bsk-replies') bskView = 'replies';
+		if (hash === 'chart-s3-bsk-mcp') bskView = 'timings';
 		const index = metrics.findIndex((metric) => (metric.id ?? 'chart-s3-drivers') === hash);
 		if (index >= 0) {
 			selected = index;
@@ -317,43 +326,45 @@
 		</div>
 	</ChartFigure>
 
-	<ChartFigure id="chart-s3-bsk" title={l.bskTable} subtitle={l.bskSubtitle} table={bskTable}>
-		<div class="comparison">
-			<table class="paired" aria-label="BrowserSkill sums of five task medians in seconds">
-				<thead>
-					<tr>
-						<th scope="col">{h.browser}</th>
-						<th scope="col" aria-sort="ascending">CLI</th>
-						<th scope="col" id="chart-s3-bsk-mcp">MCP</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each pairedRows as sums (sums.row.browser)}
-						<tr style:--fill={browserFill(sums.row.browser)}>
-							<th scope="row">{browserName(sums.row.browser)}</th>
-							{#each sides as side (side)}
-								{@const result = sums.row[side]}
-								{@const seconds = sums[side]}
-								<td class={{ missing: seconds === null }}>
-									{#if seconds === null}
-										{labels.values.notAvailable}
-									{:else}
-										{@render timing(seconds, pairedMax, 2)}
-									{/if}
-									{#if result.passed < result.total}
-										<small>{fraction(result)} <span class="visually-hidden">checks passed</span></small>
-									{/if}
-								</td>
+	<ChartFigure id="chart-s3-bsk" title={l.bskTable} subtitle={bskView === 'timings' ? l.bskSubtitle : l.replySubtitle} table={bskTable}>
+		<Comparison label={l.bskTable} choices={bskViews} bind:active={bskView}>
+			{#if bskView === 'timings'}
+				<div class="comparison">
+					<table class="paired" aria-label="BrowserSkill sums of five task medians in seconds">
+						<thead>
+							<tr>
+								<th scope="col">{h.browser}</th>
+								<th scope="col" aria-sort="ascending">CLI</th>
+								<th scope="col" id="chart-s3-bsk-mcp">MCP</th>
+							</tr>
+						</thead>
+						<tbody>
+							{#each pairedRows as sums (sums.row.browser)}
+								<tr style:--fill={browserFill(sums.row.browser)}>
+									<th scope="row">{browserName(sums.row.browser)}</th>
+									{#each sides as side (side)}
+										{@const result = sums.row[side]}
+										{@const seconds = sums[side]}
+										<td class={{ missing: seconds === null }}>
+											{#if seconds === null}
+												{labels.values.notAvailable}
+											{:else}
+												{@render timing(seconds, pairedMax, 2)}
+											{/if}
+											{#if result.passed < result.total}
+												<small>{fraction(result)} <span class="visually-hidden">checks passed</span></small>
+											{/if}
+										</td>
+									{/each}
+								</tr>
 							{/each}
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
-	</ChartFigure>
-
-	<ChartFigure id="chart-s3-bsk-replies" title={l.replyChart} subtitle={l.replySubtitle}>
-		<RankedBars rows={replyRows} title={l.replyChart} ranked />
+						</tbody>
+					</table>
+				</div>
+			{:else}
+				<RankedBars rows={replyRows} title={l.replyChart} ranked />
+			{/if}
+		</Comparison>
 	</ChartFigure>
 </StageSection>
 

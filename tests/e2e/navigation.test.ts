@@ -249,6 +249,7 @@ test('benchmark data tables sort by clicked column headers', async ({ page }) =>
 	names = await rowNames();
 	expect(names[0]?.trim()).toBe('Chrome');
 
+	await page.locator('summary', { hasText: 'Desktop control tools' }).click();
 	await page.locator('#chart-desktop-duel summary').click();
 	const desktopRegion = page.getByRole('region', {
 		name: 'Results on the synthetic test window (median of 5 runs)'

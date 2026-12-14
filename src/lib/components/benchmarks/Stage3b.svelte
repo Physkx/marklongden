@@ -16,6 +16,8 @@
 		.map((row) => ({ ...row, taskSumS: sumOfTaskMedians(row.taskMedianS) ?? 0 }))
 		.sort((a, b) => a.taskSumS - b.taskSumS);
 
+	const leaders = 6;
+
 	const notes = rows.flatMap((row) => (row.note ? [row.note] : []));
 
 	const expanded = new SvelteSet<string>();
@@ -121,63 +123,72 @@
 	</DataTable>
 {/snippet}
 
-<StageSection id="stage-3b" copy={agentBrowsersCopy.stages.stage3b}>
-	<ChartFigure id="chart-s3b-drivers" title={l.taskChart} table={detailTables} tableLabel={labels.tablesToggle}>
-		<div class="board-scroll">
-			<table class="board">
-				<caption class="visually-hidden">{l.taskChart}</caption>
-				<thead>
+{#snippet board(count: number, scope: string)}
+	<div class="board-scroll">
+		<table class="board">
+			<caption class="visually-hidden">{l.taskChart}</caption>
+			<thead>
+				<tr>
+					<th scope="col" class="rank">#</th>
+					<th scope="col">{h.driver}</th>
+					<th scope="col" class="browser">{h.browser}</th>
+					<th scope="col" class="time">{h.taskSeries}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each rows.slice(0, count) as row, index (row.id)}
+					{@const key = `${scope}-${row.id}`}
+					{@const open = expanded.has(key)}
 					<tr>
-						<th scope="col" class="rank">#</th>
-						<th scope="col">{h.driver}</th>
-						<th scope="col" class="browser">{h.browser}</th>
-						<th scope="col" class="time">{h.taskSeries}</th>
+						<td class="rank">{rankOf[index]}</td>
+						<th scope="row">
+							<button
+								type="button"
+								class="name"
+								aria-label="{row.driverName} / {browserName(row.browser)}"
+								aria-expanded={open}
+								aria-controls={open ? `timing-${key}` : undefined}
+								onclick={() => open ? expanded.delete(key) : expanded.add(key)}
+							>
+								<span class="arrow" aria-hidden="true">{open ? '▾' : '▸'}</span>{row.driverName}
+							</button>
+							<span class="sub mobile">{browserName(row.browser)}</span>
+						</th>
+						<td class="browser">{browserName(row.browser)}</td>
+						<td class={['time', { best: index === 0 }]}>
+							<span class="cell">
+								<span class="meter" style:--w={row.taskSumS / maxTime} style:--fill={driverFill(row.driver)}></span>
+								<span class="value">{num(row.taskSumS, 2)} {labels.units.seconds}</span>
+								<span class="sub">{fraction(row.passed)}</span>
+							</span>
+						</td>
 					</tr>
-				</thead>
-				<tbody>
-					{#each rows as row, index (row.id)}
-						{@const open = expanded.has(row.id)}
-						<tr>
-							<td class="rank">{rankOf[index]}</td>
-							<th scope="row">
-								<button
-									type="button"
-									class="name"
-									aria-label="{row.driverName} / {browserName(row.browser)}"
-									aria-expanded={open}
-									aria-controls={open ? `timing-${row.id}` : undefined}
-									onclick={() => open ? expanded.delete(row.id) : expanded.add(row.id)}
-								>
-									<span class="arrow" aria-hidden="true">{open ? '▾' : '▸'}</span>{row.driverName}
-								</button>
-								<span class="sub mobile">{browserName(row.browser)}</span>
-							</th>
-							<td class="browser">{browserName(row.browser)}</td>
-							<td class={['time', { best: index === 0 }]}>
-								<span class="cell">
-									<span class="meter" style:--w={row.taskSumS / maxTime} style:--fill={driverFill(row.driver)}></span>
-									<span class="value">{num(row.taskSumS, 2)} {labels.units.seconds}</span>
-									<span class="sub">{fraction(row.passed)}</span>
-								</span>
+					{#if open}
+						<tr id="timing-{key}">
+							<td colspan="4">
+								<dl>
+									<div><dt>{h.version}</dt><dd>{row.driverVersion}</dd></div>
+									{#each taskIds as task (task)}
+										<div><dt>{taskName(task)}</dt><dd>{num(row.taskMedianS[task], 3)} s</dd></div>
+									{/each}
+									<div><dt>{h.teardown}</dt><dd>{optionalNum(row.teardownS, 3)}</dd></div>
+								</dl>
 							</td>
 						</tr>
-						{#if open}
-							<tr id="timing-{row.id}">
-								<td colspan="4">
-									<dl>
-										<div><dt>{h.version}</dt><dd>{row.driverVersion}</dd></div>
-										{#each taskIds as task (task)}
-											<div><dt>{taskName(task)}</dt><dd>{num(row.taskMedianS[task], 3)} s</dd></div>
-										{/each}
-										<div><dt>{h.teardown}</dt><dd>{optionalNum(row.teardownS, 3)}</dd></div>
-									</dl>
-								</td>
-							</tr>
-						{/if}
-					{/each}
-				</tbody>
-			</table>
-		</div>
+					{/if}
+				{/each}
+			</tbody>
+		</table>
+	</div>
+{/snippet}
+
+<StageSection id="stage-3b" copy={agentBrowsersCopy.stages.stage3b}>
+	<ChartFigure id="chart-s3b-drivers" title={l.taskChart} table={detailTables} tableLabel={labels.tablesToggle}>
+		<div class="leaders">{@render board(leaders, 'top')}</div>
+		<details class="all-routes">
+			<summary>All {rows.length} local routes</summary>
+			{@render board(rows.length, 'all')}
+		</details>
 	</ChartFigure>
 </StageSection>
 
@@ -195,6 +206,29 @@
 		overflow: hidden;
 		clip-path: inset(50%);
 		white-space: nowrap;
+	}
+
+	.leaders:has(+ .all-routes[open]) {
+		display: none;
+	}
+
+	.all-routes summary {
+		width: fit-content;
+		margin-top: 0.75rem;
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		letter-spacing: 0.06em;
+		color: var(--fg-muted);
+		cursor: pointer;
+	}
+
+	.all-routes summary:hover,
+	.all-routes summary:focus-visible {
+		color: var(--accent-strong);
+	}
+
+	.all-routes[open] summary {
+		margin: 0 0 0.75rem;
 	}
 
 	.board-scroll {

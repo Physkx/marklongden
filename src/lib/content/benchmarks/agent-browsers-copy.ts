@@ -10,32 +10,22 @@ export const agentBrowsersCopy = {
 		summary: 'Which browser should you give to your AI agents?'
 	},
 	summary: {
+		notableMentionsHeading: 'Notable mentions',
 		notableMentions: [
-			"Notable mentions: Ardia is an active all-rounder that is improving rapidly, and Kernel is a strong pick when CAPTCHA solving and blind 1Password injection matter. Aside 2.0's built-in subagent passed all 15/15 tasks, ahead of dedicated frameworks like Stagehand v3 (20/25 with GPT 6.2 Sol) and Skyvern (10/25 on both Sol and Sonnet 5.5). Meanwhile, Ego Lite passed 219/220 main model tasks (220/220 with retry) but silently symlinked agent skills into local folders on launch and failed all five signed-in profile restarts, Helium led on privacy (93/100) while scoring 74/100 on security, and Chrome accounted for 5 of the 6 main model-run failures.",
+			"Ardia is an active all-rounder that is improving rapidly, and Kernel is a strong pick when CAPTCHA solving and blind 1Password injection matter. Aside 2.0's built-in subagent passed all 15/15 tasks, ahead of dedicated frameworks like Stagehand v3 (20/25 with GPT 6.2 Sol) and Skyvern (10/25 on both Sol and Sonnet 5.5). Meanwhile, Ego Lite passed 219/220 main model tasks (220/220 with retry) but silently symlinked agent skills into local folders on launch and failed all five signed-in profile restarts, Helium led on privacy (93/100) while scoring 74/100 on security, and Chrome accounted for 5 of the 6 main model-run failures.",
 			'On the driver side, the Playwright library leads local capability (39/39 across seven browsers) with low attach overhead, though it lacks higher-level agent helpers that you have to build yourself. BrowserSkill MCP keeps replies compact compared with BrowserSkill CLI while driving real paired browsers. If an agent only needs to read pages or PDFs without clicking, Jina Reader passed all 15/15 read and PDF tasks on its free 20 requests/min tier (Wikipedia 1.15 s, headline 3.14 s, PDF 0.38 s).',
 			'For stealth and hygiene, standard CDP, Playwright, and MCP launches failed all 69 passive Cloudflare checks and were flagged as robots on every BrowserScan check, whereas BrowserSkill cleared them cleanly. Built-in ad blockers help agents as much as humans, cutting weather-page responses from 200 on Chrome down to 41 on Helium and 10 on Ardia. Finally, raw CDP and BiDi target listings exposed tabs from separate contexts on all 15 CDP Chromium browsers and Zen (with Yab\'s Unix socket the lone persistent exception), so profile separation still matters when mixing personal and agent browsing.',
 			'DRM playback and Widevine support are not scored, since this benchmark rates browsers for agents to drive, not for people to watch video in.'
 		],
 		recommendationsHeading: 'Recommendations',
 		recommendations: [
-			{ text: 'For pairing a browser with an external agent driver, I recommend ' },
-			{ text: 'Brave', emphasis: 'pick' },
-			{ text: '. For a traditional browser, I recommend ' },
-			{ text: 'Firefox', emphasis: 'pick' },
-			{ text: '. For a purpose-built agentic browser, I recommend ' },
-			{ text: 'Cra', emphasis: 'pick' },
-			{ text: ' - it ships with built-in MCP and command-line tools, and used the least Chromium memory at idle: ' },
-			{ text: '627 MB', emphasis: 'metric' },
-			{ text: '. ' },
-			{ text: 'Vercel agent-browser', emphasis: 'pick' },
-			{ text: ' was the standout local driver, with ' },
-			{ text: 'Tencent BrowserSkill', emphasis: 'pick' },
-			{ text: ' the most capable for shared and remote browsing. On BrowserSkill CLI, ' },
-			{ text: 'Claude Sonnet 5.5', emphasis: 'pick' },
-			{ text: ' and ' },
-			{ text: 'Gemini 4 Hydrogen', emphasis: 'pick' },
-			{ text: ' each passed 105/105 tasks in order. They had the two lowest token rates among the five models with perfect scores.' }
-		] as readonly { readonly text: string; readonly emphasis?: 'pick' | 'metric' }[],
+			{ label: 'External agent driver', pick: 'Brave', metric: '97/100 security' },
+			{ label: 'Traditional browser', pick: 'Firefox', metric: 'Preliminary, testing in progress' },
+			{ label: 'Agentic browser', pick: 'Cra', metric: 'Built-in MCP & CLI, 627 MB idle' },
+			{ label: 'Local driver', pick: 'Vercel agent-browser', metric: '58/60 with retries' },
+			{ label: 'Shared & remote browsing', pick: 'Tencent BrowserSkill', metric: '65/76 handoff' },
+			{ label: 'Model', pick: 'Claude Sonnet 5.5 or Gemini 4 Hydrogen', metric: '105/105 in order' }
+		] as readonly { readonly label: string; readonly pick: string; readonly metric: string }[],
 		useCasePicksHeading: 'Quick picks by workload',
 		useCasePicks: [
 			{

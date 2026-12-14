@@ -3,6 +3,7 @@
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
+	import Lane from './Lane.svelte';
 	import StageSection from './StageSection.svelte';
 	import { num } from './format.js';
 	import { labels } from './labels.js';
@@ -53,6 +54,9 @@
 			})
 		};
 	});
+	const leader = tools
+		.map((tool) => ({ tool, wins: compareRows.filter((row) => row.cells.find((cell) => cell.id === tool.id)?.wins).length }))
+		.reduce((best, entry) => (entry.wins > best.wins ? entry : best));
 </script>
 
 {#snippet detailTables()}
@@ -78,29 +82,31 @@
 	</DataTable>
 {/snippet}
 
-<StageSection id={desktopLane.id} copy={agentBrowsersCopy.stages.desktop}>
-	<ChartFigure id="chart-desktop-duel" title={l.compareChart} table={detailTables} tableLabel={labels.tablesToggle}>
-		<div class="duel" style:--cols={tools.length} role="table" aria-label={l.compareChart}>
-			<div class="duel-row duel-head" role="row">
-				<span class="measure" role="columnheader">{l.headers.measure}</span>
-				{#each tools as tool (tool.id)}
-					<span class="side" role="columnheader">{tool.name} <span class="version">{tool.version}</span></span>
-				{/each}
-			</div>
-			{#each compareRows as row (row.label)}
-				<div class="duel-row" role="row">
-					<span class="measure" role="rowheader">{row.label}</span>
-					{#each row.cells as cell (cell.id)}
-						<span class="side" role="cell">
-							<span class="track"><span class={['bar', cell.wins && 'wins']} style:--w={cell.share}></span></span>
-							<span class={['value', cell.wins && 'wins']}>{cell.value}</span>
-						</span>
+<Lane heading={agentBrowsersCopy.stages.desktop.heading} result="Best: {leader.tool.name} on {leader.wins}/{compareRows.length} measures">
+	<StageSection id={desktopLane.id} copy={agentBrowsersCopy.stages.desktop}>
+		<ChartFigure id="chart-desktop-duel" title={l.compareChart} table={detailTables} tableLabel={labels.tablesToggle}>
+			<div class="duel" style:--cols={tools.length} role="table" aria-label={l.compareChart}>
+				<div class="duel-row duel-head" role="row">
+					<span class="measure" role="columnheader">{l.headers.measure}</span>
+					{#each tools as tool (tool.id)}
+						<span class="side" role="columnheader">{tool.name} <span class="version">{tool.version}</span></span>
 					{/each}
 				</div>
-			{/each}
-		</div>
-	</ChartFigure>
-</StageSection>
+				{#each compareRows as row (row.label)}
+					<div class="duel-row" role="row">
+						<span class="measure" role="rowheader">{row.label}</span>
+						{#each row.cells as cell (cell.id)}
+							<span class="side" role="cell">
+								<span class="track"><span class={['bar', cell.wins && 'wins']} style:--w={cell.share}></span></span>
+								<span class={['value', cell.wins && 'wins']}>{cell.value}</span>
+							</span>
+						{/each}
+					</div>
+				{/each}
+			</div>
+		</ChartFigure>
+	</StageSection>
+</Lane>
 
 <style>
 	.duel {

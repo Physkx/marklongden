@@ -4,6 +4,7 @@
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
+	import Lane from './Lane.svelte';
 	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import { browserName, driverFill, num, optionalNum, taskName, type ChartRow } from './format.js';
@@ -76,9 +77,11 @@
 	</DataTable>
 {/snippet}
 
-<StageSection id={extensionLane.id} copy={agentBrowsersCopy.stages.extensions}>
-	<ChartFigure id="chart-ext-drivers" title={l.taskChart} table={detailTables} tableLabel={labels.tablesToggle}>
-		<RankedBars rows={chartRows} title={l.taskChart} ranked />
-	</ChartFigure>
-</StageSection>
+<Lane heading={agentBrowsersCopy.stages.extensions.heading} result="Fastest: {chartRows[0].label} {chartRows[0].display}">
+	<StageSection id={extensionLane.id} copy={agentBrowsersCopy.stages.extensions}>
+		<ChartFigure id="chart-ext-drivers" title={l.taskChart} table={detailTables} tableLabel={labels.tablesToggle}>
+			<RankedBars rows={chartRows} title={l.taskChart} ranked />
+		</ChartFigure>
+	</StageSection>
+</Lane>
 
