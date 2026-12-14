@@ -116,7 +116,6 @@ export const agentBrowsersCopy = {
 		safariNote: 'Safari sums safaridriver and Safari/WebKit processes across its clean-room restarts.',
 		question: 'How much RAM do browsers use at idle?',
 		findings: [
-			'Safari used the least median idle memory at 279 MB across 6 processes (86.9 MB 60 s macOS memory footprint, 90.0 MB at 10 s), and Yab\'s headless daemon settled at 98.0 MB footprint before opening a tab (322.0 MB footprint and 1,005 MB idle RSS with one CEF tab).',
 			'Among Chromium browsers, Cra had the lowest median idle memory at 627 MB across 5 processes (105.9 MB settled macOS memory footprint), followed closely by Crest at 648 MB across 4 processes (181.9 MB 60 s footprint), Ardia at 809 MB on 0.2.49, and Brave at 877 MB (192.2 MB settled footprint).',
 			'Mid-pack idle readings sat around 1 GB on Edge (902 MB), Ego Lite (1,035 MB), Aside (1,039 MB, 462.3 MB 60 s footprint), Helium (1,040 MB on 0.22.5.1), Ace (1,049 MB, 318.0 MB 60 s footprint), Chrome (1,058 MB, 272.0 MB settled footprint), Chromium (1,094 MB), and Dia (1,142 MB, 387.7 MB 60 s footprint).',
 			'Vivaldi used 1,433 MB idle memory (672.8 MB 60 s footprint), while Opera (2,557 MB across 16 processes), Comet (2,579 MB across 19 processes), and Zen (2,983 MB across 12 processes, 877.0 MB 60 s footprint) used the most.'

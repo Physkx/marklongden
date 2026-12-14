@@ -14,10 +14,11 @@
 		id: string;
 		copy: StageCopy;
 		showQuestion?: boolean;
+		dataFirst?: boolean;
 		children?: Snippet;
 	};
 
-	let { id, copy, showQuestion = false, children }: Props = $props();
+	let { id, copy, showQuestion = false, dataFirst = false, children }: Props = $props();
 
 	const takeaway = $derived(copy.takeaway ?? copy.findings[0]);
 	const findings = $derived(copy.takeaway ? copy.findings : copy.findings.slice(1));
@@ -37,13 +38,16 @@
 	{#if showQuestion}
 		<p class="stage-question">{copy.question}</p>
 	{/if}
-	{#if takeaway}
+	{#if takeaway && !dataFirst}
 		<p class="stage-takeaway">{takeaway}</p>
 	{/if}
 	{#if children}
 		<div class="stage-data">
 			{@render children()}
 		</div>
+	{/if}
+	{#if takeaway && dataFirst}
+		<p class="stage-takeaway trailing">{takeaway}</p>
 	{/if}
 	{#if findings.length || copy.caveats.length}
 		<details class="stage-notes">
@@ -118,6 +122,10 @@
 		line-height: 1.55;
 		color: var(--fg);
 		text-wrap: pretty;
+	}
+
+	.stage-takeaway.trailing {
+		margin-top: 2rem;
 	}
 
 	.stage-notes {

@@ -142,6 +142,12 @@ export const agentBrowsersRoutes: readonly AgentBrowsersRoute[] = [
 			'How much memory do browsers use at idle, after sign-in and during scripted tasks?',
 		sections: [
 			{
+				id: 'tier-memory',
+				name: 'Best Browsers for Memory Usage',
+				description:
+					'S-to-D ranking of 18 browsers by median 60-second idle RSS, with settled macOS memory footprints.'
+			},
+			{
 				id: 'memory',
 				name: 'Memory use',
 				description:
@@ -394,6 +400,8 @@ export const hashToSubroute: Readonly<Record<string, AgentBrowsersPath>> = {
 	'desktop-tools-heading': '/benchmarks/agent-browsers/drivers',
 	'chart-desktop-duel': '/benchmarks/agent-browsers/drivers',
 	'panel-memory': '/benchmarks/agent-browsers/memory',
+	'tier-memory': '/benchmarks/agent-browsers/memory',
+	'tier-memory-heading': '/benchmarks/agent-browsers/memory',
 	'panel-browsers': '/benchmarks/agent-browsers/memory',
 	'memory': '/benchmarks/agent-browsers/memory',
 	'memory-heading': '/benchmarks/agent-browsers/memory',

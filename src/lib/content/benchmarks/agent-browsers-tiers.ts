@@ -6,7 +6,8 @@ export type TierListId =
 	| 'models'
 	| 'privacy'
 	| 'security'
-	| 'stealth-privacy';
+	| 'stealth-privacy'
+	| 'memory';
 
 export interface TierItem {
 	readonly name: string;
@@ -497,6 +498,56 @@ export const tierLists: readonly TierList[] = [
 				items: [
 					item('Opera', ['opera'], 'Left Remote bot checks unfinished and lets trackers through.', '11/189 Remote incomplete', '11/21 of its own Remote bot checks left incomplete (11/287 active checks overall, 11/189 in the original 9-browser Remote set), trackers allowed, 68/100 security, and 26/100 privacy.', browser('opera')),
 					item('Selenium / Classic WebDriver', ['selenium'], 'Announces itself as automation to every site.', 'navigator.webdriver', 'A hard automation fingerprint.')
+				]
+			}
+		]
+	},
+	{
+		id: 'memory',
+		name: 'Memory',
+		heading: 'Best Browsers for Memory Usage',
+		tiers: [
+			{
+				rank: 'S',
+				items: [
+					item('Safari', ['safari'], 'Lowest idle RAM of any browser tested, but no CDP or extension support.', '279 MB idle', '279 MB median idle RSS across 6 processes, 86.9 MB 60 s macOS memory footprint and 90.0 MB settled at 10 s, summed across safaridriver and Safari/WebKit processes.', browser('safari')),
+					item('Cra', ['cra'], 'Lowest idle RAM and smallest settled footprint of the Chromium browsers with a tab open.', '627 MB idle', '627 MB median idle RSS across 5 processes and a 105.9 MB settled macOS memory footprint.', browser('cra'))
+				]
+			},
+			{
+				rank: 'A',
+				items: [
+					item('Crest', ['crest'], 'Close behind Cra, with the fewest processes of any browser tested.', '648 MB idle', '648 MB median idle RSS across 4 processes and a 181.9 MB 60 s footprint once initial helper processes exited (414.1 MB settled at 10 s).', browser('crest')),
+					item('Ardia', ['ardia'], 'Light at idle, with a heavier settled footprint on the newer nightly.', '809 MB idle', '809 MB median idle RSS across 7 processes on 0.2.49; 0.2.51-nightly.3 settled at a 479.0 MB footprint.', browser('ardia')),
+					item('Brave', ['brave'], 'Under 900 MB idle with a small settled footprint.', '877 MB idle', '877 MB median idle RSS across 7 processes and a 192.2 MB settled footprint.', browser('brave')),
+					item('Edge', ['edge'], 'Just under 1 GB idle.', '902 MB idle', '902 MB median idle RSS across 7 processes and a 301.8 MB settled footprint.', browser('edge'))
+				]
+			},
+			{
+				rank: 'B',
+				items: [
+					item('Yab', ['yab'], 'Headless daemon settles at 98 MB before a tab opens, then about 1 GB with one tab.', '1,005 MB idle', 'Headless daemon settled at a 98.0 MB footprint before opening a tab; 322.0 MB footprint and 1,005 MB idle RSS across 7 processes with one CEF tab.', browser('yab')),
+					item('Ego Lite', ['ego-lite'], 'Around 1 GB idle, with the largest settled footprint in this tier.', '1,035 MB idle', '1,035 MB median idle RSS across 10 processes and an 813.4 MB settled footprint on 0.6.4.28. An open Ego Lite window may have warmed the macOS file cache.', browser('ego-lite')),
+					item('Aside', ['aside'], 'Around 1 GB idle with a heavy settled footprint.', '1,039 MB idle', '1,039 MB median idle RSS across 9 processes, a 462.3 MB 60 s footprint and an 875.0 MB settled footprint.', browser('aside')),
+					item('Helium', ['helium'], 'Around 1 GB idle, with a settled footprint that grew on 0.23.', '1,040 MB idle', '1,040 MB median idle RSS across 8 processes on 0.22.5.1 (347.0 MB settled footprint); 0.23.1.1 settled at 711.0 MB, with repeats at 634 MB and 724 MB.', browser('helium')),
+					item('Ace', ['ace'], 'Around 1 GB idle.', '1,049 MB idle', '1,049 MB median idle RSS across 8 processes, a 318.0 MB 60 s footprint and a 325.0 MB settled footprint.', browser('ace')),
+					item('Chrome', ['chrome'], 'Around 1 GB idle with a moderate settled footprint.', '1,058 MB idle', '1,058 MB median idle RSS across 10 processes and a 272.0 MB settled footprint.', browser('chrome')),
+					item('Chromium', ['chromium'], 'Around 1.1 GB idle.', '1,094 MB idle', '1,094 MB median idle RSS across 10 processes and a 280.5 MB settled footprint.', browser('chromium')),
+					item('Dia', ['dia'], 'Highest idle RAM in this tier.', '1,142 MB idle', '1,142 MB median idle RSS across 10 processes, a 387.7 MB 60 s footprint and a 296.1 MB settled footprint.', browser('dia'))
+				]
+			},
+			{
+				rank: 'C',
+				items: [
+					item('Vivaldi', ['vivaldi'], 'About 1.4 GB idle.', '1,433 MB idle', '1,433 MB median idle RSS across 8 processes, a 672.8 MB 60 s footprint and a 726.0 MB settled footprint.', browser('vivaldi'))
+				]
+			},
+			{
+				rank: 'D',
+				items: [
+					item('Opera', ['opera'], 'Over 2.5 GB idle across 16 processes.', '2,557 MB idle', '2,557 MB median idle RSS across 16 processes and a 677.0 MB settled footprint.', browser('opera')),
+					item('Comet', [], 'Over 2.5 GB idle across the most processes of any browser tested.', '2,579 MB idle', '2,579 MB median idle RSS across 19 processes and a 562.8 MB settled footprint.', browser('comet')),
+					item('Zen', ['zen'], 'Highest idle RAM of any browser tested.', '2,983 MB idle', '2,983 MB median idle RSS across 12 processes, an 877.0 MB 60 s footprint and a 667.0 MB settled footprint.', browser('zen'))
 				]
 			}
 		]

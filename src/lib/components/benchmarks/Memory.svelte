@@ -93,7 +93,7 @@
 	</DataTable>
 {/snippet}
 
-<StageSection id="memory" copy={copy.memory}>
+<StageSection id="memory" copy={copy.memory} dataFirst>
 	<h3>Browser</h3>
 	<section class="workload" id="memory-stage-0" aria-label={l.idleHeading}>
 		<div id="memory-stage-0-heading">
