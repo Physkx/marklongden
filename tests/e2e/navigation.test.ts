@@ -257,6 +257,7 @@ test('benchmark data tables sort by clicked column headers', async ({ page }) =>
 
 	await benchmarkTab(page, 'Signed-In').click();
 	await expect(page).toHaveURL('/benchmarks/agent-browsers/signed-in');
+	await page.locator('#signed-in-session-expiry summary').click();
 	const s1dTable = page.locator('#table-signed-in-s1d table');
 	const cdpButton = s1dTable.getByRole('button', { name: 'Raw CDP S1d (5 runs)' });
 	const s1dNames = () => s1dTable.locator('tbody th[scope="row"]').allTextContents();

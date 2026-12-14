@@ -3,6 +3,7 @@
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
+	import Evidence from './Evidence.svelte';
 	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import { browserFill, browserName, num, optionalNum, type ChartRow } from './format.js';
@@ -22,42 +23,43 @@
 			fill: browserFill(row.browser),
 			details: row.confidence ? [`${h.confidence}: ${row.confidence}`] : undefined
 		}));
+
 </script>
 
-{#snippet speedometerTable()}
-	<DataTable id="table-s0-speedometer" caption={l.speedometerTable}>
-		<thead>
-			<tr>
-				<th scope="col">{h.browser}</th>
-				<th scope="col">{h.version}</th>
-				<th scope="col" class="num">{h.speedometerScore}</th>
-				<th scope="col" class="num">{h.confidence}</th>
-				<th scope="col" class="num">{h.wallS}</th>
-				<th scope="col">{h.note}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each speedometer31.rows as row (row.browser)}
-				<tr style:--row={browserFill(row.browser)}>
-					<th scope="row">{browserName(row.browser)}</th>
-					<td>{row.version}</td>
-					<td class="num">{row.score === null ? `${labels.values.notAvailable}*` : num(row.score, 1)}</td>
-					<td class="num">{row.confidence ?? labels.values.notAvailable}</td>
-					<td class="num">{optionalNum(row.wallS, 2)}</td>
-					<td>{row.note ?? labels.values.none}</td>
-				</tr>
-			{/each}
-		</tbody>
-	</DataTable>
-	<p class="footnote">{l.speedometerFootnote}</p>
-{/snippet}
-
 <StageSection id="stage-0" copy={agentBrowsersCopy.stages.stage0}>
-	<ChartFigure id="chart-s0-speedometer" title={l.speedometerChart} table={speedometerTable}>
+	<ChartFigure id="chart-s0-speedometer" title={l.speedometerChart}>
 		<RankedBars rows={speedometerChartRows} domain={[0, 85]} title={l.speedometerChart} />
 	</ChartFigure>
 
-	<div class="card">
+	<Evidence id="stage-0-speedometer" summary={l.speedometerTable}>
+		<DataTable id="table-s0-speedometer" caption={l.speedometerTable}>
+			<thead>
+				<tr>
+					<th scope="col">{h.browser}</th>
+					<th scope="col">{h.version}</th>
+					<th scope="col" class="num">{h.speedometerScore}</th>
+					<th scope="col" class="num">{h.confidence}</th>
+					<th scope="col" class="num">{h.wallS}</th>
+					<th scope="col">{h.note}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each speedometer31.rows as row (row.browser)}
+					<tr style:--row={browserFill(row.browser)}>
+						<th scope="row">{browserName(row.browser)}</th>
+						<td>{row.version}</td>
+						<td class="num">{row.score === null ? `${labels.values.notAvailable}*` : num(row.score, 1)}</td>
+						<td class="num">{row.confidence ?? labels.values.notAvailable}</td>
+						<td class="num">{optionalNum(row.wallS, 2)}</td>
+						<td>{row.note ?? labels.values.none}</td>
+					</tr>
+				{/each}
+			</tbody>
+		</DataTable>
+		<p>{l.speedometerFootnote}</p>
+	</Evidence>
+
+	<Evidence id="stage-0-install" summary="Install size and launch timing">
 		<DataTable caption={stage0.title}>
 			<thead>
 				<tr>
@@ -86,20 +88,5 @@
 				{/each}
 			</tbody>
 		</DataTable>
-	</div>
+	</Evidence>
 </StageSection>
-
-<style>
-	.card {
-		padding: 1.1rem 1.1rem 0.5rem;
-		border: 1px solid var(--border);
-		border-radius: 6px;
-		background: var(--surface);
-	}
-
-	.footnote {
-		margin: 0.4rem 0 0;
-		font-size: 0.88rem;
-		color: var(--fg-muted);
-	}
-</style>
