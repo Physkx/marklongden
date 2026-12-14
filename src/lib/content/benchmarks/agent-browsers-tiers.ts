@@ -37,7 +37,6 @@ export interface TierList {
 	readonly ratesLabel?: string;
 	readonly leadingFootnotes?: readonly string[];
 	readonly footnotes?: readonly string[];
-	readonly omitPlatformNote?: boolean;
 	readonly tiers: readonly Tier[];
 }
 
@@ -321,7 +320,6 @@ export const tierLists: readonly TierList[] = [
 			'High effort, in-order scores. S tier requires results across five CLI browsers and multiple local drivers. The MCP runs covered three browsers. Times are median sums of the five CLI tasks.',
 			'GPT 6.1 Sol remains unranked with only preliminary results. GPT 6.3 Astra was tested separately at low effort.'
 		],
-		omitPlatformNote: true,
 		tiers: [
 			{
 				rank: 'S',

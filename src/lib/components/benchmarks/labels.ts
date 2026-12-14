@@ -31,12 +31,6 @@ export const labels = {
 			note: 'Scope / note'
 		}
 	},
-	machines: {
-		label: 'Operating systems',
-		macos: 'macOS',
-		comingSoon: ['Windows', 'Ubuntu', 'Omarchy'],
-		comingSoonStatus: 'Coming soon, currently testing'
-	},
 	features: {
 		heading: 'Solutions and features',
 		pricingFilterLabel: 'Pricing tier',
@@ -87,7 +81,6 @@ export const labels = {
 	tableToggle: 'Show data table',
 	tablesToggle: 'Show data tables',
 	preliminary: 'Preliminary',
-	platformNote: '** macOS results only. Windows, Ubuntu, Omarchy, and local model testing is in progress.',
 	resultsCaption: 'tasks and time',
 	memoryCaption: 'memory',
 	cpuCaption: 'CPU',
