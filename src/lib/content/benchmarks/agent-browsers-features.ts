@@ -492,7 +492,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '262 ms cold, 931 ms S1 warm',
 		botVerification: '5/5 T5, randomises FP',
 		secretInjection: 'Cookies / profile',
-		summary: 'Lightweight privacy-hardened Chromium leading privacy (93/100) and passing 225/225 tasks in order in the main CLI runs, with 74/100 on security and 33/39 features in BrowserSkill Local.',
+		summary: 'Lightweight privacy-hardened Chromium leading privacy (93/100), with 74/100 on security and 33/39 features in BrowserSkill Local.',
 		tradeoff: 'Compiles out Safe Browsing on its ungoogled-chromium base (URLhaus and uBlock badware lists stay on), keeps Manifest V2 for sideloaded extensions, failed headless C16 cascading-select submit (passed headful), and gates browser and CRLSet updates behind helium://setup cloud consent.',
 		color: 'var(--browser-helium)'
 	},
@@ -505,7 +505,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '287 ms cold, 102 ms S1 warm',
 		botVerification: '5/5 T5, randomises FP',
 		secretInjection: 'Cookies / profile',
-		summary: 'Privacy-first Chromium blocking ads, trackers, and fingerprinting by default, leading security (97/100) alongside 87/100 privacy, built-in 1Password trust, 101.8 ms S1 warm auth, 58/60 with retries using same-Mac agent-browser, and 120/120 with retry in follow-up CLI runs.',
+		summary: 'Privacy-first Chromium blocking ads, trackers, and fingerprinting by default, leading security (97/100) alongside 87/100 privacy, built-in 1Password trust, 101.8 ms S1 warm auth, and 58/60 with retries using same-Mac agent-browser.',
 		tradeoff: 'Ships wallet, rewards, and Leo AI surfaces that require admin policies or flags to suppress.',
 		color: 'var(--browser-brave)'
 	},
@@ -621,7 +621,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '200 ms cold, 108 ms warm tab',
 		botVerification: '5/5 T5, allows trackers',
 		secretInjection: 'Cookies / profile',
-		summary: 'Agent-first Chromium passing 33/39 features in BrowserSkill Local and 219/220 in order (220/220 with retry) main model-driven tasks.',
+		summary: 'Agent-first Chromium passing 33/39 features in BrowserSkill Local.',
 		tradeoff: 'Symlinks agent skills on launch, failed S1 authenticated cookie restoration (0/5) when copying --user-data-dir alone into a fresh HOME, blocks no trackers, and scores 46/100 security and 30/100 privacy.',
 		color: 'var(--browser-ego-lite)'
 	},
@@ -634,7 +634,7 @@ export const solutions: readonly Solution[] = [
 		fastLatency: '270 ms cold, 35 ms warm tab, 117 ms S1',
 		botVerification: '4/5 T5, allows trackers',
 		secretInjection: 'Cookies / profile',
-		summary: 'Reference Chromium build (90/100 security) with built-in 1Password trust and universal driver compatibility, passing 215/220 tasks in order in the main CLI runs.',
+		summary: 'Reference Chromium build (90/100 security) with built-in 1Password trust and universal driver compatibility.',
 		tradeoff: 'Accounted for 5 of 6 Stage 2b main model failures (all on Codex), blocks unpacked extensions on M158, and scores 42/100 on privacy.',
 		color: 'var(--browser-chrome)'
 	},

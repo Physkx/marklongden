@@ -152,7 +152,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'S',
 				items: [
-					item('Brave', ['brave'], 'Top security score, strong default privacy, and high reliability across drivers.', '97/100 sec & 87/100 priv', '97/100 security, 87/100 privacy, built-in 1Password desktop trust, native Rust Shields (42 weather-page responses), proxied Safe Browsing, 101.8 ms warm sign-in, 5/5 Cloudflare checks, 58/60 with retries using same-Mac agent-browser, and 118/120 strict (120/120 with retry) in CLI follow-up runs.', browser('brave')),
+					item('Brave', ['brave'], 'Top security score, strong default privacy, and high reliability across drivers.', '97/100 sec & 87/100 priv', '97/100 security, 87/100 privacy, built-in 1Password desktop trust, native Rust Shields (42 weather-page responses), proxied Safe Browsing, 101.8 ms warm sign-in, 5/5 Cloudflare checks, and 58/60 with retries using same-Mac agent-browser.', browser('brave')),
 					item('Cra', ['cra'], 'Lowest Chromium idle RAM, top Speedometer 3.1, built-in CLI and MCP, JS off by default.', '627 MB idle & 94/100 sec', 'MIT open-source Chromium 159.0.8154.74 (94/100 security, 78/100 privacy, 627 MB idle RSS, 105.9 MB settled footprint, 76.2 top Speedometer 3.1) with built-in Cra MCP (25.4 ms warm tab open) and Cra CLI running with allowsScripts=false, 30/39 BrowserSkill Local features plus native download and PDF export, 5/5 Cloudflare checks, and 104.2 ms warm sign-in.', browser('cra')),
 					item('Firefox', ['firefox'], 'Preliminary result, testing still in progress.', 'Testing in progress', 'Preliminary result, testing still in progress.', browser('firefox'))
 				]
@@ -160,7 +160,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'A',
 				items: [
-					item('Helium', ['helium'], 'Best privacy score, strong tracker blocking, and zero misses in main model runs.', '225/225 strict (93/100 priv)', '93/100 privacy, 225/225 in-order main model confirmation tasks, 5/5 Cloudflare checks, 25/25 ad and tracker blocking (41 weather-page responses), and zero outbound hosts on first launch before setup consent; 74/100 security.', browser('helium')),
+					item('Helium', ['helium'], 'Top privacy score, strong blocking, and zero first-launch hosts.', '93/100 priv & 74/100 sec', '93/100 privacy, 5/5 Cloudflare checks, 25/25 ad and tracker blocking (41 weather-page responses), and zero outbound hosts on first launch before setup consent; 74/100 security.', browser('helium')),
 					item('Ardia', ['ardia'], 'Built-in MCP and CLI, strong tracker blocking, and rapid updates.', '81/100 priv & 10 ad hits', 'Ardia 0.2.51-nightly.5 ships native two-tool Ardia MCP and Ardia CLI 0.8.0 (67 ms warm open), scored 81/100 privacy (10 weather-page responses, EFF randomised) and 74/100 security on an ungoogled-chromium base, 29/39 BrowserSkill Local features, 5/5 Cloudflare checks, and 133.5 ms warm sign-in.', browser('ardia')),
 					item('Crest', ['crest'], 'Low idle memory, zero vendor telemetry, and secure MCP with JS off.', '648 MB idle & 97 ms S1', 'Open-source Chromium 158.0.8127.108 + WebKit (80/100 security with Safe Browsing off by default, 75/100 privacy, 0 Crest telemetry hosts, 181.9 MB 60 s footprint, 75.1 Speedometer 3.1), 29/39 features, 97.2 ms warm sign-in, and Mach peer-verified per-Space MCP with runs_scripts=false.', browser('crest')),
 					item('Aside', ['aside'], 'Built-in vault, CLI, MCP, and autonomous subagent.', '15/15 subagent & 30/39 feat', 'Aside 2.0.2649.138 ships Aside Vault, 4-tool Aside MCP, incognito Aside REPL, and aside exec (15/15 tasks), alongside 30/39 BrowserSkill Local features (3/3 upload and download), 5/5 Cloudflare checks, 79/100 security, and 52/100 privacy.', browser('aside')),
@@ -172,7 +172,7 @@ export const tierLists: readonly TierList[] = [
 				items: [
 					item('Zen', ['zen'], 'Native Firefox-engine automation that tied 33/39 features, including PDF text.', '21/25 BiDi & 33/39 feat', 'Native Gecko WebDriver BiDi tying 33/39 features (including 3/3 in-browser PDF text via pdf.js) with 91/100 security, 87/100 privacy, and four demo-login misses in scripted core.', browser('zen')),
 					item('Edge', ['edge'], 'Strong security and built-in 1Password trust, paired with weak default privacy.', '95/100 sec & 38/100 priv', '95/100 security (SmartScreen threat feeds), 38/100 privacy, built-in 1Password desktop trust, and 4/5 Cloudflare checks.', browser('edge')),
-					item('Chrome', ['chrome'], 'Strong security and universal driver support, but five of the six main CLI misses occurred on Chrome.', '215/220 strict', '90/100 security, 42/100 privacy, 4/5 Cloudflare checks, and five missed tasks on Codex.', browser('chrome')),
+					item('Chrome', ['chrome'], 'Strong security and universal driver support, but weak default privacy.', '90/100 sec & 42/100 priv', '90/100 security, 42/100 privacy, 4/5 Cloudflare checks, and built-in 1Password trust.', browser('chrome')),
 					item('Dia', ['dia'], '96 ms fastest warm sign-in and 33/39 features, offset by weak privacy.', '33/39 feat & 96 ms S1', 'Upgraded to 1.60.1 (Chromium 158.0.8127.108, 0 missing CVEs, 81/100 security, 33/100 privacy, built-in 1Password desktop trust, 70.4 Speedometer 3.1), tying the top 33/39 features with 96.3 ms fastest warm sign-in.', browser('dia')),
 					item('Browser Use*', ['browser-use'], 'Stealth cloud CDP, 1Password connector, and CAPTCHA solving.', '55/76 (doc audit*)', 'Stealth cloud CDP with residential proxies, 1Password connector, CAPTCHA solver, and LiveURL (live tasks not yet measured*).'),
 					item('Browserbase*', ['browserbase'], '1Password autofill and live view, though only an hour free.', '55/76 (doc audit*)', 'Cloud CDP with official 1Password autofill, live takeover, stealth, and saved contexts (1 hr/mo free cap, live tasks not yet measured*).')
@@ -185,7 +185,7 @@ export const tierLists: readonly TierList[] = [
 					item('Yab', ['yab'], 'Zero CDP tab leak and blind sign_in tools, but hundreds of Chromium fixes behind.', '51/100 sec (229-737 CVEs)', '18/39 features including 3/3 in-browser PDF text, 0 personal-tab leak over its Unix socket, and blind sign_in(tab)/autofill(tab) tools, but Stable yab.dmg remains frozen on 0.51.0 (CEF 156, 737+ missing fixes + wild KEV CVE-2026-125350), tested 0.58.0 misses 229-230 fixes with no Safe Browsing or patch schedule, and GUI launches send a non-opt-out first-name ping.', browser('yab')),
 					item('Chromium', ['chromium'], 'Unsigned development snapshot that never auto-updates.', '45/100 sec & 56/100 priv', '5/5 Cloudflare checks and 33/39 BrowserSkill Local features, but an unsigned snapshot rejected by Gatekeeper and 1Password Touch ID with no auto-updater and 0/5 TodoMVC in Stage 3 BrowserSkill Remote.', browser('chromium')),
 					item('Comet', [], 'Built-in tracker blocking, but behind on Chromium updates.', '57/100 sec (434 CVEs)', '5/5 Cloudflare checks and built-in 1Password trust, but trails on Chromium 157 (434 missing M158 fixes) with 57/100 security and 37/100 privacy.', browser('comet')),
-					item('Ego Lite', ['ego-lite'], 'High model pass rate undone by profile restart failures, skill symlinks, and weak security.', '219/220 strict (46/100 sec)', '219/220 strict (220/220 with retry) in main model confirmation and 5/5 Cloudflare checks, but restored cookies on 0/5 profile-only restarts, silently symlinks agent skills, and scored 46/100 security and 30/100 privacy.', browser('ego-lite')),
+					item('Ego Lite', ['ego-lite'], 'Undone by profile restart failures, skill symlinks, and weak security.', '46/100 sec & 30/100 priv', '5/5 Cloudflare checks, but restored cookies on 0/5 profile-only restarts, silently symlinks agent skills, and scored 46/100 security and 30/100 privacy.', browser('ego-lite')),
 					item('Hyperbrowser*', ['hyperbrowser'], 'Stealth cloud browser with live view, no password vault.', '54/76 (doc audit*)', 'Managed stealth cloud browsers with liveUrl takeover, CAPTCHA solver, and MCP; no vault integration (live tasks not yet measured*).'),
 					item('Browserless*', ['browserless'], 'Touch-friendly live view, but self-hosting needs Enterprise.', '53/76 (doc audit*)', 'Hosted CDP/REST browser platform with mobile touch LiveURL and stealth; Enterprise-only self-hosting (live tasks not yet measured*).')
 				]
@@ -335,23 +335,23 @@ export const tierLists: readonly TierList[] = [
 				items: [
 					model('DeepSeek V4.1 Flash', 'opencode', 'https://api-docs.deepseek.com/quick_start/pricing/', '$0.15 / $0.60*', 'MCP 75/75', 'Best budget result. Every first attempt passed.', 'The only model in the four-way MCP comparison with 75 confirmed first-attempt passes. Peak rates are twice the off-peak rates.'),
 					model('Claude Haiku 5.5', 'claude', anthropic, '$0.10 / $0.50', 'MCP 75/75', 'All passed in order. 22 first attempts were unclear.', 'Haiku matched Luna on price and completed two more tasks. Of 75 first attempts, 52 passed, one failed and 22 were unclear.'),
-					model('GPT 6 Luna', 'codex', openai, '$0.10 / $0.50', 'MCP 73/75', 'Budget Codex pick. Both misses came in one Ego Lite run.', 'Luna costs one twentieth as much per token as GPT 6.2 Sol. It missed the Wikipedia read and login in the same run and retried neither.'),
+					model('GPT 6 Luna', 'codex', openai, '$0.10 / $0.50', 'MCP 73/75', 'Budget Codex pick. Both misses came in one run.', 'Luna costs one twentieth as much per token as GPT 6.2 Sol. It missed the Wikipedia read and login in the same run and retried neither.'),
 					model('Claude Opus 5.5', 'claude', anthropic, '$4 / $20', 'CLI 105/105', '69 s median. Matched Sonnet at twice the price per token.', 'Opus completed all five tasks in order across five browsers in Claude Code. Sonnet achieved the same score seven seconds faster at the median.')
 				]
 			},
 			{
 				rank: 'B',
 				items: [
-					model('MiniMax M3.1 Flash', 'opencode', 'https://platform.minimax.io/docs/pricing/overview', '$0.15 / $0.60', 'MCP 75/75', 'Low rates, but one run stalled for 36 minutes.', 'MiniMax passed 74 tasks on the first attempt with one unclear. A Helium run stalled while closing an extension window before recovering.'),
-					model('GPT 6.1 Terra', 'codex', openai, '$1 / $5', 'CLI 68/75', 'Recovered six of seven misses at half the rates of Sol.', 'Terra reached 74/75 with retries. It passed all 15 tasks on Brave but never recovered the missed login on Cra.'),
+					model('MiniMax M3.1 Flash', 'opencode', 'https://platform.minimax.io/docs/pricing/overview', '$0.15 / $0.60', 'MCP 75/75', 'Low rates, but one run stalled for 36 minutes.', 'MiniMax passed 74 tasks on the first attempt with one unclear. One run stalled while closing an extension window before recovering.'),
+					model('GPT 6.1 Terra', 'codex', openai, '$1 / $5', 'CLI 68/75', 'Recovered six of seven misses at half the rates of Sol.', 'Terra reached 74/75 with retries and never recovered one missed login.'),
 					model('Gemini 4 Neon', 'antigravity', google, '$3 / $15', 'CLI 105/105', '108 s median. Same score as Hydrogen at twice the rates.', 'Neon also passed all 45 screening tasks across nine browsers. Hydrogen was 44 seconds faster at the median in the CLI comparison.')
 				]
 			},
 			{
 				rank: 'C',
 				items: [
-					model('GPT 6.2 Sol', 'codex', openai, '$2 / $10', 'CLI 97/105', 'Four misses remained after retries at Sonnet rates.', 'Sol recovered all four misses on Brave and Cra but left four Chrome tasks incomplete. Sonnet finished all 105 in order.'),
-					model('GPT 6.2 Astra', 'codex', 'https://developers.openai.com/api/docs/models/gpt-6.2-astra', '$8 / $40', 'CLI 104/105', '76 s median. One miss at four times Sonnet rates.', 'Astra missed TodoMVC on Chrome. Sonnet and Hydrogen both finished every task in order at lower rates and with shorter median task totals.'),
+					model('GPT 6.2 Sol', 'codex', openai, '$2 / $10', 'CLI 97/105', 'Four misses remained after retries at Sonnet rates.', 'Sol left four tasks incomplete across two runs. Sonnet finished all 105 in order.'),
+					model('GPT 6.2 Astra', 'codex', 'https://developers.openai.com/api/docs/models/gpt-6.2-astra', '$8 / $40', 'CLI 104/105', '76 s median. One miss at four times Sonnet rates.', 'Astra missed TodoMVC. Sonnet and Hydrogen both finished every task in order at lower rates and with shorter median task totals.'),
 					model('Claude Mythos 5.2', 'claude', anthropic, '$8 / $40', 'CLI 74/75', '63 s median. Close to Sonnet at four times the rates.', 'Mythos recovered its missed headline on retry. It reached 52/60 with retries on local drivers, five fewer passes than Sonnet.'),
 					model('Gemini 4 Carbon', 'antigravity', google, '$4 / $20', 'CLI 105/105', '195 s median. Slowest CLI setup despite a perfect score.', 'Carbon matched Hydrogen on all five browsers but took over three times as long at the median and has higher token rates.')
 				]

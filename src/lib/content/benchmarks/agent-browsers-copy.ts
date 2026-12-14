@@ -12,7 +12,7 @@ export const agentBrowsersCopy = {
 	summary: {
 		notableMentionsHeading: 'Notable mentions',
 		notableMentions: [
-			"Ardia is an active all-rounder that is improving rapidly, and Kernel is a strong pick when CAPTCHA solving and blind 1Password injection matter. Aside 2.0's built-in subagent passed all 15/15 tasks, ahead of dedicated frameworks like Stagehand v3 (20/25 with GPT 6.2 Sol) and Skyvern (10/25 on both Sol and Sonnet 5.5). Meanwhile, Ego Lite passed 219/220 main model tasks (220/220 with retry) but silently symlinked agent skills into local folders on launch and failed all five signed-in profile restarts, Helium led on privacy (93/100) while scoring 74/100 on security, and Chrome accounted for 5 of the 6 main model-run failures.",
+			"Ardia is an active all-rounder that is improving rapidly, and Kernel is a strong pick when CAPTCHA solving and blind 1Password injection matter. Aside 2.0's built-in subagent passed all 15/15 tasks, ahead of dedicated frameworks like Stagehand v3 (20/25 with GPT 6.2 Sol) and Skyvern (10/25 on both Sol and Sonnet 5.5). Meanwhile, Ego Lite silently symlinked agent skills into local folders on launch and failed all five signed-in profile restarts, and Helium led on privacy (93/100) while scoring 74/100 on security.",
 			'On the driver side, the Playwright library leads local capability (39/39 across seven browsers) with low attach overhead, though it lacks higher-level agent helpers that you have to build yourself. BrowserSkill MCP keeps replies compact compared with BrowserSkill CLI while driving real paired browsers. If an agent only needs to read pages or PDFs without clicking, Jina Reader passed all 15/15 read and PDF tasks on its free 20 requests/min tier (Wikipedia 1.15 s, headline 3.14 s, PDF 0.38 s).',
 			'For stealth and hygiene, standard CDP, Playwright, and MCP launches failed all 69 passive Cloudflare checks and were flagged as robots on every BrowserScan check, whereas BrowserSkill cleared them cleanly. Built-in ad blockers help agents as much as humans, cutting weather-page responses from 200 on Chrome down to 41 on Helium and 10 on Ardia. Finally, raw CDP and BiDi target listings exposed tabs from separate contexts on all 15 CDP Chromium browsers and Zen (with Yab\'s Unix socket the lone persistent exception), so profile separation still matters when mixing personal and agent browsing.',
 			'DRM playback and Widevine support are not scored, since this benchmark rates browsers for agents to drive, not for people to watch video in.'
@@ -24,7 +24,7 @@ export const agentBrowsersCopy = {
 				useCase: 'Best browser for external agent drivers',
 				pick: 'Brave',
 				detail:
-					'Top security (97/100) and strong privacy (87/100) with built-in 1Password trust, 101.8 ms warm sign-in, 5/5 Cloudflare checks, 42 weather-page responses, 58/60 with retries on same-Mac agent-browser, and 118/120 strict (120/120 with retry) in follow-up model runs.'
+					'Top security (97/100) and strong privacy (87/100) with built-in 1Password trust, 101.8 ms warm sign-in, 5/5 Cloudflare checks, 42 weather-page responses, and 58/60 with retries on same-Mac agent-browser.'
 			},
 			{
 				card: { label: 'Traditional browser', logos: ['firefox'], highlight: 'Preliminary, testing in progress' },
@@ -73,7 +73,7 @@ export const agentBrowsersCopy = {
 				id: 'best-browser-for-coding-agents',
 				question: 'Which browser should I give to Claude Code, Codex, or Antigravity?',
 				answer:
-					'Give them Brave if you drive the browser through an external tool, or Cra or Aside 2.0 if you want built-in MCP and CLI support. Brave topped security at 97/100, scored 87/100 on privacy, passed 58/60 with retries using same-Mac agent-browser, and hit 120/120 with retries in follow-up CLI runs. Cra idled lowest among Chromium browsers at 627 MB, led Speedometer 3.1 at 76.2 runs/min, and keeps page JavaScript off by default.'
+					'Give them Brave if you drive the browser through an external tool, or Cra or Aside 2.0 if you want built-in MCP and CLI support. Brave topped security at 97/100, scored 87/100 on privacy, and passed 58/60 with retries using same-Mac agent-browser. Cra idled lowest among Chromium browsers at 627 MB, led Speedometer 3.1 at 76.2 runs/min, and keeps page JavaScript off by default.'
 			},
 			{
 				id: 'playwright-mcp-vs-chrome-devtools-mcp-vs-agent-browser',
@@ -92,12 +92,6 @@ export const agentBrowsersCopy = {
 				question: 'Which browser uses the least RAM when running parallel AI agents?',
 				answer:
 					'At idle, Safari used the least memory at 279 MB RSS (86.9 MB 60 s macOS memory footprint), though it has no CDP or extension support. Among Chromium browsers, Cra idled lowest at 627 MB RSS (105.9 MB settled footprint), ahead of Crest at 648 MB (181.9 MB 60 s footprint) and Ardia at 809 MB on 0.2.49, while Opera (2,557 MB), Comet (2,579 MB), and Zen (2,983 MB, 877.0 MB 60 s footprint) sat highest.'
-			},
-			{
-				id: 'why-stock-chrome-failed-model-runs',
-				question: 'Which tasks did agents miss on Chrome?',
-				answer:
-					'In the main CLI runs Chrome scored 215/220. Sol missed Wikipedia, the Daily Mail headline and two logins. Astra missed TodoMVC. All five misses were on Codex. Helium scored 225/225.'
 			},
 			{
 				id: 'are-new-ai-browsers-safe-for-work',
@@ -200,13 +194,13 @@ export const agentBrowsersCopy = {
 			heading: 'Model-driven confirmation',
 			question: 'Which browsers and model setups completed the most tasks reliably?',
 			findings: [
-				'In 133 main CLI runs, agents passed 659/665 tasks in order and 660/665 with retries. Helium scored 225/225, Ego Lite 219/220 and Chrome 215/220. The CLI counts a recovery before the next task as an in-order pass.',
-				'In the three-repeat Mac follow-up (274/285 strict, 284/285 with retry), Brave scored 118/120 strict and 120/120 with retry against Cra at 117/120 strict and 119/120 with retry.',
+				'In 133 main CLI runs, agents passed 659/665 tasks in order and 660/665 with retries. The CLI counts a recovery before the next task as an in-order pass.',
+				'In the three-repeat Mac follow-up, agents passed 274/285 tasks in order and 284/285 with retry.',
 				'All 18 Antigravity follow-up runs (Gemini 4 Hydrogen, Neon, and Carbon) passed 90/90 strict (30/30 each), matching Claude Sonnet 5.5 (30/30) and Claude Opus 5.5 (30/30). Across both sets, all five completed 105/105 CLI tasks in order.',
-				'With GPT 6.1 Terra across five browsers (68/75 strict, 74/75 with retry), Brave passed 15/15 in order, ahead of Cra (14/15, the only unrecovered miss in all 57 follow-up runs), Ego Lite (14/15 strict, 15/15 retry), Chrome (13/15 strict, 15/15 retry), and Helium (12/15 strict, 15/15 retry).',
+				'GPT 6.1 Terra passed 68/75 tasks in order and 74/75 with retry, leaving the only unrecovered miss in all 57 follow-up runs.',
 				'CLI timings add the five task durations in each run. MCP timings add the five observed tool-call windows. Each table reports the median of those sums.',
-				'GPT 6.3 Astra Low on Codex passed 59/60 tasks in order over BrowserSkill MCP and 60/60 with retries; only one Helium demo login needed a later retry.',
-				'At high effort over BrowserSkill MCP (60 runs), DeepSeek V4.1 Flash, Claude Haiku 5.5, and MiniMax M3.1 Flash each passed 75/75 in order, and GPT 6 Luna passed 73/75 (both misses in one Ego Lite run), for 298/300 overall.'
+				'GPT 6.3 Astra Low on Codex passed 59/60 tasks in order over BrowserSkill MCP and 60/60 with retries; only one demo login needed a later retry.',
+				'At high effort over BrowserSkill MCP (60 runs), DeepSeek V4.1 Flash, Claude Haiku 5.5, and MiniMax M3.1 Flash each passed 75/75 in order, and GPT 6 Luna passed 73/75 (both misses in one run), for 298/300 overall.'
 			],
 			caveats: [
 				'CLI results combine 133 runs across two hosts with 57 runs on the same Mac.',
@@ -344,6 +338,6 @@ export const agentBrowsersCopy = {
 	},
 	next: {
 		heading: 'What comes next',
-		body: 'macOS results now cover all 18 local browsers across Scripting, Signed-In, Drivers, Memory, and Security & Privacy, alongside the Cra, Brave, and GPT 6.1 Terra model follow-up, same-Mac driver runs, mid-task session expiry and DOM edge cases, 1Password blind login, security audits, Speedometer 3.1, Kernel Cloud, Stagehand v3, Firecrawl, and Jina Reader. Next up: real-SaaS 2FA persistence, Linux Docker container restarts, prompt-injection tests, interactive Crest and Yab MCP gates, and native baselines on Ubuntu 24.04, Windows 11, and Omarchy.'
+		body: 'macOS results now cover all 18 local browsers across Scripting, Signed-In, Drivers, Memory, Security, and Privacy, alongside the Cra, Brave, and GPT 6.1 Terra model follow-up, same-Mac driver runs, mid-task session expiry and DOM edge cases, 1Password blind login, security audits, Speedometer 3.1, Kernel Cloud, Stagehand v3, Firecrawl, and Jina Reader. Next up: real-SaaS 2FA persistence, Linux Docker container restarts, prompt-injection tests, interactive Crest and Yab MCP gates, and native baselines on Ubuntu 24.04, Windows 11, and Omarchy.'
 	}
 } as const;
