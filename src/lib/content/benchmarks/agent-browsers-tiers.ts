@@ -511,7 +511,7 @@ export const tierLists: readonly TierList[] = [
 				rank: 'S',
 				items: [
 					item('Safari', ['safari'], 'Lowest idle RAM of any browser tested, but no CDP or extension support.', '279 MB idle', '279 MB median idle RSS across 6 processes, 86.9 MB 60 s macOS memory footprint and 90.0 MB settled at 10 s, summed across safaridriver and Safari/WebKit processes.', browser('safari')),
-					item('Cra', ['cra'], 'Lowest idle RAM and smallest settled footprint of the Chromium browsers with a tab open.', '627 MB idle', '627 MB median idle RSS across 5 processes and a 105.9 MB settled macOS memory footprint.', browser('cra'))
+					item('Cra', ['cra'], 'Lowest idle RAM and smallest settled footprint of the Chromium browsers.', '627 MB idle', '627 MB median idle RSS across 5 processes and a 105.9 MB settled macOS memory footprint.', browser('cra'))
 				]
 			},
 			{
