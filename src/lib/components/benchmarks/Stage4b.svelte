@@ -4,6 +4,8 @@
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
+	import Evidence from './Evidence.svelte';
+	import Legend from './Legend.svelte';
 	import Board, { type BoardCell, type BoardColumn, type BoardRow } from './Board.svelte';
 	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
@@ -73,9 +75,17 @@
 	]
 		.filter((item) => item.shown)
 		.map(({ label, fill }) => ({ label, fill }));
+
+	const disclosures = [
+		{ label: 'Cell results', body: cellTable },
+		{ label: 'Model results', body: modelTable },
+		{ label: 'Driver results', body: driverTable },
+		{ label: 'Task passes', body: taskTable },
+		{ label: 'Teardown holds', body: holdTable }
+	];
 </script>
 
-{#snippet driverTables()}
+{#snippet driverTable()}
 	<DataTable caption={l.driverTable}>
 		<thead>
 			<tr>
@@ -102,6 +112,9 @@
 			{/each}
 		</tbody>
 	</DataTable>
+{/snippet}
+
+{#snippet taskTable()}
 	<DataTable caption={l.taskTable}>
 		<thead>
 			<tr>
@@ -182,8 +195,7 @@
 	</DataTable>
 {/snippet}
 
-{#snippet gridTables()}
-	{@render cellTable()}
+{#snippet modelTable()}
 	<DataTable caption={l.modelTable}>
 		<thead>
 			<tr>
@@ -210,8 +222,9 @@
 			{/each}
 		</tbody>
 	</DataTable>
+{/snippet}
 
-	{@render driverTables()}
+{#snippet holdTable()}
 	<DataTable caption={l.holdTable}>
 		<thead>
 			<tr>
@@ -235,16 +248,53 @@
 {/snippet}
 
 <StageSection id="stage-4b" copy={agentBrowsersCopy.stages.stage4b}>
-	<ChartFigure id="chart-s4b-pass" title={l.gridChart} table={gridTables} tableLabel={labels.tablesToggle}>
+	<ChartFigure id="chart-s4b-pass" title={l.gridChart}>
 		<Board caption={l.gridChart} rowHeader={h.driver} columns={gridColumns} rows={gridRows} footer={gridFooter} />
+		<div class="disclosures">
+			{#each disclosures as disclosure (disclosure.label)}
+				<details>
+					<summary>{disclosure.label}</summary>
+					{@render disclosure.body()}
+				</details>
+			{/each}
+		</div>
 	</ChartFigure>
 
-	<ChartFigure id="chart-s4b-skyvern" title={l.skyvernChart} legend={skyvernLegend} table={skyvernTable}>
+	<Evidence id="chart-s4b-skyvern" summary={l.skyvernChart}>
+		<Legend items={skyvernLegend} />
 		<RankedBars rows={skyvernChart} title={l.skyvernChart} />
-	</ChartFigure>
+		{@render skyvernTable()}
+	</Evidence>
 </StageSection>
 
 <style>
+	.disclosures {
+		margin-top: 1rem;
+		border-top: 1px solid var(--border);
+	}
+
+	details + details {
+		border-top: 1px solid var(--border);
+	}
+
+	summary {
+		width: fit-content;
+		padding-block: 0.6rem;
+		font: 0.75rem/1.5 var(--mono);
+		letter-spacing: 0.06em;
+		color: var(--fg-muted);
+		cursor: pointer;
+	}
+
+	summary:hover,
+	summary:focus-visible {
+		color: var(--accent-strong);
+	}
+
+	details[open] summary {
+		margin-bottom: 0.75rem;
+	}
+
 	.footnote {
 		margin: 0.25rem 0 0.6rem;
 		font-size: 0.88rem;

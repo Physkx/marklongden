@@ -215,14 +215,14 @@
 {/snippet}
 
 <StageSection id="stage-2b" copy={agentBrowsersCopy.stages.stage2b}>
-	<ModelBrowserChart id="chart-s2b-browsers" title={l.browserBoard} subtitle={labels.preliminary} {browserTable} low={{ label: l.astraLow, chart: astraChart, table: astraTable }}>
-		{#snippet children(rows)}
-			<ModelResults {rows} />
-		{/snippet}
-	</ModelBrowserChart>
 	<ChartFigure id="chart-s2b-routes" title={l.setupBoard} subtitle={labels.preliminary} table={setupBoardTables} tableLabel={labels.tablesToggle}>
 		<Comparison label={l.setupBoard} choices={setupChoices} bind:active={setupView}>
 			<ModelResults rows={setupRows[setupView]} setups />
 		</Comparison>
 	</ChartFigure>
+	<ModelBrowserChart id="chart-s2b-browsers" title={l.browserBoard} subtitle={labels.preliminary} {browserTable} low={{ label: l.astraLow, chart: astraChart, table: astraTable }}>
+		{#snippet children(rows)}
+			<ModelResults {rows} />
+		{/snippet}
+	</ModelBrowserChart>
 </StageSection>

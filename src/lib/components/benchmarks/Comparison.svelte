@@ -1,13 +1,24 @@
 <script lang="ts" generics="T extends string">
 	import type { Snippet } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 
 	let { label, choices, active = $bindable(), children }: {
 		label: string;
-		choices: readonly { id: T; label: string; anchor?: string }[];
+		choices: readonly { id: T; label: string; anchor?: string; hashes?: readonly string[] }[];
 		active: T;
 		children: Snippet;
 	} = $props();
+
+	function selectHash() {
+		const hash = decodeURIComponent(location.hash.slice(1));
+		const choice = hash && choices.find((option) => option.anchor === hash || option.hashes?.includes(hash));
+		if (choice) active = choice.id;
+	}
+
+	afterNavigate(selectHash);
 </script>
+
+<svelte:window onhashchange={selectHash} />
 
 <div class="comparison">
 	<div class="choices" role="group" aria-label={label}>

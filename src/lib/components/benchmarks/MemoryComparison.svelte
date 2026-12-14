@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { afterNavigate } from '$app/navigation';
 	import { settledFootprints, stage0 } from '#lib/content/benchmarks/agent-browsers.js';
 	import { signedIn } from '#lib/content/benchmarks/agent-browsers-signed-in.js';
 	import Comparison from './Comparison.svelte';
@@ -7,7 +6,7 @@
 	import { labels } from './labels.js';
 
 	const choices = [
-		{ id: 'idle', label: '60 s idle' },
+		{ id: 'idle', label: '60 s idle', hashes: ['chart-s0-idle-rss', 'chart-summary-idle'] },
 		{ id: 'signIn', label: 'Sign-in idle', anchor: 'chart-signed-in-idle-rss' },
 		{ id: 'rss', label: '10 s RSS', anchor: 'chart-settled-rss' },
 		{ id: 'footprint', label: '10 s footprint', anchor: 'chart-settled-footprint' }
@@ -42,18 +41,7 @@
 		ascending = key !== column || !ascending;
 		column = key;
 	}
-
-	function selectHash() {
-		const hash = location.hash.slice(1);
-		const choice = choices.find((option) => 'anchor' in option && option.anchor === hash);
-		if (choice) metric = choice.id;
-		else if (hash === 'chart-s0-idle-rss' || hash === 'chart-summary-idle') metric = 'idle';
-	}
-
-	afterNavigate(selectHash);
 </script>
-
-<svelte:window onhashchange={selectHash} />
 
 {#snippet header(key: Column, text: string)}
 	<th scope="col" aria-sort={key === column ? (ascending ? 'ascending' : 'descending') : 'none'}>
@@ -68,7 +56,7 @@
 		<thead>
 			<tr>
 				{@render header('name', labels.memory.headers.browser)}
-				{@render header(metric, metric === 'footprint' ? 'Footprint (MB)' : 'RSS (MB)')}
+				{@render header(metric, `${metric === 'footprint' ? 'Footprint' : 'RSS'} (${labels.units.mib})`)}
 			</tr>
 		</thead>
 		<tbody>
@@ -88,7 +76,7 @@
 					<td>
 						<div class="meter">
 							<span class="track" aria-hidden="true"><span style:width={`${(value ?? 0) / scale * 100}%`}></span></span>
-							<span class="value">{optionalNum(value, metric === 'idle' ? 0 : 1)} {value === null ? '' : labels.units.mib}</span>
+							<span class="value">{optionalNum(value, metric === 'idle' ? 0 : 1)}</span>
 						</div>
 					</td>
 				</tr>

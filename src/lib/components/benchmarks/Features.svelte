@@ -225,7 +225,7 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 1.25rem;
-		padding-top: 4.5rem;
+		padding-top: 2.5rem;
 		scroll-margin-top: 1rem;
 	}
 

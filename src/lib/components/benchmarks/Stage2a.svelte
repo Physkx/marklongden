@@ -2,8 +2,9 @@
 	import type { BrowserId } from '#lib/content/benchmarks/agent-browsers.js';
 	import { stage2a, stage2b, type ScreeningBattery } from '#lib/content/benchmarks/agent-browsers-models.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
-	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
+	import Evidence from './Evidence.svelte';
+	import Legend from './Legend.svelte';
 	import RankedBars from './RankedBars.svelte';
 	import StageSection from './StageSection.svelte';
 	import { browserFill, browserName, fraction, median, muted, num, type ChartRow } from './format.js';
@@ -67,7 +68,9 @@
 {/snippet}
 
 <StageSection id="stage-2a" copy={agentBrowsersCopy.stages.stage2a}>
-	<ChartFigure id="chart-s2a-task-sum" title={l.taskSumChart} {legend} {table}>
+	<Evidence id="chart-s2a-task-sum" summary={l.taskSumChart}>
+		<Legend items={legend} />
 		<RankedBars rows={taskSumRows} title={l.taskSumChart} />
-	</ChartFigure>
+		{@render table()}
+	</Evidence>
 </StageSection>

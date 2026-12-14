@@ -10,6 +10,8 @@
 	};
 
 	let { rows, title, domain: domainProp, mark = 'bar', ranked = false }: Props = $props();
+	const uid = $props.id();
+	let open = $state<string>();
 
 	const niceCeiling = (value: number): number => {
 		const half = 10 ** Math.floor(Math.log10(value)) / 2;
@@ -37,7 +39,8 @@
 
 <ol class={['ranked', !ranked && 'unranked', noteChars > 0 && 'noted']} style:--note-chars={noteChars} aria-label={title}>
 	{#each rows as row, index (row.id)}
-		<li class="row">
+		{@const detailsId = row.details?.length ? `${uid}-${index}` : undefined}
+		<li class={['row', open === row.id && 'open']}>
 			{#if ranked}
 				<span class="rank" aria-hidden="true">{ranks[index]}</span>
 			{/if}
@@ -59,9 +62,18 @@
 				{/if}
 				<span class="value">{row.display}</span>
 			</span>
-			{#if row.details?.length}
-				<span class="details" role="tooltip">
-					{#each row.details as detail (detail)}
+			{#if detailsId}
+				<button
+					type="button"
+					class="hit"
+					aria-label="{row.label}: {row.display}"
+					aria-expanded={open === row.id}
+					aria-describedby={detailsId}
+					onclick={() => (open = open === row.id ? undefined : row.id)}
+					onkeydown={(event) => event.key === 'Escape' && (open = undefined)}
+				></button>
+				<span class="details" id={detailsId} role="tooltip">
+					{#each row.details ?? [] as detail (detail)}
 						<span>{detail}</span>
 					{/each}
 				</span>
@@ -205,12 +217,30 @@
 		white-space: nowrap;
 	}
 
-	.row:hover .label {
+	.row:hover .label,
+	.row:focus-within .label {
 		color: var(--accent-strong);
 	}
 
-	.row:hover .bar {
+	.row:hover .bar,
+	.row:focus-within .bar {
 		filter: brightness(1.12);
+	}
+
+	.hit {
+		position: absolute;
+		inset: -0.15rem -0.25rem;
+		z-index: 1;
+		padding: 0;
+		border: 0;
+		border-radius: 4px;
+		background: transparent;
+		cursor: pointer;
+	}
+
+	.hit:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 
 	.details {
@@ -232,7 +262,9 @@
 		pointer-events: none;
 	}
 
-	.row:hover .details {
+	.row:hover .details,
+	.row.open .details,
+	.row:has(.hit:focus-visible) .details {
 		display: grid;
 	}
 </style>
