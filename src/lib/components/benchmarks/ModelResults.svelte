@@ -1,36 +1,31 @@
 <script lang="ts">
-	import type { BrowserId, Fraction, HarnessId } from '#lib/content/benchmarks/agent-browsers.js';
-	import { browserName, fraction, num } from './format.js';
+	import type { Fraction, HarnessId } from '#lib/content/benchmarks/agent-browsers.js';
+	import { fraction, num } from './format.js';
 	import { labels } from './labels.js';
 
-	type Timed = { readonly strict: Fraction; readonly medianTaskSumS: number | null };
-	type Result = (Timed & { readonly browser: BrowserId }) | (Timed & { readonly route: string; readonly harness: HarnessId });
-	let { rows, setups = false }: {
-		rows: readonly Result[];
-		setups?: boolean;
-	} = $props();
+	type Result = { readonly strict: Fraction; readonly medianTaskSumS: number | null; readonly route: string; readonly harness: HarnessId };
+	let { rows }: { rows: readonly Result[] } = $props();
 
 	const l = labels.stage2b;
-	const name = (row: Result) => 'browser' in row ? browserName(row.browser) : row.route;
-	const maxTime = $derived(Math.max(setups ? 200 : 100, ...rows.map((row) => row.medianTaskSumS ?? 0)));
+	const maxTime = $derived(Math.max(200, ...rows.map((row) => row.medianTaskSumS ?? 0)));
 </script>
 
-<table class={{ setups }} aria-label={setups ? l.setupBoard : l.browserBoard}>
+<table aria-label={l.setupBoard}>
 	<thead>
 		<tr>
-			<th scope="col">{setups ? l.setupHeader : l.headers.browser}</th>
+			<th scope="col">{l.setupHeader}</th>
 			<th scope="col">{l.inOrder}</th>
 			<th scope="col">{l.time}</th>
 		</tr>
 	</thead>
 	<tbody>
-		{#each rows as row (name(row))}
+		{#each rows as row (row.route)}
 			{@const pct = 100 * row.strict.passed / row.strict.total}
 			<tr>
 				<th scope="row">
 					<span class="name">
-						<img src="/logos/{'browser' in row ? row.browser : row.harness}.webp" alt="" width="23" height="23" />
-						{name(row)}
+						<img src="/logos/{row.harness}.webp" alt="" width="23" height="23" />
+						{row.route}
 					</span>
 				</th>
 				<td>
@@ -53,9 +48,8 @@
 </table>
 
 <style>
-	thead th:first-child { width: 27%; }
+	thead th:first-child { width: 36%; }
 	thead th:nth-child(2) { width: 26%; }
-	.setups thead th:first-child { width: 36%; }
 
 	small {
 		display: inline-block;
@@ -75,10 +69,8 @@
 			font-size: 0.68rem;
 		}
 
-		thead th:first-child { width: 35%; }
-		.setups thead th:first-child { width: 40%; }
-		.setups img { display: none; }
-		img { width: 18px; height: 18px; }
+		thead th:first-child { width: 40%; }
+		img { display: none; }
 	}
 
 	@container (max-width: 285px) {

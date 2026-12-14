@@ -39,17 +39,6 @@ export interface FirstAttempt {
 	readonly failed: number;
 }
 
-export interface BrowserResult extends ModelResult {
-	readonly browser: BrowserId;
-	readonly versions: string;
-	readonly first?: FirstAttempt;
-}
-
-export interface BrowserTable {
-	readonly rows: readonly BrowserResult[];
-	readonly total: ModelResult & { readonly first?: FirstAttempt };
-}
-
 export interface RouteResult extends ModelResult {
 	readonly route: string;
 	readonly modelName: string;
@@ -81,20 +70,15 @@ export interface FollowUpRoute {
 
 export interface Confirmation extends ModelStage {
 	readonly browsers: readonly BrowserId[];
-	readonly browserTables: readonly (BrowserTable & { readonly id: 'frozen' | 'sonnet-addendum' | 'combined'; readonly title: string })[];
 	readonly routes: readonly RouteResult[];
 	readonly misses: readonly TaskMiss[];
 	readonly followUp: {
 		readonly dates: RunDates;
-		readonly braveCra: BrowserTable;
 		readonly routes: readonly FollowUpRoute[];
-		readonly terra: BrowserTable;
 		readonly misses: readonly TaskMiss[];
 	};
 	readonly mcp: {
-		readonly sweep: BrowserTable;
 		readonly routes: readonly RouteResult[];
-		readonly astraLow: BrowserTable;
 		readonly misses: readonly TaskMiss[];
 	};
 }
@@ -248,38 +232,6 @@ export const stage2b: Confirmation = {
 	question: 'Across repeated runs with eight model and agent setups, which shortlisted browser and setup finish agent tasks most reliably and quickly?',
 	dates: { start: '2026-12-02', end: '2026-12-02', timeZone: nz },
 	browsers: ['helium', 'ego-lite', 'chrome'],
-	browserTables: [
-		{
-			id: 'frozen',
-			title: 'Main test set, 8 setups x 5 repeats',
-			rows: [
-				{ browser: 'helium', versions: '0.22.5.1', ...result(40, 0, of(200, 200), of(200, 200), 40, 86.524) },
-				{ browser: 'ego-lite', versions: '0.6.4.22 -> 0.6.4.23', ...result(39, 1, of(194, 195), of(195, 195), 36, 78.007) },
-				{ browser: 'chrome', versions: '158.0.8127.37 -> 158.0.8127.107', ...result(39, 1, of(190, 195), of(190, 195), 39, 77.395) }
-			],
-			total: result(118, 2, of(584, 590), of(585, 590), 115, 80.398)
-		},
-		{
-			id: 'sonnet-addendum',
-			title: 'Claude Sonnet 5.5 follow-up, fresh browser per run',
-			rows: [
-				{ browser: 'helium', versions: '0.22.5.1', ...result(5, 0, of(25, 25), null, 5, 74.698) },
-				{ browser: 'ego-lite', versions: '0.6.4.23', ...result(5, 0, of(25, 25), null, 5, 60.206) },
-				{ browser: 'chrome', versions: '158.0.8127.107', ...result(5, 0, of(25, 25), null, 5, 61.963) }
-			],
-			total: result(15, 0, of(75, 75), null, 15, 61.963)
-		},
-		{
-			id: 'combined',
-			title: 'Combined, all 9 setups',
-			rows: [
-				{ browser: 'helium', versions: '0.22.5.1', ...result(45, 0, of(225, 225), of(225, 225), 45, 83.75) },
-				{ browser: 'ego-lite', versions: '0.6.4.22 -> 0.6.4.23', ...result(44, 1, of(219, 220), of(220, 220), 41, 74.726) },
-				{ browser: 'chrome', versions: '158.0.8127.37 -> 158.0.8127.107', ...result(44, 1, of(215, 220), of(215, 220), 44, 73.899) }
-			],
-			total: result(133, 2, of(659, 665), of(660, 665), 130, 78.165)
-		}
-	],
 	routes: [
 		{ route: 'Sonnet / Claude', modelName: 'Claude Sonnet 5.5', modelId: 'claude-sonnet-5-5', harness: 'claude', suite: 'addendum', reasoning: 'effort: high', ...result(15, 0, of(75, 75), of(75, 75), 15, 61.963), note: 'Each run used a fresh browser. Three runs needed script retries before the next task.' },
 		{ route: 'Opus / Claude', modelName: 'Claude Opus 5.5', modelId: 'claude-opus-5-5', harness: 'claude', suite: 'frozen', reasoning: 'effort: high', ...result(15, 0, of(75, 75), of(75, 75), 14, 76.008), note: 'One run left out of timing due to an overlapping session.' },
@@ -299,13 +251,6 @@ export const stage2b: Confirmation = {
 	],
 	followUp: {
 		dates: { start: '2026-12-08', end: '2026-12-09', timeZone: nz },
-		braveCra: {
-			rows: [
-				{ browser: 'brave', versions: '158.1.100.59', ...fresh(24, of(118, 120), of(120, 120), 72.696) },
-				{ browser: 'cra', versions: '0.1.67', ...fresh(24, of(117, 120), of(119, 120), 74.763) }
-			],
-			total: fresh(48, of(235, 240), of(239, 240), 74.537)
-		},
 		routes: [
 			{ route: 'Sonnet / Claude', modelName: 'Claude Sonnet 5.5', strict: of(30, 30), withRetry: of(30, 30), medianTaskSumS: 63.168, brave: { strict: of(15, 15), medianTaskSumS: 60.679 }, cra: { strict: of(15, 15), medianTaskSumS: 65.657 } },
 			{ route: 'Opus / Claude', modelName: 'Claude Opus 5.5', strict: of(30, 30), withRetry: of(30, 30), medianTaskSumS: 51.471, brave: { strict: of(15, 15), medianTaskSumS: 54.177 }, cra: { strict: of(15, 15), medianTaskSumS: 47.397 } },
@@ -316,16 +261,6 @@ export const stage2b: Confirmation = {
 			{ route: 'Astra / Codex', modelName: 'GPT 6.2 Astra', strict: of(30, 30), withRetry: of(30, 30), medianTaskSumS: 84.504, brave: { strict: of(15, 15), medianTaskSumS: 65.694 }, cra: { strict: of(15, 15), medianTaskSumS: 94.543 } },
 			{ route: 'Sol / Codex', modelName: 'GPT 6.2 Sol', strict: of(26, 30), withRetry: of(30, 30), medianTaskSumS: 75.268, brave: { strict: of(13, 15), medianTaskSumS: 97.531 }, cra: { strict: of(13, 15), medianTaskSumS: 74.608 } }
 		],
-		terra: {
-			rows: [
-				{ browser: 'brave', versions: '158.1.100.59', ...fresh(3, of(15, 15), of(15, 15), 69.928) },
-				{ browser: 'cra', versions: '0.1.67', ...fresh(3, of(14, 15), of(14, 15), 56.449) },
-				{ browser: 'ego-lite', versions: '0.6.4.28', ...fresh(3, of(14, 15), of(15, 15), 52.407) },
-				{ browser: 'chrome', versions: '158.0.8127.108', ...fresh(3, of(13, 15), of(15, 15), 87.845) },
-				{ browser: 'helium', versions: '0.22.5.1', ...fresh(3, of(12, 15), of(15, 15), 79.133) }
-			],
-			total: fresh(15, of(68, 75), of(74, 75), 73.687)
-		},
 		misses: [
 			{ browser: 'cra', route: 'Terra / Codex', passed: of(4, 5), failedTasks: ['T2a'], note: 'Repetition 1; login target not found (only unrecovered miss across all 57 runs)' },
 			{ browser: 'cra', route: 'Sol / Codex', passed: of(3, 5), failedTasks: ['T2a', 'T2b'], note: 'Repetition 1; both passed on out-of-order retry' },
@@ -338,14 +273,6 @@ export const stage2b: Confirmation = {
 		]
 	},
 	mcp: {
-		sweep: {
-			rows: [
-				{ browser: 'helium', versions: '0.23.1.1', ...fresh(20, of(100, 100), of(100, 100), 62.704), first: first(81, 0, 19) },
-				{ browser: 'chrome', versions: '159.0.8154.58', ...fresh(20, of(100, 100), of(100, 100), 71.38), first: first(88, 1, 11) },
-				{ browser: 'ego-lite', versions: '0.6.4.33', ...fresh(20, of(98, 100), of(98, 100), 67.689), first: first(90, 2, 8) }
-			],
-			total: { ...fresh(60, of(298, 300), of(298, 300), 65.242), first: first(259, 3, 38) }
-		},
 		routes: [
 			{ route: 'DeepSeek / OpenCode', modelName: 'DeepSeek V4.1 Flash', modelId: 'deepseek-v4.1-flash', harness: 'opencode', suite: 'mcp', reasoning: 'effort: high', ...fresh(15, of(75, 75), of(75, 75), 55.583), first: first(75, 0, 0), note: 'Every task passed on the first attempt with no unclear outcomes.' },
 			{ route: 'Haiku / Claude', modelName: 'Claude Haiku 5.5', modelId: 'claude-haiku-5-5', harness: 'claude', suite: 'mcp', reasoning: 'effort: high', ...fresh(15, of(75, 75), of(75, 75), 57.502), first: first(52, 1, 22), note: '52/75 on the first attempt, with 22 unclear. Two runs stopped before any browser call to ask whether the benchmark request was genuine; both reruns passed every task.' },
@@ -353,15 +280,6 @@ export const stage2b: Confirmation = {
 			{ route: 'Luna / Codex', modelName: 'GPT 6 Luna', modelId: 'gpt-6-luna', harness: 'codex', suite: 'mcp', reasoning: 'reasoningEffort: high', ...fresh(15, of(73, 75), of(73, 75), 75.039), first: first(58, 2, 15), note: '58/75 on the first attempt. Both misses came from one Ego Lite run, and Luna moved on without retrying either task.' },
 			{ route: 'GPT 6.3 Astra Low / Codex', modelName: 'GPT 6.3 Astra', modelId: 'gpt-6.3-astra', harness: 'codex', suite: 'mcp', reasoning: 'reasoningEffort: low', ...fresh(12, of(59, 60), of(60, 60), 50.541), first: first(52, 1, 7), note: 'Three runs per browser on Ardia, Brave, Chrome and Helium. First attempts included 52 confirmed passes, 7 unclear outcomes and one failure. Codex memory was enabled.' }
 		],
-		astraLow: {
-			rows: [
-				{ browser: 'helium', versions: '0.23.1.1', ...fresh(3, of(14, 15), of(15, 15), 31.838), first: first(13, 1, 1) },
-				{ browser: 'ardia', versions: '0.2.49', ...fresh(3, of(15, 15), of(15, 15), 50.252), first: first(13, 0, 2) },
-				{ browser: 'chrome', versions: '159.0.8154.58', ...fresh(3, of(15, 15), of(15, 15), 54.414), first: first(14, 0, 1) },
-				{ browser: 'brave', versions: '1.100.59', ...fresh(3, of(15, 15), of(15, 15), 58.872), first: first(12, 0, 3) }
-			],
-			total: { ...fresh(12, of(59, 60), of(60, 60), 50.541), first: first(52, 1, 7) }
-		},
 		misses: [
 			{ browser: 'helium', route: 'GPT 6.3 Astra Low / Codex', passed: of(4, 5), failedTasks: ['T2a'], note: 'Run 2 completed the login task on a later retry.' },
 			{ browser: 'ego-lite', route: 'Luna / Codex', passed: of(3, 5), failedTasks: ['T1', 'T2a'], note: 'Repetition 1; T1 sent an invalid read parameter and T2a was blocked by its own click guard, with neither retried' }
@@ -396,7 +314,7 @@ export interface CliSetup {
 	readonly medianTaskSumS: number | null;
 }
 
-const terraSetup: CliSetup = { route: 'GPT 6.1 Terra / Codex', harness: 'codex', exhausted: 0, strict: stage2b.followUp.terra.total.strict, medianTaskSumS: stage2b.followUp.terra.total.medianTaskSumS };
+const terraSetup: CliSetup = { route: 'GPT 6.1 Terra / Codex', harness: 'codex', exhausted: 0, strict: of(68, 75), medianTaskSumS: 73.687 };
 
 export const cliSetups: readonly CliSetup[] = [
 	...stage2b.routes.map(({ route, modelName, harness, exhausted, strict, medianTaskSumS }): CliSetup => {

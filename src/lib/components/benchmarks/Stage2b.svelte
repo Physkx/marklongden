@@ -1,11 +1,10 @@
 <script lang="ts">
 	import type { Fraction } from '#lib/content/benchmarks/agent-browsers.js';
-	import { cliSetups, stage2b, type BrowserTable, type ModelResult, type RouteResult, type TaskMiss } from '#lib/content/benchmarks/agent-browsers-models.js';
+	import { cliSetups, stage2b, type ModelResult, type RouteResult, type TaskMiss } from '#lib/content/benchmarks/agent-browsers-models.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
 	import Comparison from './Comparison.svelte';
-	import ModelBrowserChart from './ModelBrowserChart.svelte';
 	import ModelResults from './ModelResults.svelte';
 	import StageSection from './StageSection.svelte';
 	import { taskText, browserFill, browserName, fraction, num, taskName } from './format.js';
@@ -30,39 +29,6 @@
 	const withPct = (value: Fraction): string => `${fraction(value)} (${num((100 * value.passed) / value.total, 1)}%)`;
 </script>
 
-{#snippet browserTable(table: BrowserTable & { readonly title: string })}
-	<DataTable caption="{table.title}: {labels.resultsCaption}">
-		<thead>
-			<tr>
-				<th scope="col">{h.browser}</th>
-				<th scope="col">{h.versions}</th>
-				<th scope="col" class="num">{h.completed}</th>
-				<th scope="col" class="num">{h.exhausted}</th>
-				<th scope="col" class="num">{l.inOrder}</th>
-				<th scope="col" class="num">{h.withRetry}</th>
-				<th scope="col" class="num">{h.cleanTimingN}</th>
-				<th scope="col" class="num">{h.medianTaskSum}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each table.rows as row (row.browser)}
-				<tr style:--row={browserFill(row.browser)}>
-					<th scope="row">{browserName(row.browser)}</th>
-					<td>{row.versions}</td>
-					{@render resultMetrics(row)}
-				</tr>
-			{/each}
-		</tbody>
-		<tfoot>
-			<tr>
-				<th scope="row">{h.total}</th>
-				<td></td>
-				{@render resultMetrics(table.total)}
-			</tr>
-		</tfoot>
-	</DataTable>
-{/snippet}
-
 {#snippet resultMetrics(row: ModelResult)}
 	<td class="num">{row.runs}</td>
 	<td class="num">{row.exhausted}</td>
@@ -70,37 +36,6 @@
 	<td class="num">{row.withRetry ? withPct(row.withRetry) : labels.values.notAvailable}</td>
 	<td class="num">{row.timedRuns}</td>
 	<td class="num">{num(row.medianTaskSumS, 1)}</td>
-{/snippet}
-
-{#snippet astraChart()}
-	<ModelResults rows={mcp.astraLow.rows} />
-{/snippet}
-
-{#snippet astraTable()}
-	<DataTable caption={l.astraLowTable}>
-		<thead>
-			<tr>
-				<th scope="col">{h.browser}</th>
-				<th scope="col" class="num">{h.confirmed}</th>
-				<th scope="col" class="num">{h.unclear}</th>
-				<th scope="col" class="num">{l.inOrder}</th>
-				<th scope="col" class="num">{h.withRetry}</th>
-				<th scope="col" class="num">{h.medianTaskSum}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each mcp.astraLow.rows as row (row.browser)}
-				<tr style:--row={browserFill(row.browser)}>
-					<th scope="row">{browserName(row.browser)}</th>
-					<td class="num">{row.first?.confirmed}/{row.strict.total}</td>
-					<td class="num">{row.first?.unclear}</td>
-					<td class="num">{fraction(row.strict)}</td>
-					<td class="num">{row.withRetry ? fraction(row.withRetry) : labels.values.notAvailable}</td>
-					<td class="num">{num(row.medianTaskSumS, 1)}</td>
-				</tr>
-			{/each}
-		</tbody>
-	</DataTable>
 {/snippet}
 
 {#snippet setupBoardTables()}
@@ -217,12 +152,7 @@
 <StageSection id="stage-2b" copy={agentBrowsersCopy.stages.stage2b}>
 	<ChartFigure id="chart-s2b-routes" title={l.setupBoard} subtitle={labels.preliminary} table={setupBoardTables} tableLabel={labels.tablesToggle}>
 		<Comparison label={l.setupBoard} choices={setupChoices} bind:active={setupView}>
-			<ModelResults rows={setupRows[setupView]} setups />
+			<ModelResults rows={setupRows[setupView]} />
 		</Comparison>
 	</ChartFigure>
-	<ModelBrowserChart id="chart-s2b-browsers" title={l.browserBoard} subtitle={labels.preliminary} {browserTable} low={{ label: l.astraLow, chart: astraChart, table: astraTable }}>
-		{#snippet children(rows)}
-			<ModelResults {rows} />
-		{/snippet}
-	</ModelBrowserChart>
 </StageSection>
