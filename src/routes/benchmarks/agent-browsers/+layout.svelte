@@ -88,19 +88,10 @@
 			<div class="hero-text" bind:this={heroText}>
 				{#if activeRoute.id === 'summary'}
 					<h1>{copy.hero.title.slice(0, titleBreak)} <em>{copy.hero.title.slice(titleBreak + 1)}</em></h1>
-					<p class="hero-summary">{activeRoute.heroSummary}</p>
-					<dl class="verdict" aria-label={copy.summary.recommendationsHeading}>
-						{#each copy.hero.picks as pick (pick.name)}
-							<div>
-								<dt><img src="/logos/{pick.logo}.webp" alt="" width="30" height="30" />{pick.name}</dt>
-								<dd>{pick.role}</dd>
-							</div>
-						{/each}
-					</dl>
 				{:else}
 					<h1>{activeRoute.h1}</h1>
-					<p class="hero-summary">{activeRoute.heroSummary}</p>
 				{/if}
+				<p class="hero-summary">{activeRoute.heroSummary}</p>
 				<p class="hero-meta">
 					<span class="platform">{copy.hero.eyebrow}</span>
 					<a href={resolve('/')}>{site.author.name}</a>
@@ -322,43 +313,6 @@
 		color: var(--accent-strong);
 	}
 
-	.verdict {
-		max-width: 29rem;
-		margin-top: clamp(1.5rem, 2.7vw, 2.25rem);
-		border-top: 1px solid var(--border-strong);
-	}
-
-	.verdict > div,
-	.verdict dt {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.verdict > div {
-		justify-content: space-between;
-		padding: 0.62rem 0;
-		border-bottom: 1px solid var(--border);
-	}
-
-	.verdict dt {
-		font-family: var(--display);
-		font-size: 1.45rem;
-		font-weight: 600;
-		color: var(--fg-strong);
-		line-height: 1.2;
-	}
-
-	.verdict img {
-		border-radius: 7px;
-	}
-
-	.verdict dd {
-		font-size: clamp(1rem, 1.45vw, 1.15rem);
-		line-height: 1.25;
-		text-align: right;
-	}
-
 	.hero-summary {
 		max-width: 31rem;
 		margin-top: 1.25rem;
@@ -460,10 +414,6 @@
 
 		.hero-meta {
 			margin-top: 1.1rem;
-		}
-
-		.verdict {
-			max-width: none;
 		}
 	}
 

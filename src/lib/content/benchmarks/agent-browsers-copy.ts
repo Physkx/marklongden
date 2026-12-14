@@ -7,12 +7,7 @@ export const agentBrowsersCopy = {
 	hero: {
 		eyebrow: 'macOS results | Linux & Windows in progress',
 		title: 'AI Agent Browser Benchmarks',
-		summary: 'Which browser should you give to your AI agents?',
-		picks: [
-			{ name: 'Brave', logo: 'brave', role: 'External agent drivers' },
-			{ name: 'Cra', logo: 'cra', role: 'Built-in agent tools' },
-			{ name: 'Firefox', logo: 'firefox', role: 'Traditional browsing' }
-		]
+		summary: 'Which browser should you give to your AI agents?'
 	},
 	summary: {
 		notableMentions: [
