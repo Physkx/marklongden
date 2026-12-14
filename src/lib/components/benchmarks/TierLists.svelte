@@ -43,23 +43,21 @@
 	{:else}
 		<span class="logos monogram" aria-hidden="true">{entry.name.charAt(0)}</span>
 	{/if}
-	<span class="text">
-		<span class="item-name">
-			{#if entry.href}
-				{entry.name}
-			{:else}
-				{#each entry.parts as part, index (index)}
-					{#if part.href}<a class="part" href={part.href} target="_blank" rel="noopener noreferrer">{part.text}</a
-						>{:else}{part.text}{/if}
-				{/each}
-			{/if}
-		</span>
-		{#if entry.rates}
-			<span class="metric">{entry.metric}</span>
-			<span class="rates">{entry.rates}</span>
+	<span class="item-name">
+		{#if entry.href}
+			{entry.name}
+		{:else}
+			{#each entry.parts as part, index (index)}
+				{#if part.href}<a class="part" href={part.href} target="_blank" rel="noopener noreferrer">{part.text}</a
+					>{:else}{part.text}{/if}
+			{/each}
 		{/if}
-		<span class="note">{taskText(entry.note)}</span>
 	</span>
+	{#if entry.rates}
+		<span class="model-score">{entry.metric}</span>
+		<span class="model-rates">{entry.rates}</span>
+	{/if}
+	<span class="note">{taskText(entry.note)}</span>
 {/snippet}
 
 <div class="tier-lists" bind:this={root}>
@@ -132,7 +130,7 @@
 									</td>
 									<td class="metric-cell">
 										{taskText(entry.metric)}
-										{#if entry.rates}<span class="rates">{entry.rates}</span>{/if}
+										{#if entry.rates}<span class="model-rates">{entry.rates}</span>{/if}
 									</td>
 									<td>{taskText(entry.rationale)}</td>
 								</tr>
@@ -219,7 +217,7 @@
 
 	.tier {
 		display: grid;
-		grid-template-columns: 5rem minmax(0, 1fr);
+		grid-template-columns: 6.5rem minmax(0, 1fr);
 		border-bottom: 1px solid var(--border);
 		--rank-bg: var(--border-strong);
 		--rank-ink: var(--fg-strong);
@@ -254,7 +252,7 @@
 		place-items: center;
 		background: var(--rank-bg);
 		font-family: var(--display);
-		font-size: 2.7rem;
+		font-size: 3.4rem;
 		font-weight: 700;
 		line-height: 1;
 		color: var(--rank-ink);
@@ -262,9 +260,9 @@
 
 	.items {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr));
-		gap: 0.6rem;
-		padding: 0.7rem;
+		grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+		gap: 0.75rem;
+		padding: 0.9rem;
 		list-style: none;
 	}
 
@@ -272,26 +270,51 @@
 		display: grid;
 	}
 
+	#tier-models .items {
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+	}
+
+	.model-score,
+	.model-rates {
+		display: block;
+		font-family: var(--mono);
+		font-size: 0.8rem;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.model-score {
+		color: var(--fg-strong);
+	}
+
+	.model-rates {
+		color: var(--accent-strong);
+	}
+
 	.card {
 		display: grid;
-		grid-template-columns: minmax(3.1rem, auto) minmax(0, 1fr);
-		align-items: center;
-		gap: 0.85rem;
-		padding: 0.75rem 0.85rem;
+		justify-items: center;
+		align-content: start;
+		gap: 0.3rem;
+		padding: 1.1rem 0.8rem 1.15rem;
 		border: 1px solid transparent;
 		border-radius: 6px;
 		background: var(--surface-2);
+		text-align: center;
 	}
 
 	.linked {
 		color: inherit;
 		text-decoration: none;
-		transition: border-color 220ms ease;
+		transition:
+			border-color 220ms ease,
+			transform 220ms ease;
 	}
 
 	.linked:hover,
 	.linked:focus-visible {
 		border-color: var(--accent-soft);
+		transform: translateY(-2px);
 	}
 
 	.linked:focus-visible {
@@ -302,27 +325,24 @@
 	.logos {
 		display: flex;
 		justify-content: center;
-		height: 3.1rem;
+		height: 4rem;
+		margin-bottom: 0.6rem;
 	}
 
 	.logos img {
-		width: 3.1rem;
-		height: 3.1rem;
-		border-radius: 11px;
+		width: 4rem;
+		height: 4rem;
+		border-radius: 14px;
 		object-fit: contain;
 	}
 
-	.stacked {
-		justify-content: start;
-	}
-
 	.stacked img {
-		width: 2.1rem;
-		height: 2.1rem;
+		width: 2.75rem;
+		height: 2.75rem;
 		align-self: center;
-		margin-left: -1.1rem;
-		border-radius: 8px;
-		box-shadow: 0 0 0 2.5px var(--surface-2);
+		margin-left: -0.85rem;
+		border-radius: 10px;
+		box-shadow: 0 0 0 3px var(--surface-2);
 		background: var(--surface-2);
 	}
 
@@ -333,19 +353,14 @@
 	.monogram {
 		display: grid;
 		place-items: center;
-		width: 3.1rem;
+		width: 4rem;
 		border: 1px solid color-mix(in srgb, var(--row, var(--accent)) 55%, transparent);
-		border-radius: 11px;
+		border-radius: 14px;
 		background: color-mix(in srgb, var(--row, var(--accent)) 14%, var(--surface-2));
 		font-family: var(--display);
-		font-size: 1.5rem;
+		font-size: 1.9rem;
 		font-weight: 600;
 		color: var(--row, var(--accent-strong));
-	}
-
-	.text {
-		display: grid;
-		min-width: 0;
 	}
 
 	.part {
@@ -366,38 +381,18 @@
 	}
 
 	.item-name {
-		font-size: 1.02rem;
+		font-size: 1.08rem;
 		font-weight: 500;
 		line-height: 1.25;
 		color: var(--fg-strong);
-	}
-
-	.metric,
-	.rates {
-		font-family: var(--mono);
-		font-size: 0.78rem;
-		font-variant-numeric: tabular-nums;
-		line-height: 1.4;
-	}
-
-	.metric {
-		color: var(--fg-strong);
+		text-wrap: balance;
 	}
 
 	.note {
-		margin-top: 0.15rem;
-		font-size: 0.86rem;
+		font-size: 0.9rem;
 		line-height: 1.4;
 		color: var(--fg-muted);
 		text-wrap: pretty;
-	}
-
-	.rates {
-		color: var(--accent-strong);
-	}
-
-	.metric-cell .rates {
-		display: block;
 	}
 
 	.swatch {
@@ -413,71 +408,42 @@
 	.board-footnotes {
 		display: grid;
 		gap: 0.25rem;
-		padding: 0.6rem 1.1rem 0;
+		padding: 0.75rem 1.25rem 0;
 	}
 
 	.board-footnote {
 		font-family: var(--mono);
 		font-variant-ligatures: none;
-		font-size: 0.75rem;
+		font-size: 0.78rem;
 		letter-spacing: 0.04em;
 		color: var(--fg-muted);
 	}
 
 	.tier-table {
-		padding: 0.6rem 1.1rem 0.8rem;
+		padding: 0.9rem 1.25rem 1.1rem;
 	}
 
 	@media (max-width: 40rem) {
 		.tier {
-			grid-template-columns: 2.9rem minmax(0, 1fr);
+			grid-template-columns: 3.25rem minmax(0, 1fr);
 		}
 
 		.rank {
-			font-size: 1.75rem;
+			font-size: 2rem;
 		}
 
 		.items {
 			grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr));
-			gap: 0.45rem;
-			padding: 0.5rem;
+			gap: 0.5rem;
+			padding: 0.6rem;
+		}
+
+		#tier-models .items {
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
 		}
 
 		.card {
-			grid-template-columns: minmax(0, 1fr);
-			align-content: start;
-			gap: 0.45rem;
-			padding: 0.65rem 0.6rem 0.7rem;
-		}
-
-		.logos {
-			justify-content: start;
-		}
-
-		.logos,
-		.logos img,
-		.monogram {
-			width: 2.3rem;
-			height: 2.3rem;
-		}
-
-		.stacked img {
-			width: 1.55rem;
-			height: 1.55rem;
-			margin-left: -0.85rem;
-		}
-
-		.item-name {
-			font-size: 0.9rem;
-		}
-
-		.metric,
-		.rates {
-			font-size: 0.7rem;
-		}
-
-		.note {
-			font-size: 0.8rem;
+			padding: 0.9rem 0.6rem 1rem;
 		}
 	}
 
