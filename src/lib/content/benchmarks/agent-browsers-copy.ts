@@ -53,13 +53,6 @@ export const agentBrowsersCopy = {
 					'Tencent BrowserSkill with bsk-autofill topped the handoff rubric (65/76), passing 5/5 live 1Password logins (24.21 s median), refusing 15/15 phishing decoys, and leaking 0 credentials. In the cloud, Kernel Managed Auth passed 5/5 demo logins (27.23 s median), authenticated 0/3 unlisted decoy domains, and signed into Cloudflare in 44.68 s.'
 			},
 			{
-				card: { label: 'Cloud & APIs', logos: ['kernel', 'jina-reader'], title: 'Kernel Cloud or Jina Reader', highlight: '25/25 interactive, 15/15 read & PDF' },
-				useCase: 'Best cloud browser and API',
-				pick: 'Kernel Cloud (interactive) or Jina Reader (read and PDF)',
-				detail:
-					'Kernel Cloud microVMs passed all 25/25 interactive tasks, passed remote upload, survived 5/5 synthetic cold-VM profile reboots, and returned a live-view URL header in 575.9 ms (440.3 ms headless POST header, 205.2 ms CDP RTT). For stateless pages and PDFs, Jina Reader passed all 15/15 tasks on its free 20 requests/min tier (Wikipedia 1.15 s, headline 3.14 s, PDF 0.38 s).'
-			},
-			{
 				card: { label: 'LLM for browser tasks', logos: ['claude', 'antigravity'], title: 'Sonnet 5.5 or Gemini 4 Hydrogen', highlight: '105/105 in order across five browsers' },
 				useCase: 'Best LLM to drive a browser',
 				pick: 'Claude Sonnet 5.5 or Gemini 4 Hydrogen',
