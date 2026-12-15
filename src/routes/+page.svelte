@@ -5,7 +5,6 @@
 	import GlitchPortrait from '#lib/components/GlitchPortrait.svelte';
 	import Plate from '#lib/components/Plate.svelte';
 	import SeoHead from '#lib/components/SeoHead.svelte';
-	import { agentBrowsersPublished } from '#lib/content/benchmarks/agent-browsers-routes.js';
 	import { essays, formatDate } from '#lib/content/essays.js';
 	import { essaySlug } from '#lib/content/site-index.js';
 	import { homeSeo, site } from '#lib/seo.js';
@@ -214,16 +213,7 @@
 							<Plate name="fig-bench-automaton-wide" interactive={false} ratio="16 / 10" class="experiment-plate" />
 						</div>
 						<div class="experiment-body">
-							<span class="experiment-meta"
-								>Benchmark &middot; <time class="experiment-date" datetime={agentBrowsersPublished}
-									>{formatDate(agentBrowsersPublished)}</time
-								></span
-							>
 							<h3>Best Browsers for AI Agents</h3>
-							<p class="experiment-blurb">
-								18 browsers, 33 MCP and CLI drivers, and 15 model setups tested on macOS for speed, RAM, token cost,
-								1Password autofill, and security.
-							</p>
 						</div>
 					</a>
 				</li>
@@ -787,14 +777,6 @@
 		padding: 1.75rem;
 	}
 
-	.experiment-meta {
-		font-family: var(--mono);
-		font-size: 0.75rem;
-		letter-spacing: 0.2em;
-		text-transform: uppercase;
-		color: var(--fg-muted);
-	}
-
 	.experiment-body h3 {
 		font-family: var(--display);
 		font-weight: 300;
@@ -803,14 +785,6 @@
 		letter-spacing: 0.02em;
 		text-transform: uppercase;
 		color: var(--fg-strong);
-		margin-top: 0.65rem;
-	}
-
-	.experiment-blurb {
-		margin-top: 0.9rem;
-		line-height: 1.6;
-		color: var(--fg);
-		text-wrap: pretty;
 	}
 
 	.posts a {
