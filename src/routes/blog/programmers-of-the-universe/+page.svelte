@@ -84,7 +84,7 @@
 </main>
 
 {#snippet s1()}
-  <p>Begin with a single point. It has no width, no weight, no edge, and there is no way to know where it exists. Set it moving and bend its path until it meets itself again, and you have built the oldest machine in existence. A loop carries only one instruction: <em>again</em>.</p>
+  <p>Begin with a single point. It has no width, no weight, no edge, and there is no way to know where it exists. Set it moving and bend its path until it meets again, and you have built the oldest machine in existence. A loop carries only one instruction: <em>again</em>.</p>
   <figure aria-label="A zoom outward through nested rings, from the spool to the cosmic web, which opens into a tree and falls back through the atom to the spool">
     <Film name="fig-scales" class="fig-plate" autoplay={false} />
   </figure>
