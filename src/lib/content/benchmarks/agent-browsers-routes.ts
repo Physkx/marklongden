@@ -3,7 +3,7 @@ import type { RouteId } from '$app/types';
 import type { labels } from '#lib/components/benchmarks/labels.js';
 
 export const agentBrowsersPublished = '2026-12-03';
-export const agentBrowsersModified = '2026-12-14';
+export const agentBrowsersModified = '2026-12-19';
 export const agentBrowsersMarkdownPath = '/benchmarks/agent-browsers.md';
 
 export type AgentBrowsersRouteId =

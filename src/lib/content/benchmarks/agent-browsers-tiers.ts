@@ -569,7 +569,7 @@ export const tierLists: readonly TierList[] = [
 			{
 				rank: 'A',
 				items: [
-					item('Ace', ['ace'], 'Tied top feature score, with upload and download unlocked.', '25/25 core & 33/39 feat', '25/25 core tasks in 7.07 s and 33/39 feature passes over BrowserSkill Local, which unlocked file upload and isolated download.', browser('ace')),
+					item('Ace', ['ace'], 'Tied top feature score, with upload and download unlocked.', '25/25 core & 33/39 feat', '25/25 core tasks in 7.07 s and 33/39 feature passes over BrowserSkill Local, which unlocked file upload and isolated download. Security is 47/100: Ace ships Chromium 150, missing 2,274 Chrome security fixes, including 103 critical and 3 actively exploited flaws.', browser('ace')),
 					item('Aside', ['aside'], 'Clean core run and 30/39 features, a little slower.', '25/25 core & 30/39 feat', '25/25 core tasks in 7.42 s over BrowserSkill Local, 5/5 Cloudflare checks, and 30/39 feature passes with file upload and isolated download unlocked.', browser('aside')),
 					item('Crest', ['crest'], 'Clean core run and 29/39 features over Playwright CDP.', '25/25 core & 29/39 feat', '25/25 core tasks in 6.93 s and 29/39 feature passes over Playwright CDP.', browser('crest'))
 				]

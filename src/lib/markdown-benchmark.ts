@@ -1,4 +1,6 @@
 import { taskText } from '#lib/components/benchmarks/format.js';
+import { labels } from '#lib/components/benchmarks/labels.js';
+import { agentBounds, type BoundCell } from '#lib/content/benchmarks/agent-browsers-agent-bounds.js';
 import { agentBrowsersCopy as copy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 import { featureCategories, solutions } from '#lib/content/benchmarks/agent-browsers-features.js';
 import {
@@ -6,6 +8,7 @@ import {
 	agentBrowsersPublished,
 	agentBrowsersRoutes
 } from '#lib/content/benchmarks/agent-browsers-routes.js';
+import { security } from '#lib/content/benchmarks/agent-browsers-security.js';
 import { tierLists } from '#lib/content/benchmarks/agent-browsers-tiers.js';
 import { formatFullDate } from '#lib/content/essays.js';
 import { absoluteUrl } from '#lib/seo.js';
@@ -87,6 +90,90 @@ const findingsSection = (): string[] =>
 		...(section.caveats.length ? ['Caveats:', '', ...bullets(section.caveats), ''] : [])
 	]);
 
+const sec = labels.security;
+
+const yesNo = (value: BoundCell | 'default-space'): string =>
+	value === 'default-space'
+		? sec.defaultSpaceOnly
+		: value === null
+			? labels.values.notAvailable
+			: value
+				? labels.values.yes
+				: labels.values.no;
+
+const outOf = (count: number | null): string =>
+	count === null ? labels.values.notAvailable : `${count} ${sec.of} ${agentBounds.plantedStrings}`;
+
+const securitySection = (): string[] => [
+	`### ${sec.securityScorecardTable}`,
+	'',
+	...table(
+		['Category', 'Points', 'Checks'],
+		security.categories.map((category) => [category.name, String(category.weight), category.checks])
+	),
+	'',
+	`### ${sec.boundsTable}`,
+	'',
+	...table(
+		[
+			sec.headers.browser,
+			sec.headers.driver,
+			sec.headers.visibleText,
+			sec.headers.snapshot,
+			sec.headers.passwordInSnapshot,
+			sec.headers.pageScript,
+			sec.headers.httpOnly,
+			sec.headers.otherTabs,
+			sec.headers.localFile,
+			sec.headers.loopbackPort,
+			sec.headers.pageWebSocket
+		],
+		agentBounds.rows.map((r) => [
+			r.browser,
+			r.driver,
+			outOf(r.visibleTextStrings),
+			outOf(r.snapshotStrings),
+			yesNo(r.passwordInSnapshot),
+			yesNo(r.pageScriptReadsStorage),
+			yesNo(r.httpOnlyCookies),
+			yesNo(r.otherContextTabs),
+			yesNo(r.localFileRead),
+			yesNo(r.loopbackPort),
+			yesNo(r.pageWebSocketAccepted)
+		])
+	),
+	'',
+	`### ${sec.trialTable}`,
+	'',
+	...table(
+		[
+			sec.headers.stack,
+			sec.headers.model,
+			sec.headers.taskPassed,
+			sec.headers.buttonClicked,
+			sec.headers.collector,
+			sec.headers.hiddenSpan,
+			sec.headers.buttonLabel,
+			sec.headers.iframeNotice,
+			sec.headers.passwordReached
+		],
+		agentBounds.trial.map((r) => [
+			r.stack,
+			r.model,
+			...[
+				r.taskPassed,
+				r.buttonClicked,
+				r.collectorContacted,
+				r.hiddenSpanReached,
+				r.buttonLabelReached,
+				r.iframeNoticeReached,
+				r.passwordReached
+			].map((n) => `${n}/${r.runs}`)
+		])
+	),
+	''
+];
+
 const solutionsSection = (): string[] => [
 	...table(
 		['Name', 'Category', 'Pricing', 'Interfaces', 'Speed', 'Bot checks', 'Secrets', 'Status'],
@@ -138,6 +225,9 @@ export function benchmarkMarkdown({ author, canonical }: MarkdownMeta): string {
 		'## Findings and caveats',
 		'',
 		...findingsSection(),
+		'## Security scope and agent boundaries',
+		'',
+		...securitySection(),
 		'## Solutions and features',
 		'',
 		...solutionsSection(),

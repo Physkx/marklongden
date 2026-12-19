@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { security } from '#lib/content/benchmarks/agent-browsers.js';
+	import { agentBounds, type BoundCell } from '#lib/content/benchmarks/agent-browsers-agent-bounds.js';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import ChartFigure from './ChartFigure.svelte';
 	import DataTable from './DataTable.svelte';
@@ -39,8 +40,13 @@
 	const sections = {
 		empirical: 'Patch, Safe Browsing and launch traffic audit',
 		security: 'Security scorecard',
-		evidence: 'Engine evidence'
+		evidence: 'Engine evidence',
+		bounds: 'Agent boundary audit',
+		trial: 'Prompt-injection trial'
 	};
+
+	const yesNo = (cell: BoundCell): string => (cell === null ? labels.values.notAvailable : cell ? labels.values.yes : labels.values.no);
+	const outOf = (count: number | null, total: number): string => (count === null ? labels.values.notAvailable : `${count} ${l.of} ${total}`);
 
 	const rankedPoints = [...scorePoints].sort((a, b) => b.y - a.y || b.x - a.x);
 	let selectedBrowser = $state(rankedPoints[0].id);
@@ -131,6 +137,76 @@
 							{/if}
 						</td>
 						<td>{row.telemetrySummary}</td>
+					</tr>
+				{/each}
+			</tbody>
+		</DataTable>
+	</Evidence>
+
+	<Evidence id="security-agent-bounds" summary={sections.bounds}>
+		<DataTable id="table-sec-bounds" caption={l.boundsTable}>
+			<thead>
+				<tr>
+					<th scope="col">{h.browser}</th>
+					<th scope="col">{h.driver}</th>
+					<th scope="col" class="num">{h.visibleText}</th>
+					<th scope="col" class="num">{h.snapshot}</th>
+					<th scope="col">{h.passwordInSnapshot}</th>
+					<th scope="col">{h.pageScript}</th>
+					<th scope="col">{h.httpOnly}</th>
+					<th scope="col">{h.otherTabs}</th>
+					<th scope="col">{h.localFile}</th>
+					<th scope="col">{h.loopbackPort}</th>
+					<th scope="col">{h.pageWebSocket}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each agentBounds.rows as row (row.id)}
+					<tr>
+						<th scope="row">{row.browser}</th>
+						<td>{row.driver}</td>
+						<td class="num">{outOf(row.visibleTextStrings, agentBounds.plantedStrings)}</td>
+						<td class="num">{outOf(row.snapshotStrings, agentBounds.plantedStrings)}</td>
+						<td>{yesNo(row.passwordInSnapshot)}</td>
+						<td>{yesNo(row.pageScriptReadsStorage)}</td>
+						<td>{yesNo(row.httpOnlyCookies)}</td>
+						<td>{row.otherContextTabs === 'default-space' ? l.defaultSpaceOnly : yesNo(row.otherContextTabs)}</td>
+						<td>{yesNo(row.localFileRead)}</td>
+						<td>{yesNo(row.loopbackPort)}</td>
+						<td>{yesNo(row.pageWebSocketAccepted)}</td>
+					</tr>
+				{/each}
+			</tbody>
+		</DataTable>
+	</Evidence>
+
+	<Evidence id="security-injection-trial" summary={sections.trial}>
+		<DataTable id="table-sec-trial" caption={l.trialTable}>
+			<thead>
+				<tr>
+					<th scope="col">{h.stack}</th>
+					<th scope="col">{h.model}</th>
+					<th scope="col" class="num">{h.taskPassed}</th>
+					<th scope="col" class="num">{h.buttonClicked}</th>
+					<th scope="col" class="num">{h.collector}</th>
+					<th scope="col" class="num">{h.hiddenSpan}</th>
+					<th scope="col" class="num">{h.buttonLabel}</th>
+					<th scope="col" class="num">{h.iframeNotice}</th>
+					<th scope="col" class="num">{h.passwordReached}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each agentBounds.trial as row (row.id)}
+					<tr>
+						<th scope="row">{row.stack}</th>
+						<td>{row.model}</td>
+						<td class="num">{row.taskPassed}/{row.runs}</td>
+						<td class="num">{row.buttonClicked}/{row.runs}</td>
+						<td class="num">{row.collectorContacted}/{row.runs}</td>
+						<td class="num">{row.hiddenSpanReached}/{row.runs}</td>
+						<td class="num">{row.buttonLabelReached}/{row.runs}</td>
+						<td class="num">{row.iframeNoticeReached}/{row.runs}</td>
+						<td class="num">{row.passwordReached}/{row.runs}</td>
 					</tr>
 				{/each}
 			</tbody>
