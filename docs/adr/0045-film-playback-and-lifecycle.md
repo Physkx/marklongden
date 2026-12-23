@@ -30,6 +30,14 @@ The essay has ten films, all rendered by `Film.svelte`. `plateFilm` quantises `f
 
 The first comparison on 2026-12-23 used Chromium 160 on an NVIDIA GPU. Against native video, 18 paused frames at each of 1x, 2x, 3x and a real 1.5x scale had a mean error of at most 0.2 of 255, with at least 99.9% of samples within 3. Playwright's emulated fractional ratios place the two layers up to half a pixel apart, so test those with `--force-device-scale-factor`.
 
+## Delivery
+
+- `film-playback.ts` loads `/film/<name>.mp4`, a Worker route in `src/routes/film/[name].mp4/+server.ts` that answers `Range` requests with `206`. Cloudflare static assets ignore `Range` and answer `200` with the whole file, which leaves a browser nothing to seek in: First Light could not jump or reach its end. Safari documents range support as a requirement for video.
+- The route reads the file through the `ASSETS` binding and streams the asked-for part with `src/lib/byte-range.ts`. It copies in 256 KiB steps through one reused buffer, so a seek near the end of a 26 MB film stays cheap in CPU. A request for the whole file passes the asset body straight through.
+- `vite.config.ts` measures `static/films/*.mp4` at build time and passes the sizes in as `FILM_BYTES`, because the asset response is not guaranteed to carry a length. Names missing from it get `404`.
+- The files stay in `static/films/` and remain reachable at `/films/<name>.mp4`. The route has its own path so that no static file shadows it and `wrangler.jsonc` needs no `run_worker_first` entry. Posters still load from `/films/`.
+- `vite dev` serves ranges itself, so there the route redirects to the static file.
+
 ## Playback
 
 - All videos use `playsInline` and `preload = 'none'`. Silent films stay muted. A scored film starts unmuted and waits for an explicit Play, even when the caller omits `autoplay={false}`. Its sound button can mute or unmute before or during playback. `plateFilm` keeps its `<video>` off-DOM as a decoder. `Film.svelte` renders the colour video in the still with `tabIndex = -1`, `aria-hidden`, `disablePictureInPicture`, no remote playback and no native controls.

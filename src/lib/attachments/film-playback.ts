@@ -45,7 +45,7 @@ export function filmPlayback(
 	video.setAttribute('playsinline', '');
 	video.loop = options.loop;
 	video.preload = 'none';
-	video.src = `/films/${name}.mp4`;
+	video.src = `/film/${name}.mp4`;
 
 	let disposed = false;
 	let running = false;

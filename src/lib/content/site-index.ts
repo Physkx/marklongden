@@ -1,15 +1,14 @@
-import type { RouteId } from '$app/types';
-import { essays } from '#lib/content/essays.js';
+import { essays, type PageRoute } from '#lib/content/essays.js';
 import { site } from '#lib/seo.js';
 
 export type IndexLink = {
 	title: string;
-	href: RouteId;
+	href: PageRoute;
 };
 
 export type IndexSection = {
 	label: string;
-	items: readonly { title: string; href?: RouteId }[];
+	items: readonly { title: string; href?: PageRoute }[];
 };
 
 export type SpineEntry = {

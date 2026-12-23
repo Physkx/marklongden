@@ -1,5 +1,7 @@
 import type { RouteId } from '$app/types';
 
+export type PageRoute = Exclude<RouteId, `${string}[${string}`>;
+
 type EssaySectionSource = {
 	id: string;
 	title: string;
@@ -11,7 +13,7 @@ type EssaySection = EssaySectionSource & {
 };
 
 type EssayFields = {
-	href: RouteId;
+	href: PageRoute;
 	markdownPath: string;
 	title: string;
 	subtitle: string;
