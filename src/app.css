@@ -186,6 +186,12 @@ html {
 	background: var(--bg);
 }
 
+@supports (-webkit-touch-callout: none) {
+	html {
+		-webkit-tap-highlight-color: transparent;
+	}
+}
+
 body {
 	background: var(--bg);
 	color: var(--fg);

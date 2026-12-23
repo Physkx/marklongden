@@ -389,3 +389,23 @@ test('the writing card opens the essay and Back returns to it', async ({ page })
 	await expect(page.locator('#blog h3')).toBeInViewport();
 	expect(errors).toEqual([]);
 });
+
+test('Back after a swipe the browser animated does not animate the page again', async ({ page }) => {
+	await page.addInitScript(() => {
+		Object.defineProperty(PopStateEvent.prototype, 'hasUAVisualTransition', { value: true });
+		const start = Document.prototype.startViewTransition;
+		Document.prototype.startViewTransition = function (update) {
+			performance.mark('page animation');
+			return start.call(this, update);
+		};
+	});
+	const animations = () =>
+		page.evaluate(() => performance.getEntriesByName('page animation').length);
+	await page.goto('/');
+	await page.locator('#blog h3').click();
+	await expect(page.getByRole('navigation', { name: 'Contents' })).toBeVisible();
+	expect(await animations()).toBe(1);
+	await page.goBack();
+	await expect(page.locator('.hero-title')).toBeVisible();
+	expect(await animations()).toBe(1);
+});

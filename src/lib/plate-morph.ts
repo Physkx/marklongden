@@ -35,6 +35,7 @@ function clearNames() {
 }
 
 export function morphNavigation(navigation: OnNavigate): Promise<void> | undefined {
+	if (navigation.type === 'popstate' && navigation.event.hasUAVisualTransition) return;
 	const from = navigation.from?.url.pathname;
 	const to = navigation.to?.url.pathname;
 	if (!from || !to || typeof document.startViewTransition !== 'function') return;

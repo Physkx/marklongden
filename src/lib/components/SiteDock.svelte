@@ -7,6 +7,7 @@
 	import { elsewhere, homeLink, indexSections } from '#lib/content/site-index.js';
 	import { weaveMask } from '#lib/dither.js';
 	import { getGallery } from '#lib/gallery.svelte.js';
+	import { swipeShowsSavedPage, untilOnScreen } from '#lib/saved-page.js';
 	import { toggleTheme } from '#lib/theme.js';
 
 	type BarSnapshot = {
@@ -265,6 +266,17 @@
 		else void show(event.detail === 0);
 	}
 
+	async function onIndexLink(event: MouseEvent & { currentTarget: HTMLAnchorElement }) {
+		if (!panelShown || modified(event) || !swipeShowsSavedPage()) return;
+		event.preventDefault();
+		const link = event.currentTarget;
+		collapse();
+		await tick();
+		for (const animation of dock.getAnimations({ subtree: true })) animation.finish();
+		await untilOnScreen();
+		link.click();
+	}
+
 	function openGallery() {
 		hide(false);
 		gallery.open(plates[0].name, null);
@@ -350,6 +362,7 @@
 					class="dock-home"
 					href={resolve(homeLink.href)}
 					aria-current={pathname === homeLink.href ? 'page' : undefined}
+					onclick={onIndexLink}
 				>{homeLink.title}</a>
 			</div>
 			<div class="dock-grid">
@@ -364,6 +377,7 @@
 											class="dock-item"
 											href={resolve(item.href)}
 											aria-current={pathname === item.href ? 'page' : undefined}
+											onclick={onIndexLink}
 										>
 											<span class="dock-text">{item.title}</span>
 										</a>
