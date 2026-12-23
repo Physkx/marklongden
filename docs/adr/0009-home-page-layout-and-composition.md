@@ -30,7 +30,7 @@
 
 ## Writing and Benchmarks
 
-Both sections use the `.posts` row: plate, date, title, subtitle, blurb and "Read more" inside one link. From 1024px Benchmarks adds `.mirrored`, which puts its plate on the right. Below 1024px both stack with the plate first. The row's negative side margin never exceeds the `.wrap` gutter (1.5rem); a wider one scrolls the page sideways wherever `.wrap` fills the window.
+Both sections use the `.posts` row: plate, title, subtitle, blurb and "Read more" inside one link. From 1024px Benchmarks adds `.mirrored`, which puts its plate on the right. Below 1024px both stack with the plate first. The row's negative side margin never exceeds the `.wrap` gutter (1.5rem); a wider one scrolls the page sideways wherever `.wrap` fills the window.
 
 ## Skills and links
 

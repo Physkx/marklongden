@@ -11,8 +11,7 @@
 	import Plate from '#lib/components/Plate.svelte';
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
-	import { agentBrowsersPublished } from '#lib/content/benchmarks/agent-browsers-routes.js';
-	import { essays, formatDate } from '#lib/content/essays.js';
+	import { essays } from '#lib/content/essays.js';
 	import { essaySlug } from '#lib/content/site-index.js';
 	import { homeSeo, site } from '#lib/seo.js';
 	import { currentTheme, observeTheme } from '#lib/theme.js';
@@ -214,7 +213,6 @@
 								<Plate name={essay.thumbnail} hoverEffect="maelstrom" class="post-plate" />
 							</div>
 							<div class="post-body">
-								<time datetime={essay.published}>{formatDate(essay.published)}</time>
 								<h3 data-morph="title-{essaySlug(essay.href)}">{essay.title}</h3>
 								<p class="subtitle">{essay.subtitle}</p>
 								<p class="blurb">{essay.blurb}</p>
@@ -240,7 +238,6 @@
 							class="post-plate"
 						/>
 						<div class="post-body">
-							<time datetime={agentBrowsersPublished}>{formatDate(agentBrowsersPublished)}</time>
 							<h3>Best Browsers for AI Agents</h3>
 							<p class="subtitle">{agentBrowsersCopy.hero.summary}</p>
 							<p class="blurb">
@@ -860,14 +857,6 @@
 		}
 	}
 
-	.posts time {
-		font-family: var(--mono);
-		font-size: 0.75rem;
-		letter-spacing: 0.22em;
-		text-transform: uppercase;
-		color: var(--fg-muted);
-	}
-
 	.posts h3 {
 		font-family: var(--display);
 		font-weight: 300;
@@ -876,7 +865,6 @@
 		letter-spacing: 0.02em;
 		text-transform: uppercase;
 		color: var(--fg-strong);
-		margin-top: 0.7rem;
 		width: fit-content;
 	}
 
