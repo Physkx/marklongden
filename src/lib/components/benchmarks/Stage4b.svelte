@@ -1,0 +1,303 @@
+<script lang="ts">
+	import type { Fraction, OrdinaryTaskId } from '#lib/content/benchmarks/agent-browsers.js';
+	import { stage4b } from '#lib/content/benchmarks/agent-browsers-models.js';
+	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
+	import ChartFigure from './ChartFigure.svelte';
+	import DataTable from './DataTable.svelte';
+	import Evidence from './Evidence.svelte';
+	import Legend from './Legend.svelte';
+	import Board, { type BoardCell, type BoardColumn, type BoardRow } from './Board.svelte';
+	import RankedBars from './RankedBars.svelte';
+	import StageSection from './StageSection.svelte';
+	import { taskText, accent, driverFill, fraction, muted, num, seconds, taskName, type ChartRow } from './format.js';
+	import { labels } from './labels.js';
+
+	const l = labels.stage4b;
+	const h = l.headers;
+	const taskIds: OrdinaryTaskId[] = ['T1', 'T2a', 'T2b', 'T3', 'T4'];
+	const allPassed = ({ passed, total }: Fraction): boolean => passed === total;
+	const fillFor = (passed: Fraction): string => (allPassed(passed) ? accent : muted);
+	const pct = ({ passed, total }: Fraction): number => (passed / total) * 100;
+
+	const drivers = new Map(stage4b.drivers.map((row) => [row.id, row]));
+	const models = new Map(stage4b.models.map((row) => [row.id, row]));
+
+	const gridColumns: BoardColumn[] = [
+		{ id: 'all-strict', label: l.firstTry, better: 'high' },
+		{ id: 'all-time', label: l.taskSum, better: 'low', bar: true },
+		...stage4b.models.map(({ id, model }): BoardColumn => ({ id, label: model, shortLabel: id, better: 'low' }))
+	];
+
+	const totals = (strict: Fraction, time: number) => ({
+		'all-strict': { value: pct(strict), display: num(pct(strict), 1) + labels.units.percent, sub: fraction(strict) },
+		'all-time': { value: time, display: seconds(time) }
+	});
+	const result = (time: number, strict: Fraction): BoardCell => ({ display: seconds(time), value: time, sub: fraction(strict) });
+	const gridRows: BoardRow[] = stage4b.drivers
+		.map((row) => ({
+			id: row.id,
+			label: row.driverName,
+			sub: row.browser,
+			swatch: driverFill(row.driver),
+			fill: driverFill(row.driver),
+			cells: {
+				...totals(row.strict, row.medianTaskSumS),
+				...Object.fromEntries(
+					stage4b.cells.filter((cell) => cell.row === row.id).map((cell) => [cell.model, result(cell.medianTaskSumS, cell.strict)])
+				)
+			}
+		}))
+		.sort((a, b) => b.cells['all-strict'].value - a.cells['all-strict'].value || a.cells['all-time'].value - b.cells['all-time'].value);
+	const gridFooter: BoardRow = {
+		id: 'all',
+		label: l.allDrivers,
+		cells: {
+			...totals(stage4b.total.strict, stage4b.total.medianTaskSumS),
+			...Object.fromEntries(stage4b.models.map(({ id, medianTaskSumS, strict }) => [id, result(medianTaskSumS, strict)]))
+		}
+	};
+
+	const skyvernRows = [...stage4b.skyvern.rows].sort((a, b) => a.medianTaskSumS - b.medianTaskSumS);
+
+	const skyvernChart: ChartRow[] = skyvernRows.map((row) => ({
+		id: row.id,
+		label: row.model,
+		value: row.medianTaskSumS,
+		display: seconds(row.medianTaskSumS),
+		note: row.where,
+		fill: fillFor(row.passed),
+		details: [`${h.passed}: ${fraction(row.passed)}`]
+	}));
+
+	const skyvernLegend = [
+		{ label: labels.legend.allPassed, fill: accent, shown: skyvernRows.some((row) => allPassed(row.passed)) },
+		{ label: labels.legend.someMissed, fill: muted, shown: skyvernRows.some((row) => !allPassed(row.passed)) }
+	]
+		.filter((item) => item.shown)
+		.map(({ label, fill }) => ({ label, fill }));
+
+	const disclosures = [
+		{ label: 'Cell results', body: cellTable },
+		{ label: 'Model results', body: modelTable },
+		{ label: 'Driver results', body: driverTable },
+		{ label: 'Task passes', body: taskTable },
+		{ label: 'Teardown holds', body: holdTable }
+	];
+</script>
+
+{#snippet driverTable()}
+	<DataTable caption={l.driverTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.driver}</th>
+				<th scope="col">{h.browser}</th>
+				<th scope="col">{h.harness}</th>
+				<th scope="col" class="num">{h.strict}</th>
+				<th scope="col" class="num">{h.withRetry}</th>
+				<th scope="col" class="num">{h.taskSeries}</th>
+				<th scope="col" class="num">{h.cleanTeardowns}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each stage4b.drivers as row (row.id)}
+				<tr style:--row={driverFill(row.driver)}>
+					<th scope="row">{row.driverName} {row.driverVersion}</th>
+					<td>{row.browser} {row.browserVersion}</td>
+					<td>{stage4b.harnesses[row.harness]}</td>
+					<td class="num">{fraction(row.strict)}</td>
+					<td class="num">{fraction(row.withRetry)}</td>
+					<td class="num">{num(row.medianTaskSumS, 3)}</td>
+					<td class="num">{fraction(row.cleanTeardowns)}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+{/snippet}
+
+{#snippet taskTable()}
+	<DataTable caption={l.taskTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.driver}</th>
+				{#each taskIds as task (task)}
+					<th scope="col" class="num">{taskName(task)}</th>
+				{/each}
+			</tr>
+		</thead>
+		<tbody>
+			{#each stage4b.drivers as row (row.id)}
+				<tr style:--row={driverFill(row.driver)}>
+					<th scope="row">{row.driverName}</th>
+					{#each taskIds as task (task)}
+						<td class="num">{row.taskPasses[task].strict} / {row.taskPasses[task].withRetry}{row.id === 'B' && task === 'T3' ? '*' : ''}</td>
+					{/each}
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+	<p class="footnote">{l.webkitFootnote}</p>
+{/snippet}
+
+{#snippet cellTable()}
+	<DataTable caption={l.cellTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.driver}</th>
+				<th scope="col">{h.model}</th>
+				<th scope="col" class="num">{h.strict}</th>
+				<th scope="col" class="num">{h.withRetry}</th>
+				<th scope="col" class="num">{h.taskSeries}</th>
+				<th scope="col" class="num">{h.teardownHolds}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each stage4b.cells as cell (`${cell.row}-${cell.model}`)}
+				{@const driver = drivers.get(cell.row)}
+				<tr style:--row={driverFill(driver?.driver ?? '')}>
+					<th scope="row">{driver?.driverName}</th>
+					<td>{models.get(cell.model)?.model}</td>
+					<td class="num">{fraction(cell.strict)}</td>
+					<td class="num">{fraction(cell.withRetry)}</td>
+					<td class="num">{num(cell.medianTaskSumS, 3)}</td>
+					<td class="num">{cell.teardownHolds}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+{/snippet}
+
+{#snippet skyvernTable()}
+	<DataTable caption={l.skyvernTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.model}</th>
+				<th scope="col">{h.where}</th>
+				<th scope="col">{h.effort}</th>
+				<th scope="col" class="num">{h.runs}</th>
+				<th scope="col" class="num">{h.passed}</th>
+				<th scope="col" class="num">{h.taskSeries}</th>
+				<th scope="col" class="num">{h.calls}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each skyvernRows as row (row.id)}
+				<tr>
+					<th scope="row">{row.model}</th>
+					<td>{row.where}</td>
+					<td>{row.effort}</td>
+					<td class="num">{fraction(row.runs)}</td>
+					<td class="num">{fraction(row.passed)}</td>
+					<td class="num">{num(row.medianTaskSumS, 3)}</td>
+					<td class="num">{row.modelCalls}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+{/snippet}
+
+{#snippet modelTable()}
+	<DataTable caption={l.modelTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.model}</th>
+				<th scope="col">{h.harnessApp}</th>
+				<th scope="col" class="num">{h.runs}</th>
+				<th scope="col" class="num">{h.strict}</th>
+				<th scope="col" class="num">{h.withRetry}</th>
+				<th scope="col" class="num">{h.taskSeries}</th>
+				<th scope="col" class="num">{h.cleanTeardowns}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each stage4b.models as row (row.id)}
+				<tr>
+					<th scope="row">{row.model}</th>
+					<td>{row.app}</td>
+					<td class="num">{fraction(row.runs)}</td>
+					<td class="num">{fraction(row.strict)}</td>
+					<td class="num">{fraction(row.withRetry)}</td>
+					<td class="num">{num(row.medianTaskSumS, 3)}</td>
+					<td class="num">{fraction(row.cleanTeardowns)}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+{/snippet}
+
+{#snippet holdTable()}
+	<DataTable caption={l.holdTable}>
+		<thead>
+			<tr>
+				<th scope="col">{h.hold}</th>
+				<th scope="col" class="num">{h.slots}</th>
+				<th scope="col" class="wide">{h.holdWhere}</th>
+				<th scope="col" class="wide">{h.outcome}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each stage4b.holds as row (row.id)}
+				<tr>
+					<th scope="row">{row.label}</th>
+					<td class="num">{row.runs}</td>
+					<td>{row.where}</td>
+					<td>{taskText(row.outcome)}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</DataTable>
+{/snippet}
+
+<StageSection id="stage-4b" copy={agentBrowsersCopy.stages.stage4b}>
+	<ChartFigure id="chart-s4b-pass" title={l.gridChart}>
+		<Board caption={l.gridChart} rowHeader={h.driver} columns={gridColumns} rows={gridRows} footer={gridFooter} />
+		<div class="disclosures">
+			{#each disclosures as disclosure (disclosure.label)}
+				<details>
+					<summary>{disclosure.label}</summary>
+					{@render disclosure.body()}
+				</details>
+			{/each}
+		</div>
+	</ChartFigure>
+
+	<Evidence id="chart-s4b-skyvern" summary={l.skyvernChart}>
+		<Legend items={skyvernLegend} />
+		<RankedBars rows={skyvernChart} title={l.skyvernChart} />
+		{@render skyvernTable()}
+	</Evidence>
+</StageSection>
+
+<style>
+	.disclosures {
+		margin-top: 1rem;
+		border-top: 1px solid var(--border);
+	}
+
+	details + details {
+		border-top: 1px solid var(--border);
+	}
+
+	summary {
+		width: fit-content;
+		padding-block: 0.6rem;
+		font: 0.75rem/1.5 var(--mono);
+		letter-spacing: 0.06em;
+		color: var(--fg-muted);
+		cursor: pointer;
+	}
+
+	summary:hover,
+	summary:focus-visible {
+		color: var(--accent-strong);
+	}
+
+	details[open] summary {
+		margin-bottom: 0.75rem;
+	}
+
+	.footnote {
+		margin: 0.25rem 0 0.6rem;
+		font-size: 0.88rem;
+		color: var(--fg-muted);
+	}
+</style>

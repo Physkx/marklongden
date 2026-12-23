@@ -1,0 +1,331 @@
+import { expect, test, type Page } from '@playwright/test';
+import sharp from 'sharp';
+
+function collectErrors(page: Page): string[] {
+	const errors: string[] = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	page.on('console', (message) => {
+		if (message.type() === 'error' && !message.text().includes('WebGL')) {
+			errors.push(message.text());
+		}
+	});
+	return errors;
+}
+
+test('home renders its hero with no console errors', async ({ page }) => {
+	const errors = collectErrors(page);
+
+	await page.goto('/');
+	await expect(page.locator('.hero-title')).toBeVisible();
+	await expect(page.locator('.portrait-band img')).toHaveAttribute('src', '/mark-longden-hero.webp');
+	expect(errors).toEqual([]);
+});
+
+test('home reveals its hero once and never hides it on a return visit', async ({ page }) => {
+	const hidden = () =>
+		page
+			.locator('.portrait-band, .hero-content > *')
+			.evaluateAll((parts) => parts.filter((part) => getComputedStyle(part).opacity !== '1').length);
+
+	await page.goto('/', { waitUntil: 'commit' });
+	await expect.poll(hidden).toBe(5);
+	await expect.poll(hidden, { timeout: 15_000 }).toBe(0);
+
+	await page.locator('#blog a').first().click();
+	await page.waitForURL('**/blog/**');
+	await page.goBack();
+	await page.locator('.hero-title').waitFor();
+	expect(await hidden()).toBe(0);
+});
+
+test('home never scrolls sideways', async ({ page }) => {
+	await page.goto('/');
+	for (const width of [390, 701, 1023, 1024, 1039, 1280]) {
+		await page.setViewportSize({ width, height: 800 });
+		const overflow = () =>
+			page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+		await expect.poll(overflow, `${width}px wide`).toBe(0);
+	}
+});
+
+test('fonts are self-hosted, with no third-party font requests', async ({ page }) => {
+	const external: string[] = [];
+	page.on('request', (request) => {
+		const url = request.url();
+		if (url.includes('fonts.googleapis.com') || url.includes('fonts.gstatic.com')) {
+			external.push(url);
+		}
+	});
+
+	await page.goto('/');
+	const loaded = await page.evaluate(async () => {
+		await document.fonts.ready;
+		return [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family);
+	});
+
+	expect(external).toEqual([]);
+	expect(loaded).toContain('Cormorant Garamond');
+	expect(loaded).toContain('EB Garamond');
+	expect(loaded).toContain('JetBrains Mono');
+});
+
+test('the essay page renders', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/blog/programmers-of-the-universe');
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+	await expect(page.locator('figure.fig-linked .fig-plate')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Play Game of Life' })).toHaveAttribute(
+		'href',
+		'/game-of-life'
+	);
+	await expect(page.locator('.backdrop.shown canvas')).toBeVisible();
+});
+
+test('essay plates drape on hover in dark mode and stay still in light mode', async ({ page }) => {
+	await page.goto('/blog/programmers-of-the-universe');
+	const plate = page.locator('button.fig-plate').first();
+	const canvas = plate.locator('canvas');
+	const root = page.locator('html');
+
+	await expect(root).toHaveAttribute('data-theme', 'light');
+	await plate.hover();
+	await page.waitForTimeout(1000);
+	await expect(canvas).toHaveCount(0);
+
+	await page.mouse.move(0, 0);
+	await page.getByRole('button', { name: 'Toggle colour theme' }).click();
+	await expect(root).toHaveAttribute('data-theme', 'dark');
+	await plate.hover();
+	await expect(canvas).toHaveCount(1);
+});
+
+test('the essay page hides its backdrop on a phone', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/blog/programmers-of-the-universe');
+	await expect(page.locator('figure.fig-linked .fig-plate')).toBeVisible();
+	await expect(page.locator('.backdrop.shown')).toHaveCount(0);
+});
+
+test('the flow backdrop hides when its graphics context is lost and returns when restored', async ({
+	page
+}) => {
+	await page.addInitScript(() => localStorage.setItem('ml-theme', 'dark'));
+	await page.goto('/benchmarks/agent-browsers?webgl');
+	const backdrop = page.locator('.flow-canvas');
+	const canvas = backdrop.locator('canvas');
+	await expect(backdrop).toHaveCSS('opacity', '1');
+
+	const extension = await canvas.evaluateHandle((el: HTMLCanvasElement) =>
+		el.getContext('webgl2')!.getExtension('WEBGL_lose_context')!
+	);
+	const lostOpacity = await backdrop.evaluate(
+		(host, context) =>
+			new Promise<string>((resolve) => {
+				host.addEventListener(
+					'webglcontextlost',
+					() => requestAnimationFrame(() => resolve(getComputedStyle(host).opacity)),
+					{ capture: true, once: true }
+				);
+				context.loseContext();
+			}),
+		extension
+	);
+	expect(lostOpacity).toBe('0');
+	await page.setViewportSize({ width: 1000, height: 900 });
+	await expect(backdrop).toHaveCSS('opacity', '0');
+
+	await extension.evaluate((context) => context.restoreContext());
+	await expect(backdrop).toHaveCSS('opacity', '1');
+	const paints = () =>
+		canvas.evaluate((el: HTMLCanvasElement) => {
+			const gl = el.getContext('webgl2')!;
+			const pixels = new Uint8Array(el.width * el.height * 4);
+			gl.readPixels(0, 0, el.width, el.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+			return pixels.some((value, i) => i % 4 !== 3 && value > 0);
+		});
+	await expect.poll(paints).toBe(true);
+});
+
+async function expectCells(page: Page) {
+	const { width, height } = page.viewportSize()!;
+	const middle = { x: width * 0.3, y: height * 0.3, width: width * 0.4, height: height * 0.4 };
+	await expect(async () => {
+		const shot = sharp(await page.screenshot({ clip: middle }));
+		const pixels = await shot.removeAlpha().raw().toBuffer();
+		let cells = 0;
+		for (let i = 0; i < pixels.length; i += 3) {
+			if ([0, 1, 2].some((channel) => Math.abs(pixels[i + channel] - pixels[channel]) > 24)) cells++;
+		}
+		expect(cells / (pixels.length / 3)).toBeGreaterThanOrEqual(0.01);
+	}).toPass({ timeout: 10_000 });
+}
+
+async function expectGardenPainted(page: Page) {
+	const errors = collectErrors(page);
+
+	await page.goto('/game-of-life');
+	await expect(page.getByRole('heading', { level: 1, name: 'Game of Life' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+	await expectCells(page);
+	expect(errors).toEqual([]);
+}
+
+test('the singularity page paints the galaxy and the soup', async ({ page }) => {
+	const errors = collectErrors(page);
+
+	await page.goto('/singularity');
+	await expect(page.locator('.field')).toBeVisible();
+	await expect(page.getByText('Complexity arises from simple rules.')).toBeVisible();
+
+	const layers = page.locator('[data-ascii-layer]');
+	const readLayers = async () =>
+		layers.evaluateAll((els) => els.map((el) => el.textContent ?? ''));
+
+	await expect
+		.poll(async () => {
+			const texts = await readLayers();
+			const row0Inked = texts.some((text) => (text.split('\n')[0] ?? '').trim() !== '');
+			return texts.length === 4 && texts.every((text) => text.trim() !== '') && row0Inked;
+		})
+		.toBe(true);
+
+	const stack = page.locator('[data-ascii-stack]');
+	const meta = await stack.evaluate((el: HTMLElement) => {
+		const layer = el.querySelector<HTMLElement>('[data-ascii-layer]')!;
+		const rows = (layer.textContent ?? '').split('\n').length;
+		const probe = document.createElement('div');
+		probe.className = layer.className;
+		probe.style.cssText = 'position:absolute;visibility:hidden;top:0;left:0;';
+		probe.textContent = 'M'.repeat(100);
+		el.parentElement!.append(probe);
+		const cellWidth = probe.getBoundingClientRect().width / 100;
+		probe.remove();
+		return {
+			width: el.style.width,
+			height: el.style.height,
+			cols: Math.round(el.getBoundingClientRect().width / cellWidth),
+			rows
+		};
+	});
+	expect(meta.width.length).toBeGreaterThan(0);
+	expect(meta.height.length).toBeGreaterThan(0);
+	expect(meta.cols).toBeGreaterThan(0);
+	expect(meta.rows).toBeGreaterThan(0);
+
+	const { cols, rows } = meta;
+
+	const inkedOf = (texts: string[]) => {
+		const lines = texts.map((text) => text.split('\n'));
+		return (col: number, row: number) => {
+			for (const layer of lines) {
+				const line = layer[row];
+				if (line === undefined) continue;
+				const ch = line[col];
+				if (ch !== undefined && ch !== ' ') return true;
+			}
+			return false;
+		};
+	};
+
+	const box = await stack.boundingBox();
+	expect(box).not.toBeNull();
+	const cellW = box!.width / cols;
+	const cellH = box!.height / rows;
+	const targetCol = Math.round(cols * 0.08);
+	const targetRow = Math.round(rows / 2);
+	const cx = box!.x + (targetCol + 0.5) * cellW;
+	const cy = box!.y + (targetRow + 0.5) * cellH;
+	await page.mouse.move(cx - cellW, cy);
+	await page.mouse.move(cx, cy, { steps: 4 });
+
+	const windowedInk = async () => {
+		const after = inkedOf(await readLayers());
+		let windowed = 0;
+		for (let dy = -4; dy <= 4; dy++) {
+			for (let dx = -4; dx <= 4; dx++) {
+				if (after(targetCol + dx, targetRow + dy)) windowed++;
+			}
+		}
+		return windowed;
+	};
+	await expect.poll(windowedInk).toBeGreaterThanOrEqual(8);
+
+	const centred = await stack.evaluate((el) => {
+		const rect = el.getBoundingClientRect();
+		return {
+			dx: Math.abs(rect.left + rect.width / 2 - window.innerWidth / 2),
+			dy: Math.abs(rect.top + rect.height / 2 - window.innerHeight / 2)
+		};
+	});
+	expect(centred.dx).toBeLessThanOrEqual(12);
+	expect(centred.dy).toBeLessThanOrEqual(12);
+	expect(errors).toEqual([]);
+});
+
+test('the Game of Life page paints the bed', async ({ page }) => {
+	await expectGardenPainted(page);
+});
+
+test('the Game of Life page paints the bed at phone width', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expectGardenPainted(page);
+});
+
+test('the Game of Life page paints with WebGL 2', async ({ page }) => {
+	const errors = collectErrors(page);
+
+	await page.goto('/game-of-life?webgl');
+	await expect(page.locator('.bed')).toHaveAttribute('data-backend', 'webgl2');
+	await expect(page.locator('.flow')).toHaveCSS('opacity', '1');
+	await expectCells(page);
+	expect(errors).toEqual([]);
+});
+
+test('the garden strip stays while the drawer is open and idles after Escape', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/game-of-life');
+	const strip = page.locator('.strip');
+	const drawer = page.locator('#seed-drawer');
+	const seed = page.getByRole('button', { name: 'Seed', exact: true });
+
+	await expect(page.locator('.counters')).toContainText('Zoom');
+	await seed.click();
+	await expect(drawer).toHaveClass(/open/);
+	await expect(page.locator('.seeds button')).toHaveCount(4);
+	await expect(page.getByRole('button', { name: 'Gosper Gun', exact: true })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Pulsar', exact: true })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'R-Pentomino', exact: true })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Acorn', exact: true })).toBeVisible();
+	await page.waitForTimeout(4000);
+	await expect(strip).toBeVisible();
+	await expect(strip).toHaveCSS('opacity', '1');
+
+	await page.keyboard.press('Escape');
+	await expect(seed).toBeFocused();
+	await expect(drawer).toHaveAttribute('inert', '');
+
+	await page.locator('.bed').click({ position: { x: 24, y: 240 } });
+	await page.mouse.move(80, 500);
+	await page.waitForTimeout(4000);
+	await expect(strip).toHaveCSS('opacity', '0');
+});
+
+test('reset and seed keep the current zoom level', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/game-of-life');
+	const zoom = page.locator('.counters div', { hasText: 'Zoom' }).locator('dd');
+	await expect(zoom).toHaveText('1.0x');
+
+	await page.mouse.move(720, 450);
+	await page.mouse.wheel(0, 600);
+	await expect(zoom).not.toHaveText('1.0x');
+	const zoomed = await zoom.textContent();
+
+	await page.getByRole('button', { name: 'Reset', exact: true }).click();
+	await expect(zoom).toHaveText(zoomed!);
+
+	await page.getByRole('button', { name: 'Seed', exact: true }).click();
+	await expect(zoom).toHaveText(zoomed!);
+	await page.getByRole('button', { name: 'Gosper Gun', exact: true }).click();
+	await expect(zoom).toHaveText(zoomed!);
+});

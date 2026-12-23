@@ -1,0 +1,8 @@
+schema: 1
+project_id: marklongden
+canonical:
+  host: ubuntu-pcs
+  path: /home/syslord/dev/marklongden
+sources:
+  router: AGENTS.md
+  live_state: docs/agents/state.md
