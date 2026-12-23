@@ -198,8 +198,8 @@
 	{/if}
 
 	<div class="hero-split">
+		<div class="hero-left-scrim" aria-hidden="true"></div>
 		<div class="hero-portrait-column">
-			<div class="hero-left-scrim" aria-hidden="true"></div>
 			<div class="portrait-band" onanimationstart={() => portrait.glitchIn()}>
 				<GlitchPortrait bind:this={portrait} src="/mark-longden-hero.webp" width={512} height={512} />
 				<div class="portrait-dots" aria-hidden="true"></div>
@@ -1294,6 +1294,8 @@
 		}
 
 		.hero-left-scrim {
+			right: auto;
+			width: clamp(280px, 46vw, 420px);
 			background: var(--hero-left-scrim);
 		}
 
