@@ -1,10 +1,8 @@
 import { createGlSurface, createGpuSurface, type NativeContext } from './native-surface.js';
 import { gpuPlates } from './plate-webgpu.js';
 
-export type PlateEffect = 'maelstrom' | 'drapery';
-
 export interface PlateRenderer {
-	load(effect: PlateEffect, image: HTMLImageElement): Promise<void>;
+	load(image: HTMLImageElement): Promise<void>;
 	draw(): void;
 }
 
@@ -17,7 +15,7 @@ function stage<C extends NativeContext>(
 	const renderer = createRenderer(ctx, params);
 	canvas.setAttribute('aria-hidden', 'true');
 
-	function bind(node: HTMLElement, effect: PlateEffect, image: HTMLImageElement, paper: number[] | null) {
+	function bind(node: HTMLElement, image: HTMLImageElement, paper: number[] | null) {
 		params.set(paper ? [...paper.map(value => value / 255), 1] : [0, 0, 0, 0], 12);
 
 		function resize() {
@@ -42,9 +40,8 @@ function stage<C extends NativeContext>(
 		}
 
 		function draw(time: number, hover: number, x: number, y: number, vx: number, vy: number) {
-			const follow = effect === 'drapery' ? 1 + 0.16 * hover : 1;
 			const limit = Math.max(1, Math.hypot(vx, vy) / 2);
-			params.set([(x - 0.5) * follow + 0.5, (y - 0.5) * follow + 0.5, vx / limit, vy / limit, hover, time], 6);
+			params.set([x, y, vx / limit, vy / limit, hover, time], 6);
 			renderer.draw();
 		}
 
@@ -52,17 +49,17 @@ function stage<C extends NativeContext>(
 	}
 
 	return {
-		load: (effect: PlateEffect, image: HTMLImageElement) => renderer.load(effect, image),
+		load: (image: HTMLImageElement) => renderer.load(image),
 		bind
 	};
 }
 
 type Loadable = Pick<ReturnType<typeof stage>, 'load'> & { lost: AbortSignal; dispose: () => void };
 
-export async function loadPlate<S extends Loadable>(surface: S, effect: PlateEffect, image: HTMLImageElement) {
+export async function loadPlate<S extends Loadable>(surface: S, image: HTMLImageElement) {
 	try {
 		surface.lost.throwIfAborted();
-		await surface.load(effect, image);
+		await surface.load(image);
 		surface.lost.throwIfAborted();
 		return surface;
 	} catch (error) {
@@ -72,7 +69,7 @@ export async function loadPlate<S extends Loadable>(surface: S, effect: PlateEff
 }
 
 export async function createPlateSurface(
-	effect: PlateEffect, image: HTMLImageElement, forceWebGL: boolean, signal: AbortSignal
+	image: HTMLImageElement, forceWebGL: boolean, signal: AbortSignal
 ) {
 	signal.throwIfAborted();
 	if (!forceWebGL && navigator.gpu) {
@@ -80,7 +77,7 @@ export async function createPlateSurface(
 			const options = { powerPreference: 'high-performance', alpha: true } as const;
 			return await createGpuSurface(options, async (ctx) => {
 				const gpu = stage(ctx, gpuPlates);
-				await gpu.load(effect, image);
+				await gpu.load(image);
 				return gpu;
 			}, signal);
 		} catch (error) {
@@ -91,5 +88,5 @@ export async function createPlateSurface(
 	const { glPlates } = await import('./plate-webgl2.js');
 	const options = { powerPreference: 'low-power', alpha: true } as const;
 	const gl = await createGlSurface(options, (ctx) => stage(ctx, glPlates), signal);
-	return loadPlate(gl, effect, image);
+	return loadPlate(gl, image);
 }

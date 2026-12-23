@@ -236,7 +236,7 @@
 					<div class="skill-group" data-reveal>
 						<Plate
 							name={group.plate}
-							hoverEffect="maelstrom"
+							maelstrom
 							ratio="4 / 3"
 							class="group-plate group-plate--{group.plate}"
 						/>
@@ -260,7 +260,7 @@
 					<li data-reveal>
 						<a href={resolve(essay.href)}>
 							<div data-morph="plate-{essaySlug(essay.href)}">
-								<Plate name={essay.thumbnail} hoverEffect="maelstrom" class="post-plate" />
+								<Plate name={essay.thumbnail} maelstrom class="post-plate" />
 							</div>
 							<div class="post-body">
 								<h3 data-morph="title-{essaySlug(essay.href)}">{essay.title}</h3>
@@ -283,7 +283,7 @@
 					<a class="mirrored" href={resolve('/benchmarks/agent-browsers')}>
 						<Plate
 							name="fig-bench-automaton-wide"
-							hoverEffect="maelstrom"
+							maelstrom
 							interactive={false}
 							class="post-plate"
 						/>

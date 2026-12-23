@@ -1,38 +1,31 @@
 import { validateGpu } from '#lib/gpu-device.js';
 import common from './plate-hover.wgsl?raw';
-import drapery from './drapery.wgsl?raw';
 import maelstrom from './maelstrom.wgsl?raw';
 import vertex from './fullscreen.wgsl?raw';
 import type { GpuContext } from './native-surface.js';
-import type { PlateEffect, PlateRenderer } from './plate-hover.js';
+import type { PlateRenderer } from './plate-hover.js';
 
 declare const GPUBufferUsage: Record<'UNIFORM' | 'COPY_DST', GPUBufferUsageFlags>;
 declare const GPUTextureUsage: Record<'TEXTURE_BINDING' | 'COPY_DST' | 'RENDER_ATTACHMENT', GPUTextureUsageFlags>;
 
-const effects: Record<PlateEffect, string> = { drapery, maelstrom };
-
 export function gpuPlates(ctx: GpuContext, params: Float32Array<ArrayBuffer>): PlateRenderer {
 	const { device, context, format, cleanup } = ctx;
-	const pipelines = new Map<PlateEffect, Promise<GPURenderPipeline>>();
 	const buffer = device.createBuffer({ size: params.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
 	cleanup(() => buffer.destroy());
 	const nearest = device.createSampler();
 	let texture: GPUTexture | undefined;
+	let compiled: Promise<GPURenderPipeline> | undefined;
 	let pipeline: GPURenderPipeline;
 	let group: GPUBindGroup;
 	cleanup(() => texture?.destroy());
 
-	function compile(effect: PlateEffect) {
-		const existing = pipelines.get(effect);
-		if (existing) return existing;
-		const module = device.createShaderModule({ code: [vertex, common, effects[effect]].join('\n') });
-		const compiled = device.createRenderPipelineAsync({
+	function compile() {
+		const module = device.createShaderModule({ code: [vertex, common, maelstrom].join('\n') });
+		return device.createRenderPipelineAsync({
 			layout: 'auto',
 			vertex: { module, entryPoint: 'vertex' },
 			fragment: { module, entryPoint: 'fragment', targets: [{ format }] }
 		});
-		pipelines.set(effect, compiled);
-		return compiled;
 	}
 
 	function upload(image: HTMLImageElement) {
@@ -48,9 +41,9 @@ export function gpuPlates(ctx: GpuContext, params: Float32Array<ArrayBuffer>): P
 	}
 
 	return {
-		async load(effect, image) {
-			const [view, compiled] = await validateGpu(device, () => Promise.all([upload(image), compile(effect)]));
-			pipeline = compiled;
+		async load(image) {
+			const [view, ready] = await validateGpu(device, () => Promise.all([upload(image), (compiled ??= compile())]));
+			pipeline = ready;
 			group = device.createBindGroup({
 				layout: pipeline.getBindGroupLayout(0),
 				entries: [

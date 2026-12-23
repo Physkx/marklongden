@@ -1,18 +1,17 @@
 <script lang="ts">
 	import { plateHover } from '#lib/attachments/plate-hover.js';
 	import { plateIndex, plateNumeral, plates } from '#lib/content/plates.js';
-	import type { PlateEffect } from '#lib/shaders/plate-hover.js';
 	import { getGallery } from '#lib/gallery.svelte.js';
 
 	type Props = {
 		name: string;
 		ratio?: string;
 		interactive?: boolean;
-		hoverEffect?: PlateEffect;
+		maelstrom?: boolean;
 		class?: string;
 	};
 
-	let { name, ratio, interactive, hoverEffect, class: className = '' }: Props = $props();
+	let { name, ratio, interactive, maelstrom, class: className = '' }: Props = $props();
 
 	const gallery = getGallery();
 
@@ -41,7 +40,7 @@
 	style:--plate-dark="url('/plates/{name}-dark.png')"
 	style:--plate-light="url('/plates/{name}-light.png')"
 	style:aspect-ratio={aspect}
-	{@attach plateHover(name, hoverEffect)}
+	{@attach maelstrom && plateHover(name)}
 >
 	{#if isButton && index !== undefined}
 		<span class="plate-cue" aria-hidden="true">

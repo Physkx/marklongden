@@ -93,7 +93,7 @@
 				</p>
 			</div>
 			<div class="hero-art">
-				<Plate name="fig-bench-automaton-wide" interactive={false} hoverEffect="maelstrom" />
+				<Plate name="fig-bench-automaton-wide" interactive={false} maelstrom />
 			</div>
 		</div>
 	</header>

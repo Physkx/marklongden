@@ -1,9 +1,9 @@
 import type { Attachment } from 'svelte/attachments';
 import { page } from '$app/state';
 import { transparentDarkPlates } from '#lib/content/transparent-plates.js';
-import type { createPlateSurface, PlateEffect } from '#lib/shaders/plate-hover.js';
+import type { createPlateSurface } from '#lib/shaders/plate-hover.js';
 import { readRamp } from '#lib/shaders/palette.js';
-import { currentTheme, observeTheme } from '#lib/theme.js';
+import { observeTheme } from '#lib/theme.js';
 
 type Surface = Awaited<ReturnType<typeof createPlateSurface>>;
 
@@ -16,7 +16,7 @@ function release(surface: Surface, reusable = true) {
 	else surface.dispose();
 }
 
-async function acquire(effect: PlateEffect, image: HTMLImageElement, forceWebGL: boolean, signal: AbortSignal) {
+async function acquire(image: HTMLImageElement, forceWebGL: boolean, signal: AbortSignal) {
 	const [{ createPlateSurface, loadPlate }] = await Promise.all([
 		import('#lib/shaders/plate-hover.js'),
 		image.decode()
@@ -27,12 +27,12 @@ async function acquire(effect: PlateEffect, image: HTMLImageElement, forceWebGL:
 	if (spare && forceWebGL && spare.backend !== 'webgl2') spare.dispose();
 	else if (spare) {
 		try {
-			return await loadPlate(spare, effect, image);
+			return await loadPlate(spare, image);
 		} catch (error) {
 			if (import.meta.env.DEV) console.warn('Plate surface reuse failed', error);
 		}
 	}
-	return createPlateSurface(effect, image, forceWebGL, signal);
+	return createPlateSurface(image, forceWebGL, signal);
 }
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
@@ -49,14 +49,12 @@ function easeOut(t: number) {
 	return 1 - (1 - (lo + hi) / 2) ** 3;
 }
 
-export function plateHover(name: string, hoverEffect?: PlateEffect): Attachment {
+export function plateHover(name: string): Attachment {
 	return (element) => {
 		if (!(element instanceof HTMLElement)) return;
 		const node = element;
 		const card = node.closest('a') ?? node;
 		const actionable = card instanceof HTMLAnchorElement || card instanceof HTMLButtonElement;
-		if (!actionable && !hoverEffect) return;
-		const effect = hoverEffect ?? 'drapery';
 		mounted++;
 		const enabled = matchMedia('(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)');
 		const listeners = new AbortController();
@@ -99,7 +97,7 @@ export function plateHover(name: string, hoverEffect?: PlateEffect): Attachment 
 			document.addEventListener('visibilitychange', stop, { signal });
 			enabled.addEventListener('change', () => { if (!enabled.matches) stop(); }, { signal });
 
-			const surface = await acquire(effect, image, forceWebGL, signal);
+			const surface = await acquire(image, forceWebGL, signal);
 			if (signal.aborted) return release(surface);
 			signal.addEventListener('abort', () => release(surface, !failed));
 			function recover() {
@@ -114,7 +112,7 @@ export function plateHover(name: string, hoverEffect?: PlateEffect): Attachment 
 			if (surface.lost.aborted) return recover();
 			surface.lost.addEventListener('abort', recover, { signal });
 			const transparent = transparentDarkPlates.has(name) && !ramp.inverted;
-			const { resize, draw } = surface.bind(node, effect, image, transparent ? null : ramp.bytes[0]);
+			const { resize, draw } = surface.bind(node, image, transparent ? null : ramp.bytes[0]);
 			const observer = new ResizeObserver(resize);
 			observer.observe(node);
 			window.addEventListener('resize', resize, { signal });
@@ -163,7 +161,6 @@ export function plateHover(name: string, hoverEffect?: PlateEffect): Attachment 
 		}
 
 		function enter(forceWebGL = false) {
-			if (!hoverEffect && currentTheme() === 'light') return;
 			target(true);
 			if (session) return;
 			session = new AbortController();

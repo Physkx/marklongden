@@ -1,12 +1,9 @@
-import drapery from './drapery.glsl?raw';
 import maelstrom from './maelstrom.glsl?raw';
 import type { GlContext } from './native-surface.js';
 import { createProgram } from './webgl-program.js';
-import type { PlateEffect, PlateRenderer } from './plate-hover.js';
+import type { PlateRenderer } from './plate-hover.js';
 
-const effects: Record<PlateEffect, string> = { drapery, maelstrom };
-
-const fragment = (effect: PlateEffect) => `#version 300 es
+const fragment = `#version 300 es
 precision highp float;
 uniform sampler2D uImage;
 layout(std140) uniform Params {
@@ -22,7 +19,7 @@ vec4 plate(vec2 p) {
 	return texture(uImage, q);
 }
 
-${effects[effect]}
+${maelstrom}
 
 void main() {
 	vec2 uv = gl_FragCoord.xy / uSize;
@@ -31,7 +28,7 @@ void main() {
 
 export function glPlates(ctx: GlContext, params: Float32Array<ArrayBuffer>): PlateRenderer {
 	const { gl, cleanup } = ctx;
-	const programs = new Map<PlateEffect, WebGLProgram>();
+	let program: WebGLProgram | undefined;
 	const buffer = gl.createBuffer();
 	const texture = gl.createTexture();
 	if (!buffer || !texture) throw new Error('Plate resources unavailable');
@@ -46,16 +43,15 @@ export function glPlates(ctx: GlContext, params: Float32Array<ArrayBuffer>): Pla
 	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
 	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
-	function compile(effect: PlateEffect) {
-		const program = createProgram(ctx, fragment(effect));
-		gl.uniformBlockBinding(program, gl.getUniformBlockIndex(program, 'Params'), 0);
-		return program;
+	function compile() {
+		const compiled = createProgram(ctx, fragment);
+		gl.uniformBlockBinding(compiled, gl.getUniformBlockIndex(compiled, 'Params'), 0);
+		return compiled;
 	}
 
 	return {
-		async load(effect, image) {
-			const program = programs.get(effect) ?? compile(effect);
-			programs.set(effect, program);
+		async load(image) {
+			program ??= compile();
 			gl.useProgram(program);
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
 			if (gl.getError() !== gl.NO_ERROR) throw new Error('Plate upload failed');

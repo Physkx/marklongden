@@ -262,7 +262,7 @@ Ranked S-to-D boards on the benchmark report.
 - **Prose links:** inherit text colour (or accent inside essay prose) with a hairline underline that turns brass (or oxblood on paper) on hover.
 
 ### Plates, films and live surfaces
-- **Plates:** baked dithered stills (`3px` cell, pixelated) that swap between dark and light bakes with the theme. Fine-pointer hover runs native WebGPU/WebGL2 shaders (`maelstrom` on home cards and the benchmark hero; `drapery` on dark essay plates, still in light mode). Clicking a listed plate opens `PlateGallery` with a `460ms` FLIP flight and ordered-dither dissolve (`300ms` close); dark open gallery sits over the live `FlowBackdrop`.
+- **Plates:** baked dithered stills (`3px` cell, pixelated) that swap between dark and light bakes with the theme. Fine-pointer hover runs native WebGPU/WebGL2 shaders (`maelstrom` on home cards and the benchmark hero; essay plates stay still). Clicking a listed plate opens `PlateGallery` with a `460ms` FLIP flight and ordered-dither dissolve (`300ms` close); dark open gallery sits over the live `FlowBackdrop`.
 - **Plate morph:** navigating between Home and an essay runs a `460ms` `--ease-out` view transition morphing the visible card plate and title into the essay cover and heading.
 - **Films:** dithered video that plays or pauses on a click or tap anywhere on the figure.
 - **Backdrops:** `FlowBackdrop` runs behind Home and dark pages (except `/singularity` and `/game-of-life`); light Home mounts the dithered NGC 1300 `DitherGalaxy`; essays mount the pointer-reactive `GoldLiquid` heightfield behind gutters of `120px` or wider (`data-liquid-still` over the article).

@@ -107,7 +107,7 @@ test('First Light waits for Play and honours mute through playback and replay', 
 	await expect(video).toHaveJSProperty('muted', false);
 });
 
-test('essay plates drape on hover in dark mode and stay still in light mode', async ({ page }) => {
+test('essay plates stay still on hover in both themes', async ({ page }) => {
 	await page.goto('/blog/programmers-of-the-universe');
 	const plate = page.locator('button.fig-plate').first();
 	const canvas = plate.locator('canvas');
@@ -122,7 +122,8 @@ test('essay plates drape on hover in dark mode and stay still in light mode', as
 	await page.getByRole('button', { name: 'Toggle colour theme' }).click();
 	await expect(root).toHaveAttribute('data-theme', 'dark');
 	await plate.hover();
-	await expect(canvas).toHaveCount(1);
+	await page.waitForTimeout(1000);
+	await expect(canvas).toHaveCount(0);
 });
 
 test('the essay page hides its backdrop on a phone', async ({ page }) => {
