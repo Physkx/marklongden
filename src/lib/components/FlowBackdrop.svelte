@@ -237,12 +237,11 @@
 		inset: 0;
 		opacity: 0;
 		transform: translateZ(0);
-		will-change: opacity;
 	}
 
 	.flow-canvas.ready {
 		opacity: 1;
-		transition: opacity 600ms ease-out;
+		transition: opacity 600ms ease;
 	}
 
 	.flow-canvas :global(canvas) {

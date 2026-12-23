@@ -243,6 +243,13 @@ body {
 	background-image: var(--plate-dark);
 }
 
+:root[data-theme-swap],
+:root[data-theme-swap] *,
+:root[data-theme-swap] ::before,
+:root[data-theme-swap] ::after {
+	transition: none !important;
+}
+
 ::view-transition-group(*) {
 	animation-duration: 460ms;
 	animation-timing-function: var(--ease-out);
@@ -253,6 +260,10 @@ body {
 	height: 100%;
 	object-fit: cover;
 	image-rendering: pixelated;
+}
+
+::view-transition-old(*.plate) {
+	animation-duration: 120ms;
 }
 
 ::view-transition-group(site-dock),

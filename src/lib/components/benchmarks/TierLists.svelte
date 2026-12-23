@@ -299,14 +299,19 @@
 		transition:
 			border-color 220ms ease,
 			background-color 220ms ease,
-			transform 220ms ease;
+			transform 220ms var(--ease-out);
 	}
 
 	.linked:hover,
 	.linked:focus-visible {
 		border-color: var(--accent-soft);
 		background: var(--tier-hover);
-		transform: translateY(-2px);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.linked:hover {
+			transform: translateY(-2px);
+		}
 	}
 
 	.linked:focus-visible {

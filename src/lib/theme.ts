@@ -22,7 +22,12 @@ function resolveTheme(pathname: string = window.location.pathname): Theme {
 }
 
 export function applyTheme(theme: Theme): void {
-	document.documentElement.setAttribute('data-theme', theme);
+	const root = document.documentElement;
+	if (root.getAttribute('data-theme') === theme) return;
+	root.setAttribute('data-theme-swap', '');
+	root.setAttribute('data-theme', theme);
+	root.getBoundingClientRect();
+	root.removeAttribute('data-theme-swap');
 }
 
 export function currentTheme(): Theme {

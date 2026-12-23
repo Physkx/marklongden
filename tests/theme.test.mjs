@@ -40,9 +40,12 @@ function withBrowser(pathname, stored, run) {
 	};
 	globalThis.document = {
 		documentElement: {
+			getAttribute: (name) => (name === 'data-theme' ? stamped.theme : null),
 			setAttribute(name, value) {
 				if (name === 'data-theme') stamped.theme = value;
-			}
+			},
+			removeAttribute() {},
+			getBoundingClientRect() {}
 		}
 	};
 	try {

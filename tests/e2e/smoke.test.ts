@@ -126,6 +126,27 @@ test('essay plates stay still on hover in both themes', async ({ page }) => {
 	await expect(canvas).toHaveCount(0);
 });
 
+test('the theme toggle recolours the page and the dock together', async ({ page }) => {
+	await page.goto('/blog/programmers-of-the-universe');
+	const toggle = page.getByRole('button', { name: 'Toggle colour theme' });
+	let fades: string[] = [];
+	await expect
+		.poll(async () => {
+			const swap = await toggle.evaluate((button: HTMLButtonElement) => {
+				button.click();
+				const running = document.getAnimations().filter((animation) => animation instanceof CSSTransition);
+				return {
+					theme: document.documentElement.dataset.theme,
+					fades: running.map(({ transitionProperty }) => transitionProperty)
+				};
+			});
+			fades = swap.fades;
+			return swap.theme;
+		})
+		.toBe('dark');
+	expect(fades).toEqual([]);
+});
+
 test('reaching for the theme toggle fetches the other theme of the plates in view', async ({ page }) => {
 	await page.goto('/blog/programmers-of-the-universe');
 	const dark = page.waitForRequest('**/plates/*-dark.png');
