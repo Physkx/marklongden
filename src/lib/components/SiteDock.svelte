@@ -35,6 +35,8 @@
 
 	let dock: HTMLElement;
 	let frame: HTMLElement;
+	let ground: HTMLElement;
+	let edge: HTMLElement;
 	let panel: HTMLElement;
 	let bar: HTMLElement;
 	let toggle: HTMLButtonElement;
@@ -74,7 +76,7 @@
 	function measureBar(): BarSnapshot | null {
 		if (!bar) return null;
 		return {
-			box: frame.getBoundingClientRect(),
+			box: ground.getBoundingClientRect(),
 			items: new Map(Array.from(bar.children, (child) => [child, child.getBoundingClientRect()]))
 		};
 	}
@@ -98,24 +100,15 @@
 			}
 		}
 		const growth = box.width - before.box.width;
-		if (growth > 0.5) {
-			const minWidth = `${bar.getBoundingClientRect().width}px`;
-			bar.animate(
-				[
-					{ minWidth, clipPath: `inset(-4px ${growth}px -4px -4px)` },
-					{ minWidth, clipPath: 'inset(-4px 0px -4px -4px)' }
-				],
-				timing
-			);
-		}
 		if (Math.abs(offset) > 0.5 || Math.abs(growth) > 0.5) {
-			const width = `${box.width}px`;
-			dock.animate([{ width }, { width }], timing);
-			frame.animate(
-				[
-					{ width: `${before.box.width}px`, transform: `translateX(${offset}px)` },
-					{ width, transform: 'none' }
-				],
+			const scale = before.box.width / box.width;
+			frame.animate([{ transform: `translateX(${offset}px)` }, { transform: 'none' }], timing);
+			ground.animate([{ transform: `scaleX(${scale})` }, { transform: 'none' }], timing);
+			edge.animate([{ transform: `translateX(${-growth}px)` }, { transform: 'none' }], timing);
+		}
+		if (growth > 0.5) {
+			bar.animate(
+				[{ clipPath: `inset(-4px ${growth}px -4px -4px)` }, { clipPath: 'inset(-4px 0px -4px -4px)' }],
 				timing
 			);
 		}
@@ -205,6 +198,10 @@
 		}
 	}
 
+	function finishMotion(node: HTMLElement) {
+		for (const animation of node.getAnimations({ subtree: true })) animation.finish();
+	}
+
 	function rectInset(inner: DOMRect, outer: DOMRect) {
 		return `inset(${Math.max(0, inner.top - outer.top)}px ${Math.max(0, outer.right - inner.right)}px ${Math.max(0, outer.bottom - inner.bottom)}px ${Math.max(0, inner.left - outer.left)}px)`;
 	}
@@ -232,6 +229,11 @@
 			height: first.height,
 			shift: first.left + first.width / 2 - (last.left + last.width / 2)
 		};
+		if (viaKeyboard) {
+			finishMotion(toggle);
+			panel.querySelector<HTMLElement>('a')?.focus();
+			return;
+		}
 		frame.animate([{ clipPath: rectInset(first, last) }, { clipPath: FULL_FRAME }], {
 			duration: 340,
 			easing: EASE_OUT
@@ -244,11 +246,16 @@
 				fill: 'backwards'
 			})
 		);
-		if (viaKeyboard) panel.querySelector<HTMLElement>('a')?.focus();
 	}
 
-	function hide(restoreFocus: boolean) {
+	async function hide(viaKeyboard: boolean) {
 		if (!open || closing) return;
+		if (viaKeyboard) {
+			collapse();
+			await tick();
+			finishMotion(toggle);
+			return;
+		}
 		closing = true;
 		open = false;
 		const current = getComputedStyle(frame).clipPath;
@@ -257,7 +264,6 @@
 			[{ clipPath: current === 'none' ? FULL_FRAME : current }, { clipPath: closedInset() }],
 			{ duration: 220, easing: EASE_OUT }
 		);
-		if (restoreFocus) toggle.focus();
 		void wipe.finished.then(collapse, collapse);
 	}
 
@@ -270,8 +276,9 @@
 	}
 
 	function onToggle(event: MouseEvent) {
-		if (open) hide(false);
-		else void show(event.detail === 0);
+		const viaKeyboard = event.detail === 0;
+		if (open) void hide(viaKeyboard);
+		else void show(viaKeyboard);
 	}
 
 	async function onIndexLink(event: MouseEvent & { currentTarget: HTMLAnchorElement }) {
@@ -280,29 +287,30 @@
 		const link = event.currentTarget;
 		collapse();
 		await tick();
-		for (const animation of dock.getAnimations({ subtree: true })) animation.finish();
+		finishMotion(dock);
 		await untilOnScreen();
 		link.click();
 	}
 
-	function openGallery() {
-		hide(false);
+	function openGallery(event: MouseEvent) {
+		void hide(event.detail === 0);
 		gallery.open(plates[0].name, null);
 	}
 
 	function onKeydown(event: KeyboardEvent) {
 		if (event.key !== 'Escape' || !open) return;
 		event.preventDefault();
-		hide(true);
+		toggle.focus();
+		void hide(true);
 	}
 
 	function onPointerdown(event: PointerEvent) {
-		if (open && event.target instanceof Node && !dock.contains(event.target)) hide(false);
+		if (open && event.target instanceof Node && !dock.contains(event.target)) void hide(false);
 	}
 
 	function onFocusout(event: FocusEvent) {
 		const next = event.relatedTarget;
-		if (open && next instanceof Node && !dock.contains(next)) hide(false);
+		if (open && next instanceof Node && !dock.contains(next)) void hide(true);
 	}
 
 	function weave(node: HTMLElement) {
@@ -364,6 +372,8 @@
 	{@attach clearance}
 >
 	<div class="dock-frame" bind:this={frame}>
+		<div class="dock-ground" bind:this={ground}></div>
+		<div class="dock-edge" bind:this={edge}></div>
 		<div class="dock-panel" id="dock-panel" hidden={!panelShown} inert={!open} bind:this={panel} {@attach weave}>
 			<div class="dock-head">
 				<a
@@ -538,15 +548,38 @@
 
 	.dock-frame {
 		position: relative;
-		border: 1px solid var(--dock-rule);
-		background: var(--dock-surface);
-		padding: 4px;
+		isolation: isolate;
+		padding: 5px;
 		display: grid;
 		gap: 4px;
 	}
 
 	.dock-frame::before,
-	.dock-frame::after {
+	.dock-ground,
+	.dock-edge {
+		content: '';
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+
+	.dock-frame::before {
+		border-left: 1px solid var(--dock-rule);
+	}
+
+	.dock-ground {
+		z-index: -1;
+		border-block: 1px solid var(--dock-rule);
+		background: var(--dock-surface);
+		transform-origin: left;
+	}
+
+	.dock-edge {
+		border-right: 1px solid var(--dock-rule);
+	}
+
+	.dock-frame::after,
+	.dock-edge::after {
 		content: '';
 		position: absolute;
 		width: 5px;
@@ -556,13 +589,13 @@
 		z-index: 3;
 	}
 
-	.dock-frame::before {
-		top: -3px;
-		left: -3px;
+	.dock-frame::after {
+		top: -2px;
+		left: -2px;
 	}
 
-	.dock-frame::after {
-		bottom: -3px;
+	.dock-edge::after {
+		bottom: -2px;
 		right: -3px;
 	}
 
@@ -610,10 +643,6 @@
 	.dock-gallery::before {
 		mask-position: 144px 0;
 		transition: mask-position 360ms steps(24);
-	}
-
-	.dock-gallery:hover::before {
-		mask-position: 0 0;
 	}
 
 	@media (max-width: 500px) {
@@ -756,8 +785,14 @@
 		transition: transform 180ms var(--ease-out);
 	}
 
-	.dock-gallery:hover :global(.gallery-arrow) {
-		transform: translateX(3px);
+	@media (hover: hover) and (pointer: fine) {
+		.dock-gallery:hover::before {
+			mask-position: 0 0;
+		}
+
+		.dock-gallery:hover :global(.gallery-arrow) {
+			transform: translateX(3px);
+		}
 	}
 
 	.dock-foot {

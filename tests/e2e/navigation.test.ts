@@ -8,6 +8,23 @@ const indexToggle = (page: Page) => page.getByRole('button', { name: 'Menu', exa
 const contents = (page: Page, hash: string) =>
 	page.getByRole('navigation', { name: 'Contents' }).locator(`a[href="#${hash}"]`);
 
+const dockMotion = (page: Page) =>
+	dock(page).evaluateHandle((node) => {
+		const timing = ['offset', 'computedOffset', 'easing', 'composite'];
+		const seen = new Set<string>();
+		const sample = () => {
+			for (const { effect } of node.getAnimations({ subtree: true })) {
+				if (!(effect instanceof KeyframeEffect)) continue;
+				for (const property of effect.getKeyframes().flatMap(Object.keys)) {
+					if (!timing.includes(property)) seen.add(property);
+				}
+			}
+			requestAnimationFrame(sample);
+		};
+		sample();
+		return seen;
+	});
+
 test('home has no Back control', async ({ page }) => {
 	await page.goto('/');
 
@@ -166,6 +183,33 @@ test('the Menu label stays still when Back to top appears and the menu opens', a
 		return Math.max(...seen) - Math.min(...seen);
 	});
 	expect(travelled).toBeLessThanOrEqual(1);
+});
+
+test('the closed dock changes size without animating layout', async ({ page }) => {
+	const top = page.getByRole('button', { name: 'Back to top' });
+	const scrollTo = (screens: number) =>
+		page.evaluate((y) => window.scrollTo({ top: y * window.innerHeight, behavior: 'instant' }), screens);
+	const paintOnly = ['backgroundColor', 'clipPath', 'color', 'opacity', 'transform', 'visibility'];
+	await page.goto('/');
+	const motion = await dockMotion(page);
+	const steps = [
+		{ change: () => scrollTo(1.1), settled: () => expect(top).toBeVisible() },
+		{ change: () => scrollTo(0), settled: () => expect(top).toHaveCount(0) },
+		{
+			change: () => page.getByRole('link', { name: 'The Game of Life', exact: true }).dispatchEvent('click'),
+			settled: () => expect(back(page)).toBeVisible()
+		},
+		{ change: () => back(page).click(), settled: () => expect(back(page)).toHaveCount(0) }
+	];
+	for (const { change, settled } of steps) {
+		await motion.evaluate((seen) => seen.clear());
+		await change();
+		await settled();
+		await expect.poll(() => motion.evaluate((seen) => [...seen])).toContain('transform');
+		await expect.poll(() => dock(page).evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
+		const animated = await motion.evaluate((seen) => [...seen]);
+		expect(animated.filter((property) => !paintOnly.includes(property))).toEqual([]);
+	}
 });
 
 test('the dock opens the site index and navigates from it', async ({ page }) => {
@@ -330,15 +374,40 @@ test('benchmark data tables sort by clicked column headers', async ({ page }) =>
 	expect(await featuresTable.locator('tbody tr').count()).toBeGreaterThan(0);
 });
 
-test('Escape closes the site index and returns focus to its toggle', async ({ page }) => {
+test('the keyboard opens and closes the site index without motion', async ({ page }) => {
 	await page.goto(essay);
-	await indexToggle(page).focus();
+	const toggle = indexToggle(page);
+	const home = dock(page).getByRole('link', { name: 'Mark Longden', exact: true });
+	const motion = await dockMotion(page);
+	const moved = () =>
+		motion.evaluate((seen) => ['clipPath', 'opacity', 'transform'].filter((property) => seen.has(property)));
+	const closed = async () => {
+		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+		await expect(home).toBeHidden();
+	};
+	await toggle.focus();
+	for (const key of ['Enter', 'Space']) {
+		await page.keyboard.press(key);
+		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+		await expect(home).toBeFocused();
+		await page.keyboard.press('Escape');
+		await closed();
+		await expect(toggle).toBeFocused();
+
+		await page.keyboard.press(key);
+		await expect(home).toBeFocused();
+		await toggle.focus();
+		await page.keyboard.press(key);
+		await closed();
+	}
 	await page.keyboard.press('Enter');
-	await expect(indexToggle(page)).toHaveAttribute('aria-expanded', 'true');
-	await expect(dock(page).getByRole('link', { name: 'Mark Longden', exact: true })).toBeFocused();
-	await page.keyboard.press('Escape');
-	await expect(indexToggle(page)).toHaveAttribute('aria-expanded', 'false');
-	await expect(indexToggle(page)).toBeFocused();
+	await expect(home).toBeFocused();
+	await page.keyboard.press('Shift+Tab');
+	await closed();
+	expect(await moved()).toEqual([]);
+
+	await toggle.click();
+	await expect.poll(moved).toContain('clipPath');
 });
 
 test('the reading spine marks the section in view', async ({ page }) => {
