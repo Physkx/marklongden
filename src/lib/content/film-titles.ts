@@ -2,7 +2,7 @@ export const filmTitles: Record<string, string> = {
 	'fig-conway': 'Let It Run',
 	'fig-cycle': 'The Circle of Creation',
 	'fig-hopf': 'The Linked Fibres',
-	'fig-hypergraph': 'The Rewriting',
+	'fig-hypergraph': 'First Light',
 	'fig-metamorphosis': 'Metamorphosis',
 	'fig-painter': 'Infinite Regression',
 	'fig-regression': 'Inheritance',

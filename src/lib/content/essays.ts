@@ -69,7 +69,7 @@ export const programmersOfTheUniverse = defineEssay({
 	titleLines: ['The Programmers', 'of the Universe'],
 	subtitle: 'Recursion, Emergence, and the All-Pervading Mind',
 	published: '2026-09-03',
-	revised: '2026-12-23',
+	revised: '2026-12-24',
 	blurb: 'An argument that the universe writes its own code, and that intelligence is how it gets written.',
 	thumbnail: 'ouroboros',
 	sections: [

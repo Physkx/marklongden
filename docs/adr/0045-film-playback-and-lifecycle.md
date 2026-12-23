@@ -4,14 +4,14 @@ The essay has ten films, all rendered by `Film.svelte`. `plateFilm` quantises `f
 
 ## Considered options
 
-- Opening the gallery from a film: removed on 2026-11-29. Films stay out of `plates.ts`, and a click or tap anywhere on a film toggles play and pause.
+- Opening the gallery from a film: removed on 2026-11-29. Films stay out of `plates.ts`, and a click or tap on the picture toggles play and pause.
 - A trial with `copyExternalImageToTexture` gave the same pixels as `importExternalTexture` and needs an intermediate texture and an upload per frame.
 - A colour canvas sized to its box in device pixels drifted at a fractional box height. Its sampling grid differed from the video's. Wave at 2x measured a mean error of 0.44 of 255, against 0.15 at the film's own size.
 - The decoder stays in the page. Losing the GPU uncovers the playing video without showing the poster or restarting the film.
 
 ## Component
 
-- `Film.svelte` branches on the `FilmMeta` union in `film-meta.ts`: `colour: true` requires `w` and `h`. Each branch renders a non-interactive floor, `<div class="plate">` (the baked plate) or `<div class="still">` (`static/films/<name>-poster.webp`, the first frame), under a full-surface `<FigureControl>`. The floor covers no-JS, no GPU canvas, lost device, print, prerendered HTML and paused or not-yet-started states.
+- `Film.svelte` branches on the `FilmMeta` union in `film-meta.ts`: `colour: true` requires `w` and `h`. Each branch renders a non-interactive floor, `<div class="plate">` (the baked plate) or `<div class="still">` (`static/films/<name>-poster.webp`, the selected poster frame), under a full-surface play button. The floor covers no-JS, no GPU canvas, lost device, print, prerendered HTML and paused or not-yet-started states.
 - `Film.svelte` throws if `name` is missing from `film-meta.ts` or `film-titles.ts`, or is a dithered film missing from `plate-sizes.ts`. Failing quietly would leave a dead control.
 - `Film.svelte` renders the control only once the attachment returns its handles, so no dead overlay covers a plate without a GPU canvas.
 - Inserted media starts at `opacity: 0` (`.plate :global(canvas)`, `.footage`) until `.ready`. `.footage` holds the colour video and its canvas, so both fade in as one layer over the poster.
@@ -32,13 +32,14 @@ The first comparison on 2026-12-23 used Chromium 160 on an NVIDIA GPU. Against n
 
 ## Playback
 
-- Videos are `muted` and `playsInline`, so `play()` needs no gesture, with `preload = 'none'` so films down the essay fetch nothing early. `plateFilm` keeps its `<video>` off-DOM as a decoder. `Film.svelte` renders the colour video in the still with `tabIndex = -1`, `aria-hidden`, `disablePictureInPicture`, no remote playback and no native controls.
-- `observeActive` from `src/lib/viewport-gate.ts`, with `rootMargin: '200px'`, starts playback near the viewport and pauses decoder and loop when the figure leaves or the tab is hidden. The last entry in a batch gives the current intersection. Using the first can strand a visible film on its poster after fast scrolling. Queued entries after teardown are ignored.
+- All videos use `playsInline` and `preload = 'none'`. Silent films stay muted. A scored film starts unmuted and waits for an explicit Play, even when the caller omits `autoplay={false}`. Its sound button can mute or unmute before or during playback. `plateFilm` keeps its `<video>` off-DOM as a decoder. `Film.svelte` renders the colour video in the still with `tabIndex = -1`, `aria-hidden`, `disablePictureInPicture`, no remote playback and no native controls.
+- `observeActive` from `src/lib/viewport-gate.ts`, with a 200px margin for silent films and zero margin for scored films, starts playback near the viewport and pauses decoder and loop when the figure leaves or the tab is hidden. The last entry in a batch gives the current intersection. Using the first can strand a visible film on its poster after fast scrolling. Queued entries after teardown are ignored.
 - A refused `play()`, such as autoplay in iOS Low Power Mode, rests the film, so the control offers Play and the unstarted layer stays transparent over the floor. `AbortError` is ignored, because scrolling away pauses a film that is still starting.
-- `onReadyChange(true)` waits for `video.currentTime > 0 && video.readyState >= 2`; earlier, the layer would show solid ink or an empty black box.
+- `onReadyChange(true)` waits for `video.currentTime > 0 && video.readyState >= 2`. A scored colour film reveals its intentional black opening immediately on `playing` so the poster fade cannot obscure the point at 0.4 seconds.
 - `onPlayingChange` reports reader intent unless the browser refuses playback, never visibility: a film scrolled offscreen still reads as playing, so the control does not flicker down the page.
-- `autoplay={false}` starts a figure paused with no media fetch until the reader presses play. Ambient figures autoplay (`fig-conway`, `fig-tribar`, `fig-hopf`, `fig-wave`, `fig-hypergraph`, `fig-regression`, `fig-cycle`); figures that tell a one-way story wait (`fig-scales`, `fig-metamorphosis`, `fig-painter`).
+- `autoplay={false}` starts a figure paused with no media fetch until the reader presses play. Ambient figures autoplay (`fig-conway`, `fig-tribar`, `fig-hopf`, `fig-wave`, `fig-regression`, `fig-cycle`); figures that tell a one-way story wait (`fig-hypergraph`, `fig-scales` `fig-metamorphosis`, `fig-painter`).
 - `mode: 'once'` in `film-meta.ts` stops `fig-metamorphosis` after one pass, because it sits beside long text where redrawing pulls the eye. On `ended`, `rest()` leaves it paused on the finished engraving, and play runs `start()` then `wrap()`.
+- First Light uses `mode: 'once'` and the colour video has no native loop. At the end it rests and returns to the poster. Play starts again from the beginning with the reader's current sound choice.
 - Nothing replays on a timer. Autoplaying figures run until the reader stops them or they leave the viewport.
 - Teardown runs `video.removeAttribute('src'); video.load();` before the component unmounts the element, which is what makes browsers release the decoder.
 - There is no `prefers-reduced-motion` handling.

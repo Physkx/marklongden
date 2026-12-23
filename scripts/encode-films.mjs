@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, stat, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { percentileBand } from './bake-cell.mjs';
 
@@ -31,9 +31,11 @@ const FILMS = {
 		loop: 0
 	},
 	'fig-hypergraph': {
-		clip: 'art/raw/h3/rewriting-20261013/glow-1440.mp4',
-		mode: 'loop',
-		loop: 0.5,
+		clip: 'art/raw/first-light-site.mp4',
+		mode: 'once',
+		loop: 0,
+		scored: true,
+		posterAt: 23.2,
 		colour: true
 	},
 	'fig-scales': {
@@ -105,9 +107,9 @@ function probeSize(file) {
 	return result.stdout.toString().trim().split(',').map(Number);
 }
 
-async function poster(name, out) {
+async function poster(name, out, at = 0) {
 	const frame = spawnSync('ffmpeg', [
-		'-hide_banner', '-loglevel', 'error', '-i', out, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'
+		'-hide_banner', '-loglevel', 'error', '-ss', String(at), '-i', out, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'
 	], { maxBuffer: 64 * 1024 * 1024 });
 	if (frame.status !== 0) throw new Error(`ffmpeg failed reading ${out}`);
 	const file = `${OUT_DIR}/${name}-poster.webp`;
@@ -130,7 +132,16 @@ for (const name of only.length ? only : Object.keys(FILMS)) {
 	if (film.scale) steps.push(`scale=${film.scale}:-2:flags=lanczos`);
 
 	const start = film.offset ?? film.loop ?? 0;
-	if (start > 0) {
+	if (film.scored) {
+		if ((await stat(film.clip)).size >= 25 * 1024 * 1024) throw new Error(`${name}: exceeds site budget`);
+		const probe = spawnSync('ffprobe', [
+			'-v', 'error', '-show_entries', 'stream=codec_name', '-of', 'csv=p=0', film.clip
+		]);
+		if (probe.status !== 0 || probe.stdout.toString().trim() !== 'h264\naac') {
+			throw new Error(`${name}: expected H.264 and AAC`);
+		}
+		await copyFile(film.clip, out);
+	} else if (start > 0) {
 		if (start < film.loop) throw new Error(`${name}: offset must be >= loop`);
 		const chain = steps.length ? `${steps.join(',')},` : '';
 		const join =
@@ -153,7 +164,7 @@ for (const name of only.length ? only : Object.keys(FILMS)) {
 		ffmpeg(['-i', film.clip, ...(steps.length ? ['-vf', steps.join(',')] : []), ...codecFor(film), out]);
 	}
 	console.log(out);
-	if (film.colour) await poster(name, out);
+	if (film.colour) await poster(name, out, film.posterAt);
 }
 
 const meta = {};
@@ -171,8 +182,9 @@ const rows = Object.keys(meta)
 	.sort()
 	.map((name) => {
 		const { inkMin, inkMax, mode, colour, w, h } = meta[name];
+		const sound = FILMS[name].scored ? ', scored: true' : '';
 		const shown = colour ? `, colour: true, w: ${w}, h: ${h}` : '';
-		return `\t'${name}': { inkMin: ${inkMin.toFixed(4)}, inkMax: ${inkMax.toFixed(4)}, mode: '${mode}'${shown} }`;
+		return `\t'${name}': { inkMin: ${inkMin.toFixed(4)}, inkMax: ${inkMax.toFixed(4)}, mode: '${mode}'${sound}${shown} }`;
 	})
 	.join(',\n');
 
@@ -182,6 +194,7 @@ await writeFile(
 	inkMin: number;
 	inkMax: number;
 	mode: 'hold' | 'loop' | 'once';
+	scored?: true;
 };
 
 export type PlateFilmMeta = BaseFilmMeta & { colour?: never };

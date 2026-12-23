@@ -1,6 +1,12 @@
-# Steady-state rewriting film
+# First Light and the earlier rewriting film
 
-`scripts/render-rewriting.mjs` (`pnpm render:rewriting`) runs `wm6655` as a rewriting sheet with no visible start or end. It writes per-frame geometry (`geometry/nodes_NNNN.f32`, `rels_NNNN.f32`, `meta.json`) for an external light-on-black glow renderer and a reference ink-on-parchment engraving (`plate-1216.png`) into `art/raw/`, which is host-local. The essay shows the result as `fig-hypergraph`, a colour film outside the gallery.
+First Light replaces The Rewriting in the essay's `fig-hypergraph` slot. A point expands into a web, coloured forms break into dust, a star lights and the view contracts to a point. The visible beginning and end are deliberate. The score and picture play once on request. See [encoding](0043-film-encoding-pipeline.md) and [playback](0045-film-playback-and-lifecycle.md).
+
+Only the web uses Wolfram's rewriting rule. Other cellular automata grow the forms. Gravity gathers the dust. The fireball, gas, jets and stellar surface are staged. The locked film and its sources live in `Synced/marklongden/20261223-first-light`.
+
+## Earlier steady-state version
+
+`scripts/render-rewriting.mjs` (`pnpm render:rewriting`) runs `wm6655` as a rewriting sheet with no visible start or end. It writes per-frame geometry (`geometry/nodes_NNNN.f32`, `rels_NNNN.f32`, `meta.json`) for an external light-on-black glow renderer and a reference ink-on-parchment engraving (`plate-1216.png`) into `art/raw/`, which is host-local. This pipeline remains available for the earlier artwork.
 
 ## Considered options
 

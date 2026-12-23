@@ -42,16 +42,22 @@
 
 	let ready = $state(false);
 	let playing = $state(true);
+	const scored = $derived(films[name].scored);
+	let muted = $state(false);
 	let backend = $state<Stage['backend'] | 'video'>();
 	let controls = $state.raw<FilmControls | undefined>();
 	let fade: Animation | undefined;
 
 	const hooks: FilmHooks = {
+		get scored() {
+			return untrack(() => scored);
+		},
 		get autoplay() {
 			return untrack(() => autoplay);
 		},
 		onReadyChange: (next) => (ready = next),
 		onPlayingChange: (next) => (playing = next),
+		onMutedChange: (next) => (muted = next),
 		onControls: (next) => (controls = next)
 	};
 
@@ -284,7 +290,7 @@
 		let frameRequest: number | undefined;
 		backend = 'video';
 
-		const playback = filmPlayback(video, name, hooks, { loop: true, video });
+		const playback = filmPlayback(video, name, hooks, { loop: films[name].mode === 'loop', video });
 		const visibility = observeActive(video, (active) => {
 			if (active) {
 				refused = false;
@@ -372,11 +378,24 @@
 			}
 		}
 
+		function onEnded() {
+			playback.rest();
+			playback.setReady(false);
+		}
+
+		function onPlaying() {
+			playback.setReady(true);
+		}
+
+		video.addEventListener('ended', onEnded);
+		if (scored) video.addEventListener('playing', onPlaying);
 		video.addEventListener('timeupdate', playback.checkReady);
 		video.addEventListener('seeked', paint);
 		return () => {
 			building?.abort();
 			visibility.dispose();
+			video.removeEventListener('ended', onEnded);
+			video.removeEventListener('playing', onPlaying);
 			video.removeEventListener('timeupdate', playback.checkReady);
 			video.removeEventListener('seeked', paint);
 			cancel();
@@ -388,7 +407,7 @@
 	}
 
 	$effect(() => {
-		const play = autoplay;
+		const play = autoplay && !scored;
 		const current = untrack(() => controls);
 		if (play) current?.play();
 		else current?.pause();
@@ -424,14 +443,14 @@
 <div class={['film', className]}>
 	{#if floor.colour}
 		<div
-			class={['still', { ready }]}
+			class={['still', { ready, scored }]}
 			style:--poster="url('/films/{name}-poster.webp')"
 			style:aspect-ratio="{floor.width} / {floor.height}"
 			data-backend={ready ? backend : undefined}
 		>
 			<div class={['footage', { accelerated: backend === 'webgpu' }]}>
 				<video
-					muted playsinline preload="none" disablepictureinpicture disableremoteplayback
+					playsinline preload="none" disablepictureinpicture disableremoteplayback
 					tabindex="-1" aria-hidden="true" {@attach colourFilm}
 				></video>
 				<RendererCanvas bind:this={surface} />
@@ -472,6 +491,22 @@
 				{/if}
 			</span>
 		</button>
+		{#if scored}
+			<button
+				type="button"
+				class="control sound"
+				aria-label={muted ? `Unmute ${title}` : `Mute ${title}`}
+				onclick={() => controls?.toggleSound()}
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+					<path d="M3 9h4l5-4v14l-5-4H3Z" />
+					<path
+						d={muted ? 'M16 9l6 6m0-6-6 6' : 'M15 8.5a5 5 0 0 1 0 7M18 5a9 9 0 0 1 0 14'}
+						fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+					/>
+				</svg>
+			</button>
+		{/if}
 	{/if}
 </div>
 
@@ -515,6 +550,10 @@
 
 	.still.ready .footage {
 		opacity: 1;
+	}
+
+	.still.scored.ready .footage {
+		transition: none;
 	}
 
 	.footage video,
@@ -586,6 +625,20 @@
 		fill: currentColor;
 	}
 
+	.control.sound {
+		inset: auto auto 0.85rem 0.85rem;
+		z-index: 2;
+		padding: 0;
+		opacity: 0.94;
+		cursor: pointer;
+		touch-action: manipulation;
+	}
+
+	.sound svg path[stroke] {
+		fill: none;
+	}
+
+	.sound:focus-visible,
 	.overlay:focus-visible .control {
 		opacity: 1;
 		color: var(--accent-strong);
@@ -594,6 +647,7 @@
 	}
 
 	@media (hover: hover) {
+		.sound:hover,
 		.overlay:hover .control {
 			opacity: 1;
 			color: var(--accent-strong);
@@ -603,14 +657,14 @@
 	}
 
 	@media (hover: none) {
-		.control:not(.paused) {
+		.overlay .control:not(.paused) {
 			inset: auto 0.65rem 0.65rem auto;
 			width: 1.625rem;
 			height: 1.625rem;
 			opacity: 0.94;
 		}
 
-		.control:not(.paused) svg {
+		.overlay .control:not(.paused) svg {
 			width: 1rem;
 			height: 1rem;
 		}
@@ -621,6 +675,7 @@
 	}
 
 	@media print {
+		.sound,
 		.overlay {
 			display: none;
 		}

@@ -2,6 +2,8 @@ import { observeActive } from '#lib/viewport-gate.js';
 
 export type FilmHooks = {
 	autoplay?: boolean;
+	scored?: boolean;
+	onMutedChange?: (muted: boolean) => void;
 	onReadyChange?: (ready: boolean) => void;
 	onPlayingChange?: (playing: boolean) => void;
 	onControls?: (controls: FilmControls) => void;
@@ -10,6 +12,7 @@ export type FilmHooks = {
 export type FilmControls = {
 	play: () => void;
 	pause: () => void;
+	toggleSound: () => void;
 };
 
 export type PlaybackOptions = {
@@ -37,7 +40,7 @@ export function filmPlayback(
 	options: PlaybackOptions
 ): FilmPlayback {
 	const video = options.video ?? document.createElement('video');
-	video.muted = true;
+	video.muted = !hooks.scored;
 	video.playsInline = true;
 	video.setAttribute('playsinline', '');
 	video.loop = options.loop;
@@ -47,7 +50,7 @@ export function filmPlayback(
 	let disposed = false;
 	let running = false;
 	let ready = false;
-	let userPaused = hooks.autoplay === false;
+	let userPaused = hooks.scored || hooks.autoplay === false;
 	let shown: boolean | undefined;
 
 	function report() {
@@ -85,10 +88,18 @@ export function filmPlayback(
 		stop();
 	}
 
+	function reportMuted() {
+		hooks.onMutedChange?.(video.muted);
+	}
+
 	const gate = observeActive(container, (active) => (active ? start() : stop()), {
-		rootMargin: '200px'
+		rootMargin: hooks.scored ? '0px' : '200px'
 	});
 
+	if (hooks.scored) {
+		reportMuted();
+		video.addEventListener('volumechange', reportMuted);
+	}
 	report();
 	hooks.onControls?.({
 		play: () => {
@@ -99,6 +110,9 @@ export function filmPlayback(
 		},
 		pause: () => {
 			if (!userPaused) rest();
+		},
+		toggleSound: () => {
+			if (hooks.scored) video.muted = !video.muted;
 		}
 	});
 
@@ -118,6 +132,7 @@ export function filmPlayback(
 			stop();
 			disposed = true;
 			gate.dispose();
+			video.removeEventListener('volumechange', reportMuted);
 			video.removeAttribute('src');
 			video.load();
 		}

@@ -81,6 +81,32 @@ test('the essay page renders', async ({ page }) => {
 	await expect(page.locator('.backdrop.shown canvas')).toBeVisible();
 });
 
+test('First Light waits for Play and honours mute through playback and replay', async ({ page }) => {
+	await page.goto('/blog/programmers-of-the-universe');
+	const play = page.getByRole('button', { name: 'Play First Light' });
+	const video = page
+		.locator('figure')
+		.filter({ has: page.getByRole('button', { name: /First Light/ }) })
+		.locator('video');
+	await play.scrollIntoViewIfNeeded();
+	await expect(video).toHaveJSProperty('paused', true);
+	await expect(video).toHaveJSProperty('muted', false);
+	await page.getByRole('button', { name: 'Mute First Light', exact: true }).click();
+	const startMuted = async () => {
+		await play.click();
+		await expect
+			.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0.25))
+			.toBe(true);
+		await expect(video).toHaveJSProperty('muted', true);
+	};
+	await startMuted();
+	await video.evaluate((v: HTMLVideoElement) => (v.currentTime = v.duration - 0.25));
+	await expect(video).toHaveJSProperty('ended', true);
+	await startMuted();
+	await page.getByRole('button', { name: 'Unmute First Light' }).click();
+	await expect(video).toHaveJSProperty('muted', false);
+});
+
 test('essay plates drape on hover in dark mode and stay still in light mode', async ({ page }) => {
 	await page.goto('/blog/programmers-of-the-universe');
 	const plate = page.locator('button.fig-plate').first();

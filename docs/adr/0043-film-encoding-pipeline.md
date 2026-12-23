@@ -17,7 +17,7 @@
 - Matching still: a `hold` film's still is its final frame. A `loop` film uses the frame at its start offset. A `loop: 0` film is already cyclic, so without an `offset` its still is frame 0 and it encodes plain.
 - `loop` builds a self-loop with `xfade`: output starts at `offset ?? loop` seconds and the last `loop` seconds fade into the skipped head. `offset` must be at least `loop`. When larger, on an already cyclic clip, the fade sits mid-file in a rest and the loop can open on its strongest frame. With `loop: 0`, an `offset` rotates the clip with a plain `concat` cut, because the clip's own seam is already continuous.
 - `hold` seconds append `tpad=stop_mode=clone`, so the final frame rests on film time before the wrap dissolve ([ADR 0042](0042-film-shader-plate-parity.md)) with no runtime timer.
-- `colour` films get `static/films/<name>-poster.webp` from their first frame and record their own `w` and `h`.
+- `colour` films get `static/films/<name>-poster.webp` at `posterAt` seconds and record their own `w` and `h`. The default poster is frame zero.
 
 ## Per-film settings
 
@@ -27,5 +27,6 @@
 - `fig-regression` (Inheritance): the clip arrives at the bake geometry (1200x504), so no `crop` or `scale`. Its return leg mirrors the outward leg, so the one fade (`loop: 0.6`) sits in the closing rest, and `offset: 48 / 24` opens on the plate frame.
 - `fig-painter`, `fig-tribar`: procedural and cyclic, `loop: 0`.
 - `fig-scales`: a 60 fps screen capture retimed to 30 fps and cropped square, `loop: 0`. `offset: 228 / 30` opens on the spool ring, just above the atom, so the zoom outward runs first and the dive from the tree back to the atom closes the loop; `art/src/fig-scales.png` is raw frame 228. Full-frame motion over 52s costs about 80 MB at the defaults; the dither keeps 400 cells across, so `scale: 800` at `crf: 29` loses nothing visible.
-- `fig-hypergraph` (colour): `loop: 0.5`.
+- `fig-hypergraph` (First Light) takes a finished 960 x 960 copy from `art/raw/first-light-site.mp4`. The two-pass encode targets 2940 kb/s H.264 and the stereo score uses 160 kb/s AAC. The film keeps all 1965 frames at 30 fps. It opens and closes on black, so `loop: 0` preserves both ends and `posterAt: 23.2` selects the gold and violet flower.
+- `scored: true` accepts a pre-encoded H.264/AAC pair below 25 MiB and copies it intact. The normal colour encoder discards sound. The generated flag enables the sound control. For a rebuild, use the score bundle in `Synced/marklongden/20261224-first-light-score/source`, copy the site output to the raw path, then run `pnpm films fig-hypergraph`.
 - `fig-wave`, `fig-hopf` (colour): every cycle completes on the last frame, `loop: 0`.
