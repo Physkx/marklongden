@@ -123,7 +123,7 @@
 				{#if zoom != null}
 					<div>
 						<dt>Zoom</dt>
-						<dd>{zoom.toFixed(1)}x</dd>
+						<dd translate="no">{zoom.toFixed(1)}x</dd>
 					</div>
 				{/if}
 			</dl>
@@ -145,7 +145,7 @@
 					}
 					aria-label="Generations per second"
 				/>
-				<span>{tempo} /s</span>
+				<span translate="no">{tempo} /s</span>
 			</label>
 			<div class="row">
 				<button type="button" onclick={() => controller?.reset()}>Reset</button>
@@ -234,7 +234,7 @@
 		margin: 0;
 		font-family: var(--mono);
 		font-size: 0.72rem;
-		letter-spacing: 0.2em;
+		letter-spacing: calc(0.2em * var(--tracking-scale));
 		text-transform: uppercase;
 		color: var(--accent);
 	}
@@ -262,7 +262,7 @@
 		gap: 10px;
 		font-family: var(--mono);
 		font-size: 0.75rem;
-		letter-spacing: 0.22em;
+		letter-spacing: calc(0.22em * var(--tracking-scale));
 		text-transform: uppercase;
 		color: var(--fg-muted);
 	}
@@ -321,7 +321,7 @@
 		padding: 0.5rem 0.9rem;
 		font-family: var(--mono);
 		font-size: 0.75rem;
-		letter-spacing: 0.22em;
+		letter-spacing: calc(0.22em * var(--tracking-scale));
 		text-transform: uppercase;
 		cursor: pointer;
 		transition:
@@ -335,6 +335,7 @@
 		bottom: 76px;
 		z-index: 2;
 		transform: translateX(-50%);
+		max-width: calc(100vw - 2rem);
 		margin: 0;
 		padding: 0.45rem 0.9rem;
 		border: 1px solid var(--border);
@@ -342,9 +343,9 @@
 		background: color-mix(in srgb, var(--surface) 88%, transparent);
 		font-family: var(--mono);
 		font-size: 0.75rem;
-		letter-spacing: 0.14em;
+		letter-spacing: calc(0.14em * var(--tracking-scale));
+		text-align: center;
 		text-transform: uppercase;
-		white-space: nowrap;
 		color: var(--fg-muted);
 		pointer-events: none;
 		opacity: 0.92;

@@ -41,9 +41,9 @@
 			{/each}
 		</span>
 	{:else}
-		<span class="logos monogram" aria-hidden="true">{entry.name.charAt(0)}</span>
+		<span class="logos monogram" aria-hidden="true" translate="no">{entry.name.charAt(0)}</span>
 	{/if}
-	<span class="item-name">
+	<span class="item-name" translate="no">
 		{#if entry.href}
 			{entry.name}
 		{:else}
@@ -54,7 +54,7 @@
 		{/if}
 	</span>
 	{#if entry.rates}
-		<span class="model-rates">{entry.rates}</span>
+		<span class="model-rates" translate="no">{entry.rates}</span>
 	{/if}
 	<span class="note">{taskText(entry.note)}</span>
 {/snippet}
@@ -82,7 +82,7 @@
 			<ol class="tiers">
 				{#each list.tiers as tier (tier.rank)}
 					<li class={['tier', `tier-${tier.rank.toLowerCase()}`]}>
-						<span class="rank">{tier.rank}</span>
+						<span class="rank" translate="no">{tier.rank}</span>
 						<ul class="items">
 							{#each tier.items as entry (entry.name)}
 								<li class="item" style:--row={entry.color}>
@@ -123,13 +123,13 @@
 						{#each list.tiers as tier (tier.rank)}
 							{#each tier.items as entry (entry.name)}
 								<tr>
-									<th scope="row" class="tier-cell">{tier.rank}</th>
-									<td class="name-cell" style:--row={entry.color}>
+									<th scope="row" class="tier-cell" translate="no">{tier.rank}</th>
+									<td class="name-cell" style:--row={entry.color} translate="no">
 										{#if entry.color}<span class="swatch" aria-hidden="true"></span>{/if}{entry.name}
 									</td>
 									<td class="metric-cell">
 										{taskText(entry.metric)}
-										{#if entry.rates}<span class="model-rates">{entry.rates}</span>{/if}
+										{#if entry.rates}<span class="model-rates" translate="no">{entry.rates}</span>{/if}
 									</td>
 									<td>{taskText(entry.rationale)}</td>
 								</tr>

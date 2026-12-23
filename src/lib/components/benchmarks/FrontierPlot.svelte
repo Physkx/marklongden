@@ -171,11 +171,11 @@
 		<rect class="plot" x={PAD.left} y={PAD.top} width={plotW} height={plotH} />
 		{#each xTicks as tick (tick)}
 			<line class="grid" x1={sx(tick)} x2={sx(tick)} y1={PAD.top} y2={PAD.top + plotH} />
-			<text class="tick" x={sx(tick)} y={PAD.top + plotH + 16} text-anchor="middle">{xFormat(tick)}</text>
+			<text class="tick notranslate" x={sx(tick)} y={PAD.top + plotH + 16} text-anchor="middle">{xFormat(tick)}</text>
 		{/each}
 		{#each yTicks as tick (tick)}
 			<line class="grid" x1={PAD.left} x2={PAD.left + plotW} y1={sy(tick)} y2={sy(tick)} />
-			<text class="tick" x={PAD.left - 8} y={sy(tick)} text-anchor="end" dominant-baseline="central">{yFormat(tick)}</text>
+			<text class="tick notranslate" x={PAD.left - 8} y={sy(tick)} text-anchor="end" dominant-baseline="central">{yFormat(tick)}</text>
 		{/each}
 		<text class="axis-label" x={PAD.left + plotW / 2} y={height - 8} text-anchor="middle">{xLabel}</text>
 		<text class="axis-label" transform="translate(14 {PAD.top + plotH / 2}) rotate(-90)" text-anchor="middle">{yLabel}</text>
@@ -198,7 +198,7 @@
 				{/if}
 				<circle class="dot" cx={sx(p.x)} cy={sy(p.y)} r={R} fill={p.fill} />
 				{#if spot}
-					<text class="point-label" x={spot.lx} y={spot.ly} text-anchor={spot.anchor} dominant-baseline="central">{p.label}</text>
+					<text class="point-label notranslate" x={spot.lx} y={spot.ly} text-anchor={spot.anchor} dominant-baseline="central">{p.label}</text>
 				{/if}
 			</g>
 		{/each}

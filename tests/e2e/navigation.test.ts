@@ -350,6 +350,39 @@ test('the reading spine marks the section in view', async ({ page }) => {
 	await contents(page, 's4').click();
 	await expect(spine.locator('a[href="#s4"]')).toHaveAttribute('aria-current', 'location');
 	await expect(spine.locator('a[aria-current]')).toHaveCount(1);
+
+	const initialWidth = await spine.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--spine-w')));
+	await spine.locator('.spine-label > span:last-child').first().evaluate((el) => {
+		el.textContent = 'Eine deutlich laengere uebersetzte Kapitelueberschrift';
+	});
+	await expect
+		.poll(() => spine.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--spine-w'))))
+		.toBeGreaterThan(initialWidth);
+});
+
+test('benchmark tables preserve sort order after cell text is translated', async ({ page }) => {
+	await page.goto('/benchmarks/agent-browsers/drivers');
+	await page.locator('#chart-s3-bsk summary').click();
+
+	const bskRegion = page.getByRole('region', { name: 'BrowserSkill CLI vs MCP' });
+	const bskTable = bskRegion.locator('table');
+	await bskTable.locator('tbody td').evaluateAll((cells) => {
+		for (const cell of cells) {
+			if (cell.textContent?.trim() === 'n/a') cell.textContent = '不适用';
+			else if (cell.textContent) cell.textContent = `${cell.textContent.trim()} 秒`;
+		}
+	});
+
+	const cliMedianButton = bskTable.getByRole('button', { name: 'CLI five-task sum (s)' });
+	const rowNames = () => bskTable.locator('tbody th[scope="row"]').allTextContents();
+
+	await cliMedianButton.click();
+	expect((await rowNames())[0]?.trim()).toBe('Cra');
+	expect((await rowNames()).at(-1)?.trim()).toBe('Chromium');
+
+	await cliMedianButton.click();
+	expect((await rowNames())[0]?.trim()).toBe('Vivaldi');
+	expect((await rowNames()).at(-1)?.trim()).toBe('Chromium');
 });
 
 test('Back before an essay has opened keeps the home page on screen', async ({ page }) => {

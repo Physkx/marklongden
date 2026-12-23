@@ -68,7 +68,7 @@
 	<div class="pair">
 		<ChartFigure id="chart-s1b-coverage" title={l.coverageChart}>
 			<div class="selection">
-				<select aria-label={h.browser} bind:value={selected} aria-controls="s1b-results">
+				<select aria-label={h.browser} bind:value={selected} aria-controls="s1b-results" translate="no">
 					{#each coverage as row, i (row.browser)}
 						<option value={i}>{row.name}</option>
 					{/each}

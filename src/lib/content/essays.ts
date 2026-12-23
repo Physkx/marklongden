@@ -13,7 +13,7 @@ type EssaySection = EssaySectionSource & {
 type EssayFields = {
 	href: RouteId;
 	markdownPath: string;
-	titleLines: readonly [string, ...string[]];
+	title: string;
 	subtitle: string;
 	published: string;
 	revised: string;
@@ -26,7 +26,6 @@ type EssaySource<Sections extends readonly EssaySectionSource[]> = EssayFields &
 };
 
 export type Essay<Id extends string = string> = EssayFields & {
-	title: string;
 	sections: readonly (EssaySection & { id: Id })[];
 };
 
@@ -59,14 +58,13 @@ const defineEssay = <const Sections extends readonly EssaySectionSource[]>(
 	source: EssaySource<Sections>
 ): Essay<Sections[number]['id']> => ({
 	...source,
-	title: source.titleLines.join(' '),
 	sections: source.sections.map((section, index) => ({ ...section, numeral: roman(index + 1) }))
 });
 
 export const programmersOfTheUniverse = defineEssay({
 	href: '/blog/programmers-of-the-universe',
 	markdownPath: '/blog/programmers-of-the-universe.md',
-	titleLines: ['The Programmers', 'of the Universe'],
+	title: 'The Programmers of the Universe',
 	subtitle: 'Recursion, Emergence, and the All-Pervading Mind',
 	published: '2026-09-03',
 	revised: '2026-12-24',
@@ -83,55 +81,55 @@ export const programmersOfTheUniverse = defineEssay({
 			id: 's2',
 			title: 'The Mathematical Universe',
 			summary:
-				"Max Tegmarks mathematical universe hypothesis, reality as relationships, and the step from mathematical structure to the universe as running computation."
+				"Max Tegmark's mathematical universe hypothesis, reality as relationships, and the step from mathematical structure to the universe as running computation."
 		},
 		{
 			id: 's3',
 			title: 'Emergence: Whole Exceeds Parts',
 			summary:
-				"Emergence from wetness to mind, scaling from physics to civilisation, and Philip Andersons More Is Different."
+				"Emergence from wetness to mind, scaling from physics to civilisation, and Philip Anderson's More Is Different."
 		},
 		{
 			id: 's4',
 			title: 'Life as the Expression of Code',
 			summary:
-				"Consciousness and free will as emergent computation, Turings halting problem, Conways Game of Life, and Stephen Wolframs computational irreducibility."
+				"Consciousness and free will as emergent computation, Turing's halting problem, Conway's Game of Life, and Stephen Wolfram's computational irreducibility."
 		},
 		{
 			id: 's5',
 			title: 'The Fine-Tuning Problem',
 			summary:
-				"Fine-tuning of the physical constants, the cosmological constant problem, Penroses low-entropy initial state, the string landscape, and anthropic reasoning."
+				"Fine-tuning of the physical constants, the cosmological constant problem, Penrose's low-entropy initial state, the string landscape, and anthropic reasoning."
 		},
 		{
 			id: 's6',
 			title: 'The Recursive Creator',
 			summary:
-				"Intelligence that creates universes: Louis Cranes meduso-anthropic principle, Smolins cosmological natural selection, Lindes universe creation, Wheelers participatory universe, and the bootstrap paradox."
+				"Intelligence that creates universes: Louis Crane's meduso-anthropic principle, Smolin's cosmological natural selection, Linde's universe creation, Wheeler's participatory universe, and the bootstrap paradox."
 		},
 		{
 			id: 's7',
 			title: 'The Ladder Inward',
 			summary:
-				"Kardashevs energy scale against John Barrows inward scale of control over ever smaller structures, down to the manipulation of spacetime itself."
+				"Kardashev's energy scale against John Barrow's inward scale of control over ever smaller structures, down to the manipulation of spacetime itself."
 		},
 		{
 			id: 's8',
 			title: 'The Silent Sky',
 			summary:
-				"The Fermi paradox and Robin Hansons Great Filter: whether the improbable step lies behind us, ahead of us, or nowhere."
+				"The Fermi paradox and Robin Hanson's Great Filter: whether the improbable step lies behind us, ahead of us, or nowhere."
 		},
 		{
 			id: 's9',
 			title: 'Light as Memory',
 			summary:
-				"Light as the universe's shared ledger: the night sky as a Riemann sphere, quantum information, and Bells theorem and entanglement."
+				"Light as the universe's shared ledger: the night sky as a Riemann sphere, quantum information, and Bell's theorem and entanglement."
 		},
 		{
 			id: 's10',
 			title: 'The Aeon Crossing',
 			summary:
-				"Roger Penroses conformal cyclic cosmology and its discharge of the low-entropy initial fine-tuning, Hawking points, and intelligence passing an inheritance to a successor aeon."
+				"Roger Penrose's conformal cyclic cosmology and its discharge of the low-entropy initial fine-tuning, Hawking points, and intelligence passing an inheritance to a successor aeon."
 		},
 		{
 			id: 's11',
@@ -149,7 +147,7 @@ export const programmersOfTheUniverse = defineEssay({
 			id: 's14',
 			title: 'Two Theories of Thought',
 			summary:
-				"Stephen Wolframs computational universe and ruliad against Roger Penroses Goedelian argument and orchestrated objective reduction, with the hard problem of consciousness and panpsychism."
+				"Stephen Wolfram's computational universe and ruliad against Roger Penrose's Goedelian argument and orchestrated objective reduction, with the hard problem of consciousness and panpsychism."
 		},
 		{
 			id: 's15',
@@ -161,7 +159,7 @@ export const programmersOfTheUniverse = defineEssay({
 			id: 's16',
 			title: 'The Contraction',
 			summary:
-				"Finite experience as deliberate limitation, Isaac Lurias tzimtzum, foreknowledge against free will, and Athanasius on God becoming what we are."
+				"Finite experience as deliberate limitation, Isaac Luria's tzimtzum, foreknowledge against free will, and Athanasius on God becoming what we are."
 		},
 		{
 			id: 's17',

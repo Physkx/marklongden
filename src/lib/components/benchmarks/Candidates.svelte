@@ -17,8 +17,8 @@
 	<ul class="browsers">
 		{#each measured as row (row.browser)}
 			<li style:--row={browserColour[row.browser]}>
-				<span class="name">{browserName(row.browser)}{exceptions.has(row.browser) ? '*' : ''}</span>
-				<span class="version">{row.version}</span>
+				<span class="name" translate="no">{browserName(row.browser)}{exceptions.has(row.browser) ? '*' : ''}</span>
+				<span class="version" translate="no">{row.version}</span>
 			</li>
 		{/each}
 	</ul>
@@ -35,7 +35,7 @@
 			<tbody>
 				{#each candidates as row (row.browser)}
 					<tr style:--row={browserColour[row.browser]}>
-						<th scope="row">{browserName(row.browser)}</th>
+						<th scope="row" translate="no">{browserName(row.browser)}</th>
 						<td class="num">{row.version ?? labels.values.notAvailable}</td>
 						<td>{taskText(row.reason)}</td>
 					</tr>

@@ -42,9 +42,9 @@
 		{@const detailsId = row.details?.length ? `${uid}-${index}` : undefined}
 		<li class={['row', open === row.id && 'open']}>
 			{#if ranked}
-				<span class="rank" aria-hidden="true">{ranks[index]}</span>
+				<span class="rank" aria-hidden="true" translate="no">{ranks[index]}</span>
 			{/if}
-			<span class="label">{row.label}</span>
+			<span class="label" translate="no">{row.label}</span>
 			{#if row.note}
 				<span class="note">{row.note}</span>
 			{/if}
@@ -60,7 +60,7 @@
 				{#if row.inner !== undefined}
 					<span class="inner" aria-hidden="true"></span>
 				{/if}
-				<span class="value">{row.display}</span>
+				<span class="value" translate="no">{row.display}</span>
 			</span>
 			{#if detailsId}
 				<button

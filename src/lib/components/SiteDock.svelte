@@ -362,6 +362,7 @@
 					class="dock-home"
 					href={resolve(homeLink.href)}
 					aria-current={pathname === homeLink.href ? 'page' : undefined}
+					translate="no"
 					onclick={onIndexLink}
 				>{homeLink.title}</a>
 			</div>
@@ -427,7 +428,7 @@
 										/>
 									</svg>
 								{/if}
-								<span>{link.title}</span>
+								<span translate="no">{link.title}</span>
 							</a>
 						</li>
 					{/each}
@@ -656,7 +657,7 @@
 		font-family: var(--mono);
 		font-weight: 400;
 		font-size: 0.72rem;
-		letter-spacing: 0.22em;
+		letter-spacing: calc(0.22em * var(--tracking-scale));
 		text-transform: uppercase;
 		color: var(--accent);
 	}
@@ -679,7 +680,7 @@
 		font-family: var(--mono);
 		font-size: 0.75rem;
 		line-height: 1.6;
-		letter-spacing: 0.24em;
+		letter-spacing: calc(0.24em * var(--tracking-scale));
 		text-transform: uppercase;
 		text-wrap: balance;
 		color: var(--fg-strong);
@@ -917,7 +918,7 @@
 	.menu-label {
 		font-family: var(--mono);
 		font-size: 0.75rem;
-		letter-spacing: 0.22em;
+		letter-spacing: calc(0.22em * var(--tracking-scale));
 		text-transform: uppercase;
 	}
 

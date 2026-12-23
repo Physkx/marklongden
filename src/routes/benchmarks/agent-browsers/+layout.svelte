@@ -20,8 +20,6 @@
 
 	let { children }: LayoutProps = $props();
 
-	const titleBreak = copy.hero.title.lastIndexOf(' ');
-
 	const normalisePath = (pathname: string): string =>
 		pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
 
@@ -85,15 +83,11 @@
 	<header class={['hero', { cover: activeRoute.id === 'summary' }]}>
 		<div class="hero-inner">
 			<div class="hero-text" bind:this={heroText}>
-				{#if activeRoute.id === 'summary'}
-					<h1>{copy.hero.title.slice(0, titleBreak)} <em>{copy.hero.title.slice(titleBreak + 1)}</em></h1>
-				{:else}
-					<h1>{activeRoute.h1}</h1>
-				{/if}
+				<h1>{activeRoute.h1}</h1>
 				<p class="hero-summary">{activeRoute.heroSummary}</p>
 				<p class="hero-meta">
 					<span class="platform">{copy.hero.eyebrow}</span>
-					<a href={resolve('/')}>{site.author.name}</a>
+					<a href={resolve('/')} translate="no">{site.author.name}</a>
 					<span class="meta-sep" aria-hidden="true">&middot;</span>
 					<time datetime={agentBrowsersPublished}>{formatFullDate(agentBrowsersPublished)}</time>
 				</p>
@@ -125,7 +119,7 @@
 			<div class="author">
 				<img src={site.author.image} alt={site.author.name} width="56" height="56" loading="lazy" />
 				<div class="author-text">
-					<a class="author-name" href={resolve('/')}>{site.author.name}</a>
+					<a class="author-name" href={resolve('/')} translate="no">{site.author.name}</a>
 					<span class="author-role">{site.author.jobTitle} &middot; New Zealand</span>
 				</div>
 			</div>
@@ -303,10 +297,10 @@
 		line-height: 0.98;
 	}
 
-	h1 em {
-		display: block;
-		font-weight: 500;
-		color: var(--accent-strong);
+	:global(:root:is(:lang(zh), :lang(ja), :lang(ko))) h1,
+	:global(:root:is(:lang(zh), :lang(ja), :lang(ko))) .cover h1 {
+		line-height: 1.22;
+		letter-spacing: 0;
 	}
 
 	.hero-summary {
@@ -561,7 +555,7 @@
 	.author-role {
 		font-family: var(--mono);
 		font-size: 0.75rem;
-		letter-spacing: 0.12em;
+		letter-spacing: calc(0.12em * var(--tracking-scale));
 		text-transform: uppercase;
 		color: var(--fg-muted);
 	}
@@ -578,7 +572,7 @@
 		padding-block: 0.35rem;
 		font-family: var(--mono);
 		font-size: 0.75rem;
-		letter-spacing: 0.2em;
+		letter-spacing: calc(0.2em * var(--tracking-scale));
 		text-transform: uppercase;
 	}
 

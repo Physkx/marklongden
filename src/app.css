@@ -168,11 +168,27 @@
 }
 
 :root {
-	--serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
-	--display: 'Cormorant Garamond', Georgia, serif;
+	--serif: 'EB Garamond', Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
+	--display: 'Cormorant Garamond', Georgia, 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
 	--mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+	--tracking-scale: 1;
 	--focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent-strong);
 	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root:is(:lang(zh), :lang(ja), :lang(ko)) {
+	--tracking-scale: 0.2;
+	font-synthesis-style: none;
+}
+
+:root:is(:lang(zh), :lang(ja), :lang(ko)) em {
+	font-style: normal;
+	text-emphasis: filled dot;
+	text-emphasis-position: under right;
+}
+
+:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(he)) {
+	--tracking-scale: 0;
 }
 
 * {

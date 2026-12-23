@@ -431,7 +431,7 @@
 	.counter {
 		font-family: var(--mono);
 		font-size: 0.64rem;
-		letter-spacing: 0.34em;
+		letter-spacing: calc(0.34em * var(--tracking-scale));
 		text-transform: uppercase;
 		color: var(--accent);
 	}
@@ -445,6 +445,10 @@
 		letter-spacing: 0.02em;
 		text-transform: uppercase;
 		color: var(--fg-strong);
+	}
+
+	:global(:root:is(:lang(zh), :lang(ja), :lang(ko))) h2 {
+		line-height: 1.24;
 	}
 
 	.line {
@@ -463,7 +467,7 @@
 	.controls button {
 		font-family: var(--mono);
 		font-size: 0.64rem;
-		letter-spacing: 0.34em;
+		letter-spacing: calc(0.34em * var(--tracking-scale));
 		text-transform: uppercase;
 		color: var(--accent);
 		background: transparent;

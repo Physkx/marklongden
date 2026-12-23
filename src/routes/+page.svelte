@@ -1,5 +1,30 @@
 <script module lang="ts">
 	let introPlayed = false;
+	const properSkills = new Set([
+		'ACP/MCP',
+		'TypeScript',
+		'Python',
+		'PHP',
+		'Svelte',
+		'React',
+		'Vue',
+		'Astro',
+		'Next.js',
+		'Tailwind',
+		'Postgres',
+		'pgvector',
+		'Docker',
+		'FaaS',
+		'Linux',
+		'Tailscale/VPN',
+		'three.js',
+		'WebGPU',
+		'Blender',
+		'SketchUp',
+		'V-Ray',
+		'Veras',
+		'Unreal'
+	]);
 </script>
 
 <script lang="ts">
@@ -138,6 +163,31 @@
 			]
 		}
 	];
+	const properSkills = new Set([
+		'ACP/MCP',
+		'TypeScript',
+		'Python',
+		'PHP',
+		'Svelte',
+		'React',
+		'Vue',
+		'Astro',
+		'Next.js',
+		'Tailwind',
+		'Postgres',
+		'pgvector',
+		'Docker',
+		'FaaS',
+		'Linux',
+		'Tailscale/VPN',
+		'three.js',
+		'WebGPU',
+		'Blender',
+		'SketchUp',
+		'V-Ray',
+		'Veras',
+		'Unreal'
+	]);
 </script>
 
 <SeoHead seo={homeSeo} />
@@ -159,7 +209,7 @@
 			</div>
 			<div class="hero-content">
 				<p class="hero-eyebrow">IT Architect&nbsp;&nbsp;&middot;&nbsp;&nbsp;New Zealand</p>
-				<h1 class="hero-title">Mark<br /> Longden</h1>
+				<h1 class="hero-title" translate="no">Mark<br /> Longden</h1>
 				<div class="hero-rule" aria-hidden="true"></div>
 				<p class="hero-strapline">I build systems.</p>
 			</div>
@@ -193,7 +243,7 @@
 						<h3>{group.title}</h3>
 						<ul class="skill-list">
 							{#each group.items as item (item)}
-								<li>{item}</li>
+								<li translate={properSkills.has(item) ? 'no' : undefined}>{item}</li>
 							{/each}
 						</ul>
 					</div>
@@ -257,7 +307,7 @@
 			<h2 class="label">Links</h2>
 			<ul class="links">
 				<li>
-					<a href={site.author.profiles.github} rel="me noopener noreferrer" target="_blank">
+					<a href={site.author.profiles.github} rel="me noopener noreferrer" target="_blank" translate="no">
 						<svg class="link-icon" viewBox="0 0 16 16" aria-hidden="true">
 							<path
 								fill="currentColor"
@@ -272,6 +322,7 @@
 						href={site.author.profiles.linkedin}
 						rel="me noopener noreferrer"
 						target="_blank"
+						translate="no"
 					>
 						<svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true">
 							<path
@@ -288,6 +339,7 @@
 						href={site.author.worksFor.url}
 						rel="noopener noreferrer"
 						target="_blank"
+						translate="no"
 					>
 						<img class="ita-mark" src="/itarchitects-mark.png" alt="" width="192" height="192" />
 						<span
@@ -319,7 +371,7 @@
 			</div>
 		</nav>
 	</div>
-	<div class="wordmark" aria-hidden="true" data-dock-clear>Mark Longden</div>
+	<div class="wordmark" aria-hidden="true" data-dock-clear translate="no">Mark Longden</div>
 </footer>
 
 <style>
@@ -516,7 +568,7 @@
 		font-weight: 400;
 		font-size: 12px;
 		line-height: 1.4;
-		letter-spacing: 0.3em;
+		letter-spacing: calc(0.3em * var(--tracking-scale));
 		text-transform: uppercase;
 		color: var(--hero-gold);
 	}
@@ -584,11 +636,11 @@
 	}
 
 	.scroll-cue-label {
-		margin-right: -0.26em;
+		margin-right: calc(-0.26em * var(--tracking-scale));
 		font-family: var(--mono);
 		font-size: 0.72rem;
 		line-height: 1;
-		letter-spacing: 0.26em;
+		letter-spacing: calc(0.26em * var(--tracking-scale));
 		text-transform: uppercase;
 		color: inherit;
 	}
@@ -762,7 +814,7 @@
 		font-family: var(--mono);
 		font-weight: 400;
 		font-size: 0.75rem;
-		letter-spacing: 0.28em;
+		letter-spacing: calc(0.28em * var(--tracking-scale));
 		text-transform: uppercase;
 		color: var(--accent);
 		border: 1px solid var(--accent-soft);
@@ -889,7 +941,7 @@
 		margin-top: 1.4rem;
 		font-family: var(--mono);
 		font-size: 0.75rem;
-		letter-spacing: 0.22em;
+		letter-spacing: calc(0.22em * var(--tracking-scale));
 		text-transform: uppercase;
 		color: var(--accent);
 		border-bottom: 1px solid var(--accent-soft);
@@ -992,7 +1044,7 @@
 		padding-block: 0.45rem;
 		font-family: var(--mono);
 		font-size: 0.75rem;
-		letter-spacing: 0.24em;
+		letter-spacing: calc(0.24em * var(--tracking-scale));
 		text-transform: uppercase;
 		color: var(--fg-muted);
 	}
@@ -1002,11 +1054,16 @@
 		padding-block: 0.45rem;
 		font-family: var(--mono);
 		font-size: 0.75rem;
-		letter-spacing: 0.24em;
+		letter-spacing: calc(0.24em * var(--tracking-scale));
 		text-transform: uppercase;
 		text-decoration: none;
 		color: var(--accent);
 		transition: color 200ms ease;
+	}
+
+	:global(:root:is(:lang(zh), :lang(ja), :lang(ko))) .skill-group h3,
+	:global(:root:is(:lang(zh), :lang(ja), :lang(ko))) .posts h3 {
+		line-height: 1.24;
 	}
 
 	.middle:hover,
@@ -1189,7 +1246,7 @@
 
 		.hero-eyebrow {
 			font-size: 11.5px;
-			letter-spacing: 0.2em;
+			letter-spacing: calc(0.2em * var(--tracking-scale));
 		}
 
 		.hero-rule {

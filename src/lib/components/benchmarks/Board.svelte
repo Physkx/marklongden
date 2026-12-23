@@ -76,15 +76,15 @@
 					!isFooter && cell.value !== undefined && best.get(column.id) === cell.value && 'best'
 				]}
 			>
-				{#if column.shortLabel}<span class="short" aria-hidden="true">{column.shortLabel}</span>{/if}
+				{#if column.shortLabel}<span class="short" aria-hidden="true" translate="no">{column.shortLabel}</span>{/if}
 				{#if column.bar && cell.value !== undefined}
 					<span class="cell">
 						<span class="meter" style:--w={cell.value / (max.get(column.id) || 1)} style:--fill={row.fill ?? 'var(--accent)'}></span>
-						<span class="value">{cell.display}</span>
+						<span class="value" translate="no">{cell.display}</span>
 						{#if cell.sub}<span class="sub">{cell.sub}</span>{/if}
 					</span>
 				{:else}
-					<span class="value">{cell.display}</span>
+					<span class="value" translate={column.text ? undefined : 'no'}>{cell.display}</span>
 					{#if cell.sub}<span class="sub">{cell.sub}</span>{/if}
 				{/if}
 			</td>
@@ -107,12 +107,12 @@
 		<tbody>
 			{#each rows as row, index (row.id)}
 				<tr>
-					{#if ranked}<td class="rank">{ranks[index]}</td>{/if}
+					{#if ranked}<td class="rank" translate="no">{ranks[index]}</td>{/if}
 					<th scope="row">
-						<span class="name">
+						<span class="name" translate="no">
 							{#if row.swatch}<span class="swatch" style:background={row.swatch}></span>{/if}{row.label}
 						</span>
-						{#if row.sub}<span class={['sub', row.swatch && 'indented']}>{row.sub}</span>{/if}
+						{#if row.sub}<span class={['sub', row.swatch && 'indented']} translate="no">{row.sub}</span>{/if}
 					</th>
 					{@render rowCells(row, false)}
 				</tr>

@@ -37,7 +37,7 @@
 	<tbody>
 		{#each rows as row (row.browser)}
 			<tr style:--row={browserFill(row.browser)}>
-				<th scope="row">{browserName(row.browser)}</th>
+				<th scope="row" translate="no">{browserName(row.browser)}</th>
 				{#each categories as category (category.id)}
 					<td class="num">{cell(row.cells[category.id])}</td>
 				{/each}

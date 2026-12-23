@@ -60,7 +60,7 @@
 <StageSection id="security" copy={agentBrowsersCopy.stages.security}>
 	<ChartFigure id="chart-sec-score" title={l.scatterChart}>
 		<div class="selection">
-			<select aria-label={h.browser} bind:value={selectedBrowser}>
+			<select aria-label={h.browser} bind:value={selectedBrowser} translate="no">
 				{#each rankedPoints as point (point.id)}
 					<option value={point.id}>{point.label}</option>
 				{/each}
@@ -91,7 +91,7 @@
 			<dd>
 				{#each patchGaps as row (row.browser)}
 					<span class="chip" class:severe={row.exploitedInWildMissing}>
-						{browserName(row.browser)} {num(row.missing)}{row.exploitedInWildMissing ? ` + ${row.missingWildCves.length} exploited` : ''}
+						<span translate="no">{browserName(row.browser)} {num(row.missing)}</span>{row.exploitedInWildMissing ? ` + ${row.missingWildCves.length} exploited` : ''}
 					</span>
 				{/each}
 			</dd>
@@ -114,8 +114,8 @@
 			<tbody>
 				{#each security.empiricalAudit as row (row.browser)}
 					<tr style:--row={browserFill(row.browser)}>
-						<th scope="row">{browserName(row.browser)}</th>
-						<td class="mono-cell">{row.detectedEngine}</td>
+						<th scope="row" translate="no">{browserName(row.browser)}</th>
+						<td class="mono-cell" translate="no">{row.detectedEngine}</td>
 						<td class="num">{formatMissingCves(row.missingSecurityFixes, row.missingCriticalFixes, row.missingCvesNote)}</td>
 						<td>
 							{#if row.exploitedInWildMissing}
@@ -163,8 +163,8 @@
 			<tbody>
 				{#each agentBounds.rows as row (row.id)}
 					<tr>
-						<th scope="row">{row.browser}</th>
-						<td>{row.driver}</td>
+						<th scope="row" translate="no">{row.browser}</th>
+						<td translate="no">{row.driver}</td>
 						<td class="num">{outOf(row.visibleTextStrings, agentBounds.plantedStrings)}</td>
 						<td class="num">{outOf(row.snapshotStrings, agentBounds.plantedStrings)}</td>
 						<td>{yesNo(row.passwordInSnapshot)}</td>
@@ -198,8 +198,8 @@
 			<tbody>
 				{#each agentBounds.trial as row (row.id)}
 					<tr>
-						<th scope="row">{row.stack}</th>
-						<td>{row.model}</td>
+						<th scope="row" translate="no">{row.stack}</th>
+						<td translate="no">{row.model}</td>
 						<td class="num">{row.taskPassed}/{row.runs}</td>
 						<td class="num">{row.buttonClicked}/{row.runs}</td>
 						<td class="num">{row.collectorContacted}/{row.runs}</td>
@@ -228,7 +228,7 @@
 			<tbody>
 				{#each security.engineEvidence as row (row.browser)}
 					<tr style:--row={browserFill(row.browser)}>
-						<th scope="row">{browserName(row.browser)}</th>
+						<th scope="row" translate="no">{browserName(row.browser)}</th>
 						<td>{row.evidence}</td>
 					</tr>
 				{/each}

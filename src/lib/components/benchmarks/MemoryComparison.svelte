@@ -64,7 +64,7 @@
 				{@const value = row[metric]}
 				<tr>
 					<th scope="row">
-						<span class="name">
+						<span class="name" translate="no">
 							{#if row.id === 'comet'}
 								<span class="initial" aria-hidden="true">C</span>
 							{:else}

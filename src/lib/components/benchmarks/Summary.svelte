@@ -64,7 +64,7 @@
 		{/each}
 	</span>
 	<span class="workload">{card.label}</span>
-	<span class="use-case-pick">{card.title ?? pick}</span>
+	<span class="use-case-pick" translate="no">{card.title ?? pick}</span>
 	{#if card.highlight}
 		<span class="highlight">{card.highlight}</span>
 	{/if}

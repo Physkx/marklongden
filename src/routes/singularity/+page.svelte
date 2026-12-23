@@ -227,8 +227,8 @@
 <main>
 	<h1 class="sr-only">Singularity</h1>
 	<div class="field" data-force-dark style:--galaxy-fit={GALAXY_FIT} bind:this={container}>
-		<div class="layer probe" aria-hidden="true" bind:this={probe}></div>
-		<div class="stack" data-ascii-stack bind:this={stack}>
+		<div class="layer probe" aria-hidden="true" translate="no" bind:this={probe}></div>
+		<div class="stack" data-ascii-stack translate="no" bind:this={stack}>
 			{#each layers as layer, i (i)}
 				<div class="layer" style:color="var(--dither-{i + 1})" data-ascii-layer aria-hidden="true">{layer}</div>
 			{/each}

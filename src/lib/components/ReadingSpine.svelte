@@ -16,9 +16,11 @@
 	function track(node: HTMLElement) {
 		const sections = entries.map(({ id }) => document.getElementById(id));
 		const fills = Array.from(node.querySelectorAll<HTMLElement>('.spine-fill'));
+		const labels = Array.from(node.querySelectorAll<HTMLElement>('.spine-label'));
 		const native = CSS.supports('animation-timeline: view()');
 		const root = document.documentElement;
 		let frame = 0;
+		let sizeFrame = 0;
 
 		if (native) {
 			sections.forEach((section, index) => {
@@ -49,18 +51,26 @@
 		}
 
 		function size() {
-			const labels = Array.from(node.querySelectorAll<HTMLElement>('.spine-label'));
+			sizeFrame = 0;
 			const widest = Math.max(0, ...labels.map((item) => item.getBoundingClientRect().width));
 			node.style.setProperty('--spine-w', `${Math.min(widest + 72, window.innerWidth - 24)}px`);
 		}
 
+		function scheduleSize() {
+			if (!sizeFrame) sizeFrame = requestAnimationFrame(size);
+		}
+
 		function onResize() {
-			size();
+			scheduleSize();
 			schedule();
 		}
 
 		const observer = new ResizeObserver(schedule);
 		observer.observe(document.body);
+		const labelObserver = new ResizeObserver(scheduleSize);
+		for (const item of labels) labelObserver.observe(item);
+		const mutationObserver = new MutationObserver(scheduleSize);
+		mutationObserver.observe(list, { subtree: true, childList: true, characterData: true });
 		window.addEventListener('scroll', schedule, { passive: true });
 		window.addEventListener('resize', onResize);
 		void document.fonts?.ready.then(size);
@@ -69,7 +79,10 @@
 
 		return () => {
 			cancelAnimationFrame(frame);
+			cancelAnimationFrame(sizeFrame);
 			observer.disconnect();
+			labelObserver.disconnect();
+			mutationObserver.disconnect();
 			window.removeEventListener('scroll', schedule);
 			window.removeEventListener('resize', onResize);
 			if (!native) return;

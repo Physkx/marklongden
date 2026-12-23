@@ -34,8 +34,15 @@
 	};
 
 	const markMissing = (node: HTMLTableElement) => {
-		for (const cell of node.querySelectorAll('td')) {
-			cell.classList.toggle('missing', cell.textContent?.trim() === labels.values.notAvailable);
+		for (const body of node.tBodies) {
+			for (const cell of body.querySelectorAll<HTMLTableCellElement>('td, th')) {
+				if (!('value' in cell.dataset)) {
+					cell.dataset.value = cell.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+				}
+				if (cell.tagName === 'TD') {
+					cell.classList.toggle('missing', cell.dataset.value === labels.values.notAvailable);
+				}
+			}
 		}
 	};
 
@@ -128,7 +135,8 @@
 			const count = sortTableRows(tbody, meta.colIndex, meta.numeric, direction);
 			observer.takeRecords();
 
-			statusMessage = `Sorted by ${meta.label}, ${direction}, ${count} rows`;
+			const heading = meta.th.textContent?.replace(/\s+/g, ' ').trim() || meta.label;
+			statusMessage = `Sorted by ${heading}, ${direction}, ${count} rows`;
 		};
 
 		const onCommand = (event: Event) => {

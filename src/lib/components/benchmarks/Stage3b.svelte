@@ -45,8 +45,8 @@
 		<tbody>
 			{#each rows as row (row.id)}
 				<tr style:--row={driverFill(row.driver)}>
-					<th scope="row">{row.driverName}</th>
-					<td>{browserName(row.browser)}</td>
+					<th scope="row" translate="no">{row.driverName}</th>
+					<td translate="no">{browserName(row.browser)}</td>
 					{#each taskIds as task (task)}
 						<td class="num">{num(row.taskMedianS[task], 3)}</td>
 					{/each}
@@ -74,9 +74,9 @@
 		<tbody>
 			{#each rows as row (row.id)}
 				<tr style:--row={driverFill(row.driver)}>
-					<th scope="row">{row.driverName}</th>
-					<td class="num">{row.driverVersion}</td>
-					<td>{browserName(row.browser)} {row.browserVersion}</td>
+					<th scope="row" translate="no">{row.driverName}</th>
+					<td class="num" translate="no">{row.driverVersion}</td>
+					<td translate="no">{browserName(row.browser)} {row.browserVersion}</td>
 					<td class="num">{fraction(row.passed)}{row.note ? '*' : ''}</td>
 					<td class="num">{num(row.taskSumS, 3)}</td>
 					<td class="num">{optionalNum(row.coldLaunchMs ?? null)}</td>
@@ -108,9 +108,9 @@
 		<tbody>
 			{#each stage3b.separateHarness as row (row.id)}
 				<tr>
-					<th scope="row">{row.name}</th>
-					<td class="num">{row.version}</td>
-					<td>{browserName(row.browser)} {row.browserVersion}</td>
+					<th scope="row" translate="no">{row.name}</th>
+					<td class="num" translate="no">{row.version}</td>
+					<td translate="no">{browserName(row.browser)} {row.browserVersion}</td>
 					<td class="num">{fraction(row.passed)}</td>
 					<td class="num">{row.fullRuns}</td>
 					<td class="num">{num(row.warmOpenMs)}</td>
@@ -140,7 +140,7 @@
 					{@const key = `${scope}-${row.id}`}
 					{@const open = expanded.has(key)}
 					<tr>
-						<td class="rank">{rankOf[index]}</td>
+						<td class="rank" translate="no">{rankOf[index]}</td>
 						<th scope="row">
 							<button
 								type="button"
@@ -148,18 +148,19 @@
 								aria-label="{row.driverName} / {browserName(row.browser)}"
 								aria-expanded={open}
 								aria-controls={open ? `timing-${key}` : undefined}
+								translate="no"
 								onclick={() => open ? expanded.delete(key) : expanded.add(key)}
 							>
 								<span class="arrow" aria-hidden="true">{open ? '▾' : '▸'}</span>{row.driverName}
 							</button>
-							<span class="sub mobile">{browserName(row.browser)}</span>
+							<span class="sub mobile" translate="no">{browserName(row.browser)}</span>
 						</th>
-						<td class="browser">{browserName(row.browser)}</td>
+						<td class="browser" translate="no">{browserName(row.browser)}</td>
 						<td class={['time', { best: index === 0 }]}>
 							<span class="cell">
 								<span class="meter" style:--w={row.taskSumS / maxTime} style:--fill={driverFill(row.driver)}></span>
-								<span class="value">{num(row.taskSumS, 2)} {labels.units.seconds}</span>
-								<span class="sub">{fraction(row.passed)}</span>
+								<span class="value" translate="no">{num(row.taskSumS, 2)} {labels.units.seconds}</span>
+								<span class="sub" translate="no">{fraction(row.passed)}</span>
 							</span>
 						</td>
 					</tr>
@@ -167,11 +168,11 @@
 						<tr id="timing-{key}">
 							<td colspan="4">
 								<dl>
-									<div><dt>{h.version}</dt><dd>{row.driverVersion}</dd></div>
+									<div><dt>{h.version}</dt><dd translate="no">{row.driverVersion}</dd></div>
 									{#each taskIds as task (task)}
-										<div><dt>{taskName(task)}</dt><dd>{num(row.taskMedianS[task], 3)} s</dd></div>
+										<div><dt>{taskName(task)}</dt><dd translate="no">{num(row.taskMedianS[task], 3)} s</dd></div>
 									{/each}
-									<div><dt>{h.teardown}</dt><dd>{optionalNum(row.teardownS, 3)}</dd></div>
+									<div><dt>{h.teardown}</dt><dd translate="no">{optionalNum(row.teardownS, 3)}</dd></div>
 								</dl>
 							</td>
 						</tr>

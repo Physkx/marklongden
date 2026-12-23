@@ -303,14 +303,14 @@
 					<tr>
 						<th scope="col"><span class="visually-hidden">{h.browser}</span></th>
 						{#each stage3.drivers as driver (driver.id)}
-							<th scope="col">{driver.name}</th>
+							<th scope="col" translate="no">{driver.name}</th>
 						{/each}
 					</tr>
 				</thead>
 				<tbody>
 					{#each stage3.matrix as row (row.browser)}
 						<tr>
-							<th scope="row"><span class="swatch" style:background={browserFill(row.browser)}></span>{browserName(row.browser)}</th>
+							<th scope="row" translate="no"><span class="swatch" style:background={browserFill(row.browser)}></span>{browserName(row.browser)}</th>
 							{#each stage3.drivers as driver (driver.id)}
 								{@const cell = row.cells[driver.id]}
 								{#if cell.status === 'measured'}
@@ -341,7 +341,7 @@
 						<tbody>
 							{#each pairedRows as sums (sums.row.browser)}
 								<tr style:--fill={browserFill(sums.row.browser)}>
-									<th scope="row">{browserName(sums.row.browser)}</th>
+									<th scope="row" translate="no">{browserName(sums.row.browser)}</th>
 									{#each sides as side (side)}
 										{@const result = sums.row[side]}
 										{@const seconds = sums[side]}

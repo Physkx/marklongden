@@ -110,7 +110,7 @@
 		font-family: var(--mono);
 		font-size: 0.72rem;
 		font-weight: 500;
-		letter-spacing: 0.18em;
+		letter-spacing: calc(0.18em * var(--tracking-scale));
 		text-transform: uppercase;
 		color: var(--fg-muted);
 	}

@@ -32,14 +32,14 @@
 			<tr>
 				<th scope="col"><span class="missing">- Unscored</span></th>
 				{#each figure.drivers as driver (driver)}
-					<th scope="col"><span>{driver}</span></th>
+					<th scope="col"><span translate="no">{driver}</span></th>
 				{/each}
 			</tr>
 		</thead>
 		<tbody>
 			{#each figure.browsers as browser (browser.name)}
 				<tr>
-					<th scope="row">{browser.name}</th>
+					<th scope="row" translate="no">{browser.name}</th>
 					{#each figure.drivers as driver, i (driver)}
 						{@const result = browser.scores[i]}
 						<td aria-label={!result ? 'Unscored' : undefined}>
@@ -69,12 +69,12 @@
 </div>
 <div id="pair-details" aria-live="polite">
 	{#if pair}
-		<strong>{pair.name}</strong>
+		<strong translate="no">{pair.name}</strong>
 		<dl>
-			<div><dt>{h.medianTask}</dt><dd>{pair.median}</dd></div>
-			<div><dt>{h.p90Task}</dt><dd>{pair.p90}</dd></div>
-			<div><dt>{h.outputTokens}</dt><dd>{pair.output}</dd></div>
-			<div><dt>{h.toolTokens}</dt><dd>{pair.tools}</dd></div>
+			<div><dt>{h.medianTask}</dt><dd translate="no">{pair.median}</dd></div>
+			<div><dt>{h.p90Task}</dt><dd translate="no">{pair.p90}</dd></div>
+			<div><dt>{h.outputTokens}</dt><dd translate="no">{pair.output}</dd></div>
+			<div><dt>{h.toolTokens}</dt><dd translate="no">{pair.tools}</dd></div>
 		</dl>
 	{/if}
 </div>

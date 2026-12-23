@@ -24,7 +24,7 @@
 			<dt>{l.headers.launchHosts}</dt>
 			<dd>
 				{#each launchTraffic as row (row.browser)}
-					<span class="chip">{browserName(row.browser)} {row.hosts}</span>
+					<span class="chip" translate="no">{browserName(row.browser)} {row.hosts}</span>
 				{/each}
 			</dd>
 		</div>
