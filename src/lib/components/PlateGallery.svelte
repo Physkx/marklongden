@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy, tick, untrack } from 'svelte';
 	import { page as currentPage } from '$app/state';
-	import { plateNumeral, plateTotal, plates } from '#lib/content/plates.js';
+	import { plateIndex, plateNumeral, plateTotal, plates } from '#lib/content/plates.js';
 	import { dissolve, releaseDissolve, retainDissolve, warmDissolve, type Dissolve } from '#lib/dissolve.js';
 	import { getGallery } from '#lib/gallery.svelte.js';
 	import type { FlowBacking } from '#lib/shaders/flow-types.js';
@@ -32,8 +32,16 @@
 		return currentPage.url.searchParams.has('webgl');
 	}
 
+	function artwork({ name, slide }: (typeof plates)[number]) {
+		return `/plates/source/${slide ?? name}.webp`;
+	}
+
 	function anticipate({ target }: Event) {
-		if (target instanceof Element && target.closest('button.plate') && !forcesLegacy()) void warmDissolve();
+		const button = target instanceof Element ? target.closest<HTMLElement>('button.plate') : null;
+		if (!button) return;
+		const index = plateIndex.get(button.dataset.plate ?? '');
+		if (index !== undefined) new Image().src = artwork(plates[index]);
+		if (!forcesLegacy()) void warmDissolve();
 	}
 
 	function weaveField(options: { duration: number; out?: boolean; from?: number }) {
@@ -268,7 +276,7 @@
 					<div class="mount" style:--w={plate.sw} style:--h={plate.sh}>
 						<img
 							class="art"
-							src="/plates/source/{plate.slide ?? plate.name}.webp"
+							src={artwork(plate)}
 							alt=""
 							width={plate.sw}
 							height={plate.sh}

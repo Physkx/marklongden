@@ -37,6 +37,7 @@
 	this={isButton ? 'button' : 'div'}
 	{...attrs}
 	class={['plate', className]}
+	data-plate={name}
 	style:--plate-dark="url('/plates/{name}-dark.png')"
 	style:--plate-light="url('/plates/{name}-light.png')"
 	style:aspect-ratio={aspect}

@@ -226,9 +226,15 @@
 
 <main>
 	<h1 class="sr-only">Singularity</h1>
-	<div class="field" data-force-dark style:--galaxy-fit={GALAXY_FIT} bind:this={container}>
+	<div
+		class="field"
+		data-force-dark
+		style:--galaxy-fit={GALAXY_FIT}
+		style:--field-font="calc(min(100vw, 100svh) / {SSR_ROWS})"
+		bind:this={container}
+	>
 		<div class="layer probe" aria-hidden="true" translate="no" bind:this={probe}></div>
-		<div class="stack" data-ascii-stack translate="no" bind:this={stack}>
+		<div class="stack" data-ascii-stack translate="no" style:width="{SSR_COLS}ch" bind:this={stack}>
 			{#each layers as layer, i (i)}
 				<div class="layer" style:color="var(--dither-{i + 1})" data-ascii-layer aria-hidden="true">{layer}</div>
 			{/each}
@@ -253,6 +259,7 @@
 	.field {
 		position: relative;
 		display: grid;
+		grid-template-columns: 100%;
 		place-items: center;
 		width: 100%;
 		height: 100svh;
@@ -274,13 +281,17 @@
 		display: grid;
 	}
 
+	.stack,
+	.layer {
+		font-family: var(--mono);
+		font-size: var(--field-font, clamp(8px, 0.7vw, 12px));
+	}
+
 	.layer {
 		grid-area: 1 / 1;
 		justify-self: start;
 		align-self: start;
 		margin: 0;
-		font-family: var(--mono);
-		font-size: var(--field-font, clamp(8px, 0.7vw, 12px));
 		line-height: 1;
 		white-space: pre;
 		font-variant-ligatures: none;

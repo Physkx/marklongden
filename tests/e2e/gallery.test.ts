@@ -92,6 +92,13 @@ test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 });
 
+test('reaching for a plate fetches its artwork before the gallery opens', async ({ page }) => {
+	const artwork = page.waitForRequest('**/plates/source/*.webp');
+	await page.getByRole('button', { name: /open plate/i }).first().hover();
+	await artwork;
+	await expect(dialog(page)).toHaveCount(0);
+});
+
 test('the gallery weave runs after history closes every visit', async ({ page }) => {
 	for (let visit = 1; visit <= 3; visit++) {
 		await openWithDissolve(page);

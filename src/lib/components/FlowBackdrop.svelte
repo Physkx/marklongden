@@ -206,7 +206,7 @@
 </script>
 
 {#if active}
-	<div class="flow-backdrop" aria-hidden="true" {@attach mountFlow}>
+	<div class={['flow-backdrop', { home: isHome }]} aria-hidden="true" {@attach mountFlow}>
 		<div class={['flow-canvas', { ready }]}>
 			<RendererCanvas bind:this={surface} />
 		</div>
@@ -222,6 +222,10 @@
 		pointer-events: none;
 		overflow: hidden;
 		background: #000000;
+	}
+
+	:global(:root[data-theme='light']) .flow-backdrop:not(.home) {
+		display: none;
 	}
 
 	:global(:root:not([data-theme='light']):has(dialog.gallery.is-open)) .flow-backdrop {

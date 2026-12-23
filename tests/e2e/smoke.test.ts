@@ -126,6 +126,14 @@ test('essay plates stay still on hover in both themes', async ({ page }) => {
 	await expect(canvas).toHaveCount(0);
 });
 
+test('reaching for the theme toggle fetches the other theme of the plates in view', async ({ page }) => {
+	await page.goto('/blog/programmers-of-the-universe');
+	const dark = page.waitForRequest('**/plates/*-dark.png');
+	await page.getByRole('button', { name: 'Toggle colour theme' }).hover();
+	await dark;
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
 test('the essay page hides its backdrop on a phone', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/blog/programmers-of-the-universe');

@@ -187,6 +187,14 @@
 		history.back();
 	}
 
+	function warmPlates() {
+		for (const plate of document.querySelectorAll<HTMLElement>('[data-plate]')) {
+			const { top, bottom } = plate.getBoundingClientRect();
+			if (bottom < 0 || top > window.innerHeight) continue;
+			for (const theme of ['dark', 'light']) new Image().src = `/plates/${plate.dataset.plate}-${theme}.png`;
+		}
+	}
+
 	function toTop() {
 		window.scrollTo({ top: 0, behavior: 'smooth' });
 	}
@@ -470,6 +478,8 @@
 						class="bar-btn bar-icon"
 						type="button"
 						aria-label="Toggle colour theme"
+						onpointerenter={warmPlates}
+						onfocus={warmPlates}
 						onclick={toggleTheme}
 					>
 						{@render icon(

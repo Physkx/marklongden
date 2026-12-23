@@ -23,7 +23,7 @@
 
 ## Flow backdrop
 
-- `FlowBackdrop` mounts behind Home in both themes and behind every other dark page except Singularity and Game of Life. The server renders its black backdrop, so the first paint never waits for a renderer.
+- `FlowBackdrop` mounts behind Home in both themes and behind every other dark page except Singularity and Game of Life. The server renders its black backdrop, so the first paint never waits for a renderer. It cannot know the reader's theme, so CSS hides the backdrop on light pages other than Home until the scripts arrive and remove it.
 - `flow-webgpu.ts` draws by default. `flow-webgl2.ts` loads on a fresh canvas when WebGPU is missing, refused or lost, or when the URL has `?webgl`. The canvas carries `data-backend`. A lost WebGL2 canvas hides immediately. On restoration the renderer rebuilds on the same canvas at the current size and fades back in.
 - Both renderers run the same four passes at the same sizes: an RGBA16F feedback trail of at least 1024px a side, a gradient and a composite at half size, then the distortion at CSS pixel size. The component owns the clock and pointer, so motion does not depend on the renderer.
 - `flow.wgsl` keeps offscreen rows in WebGL order, bottom row first, by flipping clip space in the `offscreen` vertex stage. The dither hashes read pixel coordinates, so changing that order changes the grain.

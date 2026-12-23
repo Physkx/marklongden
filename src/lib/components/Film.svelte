@@ -459,6 +459,7 @@
 	{:else}
 		<div
 			class={['plate', { ready }]}
+			data-plate={name}
 			style:--plate-dark="url('/plates/{name}-dark.png')"
 			style:--plate-light="url('/plates/{name}-light.png')"
 			style:aspect-ratio="{floor.width} / {floor.height}"

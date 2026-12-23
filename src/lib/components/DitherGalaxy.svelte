@@ -50,6 +50,7 @@
 	let { scrollProgress = 0, class: className = '' }: Props = $props();
 
 	let ready = $state(false);
+	let photo = $state(false);
 	let container: HTMLElement;
 	let canvas: HTMLCanvasElement = $state()!;
 	let canvasKey = $state.raw<object | null>(null);
@@ -214,7 +215,7 @@
 		};
 		function loseStage() {
 			discard();
-			if (recovered) failed = true;
+			if (recovered) failed = photo = true;
 			recovered = true;
 			start();
 		}
@@ -223,6 +224,7 @@
 			try {
 				stage.draw(params);
 				ready = true;
+				photo = false;
 			} catch (error) {
 				if (import.meta.env.DEV) console.warn('Hero draw failed', error);
 				loseStage();
@@ -269,7 +271,7 @@
 					built.lost.addEventListener('abort', loseStage);
 				}
 			} catch (error) {
-				failed = true;
+				failed = photo = true;
 				canvasKey = null;
 				if (import.meta.env.DEV && !lifetime.signal.aborted) console.warn('Hero initialization failed', error);
 			} finally {
@@ -310,8 +312,8 @@
 </script>
 
 <div
-	class={['dither', className, { ready }]}
-	style:background-image="url({GALAXY_SRC})"
+	class={['dither', className, { ready, photo }]}
+	style:background-image={photo ? `url(${GALAXY_SRC})` : undefined}
 	aria-hidden="true"
 	bind:this={container}
 >
@@ -330,12 +332,10 @@
 		background-color: var(--bg);
 		background-size: cover;
 		background-position: center;
-		opacity: 0.45;
-		transition: opacity 600ms ease;
 	}
 
-	.dither.ready {
-		opacity: 1;
+	.photo {
+		opacity: 0.45;
 	}
 
 	canvas {
@@ -348,7 +348,7 @@
 		transition: opacity 600ms ease;
 	}
 
-	.dither.ready canvas {
+	.ready canvas {
 		opacity: 1;
 	}
 </style>

@@ -4,7 +4,7 @@
 
 ## Considered options
 
-- `<img>` plates: rejected. They are decorative, and a background means the inactive theme's file is never fetched.
+- `<img>` plates: rejected. They are decorative, and a background means the inactive theme's file is not fetched until the reader reaches for the theme toggle.
 - Picking the variant through a root custom property (`--plate-src: var(--plate-dark)`): rejected. `var()` resolves where the property is declared, so `:root` sees an unset `--plate-dark`.
 - A clickability prop: rejected. Tying the button to gallery membership means no plate is clickable without a slide and no slide is unreachable. `interactive={false}` forces the decorative form.
 - A blend mode to hide plate backgrounds: rejected for matching stop 0 to the surface underneath.
@@ -12,6 +12,7 @@
 ## Details
 
 - `pixelated` keeps the 3px cells crisp under scaling.
+- Hover, touch or focus on the theme toggle fetches both bakes of every plate in view (`warmPlates` in `SiteDock.svelte`, found through `data-plate`), so plates do not go blank while the other theme's file loads.
 - The `.plate` selectors mirror the palette selectors, including `.invert` taking the opposite bake. The rules are global so `Film.svelte` rests on the same plate.
 - Plate buttons use the standard pointer. Hover leaves cards borderless, keyboard focus uses the site focus ring and only devices without hover show the expand icon. The button's `aria-label` names the plate (`Open plate <numeral>, <title>, in the gallery`).
 - Dark essay figures use `--fig-page` for stop 0. Dark homepage cards leave stop 0 transparent, including on the inverted Writing panel.

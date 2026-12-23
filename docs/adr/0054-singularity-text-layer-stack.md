@@ -20,6 +20,7 @@
 
 - `renderLayers` skips stop 0, which matches the background, and builds each layer row into a preallocated array joined once, trimming trailing spaces.
 - The attachment finds layers by `[data-ascii-layer]` and `[data-ascii-stack]`. Layers align top-left inside a centred `.stack`, because trimming gives each layer a different width.
+- Until the attachment measures the page, the prerendered frame sizes itself in CSS to the final composition: `--field-font` is the shorter viewport side over `SSR_ROWS` and `.stack` is `SSR_COLS` characters wide. The one-column grid on `.field` keeps a stack wider than the screen centred. Without this the art started off centre and cut off on phones, then jumped into place.
 - `.layer` has `transform: translateZ(0)` to force greyscale antialiasing; subpixel fringes measured as colours like `#000D25` on a black-to-gold ramp.
 - The route measures a hidden `.layer.probe` sized to 100 monospace characters by ten line heights. The four visible layers keep their intrinsic dimensions.
 - JetBrains Mono is `font-display: swap`, so the grid rebuilds once after `document.fonts.ready`.
