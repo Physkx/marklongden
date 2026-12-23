@@ -82,7 +82,10 @@
 		const { signal } = lifetime;
 
 		let stage: Stage | undefined;
+		let building: AbortController | undefined;
+		let force2d = new URLSearchParams(location.search).has('webgl');
 		let decoded = false;
+		let sourceLost = false;
 		let toned = 0;
 		let frame = 0;
 		let lastNow = 0;
@@ -113,7 +116,7 @@
 		}
 
 		function paintSource(): void {
-			if (!decoded) return;
+			if (!decoded || sourceLost) return;
 			tonePhoto(source, photo, theme, W, H);
 			toned++;
 			loadSource();
@@ -178,7 +181,7 @@
 			frame = 0;
 		}
 
-		async function build(force2d: boolean): Promise<void> {
+		async function build(signal: AbortSignal): Promise<void> {
 			const { createPortrait } = await import('#lib/shaders/portrait.js');
 			signal.throwIfAborted();
 			const version = toned;
@@ -191,20 +194,42 @@
 			start();
 		}
 
-		function mountStage(force2d: boolean): void {
-			build(force2d).catch((error) => {
-				if (import.meta.env.DEV && !signal.aborted) console.warn('Portrait renderer unavailable', error);
+		function mountStage(): void {
+			if (!decoded || sourceLost) return;
+			const attempt = new AbortController();
+			building = attempt;
+			build(attempt.signal).catch((error) => {
+				if (import.meta.env.DEV && !attempt.signal.aborted) console.warn('Portrait renderer unavailable', error);
 			});
+		}
+
+		function dropStage(): void {
+			building?.abort();
+			stop();
+			stage?.dispose();
+			stage = undefined;
 		}
 
 		function recover(lost: Stage, error?: unknown): void {
 			if (stage !== lost) return;
 			if (import.meta.env.DEV && error) console.warn('Portrait renderer stopped', error);
-			stop();
-			stage = undefined;
+			dropStage();
 			ready = false;
-			lost.dispose();
-			if (lost.backend === 'webgpu') mountStage(true);
+			if (lost.backend !== 'webgpu') return;
+			force2d = true;
+			mountStage();
+		}
+
+		function onSourceLost(): void {
+			sourceLost = true;
+			dropStage();
+			ready = false;
+		}
+
+		function onSourceRestored(): void {
+			sourceLost = false;
+			paintSource();
+			mountStage();
 		}
 
 		function onPointerEnter(): void {
@@ -231,6 +256,8 @@
 		const stopObservingTheme = observeTheme(onTheme);
 
 		root.addEventListener('pointerenter', onPointerEnter, { passive: true });
+		source.canvas.addEventListener('contextlost', onSourceLost, { signal });
+		source.canvas.addEventListener('contextrestored', onSourceRestored, { signal });
 
 		measure();
 
@@ -238,17 +265,16 @@
 			if (signal.aborted || !ok) return;
 			decoded = true;
 			paintSource();
-			mountStage(new URLSearchParams(location.search).has('webgl'));
+			mountStage();
 		});
 
 		return () => {
 			lifetime.abort();
-			stop();
+			dropStage();
 			stopObservingSize();
 			gate.dispose();
 			stopObservingTheme();
 			root.removeEventListener('pointerenter', onPointerEnter);
-			stage?.dispose();
 			releaseSurface(source);
 		};
 	});
