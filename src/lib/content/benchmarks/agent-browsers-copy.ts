@@ -66,7 +66,7 @@ export const agentBrowsersCopy = {
 				id: 'best-browser-for-coding-agents',
 				question: 'Which browser should I give to Claude Code, Codex, or Antigravity?',
 				answer:
-					'Give them Brave if you drive the browser through an external tool, or Cra or Aside 2.0 if you want built-in MCP and CLI support. Brave topped security at 97/100, scored 87/100 on privacy, and passed 58/60 with retries using same-Mac agent-browser. Cra idled lowest among Chromium browsers at 627 MB and keeps page JavaScript off by default.'
+					'Give them Brave if you drive the browser through an external tool, or Cra if you want built-in MCP and CLI support. Brave topped security at 97/100, scored 87/100 on privacy, and passed 58/60 with retries using same-Mac agent-browser. Cra idled lowest among Chromium browsers at 627 MB and keeps page JavaScript off by default for its CLI and MCP, which is important when agents are driving it.'
 			},
 			{
 				id: 'playwright-mcp-vs-chrome-devtools-mcp-vs-agent-browser',
