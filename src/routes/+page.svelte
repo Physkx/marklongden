@@ -42,10 +42,20 @@
 	import { currentTheme, observeTheme } from '#lib/theme.js';
 
 	let theme = $state<'dark' | 'light'>('dark');
+	const INTRO_WAIT_MS = 1500;
 	const intro = !introPlayed;
 	let portrait: GlitchPortrait;
 
+	async function skipIntroWait(root: HTMLElement) {
+		await Promise.all([document.fonts.ready, portrait.photoDecoded()]);
+		for (const animation of root.getAnimations({ subtree: true })) {
+			if (!(animation instanceof CSSAnimation) || !animation.animationName.endsWith('glitch-in')) continue;
+			animation.currentTime = Math.max(Number(animation.currentTime), INTRO_WAIT_MS);
+		}
+	}
+
 	onMount(() => {
+		if (intro) void skipIntroWait(hero);
 		introPlayed = true;
 		const sync = () => {
 			theme = currentTheme();
@@ -192,7 +202,13 @@
 
 <SeoHead seo={homeSeo} />
 
-<header class={['hero', { intro }]} id="top" bind:this={hero} style:--hero-p={heroProgress.toFixed(4)}>
+<header
+	class={['hero', { intro }]}
+	id="top"
+	bind:this={hero}
+	style:--hero-p={heroProgress.toFixed(4)}
+	style:--intro-wait="{INTRO_WAIT_MS}ms"
+>
 	{#if theme === 'light'}
 		<DitherGalaxy scrollProgress={heroProgress} />
 	{/if}
@@ -683,7 +699,7 @@
 	.intro .portrait-band,
 	.intro .hero-content > *,
 	.intro .scroll-cue {
-		animation: glitch-in 900ms var(--ease-out) calc(1500ms + var(--intro-order, 0) * 60ms) backwards;
+		animation: glitch-in 900ms var(--ease-out) calc(var(--intro-wait) + var(--intro-order, 0) * 60ms) backwards;
 	}
 
 	.intro .hero-eyebrow {

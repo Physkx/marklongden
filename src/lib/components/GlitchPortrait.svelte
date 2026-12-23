@@ -68,6 +68,10 @@
 		nextBurstIn = nextWait();
 	}
 
+	export function photoDecoded(): Promise<boolean> {
+		return whenDecoded(photo);
+	}
+
 	async function freshCanvas(): Promise<HTMLCanvasElement> {
 		attempt++;
 		await settled();

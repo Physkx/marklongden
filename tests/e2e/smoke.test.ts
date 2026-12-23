@@ -21,14 +21,33 @@ test('home renders its hero with no console errors', async ({ page }) => {
 	expect(errors).toEqual([]);
 });
 
-test('home reveals its hero once and never hides it on a return visit', async ({ page }) => {
+test('home reveals its hero when the portrait arrives and never hides it on a return visit', async ({ page }) => {
 	const hidden = () =>
 		page
 			.locator('.portrait-band, .hero-content > *')
 			.evaluateAll((parts) => parts.filter((part) => getComputedStyle(part).opacity !== '1').length);
 
+	await page.addInitScript(() => {
+		const stoppedClock = new CSSStyleSheet();
+		stoppedClock.replaceSync('.intro * { animation-play-state: paused !important; }');
+		document.adoptedStyleSheets = [stoppedClock];
+		document.addEventListener('animationstart', ({ target }) => {
+			if (!(target instanceof Element) || !target.matches('.portrait-band')) return;
+			const portrait = target.querySelector('img');
+			document.documentElement.dataset.revealed = portrait?.complete ? 'portrait' : 'empty panel';
+		});
+	});
+	await page.route('**/mark-longden-hero.webp', async (route) => {
+		await page.waitForTimeout(1000);
+		await route.continue();
+	});
+
 	await page.goto('/', { waitUntil: 'commit' });
 	await expect.poll(hidden).toBe(5);
+	await expect(page.locator('html')).toHaveAttribute('data-revealed', 'portrait', { timeout: 15_000 });
+	await page.evaluate(() => {
+		document.adoptedStyleSheets = [];
+	});
 	await expect.poll(hidden, { timeout: 15_000 }).toBe(0);
 
 	await page.locator('#blog a').first().click();
