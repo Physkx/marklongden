@@ -8,7 +8,7 @@ The board is the only game state. A renderer reads it, so one can replace the ot
 
 1. WebGPU, with no library: the same 13 passes as WebGL 2 in `src/lib/shaders/life-flow.wgsl`, run by `life-flow-webgpu.ts`. It takes a hardware device through `createGpuSurface` and builds its pipelines asynchronously, because building them in one go held up a frame for about 130 ms.
 2. WebGL 2, with no library: 13 passes in `src/lib/shaders/life-flow.frag.glsl`, run by `life-flow-webgl2.ts`. It loads when WebGPU cannot start or its device is lost.
-3. The dithered 2D canvas. It paints first on every visit and stays mounted under the GPU version, so it shows while that loads and takes over when it cannot run. It shares the five-stop palette with the baked plates through `readRamp` and `observeTheme`.
+3. The dithered 2D canvas. It stays mounted under the GPU version and takes the pointer input, but it is transparent and undrawn until it is needed. It appears when neither GPU version can run, or when one has not started within `GPU_WAIT_MS` (5 s). It shares the five-stop palette with the baked plates through `readRamp` and `observeTheme`.
 
 Both GPU versions share `life-flow.ts`, which holds the constants (`LOOK`), frame uniforms, texture sizes, noise and pacing, so change the WGSL and GLSL passes together.
 
@@ -18,7 +18,7 @@ The grouping of sums and products in the WGSL `velocity`, `divergence`, `project
 
 - Software rendering keeps the 2D canvas. WebGPU refuses a fallback adapter. For WebGL 2 the renderer's name decides it, because `failIfMajorPerformanceCaveat` let SwiftShader through at about 430 ms a frame.
 - After a one-second warm-up the driver averages frame time over 1.5 s windows. Above 24 ms it drops the resolution to 0.7, then 0.5. A drop that saves less than 15% is undone and pacing stops, because pixel count is not what holds the rate. A machine that stays above 70 ms returns to the 2D canvas.
-- The first lost device or context rebuilds on WebGL 2. The second leaves the 2D canvas running for the visit.
+- The first lost device or context rebuilds on WebGL 2 over a bare ground. The second leaves the 2D canvas running for the visit.
 - `?webgl` skips WebGPU and the software check and is never dropped for speed, so the browser suite can draw WebGL 2 without a GPU.
 
 ## Look
@@ -34,6 +34,7 @@ Smoke is gone within five seconds. The dye texture's fourth channel carries each
 ## Considered options
 
 - The 2D canvas as the only renderer: replaced. It suits a binary grid, but light, fluid and bloom need shaders.
+- The 2D canvas on screen while the GPU version loads: replaced. Every visit opened on about half a second of dithered cells that then changed style. The bed now stays bare and the GPU version fades in from the page ground.
 - A three.js WebGPU version: built, then removed. It drew the same picture at the same frame rate, but took the page from 118 KB of JavaScript to 343 KB and started about 0.17 s later. The native version downloads 13 KB compressed against 12 KB for WebGL 2, and a browser loads only the one it uses. Every shader change is still made twice.
 - three.js's own WebGL 2 backend: rejected. It would download 228 KB compressed to draw what 9 KB draws without it.
 - Smoke from every birth and death: replaced. A busy board hid the cells and the pointer's trail under it.
@@ -53,7 +54,7 @@ Smoke is gone within five seconds. The dye texture's fourth channel carries each
 
 ## Verification
 
-- `tests/life-flow.test.mjs` covers pacing and the cell codes. The browser suite covers the 2D canvas and, through `?webgl`, WebGL 2.
+- `tests/life-flow.test.mjs` covers pacing and the cell codes. The browser suite covers the 2D canvas and, through `?webgl`, WebGL 2, including that the 2D canvas stays hidden while WebGL 2 loads.
 - With the original smoke model on an RTX 2060 SUPER, 4,262 production frames across 20 seeded scenes matched WebGL 2 within the agreed limits. They covered both themes, strokes, painting, touch, zoom, resizing, seeds and irregular frame intervals. The largest mean absolute difference was 0.0134 levels on an 8-bit channel. At least 99.984% of samples in every frame were within two levels. All 710 board uploads, frame uniforms, counters and alpha values matched exactly.
 - In batches of 40 frames on that GPU, the median time per frame through queue completion was about 1.02 ms at 1440x900 and 1.95 ms at 2560x1440 for the same revision. These figures measure throughput with a fixed clock. Browser frame rate also depends on display refresh and other work on the page.
 

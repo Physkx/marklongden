@@ -64,6 +64,7 @@
 	const DRAW_INTERVAL = 1 / DRAW_FPS;
 	const ZOOM_ANIM_TAU = 0.12;
 	const KERNEL_EPS = 1e-4;
+	const GPU_WAIT_MS = 5000;
 
 	function spanFor(width: number): number {
 		if (width >= 1200) return 6;
@@ -80,6 +81,7 @@
 	let canvas: HTMLCanvasElement;
 	let overlay: RendererCanvas;
 	let flowing = $state(false);
+	let dithered = $state(false);
 
 	onMount(() => {
 		const coarse = matchMedia('(pointer: coarse) and (hover: none)').matches;
@@ -518,6 +520,7 @@
 				}
 				return;
 			}
+			if (!dithered) return;
 
 			if (cameraEnabled) {
 				easeAcc += dt;
@@ -563,7 +566,8 @@
 			lost.dispose();
 			prevWindow = { col0: 0, row0: 0, col1: 0, row1: 0 };
 			stale = true;
-			if (!recovered) void buildFlow(true);
+			if (recovered) dithered = true;
+			else void buildFlow(true);
 			recovered = true;
 		};
 
@@ -588,6 +592,7 @@
 		};
 
 		async function buildFlow(webgl: boolean) {
+			const overdue = setTimeout(() => (dithered = true), GPU_WAIT_MS);
 			try {
 				const built = (webgl ? null : await openGpuFlow()) ?? (await openGlFlow());
 				if (signal.aborted) return built.dispose();
@@ -604,7 +609,10 @@
 				if (signal.aborted) return;
 				if (flow) return loseFlow(flow, error);
 				overlay.clear();
+				dithered = true;
 				if (import.meta.env.DEV) console.warn('Life flow unavailable', error);
+			} finally {
+				clearTimeout(overdue);
 			}
 		}
 
@@ -676,7 +684,7 @@
 </script>
 
 <div class="bed" aria-hidden="true" bind:this={container} onpointerdown={onInteract} onwheel={onInteract}>
-	<canvas bind:this={canvas}></canvas>
+	<canvas class:dithered bind:this={canvas}></canvas>
 	<div class={['flow', flowing && 'flowing']}>
 		<RendererCanvas bind:this={overlay} />
 	</div>
@@ -694,6 +702,11 @@
 	canvas {
 		display: block;
 		image-rendering: pixelated;
+		opacity: 0;
+	}
+
+	.dithered {
+		opacity: 1;
 	}
 
 	.flow {
