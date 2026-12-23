@@ -14,7 +14,7 @@ web
 
 ## Product Purpose
 
-Personal site for Mark Longden, an IT Architect in New Zealand. It introduces his background, links to GitHub, LinkedIn and ITarchitects, and publishes long-form essays, original artwork, interactive experiments (`/singularity` and `/game-of-life`) and benchmark reports.
+Personal site for Mark Longden, an IT Architect in New Zealand. It introduces his background, links to GitHub, LinkedIn and ITarchitects, and publishes long-form essays, original artwork, interactive experiments (`/game-of-life`; `/singularity` is unlisted) and benchmark reports.
 
 Success means two things: agent builders cite or reuse the benchmark findings and data to make decisions, and visitors leave with an accurate, strong picture of Mark as an IT architect.
 
@@ -27,13 +27,13 @@ First-hand and on the record. Mark runs the tests and builds the work himself, a
 ## Operating Context
 
 - Fully prerendered SvelteKit site served as static assets by Cloudflare Workers (`marklongden.com`). A push to `main` deploys production.
-- Readers arrive on desktop and phone. Benchmark reports are dense: tabbed sections, charts with data tables, and wide comparison tables.
-- Content is also read by agents and feed readers through `llms.txt`, the essay's markdown mirror, `rss.xml` and `sitemap.xml`.
+- Readers arrive on desktop and phone. Benchmark reports are dense: multi-route tabbed sections, tier lists, charts with data tables, and wide comparison tables.
+- Content is also read by agents and feed readers through `llms.txt`, the essay and benchmark Markdown mirrors, `rss.xml` and `sitemap.xml`.
 - Current topics: agent engineering, full-stack development, infrastructure, 3D and graphics, systems thinking, emergence and recursion.
 
 ## Capabilities and Constraints
 
-- Benchmark reports live under `/benchmarks/` and return 404 in production until each is ready to publish. Figures come from a typed data module, prose from a separate copy module, and chart and table labels from `src/lib/components/benchmarks/labels.ts`.
+- Benchmark reports live under `/benchmarks/` (eleven prerendered routes under `/benchmarks/agent-browsers`, with `/benchmarks` redirecting `308`). Figures come from a typed data module, prose from a separate copy module, and chart and table labels from `src/lib/components/benchmarks/labels.ts`.
 - Charts and tables use the site's own tokens; only the hero and images are dithered.
 - No `prefers-reduced-motion` guards. Mark removed them on purpose.
 - Operational rules and frozen content facts live in `docs/agents/state.md`; architectural decisions live in `docs/adr/`.
@@ -47,8 +47,8 @@ First-hand and on the record. Mark runs the tests and builds the work himself, a
 
 - Essay: "The Programmers of the Universe" at `/blog/programmers-of-the-universe`.
 - Original stills in the untracked `art/src/` on ubuntu-pcs, baked to `static/plates/`; 26 gallery plates in `src/lib/content/plates.ts`; figure films in `static/films/`.
-- Interactive pieces: `/singularity` and `/game-of-life`.
-- Agent browser benchmark data and copy in `src/lib/content/benchmarks/` (unpublished).
+- Interactive pieces: `/game-of-life` (and unlisted `/singularity`).
+- Published agent browser benchmark report, data and copy under `/benchmarks/agent-browsers` and `src/lib/content/benchmarks/`.
 - Mark's portrait and profile links.
 - There are no testimonials, client logos, case studies or pricing. Never fabricate them.
 

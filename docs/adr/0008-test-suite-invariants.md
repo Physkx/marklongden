@@ -5,7 +5,7 @@ Playwright runs against the production build, SEO tests read dates from the buil
 ## Considered options
 
 - The Vite dev server as the E2E target: rejected so a passing run reflects what ships.
-- Testing only the first gallery open: rejected. `PlateGallery` persists in the layout while `<dialog>` remounts per open, which hid a stale close-guard bug (`f22b30c`).
+- Testing only the first gallery open: rejected. `PlateGallery` persists in the layout while `<dialog>` remounts per open, which hid a stale close-guard bug.
 - Waiting on `scrollend` in `glideEnds()`: rejected because headless Chromium fires it unreliably.
 - Asserting only `.is-entering` or canvas visibility in `openWithDissolve()`: rejected. Both pass even when the canvas mounts too late and stays at the default 300x150 without dissolving.
 - Asserting `window.__flights === 0` right after `glideEnds()`: rejected. It can resolve before `snapTrack`'s 120ms settle writes history, missing the re-entry bug the check targets.

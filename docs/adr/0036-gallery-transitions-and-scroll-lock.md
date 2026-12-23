@@ -14,7 +14,7 @@ Opening and closing the gallery pairs a Web Animations FLIP flight of `.mount` w
 - A flat `--surface-2` mat in dark mode: replaced on 2026-12-23 by the site's flow backdrop.
 - A second flow canvas inside the dialog: rejected. It would run two WebGL contexts and restart the trail on every open.
 - Fixed-width slides: rejected because plates run from 21:9 to 3:4.
-- A counter written `IX / XIII`: rejected, because at `0.34em` tracking the space before the slash vanishes. It reads `Plate IX of XXVIII`.
+- A counter written `IX / XIII`: rejected, because at `0.34em` tracking the space before the slash vanishes. It reads `Plate IX of XXVI`.
 - Descriptive `alt` on `<img class="art">`: rejected. `<h2 id="plate-title">` names the plate, so `alt=""` avoids announcing it twice.
 - Hiding Back and Next at the ends: rejected for dimming, which avoids reflow and marks the end of the set.
 

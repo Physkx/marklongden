@@ -4,7 +4,7 @@
 
 ## Considered options
 
-- A page-level navigation system for the section ids: dropped on 2026-11-24 (issue #13). `#top`, `#skills`, `#blog` and `#contact` stay as plain anchors; the scroll cue links to `#skills`.
+- A page-level navigation system for the section ids: dropped on 2026-11-24 (issue #13). `#top`, `#skills`, `#blog`, `#benchmarks` and `#contact` stay as plain anchors; the scroll cue links to `#skills`.
 - Sizing `.hero` with `100dvh`: rejected. A retracting mobile URL bar grows `dvh` mid-scroll and the galaxy appears to zoom. `100svh` holds per orientation, at the cost of a strip of the next section showing once the bar retracts.
 - Sizing `.hero-title` in `vw`: rejected. The title is bounded by its nearest inline-size container, so it sizes in `cqw`.
 - Stacking the hero on landscape phones: rejected. They have desktop proportions without the height for a stacked portrait.

@@ -84,6 +84,7 @@ rounded:
   hairline: "2px"
   soft: "4px"
   card: "6px"
+  panel: "16px"
   pill: "999px"
 components:
   dock-bar:
@@ -96,6 +97,11 @@ components:
     textColor: "{colors.parchment}"
     rounded: "{rounded.card}"
     padding: "1.1rem"
+  chart-figure:
+    backgroundColor: "{colors.tier-black}"
+    textColor: "{colors.parchment}"
+    rounded: "{rounded.square}"
+    padding: "1.1rem 1.1rem 0.9rem"
   status-chip:
     backgroundColor: "{colors.raised-black}"
     textColor: "{colors.dust}"
@@ -108,6 +114,11 @@ components:
     typography: "{typography.body}"
     padding: "5rem 3.25rem 4.5rem"
     width: "64rem"
+  reading-spine:
+    backgroundColor: "{colors.sheet-white}"
+    textColor: "{colors.ink-body}"
+    rounded: "{rounded.panel}"
+    width: "320px"
   tab:
     textColor: "{colors.dust}"
     typography: "{typography.body}"
@@ -121,7 +132,7 @@ components:
 Name: marklongden.com
 Colors: primary: colophon-brass #c9a86a; neutral: night-black #000000; dither: umber-shadow #503f24; data: chart-brass #b8913f; primary: polished-brass #e8cf9a; primary: tarnished-brass #96763f (+35 more in the sidecar)
 Fonts: Cormorant Garamond (display, headline, title); EB Garamond (body); JetBrains Mono (label, data)
-Radius: square 0px, hairline 2px, soft 4px, card 6px, pill 999px
+Radius: square 0px, hairline 2px, soft 4px, card 6px, panel 16px, pill 999px
 North Star: "Ordered Chaos"
 Rules:
 - The One Ramp Rule. Every dithered surface reads its five stops from `src/app.css`.
@@ -144,8 +155,12 @@ Do:
 - Do take every colour from the theme tokens so `.invert` and `[data-force-dark]` subtrees recolour for free.
 - Do keep the dither cell at 3px and the ramp at five stops on every rendered surface.
 - Do set numbers in JetBrains Mono with tabular figures, right-aligned.
-- Do give every chart a data table.
-- Do keep benchmark and report pages on the main system: Garamond type, Colophon Brass, and the near-black surfaces over Night Black.
+- Do give every chart and tier board a data table.
+- Do keep benchmark and report pages on the main system: Garamond type, Colophon Brass, and the tier surfaces over Night Black.
+- Do build benchmark section navigation as canonical sub-route links with `aria-current="page"`, never hidden client-only tab panels.
 Map: src/app.css
 Map: static/fonts
+Map: src/lib/components/SiteDock.svelte
+Map: src/lib/components/ReadingSpine.svelte
+Map: src/routes/benchmarks/agent-browsers/+layout.svelte
 Full: .impeccable/design-full.md (read a section when you need its detail)

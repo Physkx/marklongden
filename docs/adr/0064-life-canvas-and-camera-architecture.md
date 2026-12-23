@@ -54,7 +54,7 @@ Smoke is gone within five seconds. The dye texture's fourth channel carries each
 ## Verification
 
 - `tests/life-flow.test.mjs` covers pacing and the cell codes. The browser suite covers the 2D canvas and, through `?webgl`, WebGL 2.
-- With the original smoke model at 9bb8f7c on an RTX 2060 SUPER, 4,262 production frames across 20 seeded scenes matched WebGL 2 within the agreed limits. They covered both themes, strokes, painting, touch, zoom, resizing, seeds and irregular frame intervals. The largest mean absolute difference was 0.0134 levels on an 8-bit channel. At least 99.984% of samples in every frame were within two levels. All 710 board uploads, frame uniforms, counters and alpha values matched exactly.
+- With the original smoke model on an RTX 2060 SUPER, 4,262 production frames across 20 seeded scenes matched WebGL 2 within the agreed limits. They covered both themes, strokes, painting, touch, zoom, resizing, seeds and irregular frame intervals. The largest mean absolute difference was 0.0134 levels on an 8-bit channel. At least 99.984% of samples in every frame were within two levels. All 710 board uploads, frame uniforms, counters and alpha values matched exactly.
 - In batches of 40 frames on that GPU, the median time per frame through queue completion was about 1.02 ms at 1440x900 and 1.95 ms at 2560x1440 for the same revision. These figures measure throughput with a fixed clock. Browser frame rate also depends on display refresh and other work on the page.
 
 ## Removed

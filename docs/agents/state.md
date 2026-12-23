@@ -15,12 +15,12 @@ marklongden.com publishes Mark's essays, illustrations, interactive experiments 
 - `pnpm check` does not prerender. Prove anything that reads `page.url` or query strings with `pnpm build` or `pnpm verify`.
 - `/llms.txt`, `/rss.xml`, `/blog/programmers-of-the-universe.md` and `/benchmarks/agent-browsers.md` are prerendered from the content and `src/lib/seo.ts`; never hand-edit them. The root `_headers` sets both Markdown mirrors' type and canonical `Link`, the feed's type, the immutable `/fonts` cache and a one-day cache on `/og/*`, `/plates/*` and `/logos/*`.
 - The essay record in `src/lib/content/essays.ts` owns publication and revision dates and the outline. Revision dates and other pages' `lastModified` are set by hand for substantive revisions.
-- The agent browsers report's publication and revision dates live in `src/lib/content/benchmarks/agent-browsers-routes.ts` and apply to all ten sub-routes. Bump the revision date by hand for substantive changes.
+- The agent browsers report's publication and revision dates live in `src/lib/content/benchmarks/agent-browsers-routes.ts` and apply to all eleven routes. Bump the revision date by hand for substantive changes.
 
 ## Art pipeline
 
 - All of `art/` is gitignored and exists only in the canonical checkout on ubuntu-pcs. Run `pnpm plates`, `pnpm films` and the `render:*` scripts there: worktrees and other hosts have no sources. The committed artefacts are the bakes in `static/`.
-- `art/src/` was tracked until December 2026. Restore those stills with `git restore --source=f58cef6 --worktree -- art/src`; later changes to them have no Git copy.
+- `art/src/` has no Git copy; keep the canonical checkout's working copy intact.
 - `art/raw/` keeps only the clips `scripts/encode-films.mjs` reads and the glow render scripts in `h3/quantum-20261013/`. The raw clips for `fig-conway`, `fig-metamorphosis` and `fig-cycle` are missing, so those films cannot be re-encoded.
 - `pnpm plates` deterministically bakes the active plates and slides from `art/src/`. An unexpected diff means a changed source or bake setting.
 - Use `pnpm films <name>`. An unscoped run fails without every raw clip, and where it runs it rewrites every MP4 with unequal bytes, because x264 is not bit-reproducible.
@@ -38,6 +38,8 @@ marklongden.com publishes Mark's essays, illustrations, interactive experiments 
 - The gallery holds static `<Plate>` entries only: 26 in `src/lib/content/plates.ts` (XXVI). Films stay outside it and toggle playback on a click or tap anywhere on the figure; their titles live in `film-titles.ts`.
 - Benchmark reports live under `/benchmarks/`; `/benchmarks` redirects `308` to `/benchmarks/agent-browsers`. The report is eleven prerendered sub-routes (`/benchmarks/agent-browsers` plus `/drivers`, `/memory`, `/models`, `/privacy`, `/scripting`, `/security`, `/signed-in`, `/cloud-apis`, `/controls` and `/data`) sharing one layout, each a `TechArticle` with breadcrumbs in `seoEntries`, `sitemap.xml`, `/llms.txt`; the root also carries a `Dataset` and is in `/rss.xml`. Route metadata and the legacy `#hash` forwarding map live in `agent-browsers-routes.ts` ([ADR 0083](../adr/0083-benchmark-subroutes-and-discovery.md)). Each page renders figures from a typed data module and all prose from a separate copy module in `src/lib/content/benchmarks/`; chart and table labels live in `src/lib/components/benchmarks/labels.ts`. Charts use LayerChart with the `--chart-*` tokens in `src/app.css`; only the hero and images are dithered.
 - Four essay images are undithered `<img class="fig-image">`: `/fig-web-and-mind.webp`, `/fig-extreme-deep-field.webp`, `/fig-black-hole.webp` and `/fig-invention.webp`. Never move them into `art/src/`.
+- `/singularity` is unlisted (`noindex`, omitted from the site dock, footer, `/llms.txt`, `sitemap.xml` and the HTML source comment).
+- `three` is retired: all live GPU surfaces use native WebGPU shaders with WebGL2 or Canvas 2D fallbacks ([ADR 0016](../adr/0016-three-js-curated-dynamic-barrel.md)).
 
 ## Essay copy
 

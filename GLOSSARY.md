@@ -1,6 +1,6 @@
 # Personal publishing
 
-Mark Longden's personal site: long-form writing, its illustrations and interactive work.
+Mark Longden's personal site: long-form writing, benchmark reports, illustrations and interactive work.
 
 ## Language
 
@@ -9,6 +9,10 @@ Mark Longden's personal site: long-form writing, its illustrations and interacti
 A published piece of long-form writing with its own title, publication date and ordered **Sections**.
 
 _Avoid_ Post, article when naming the site's writing.
+
+**Benchmark**
+
+A published multi-route empirical comparison (such as `/benchmarks/agent-browsers`) backed by typed data modules, separate prose copy, tier lists, charts with data tables and a Markdown mirror.
 
 **Section**
 

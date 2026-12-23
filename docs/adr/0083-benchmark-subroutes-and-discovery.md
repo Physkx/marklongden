@@ -1,6 +1,6 @@
 # Benchmark sub-routes, legacy hash forwarding and the Markdown mirror
 
-The agent browsers report moved from one page with ten client-side tab panels to ten prerendered sub-routes under `/benchmarks/agent-browsers/*`. Each tab is now a canonical URL with its own title, description, `<h1>`, `TechArticle` and `BreadcrumbList`, so search engines and AI answer engines can cite the Drivers, Memory or Security results directly instead of one page whose hidden panels they could not rank.
+The agent browsers report moved from one page with client-side tab panels to eleven prerendered routes (`/benchmarks/agent-browsers` plus ten sub-routes). Each tab is now a canonical URL with its own title, description, `<h1>`, `TechArticle` and `BreadcrumbList`, so search engines and AI answer engines can cite the Drivers, Memory or Security results directly instead of one page whose hidden panels they could not rank.
 
 ## Considered options
 
