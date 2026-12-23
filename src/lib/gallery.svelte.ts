@@ -34,11 +34,15 @@ export class GalleryState {
 		pushState(`?plate=${name}`, { plate: name });
 	}
 
+	show(index: number) {
+		this.index = index;
+	}
+
 	settle(index: number) {
-		if (index === this.index || index < 0 || index >= plates.length) return;
+		const name = plates[index]?.name;
+		if (name === undefined || name === this.#name) return;
 
 		this.#arrival = undefined;
-		const { name } = plates[index];
 		replaceState(`?plate=${name}`, { plate: name });
 	}
 

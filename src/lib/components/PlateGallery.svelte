@@ -28,6 +28,8 @@
 
 	const stillMoving = $derived(phase !== 'open');
 
+	let jumping = $state(false);
+
 	function forcesLegacy() {
 		return currentPage.url.searchParams.has('webgl');
 	}
@@ -146,17 +148,23 @@
 		if (dialog === element) gallery.close();
 	}
 
-	function scrollToSlide(index: number) {
-		const target = Math.max(0, Math.min(plates.length - 1, index));
-		const slide = track?.querySelector<HTMLElement>(`[data-index="${target}"]`);
+	function scrollToSlide(index: number, behavior: ScrollBehavior) {
+		const slide = track?.querySelector<HTMLElement>(`[data-index="${index}"]`);
 		if (!track || !slide) return;
-
-		const adjacent = Math.abs(target - gallery.index) <= 1;
 
 		track.scrollTo({
 			left: slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2,
-			behavior: adjacent ? 'smooth' : 'instant'
+			behavior
 		});
+	}
+
+	function jumpToSlide(index: number) {
+		if (dismissing) return;
+
+		const target = Math.max(0, Math.min(plates.length - 1, index));
+		jumping = true;
+		gallery.show(target);
+		scrollToSlide(target, 'instant');
 	}
 
 	function onkeydown(event: KeyboardEvent) {
@@ -164,13 +172,13 @@
 
 		if (step !== 0) {
 			event.preventDefault();
-			scrollToSlide(gallery.index + step);
+			jumpToSlide(gallery.index + step);
 		} else if (event.key === 'Home') {
 			event.preventDefault();
-			scrollToSlide(0);
+			jumpToSlide(0);
 		} else if (event.key === 'End') {
 			event.preventDefault();
-			scrollToSlide(plates.length - 1);
+			jumpToSlide(plates.length - 1);
 		}
 	}
 
@@ -186,6 +194,7 @@
 		let quiet: ReturnType<typeof setTimeout> | undefined;
 
 		const commit = () => {
+			jumping = false;
 			if (landing >= 0) gallery.settle(landing);
 		};
 
@@ -270,7 +279,7 @@
 			</svg>
 		</button>
 
-		<div class="track" tabindex="-1" {@attach snapTrack}>
+		<div class={['track', jumping && 'is-jumping']} tabindex="-1" {@attach snapTrack}>
 			{#each plates as plate, i (plate.name)}
 				<div class={['slide', i === gallery.index && 'is-current']} data-index={i}>
 					<div class="mount" style:--w={plate.sw} style:--h={plate.sh}>
@@ -298,12 +307,12 @@
 			<div class="controls">
 				<button
 					type="button"
-					onclick={() => scrollToSlide(gallery.index - 1)}
+					onclick={() => scrollToSlide(gallery.index - 1, 'smooth')}
 					disabled={gallery.index === 0}>Back</button
 				>
 				<button
 					type="button"
-					onclick={() => scrollToSlide(gallery.index + 1)}
+					onclick={() => scrollToSlide(gallery.index + 1, 'smooth')}
 					disabled={gallery.index === plates.length - 1}>Next</button
 				>
 				<button type="button" onclick={dismiss}>Close</button>
@@ -328,7 +337,7 @@
 		padding: 0;
 		border: 0;
 		color: var(--fg);
-		overflow: hidden;
+		overflow: clip;
 		background: transparent;
 	}
 
@@ -369,7 +378,9 @@
 		display: flex;
 		align-items: center;
 		gap: var(--gutter);
+		margin-bottom: -100dvh;
 		padding-inline: 50vw;
+		padding-bottom: 100dvh;
 		overflow-x: auto;
 		overflow-y: hidden;
 		scroll-snap-type: x mandatory;
@@ -395,6 +406,10 @@
 		scroll-snap-align: center;
 		opacity: 0.26;
 		transition: opacity 320ms ease;
+	}
+
+	.is-jumping .slide {
+		transition: none;
 	}
 
 	.slide.is-current {

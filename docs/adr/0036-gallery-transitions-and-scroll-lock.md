@@ -9,6 +9,9 @@ Opening and closing the gallery pairs a Web Animations FLIP flight of `.mount` w
 - Flying the exit plate back to `origin` after the reader moved to another slide: rejected because it misstates where that plate lives.
 - Matching the exit to the entry (460ms) on an ease-in curve: replaced on 2026-11-30. The plate barely moved for the first third while the dissolve was already clearing, then slammed into its slot.
 - `animation.reverse()` for a close mid-entry: rejected because the plate would accelerate into its slot.
+- Flying a copy of the plate outside the track: rejected because swapping it for the real one can flash.
+- Switching the track's `overflow` during the flight: rejected. `overflow-y: visible` beside a scrolling `overflow-x` computes to `auto`, so it still clips.
+- Spanning the track over both dialog rows with `subgrid`: rejected. WebKit leaves a grid scroller's end padding out of its scroll width, so the last plate could not centre.
 - An opacity fade, CSS mask compositing or random dissolve order: rejected. Masks multiply alpha instead of stepping, so cells never arrive solid; a fixed Bayer rank gives monotonic coverage and a spreading weave.
 - Palette colours passed from JavaScript: rejected. `dissolve` reads `getComputedStyle(canvas).color`, so colour stays in CSS.
 - A flat `--surface-2` mat in dark mode: replaced on 2026-12-23 by the site's flow backdrop.
@@ -24,6 +27,7 @@ Opening and closing the gallery pairs a Web Animations FLIP flight of `.mount` w
 - `modal()` sets `overflow: hidden` on `html`, which `showModal()` alone does not do on iOS, and `paddingRight` to the scrollbar width so the page behind the dissolve does not shift. Both are restored on cleanup.
 - `openedOn` records the opening index; `dismiss()` flies home only when `gallery.index === openedOn`.
 - `travel()` uses one scale factor (`page.width / stage.width`) with `transform-origin: top left`, and cancels a finished entry so layout regains control.
+- The track clips whatever leaves its box, so `.track` reaches a full screen below its grid row with `padding-bottom: 100dvh` and a matching negative margin. The row, the slides and the bar keep their places, and a plate low on the screen flies whole. `.gallery` uses `overflow: clip` so focus cannot scroll the dialog into that extra height.
 - `ARRIVAL` flies in over 460ms on `cubic-bezier(0.2, 0.7, 0.2, 1)`. `RETURN` flies home over 300ms on the `--ease-out` curve ([ADR 0078](0078-motion-easing-token.md)), and the closing dissolve takes the same 300ms so plate and weave land together.
 - A close during the entry flies home from the mount's current computed transform, swallowing the cancelled entry's rejection. `dismiss()` cancels the entry weave and closes `from` its current coverage, and `enter()` only sets `phase = 'open'` when not dismissing, so a mid-entry close never unmounts the field or fades the bar in.
 

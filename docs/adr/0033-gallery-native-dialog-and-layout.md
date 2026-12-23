@@ -11,6 +11,8 @@
 - Recreating the track attachment for each slide: rejected. A fresh arrow each render would rebuild the observer.
 - Settling history straight from the observer: rejected. `replaceState` makes Chromium cancel an in-flight smooth scroll, and mandatory snap pulls narrow viewports back a slide.
 - Smooth scrolling for every jump: rejected. Mandatory snap abandons long smooth scrolls part way (`End` from plate I stopped nine plates in).
+- Smooth scrolling from the keyboard: replaced on 2026-12-24. Keys should not wait on motion, and a second press during the glide aimed at the same plate and was lost.
+- Writing history on every key press: rejected. WebKit throws a `SecurityError` after 100 `pushState` and `replaceState` calls in 10 seconds, and quick presses back and forth can pass that.
 - A local open boolean beside history, or a module-level singleton: rejected. History already holds the state, and module state is shared across prerendered requests, so the instance goes through `createContext`.
 - A history entry per slide: rejected so Back leaves the gallery in one step.
 - Reading `page.url.searchParams` live: rejected. Shallow routing updates the address bar without republishing `page.url`.
@@ -27,7 +29,7 @@
 
 - The component-local `snapTrack` owns the observer, scroll listener and settle timer for one opening. It reads `gallery.index` in `untrack` to set the opening `scrollLeft` once.
 - It records the centred slide and resets a 120ms timer on scroll and observer events, calling `gallery.settle()` only once scrolling rests.
-- `scrollToSlide()` scrolls smoothly for adjacent slides and instantly for longer jumps such as `Home` and `End`.
+- Back and Next glide through `scrollToSlide()`. The arrow keys, `Home` and `End` go through `jumpToSlide()`, which moves `gallery.index` and the track together, so each press counts from the plate on screen. `.is-jumping` drops the slide fade until the settle timer fires, so the plate arrives at full opacity. Keys do nothing once the gallery is closing.
 - `.track` has `padding-inline: 50vw` so end slides can centre, and `scroll-behavior: auto` so the opening jump does not animate.
 
 ## State
@@ -35,5 +37,6 @@
 - `arrivalPlate()` reads `?plate=` once, guarded by `browser` because prerendering throws on `searchParams`, and accepts only names in `plateIndex`. The arrival clears on the first `open()`, `settle()` or `close()`.
 - `isOpen`, `index` and `current` are `$derived` from `page.state.plate` and the arrival. `origin` is a plain `DOMRect | null` field: nothing renders from it.
 - `open()` pushes `?plate=<name>` and marks the entry as pushed, so `close()` calls `history.back()`. A shared-link arrival was not pushed, so `close()` calls `replaceState(page.url.pathname, {})` instead of walking the reader off the site.
-- `settle()` replaces `?plate=<name>` so the shareable URL follows the reader without growing history.
+- `show()` moves `index` ahead of history by assigning to the `$derived`. The assignment lasts until the plate in history changes, so closing or settling clears it.
+- `settle()` replaces `?plate=<name>` so the shareable URL follows the reader without growing history. It compares against the plate in history, not `index`, because a key press has already moved `index`.
 - `setGallery` publishes one instance from the layout. The `browser` guard lives inside `GalleryState`, so context always holds a real instance.

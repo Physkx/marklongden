@@ -3,6 +3,8 @@ import { expect, test, type CDPSession, type Page } from '@playwright/test';
 declare global {
 	interface Window {
 		__flights: number;
+		__flight: Animation | undefined;
+		__landing: Promise<{ offCentre: number; opacity: string }>;
 	}
 }
 
@@ -64,13 +66,53 @@ async function recordFlights(page: Page) {
 	});
 }
 
+async function holdFlights(page: Page) {
+	await page.evaluate(() => {
+		const animate = Element.prototype.animate;
+		Element.prototype.animate = function (...args) {
+			const animation = animate.apply(this, args);
+			if (this.classList.contains('mount')) {
+				animation.pause();
+				window.__flight = animation;
+			}
+			return animation;
+		};
+	});
+}
+
+async function cutFrames(page: Page) {
+	await page.waitForFunction(() => window.__flight !== undefined);
+	return page.evaluate(() => {
+		const flight = window.__flight;
+		const art = document.querySelector('.slide.is-current .art');
+		if (!flight || !art) throw new Error('No plate is in flight');
+
+		const duration = Number(flight.effect?.getComputedTiming().duration);
+		const cut: string[] = [];
+		for (let step = 0; step <= 20; step++) {
+			flight.currentTime = (duration * step) / 20;
+			const { left, right, top, bottom } = art.getBoundingClientRect();
+			const x = (Math.max(left, 0) + Math.min(right, innerWidth)) / 2;
+			const edges = { top: Math.max(top, 0) + 2, bottom: Math.min(bottom, innerHeight) - 2 };
+			for (const [edge, y] of Object.entries(edges)) {
+				if (document.elementFromPoint(x, y) !== art) cut.push(`${edge} at ${step * 5}%`);
+			}
+		}
+
+		window.__flight = undefined;
+		flight.finish();
+		return cut;
+	});
+}
+
 async function swipeLeft(page: Page, session: CDPSession) {
-	const box = await page.locator('.track').boundingBox();
-	if (!box) throw new Error('The gallery track has no visible bounds');
+	const box = await page.locator('.slide.is-current').boundingBox();
+	const screen = page.viewportSize();
+	if (!box || !screen) throw new Error('The current plate has no visible bounds');
 
 	const y = box.y + box.height * 0.45;
-	const from = box.x + box.width * 0.82;
-	const to = box.x + box.width * 0.18;
+	const from = screen.width * 0.82;
+	const to = screen.width * 0.18;
 
 	await session.send('Input.dispatchTouchEvent', {
 		type: 'touchStart',
@@ -189,4 +231,73 @@ test('clicking the mat closes, clicking the artwork does not', async ({ page }) 
 
 	await dialog(page).click({ position: { x: 30, y: 30 } });
 	await expectClosed(page);
+});
+
+test('a plate at the bottom of the screen flies in and home whole', async ({ page }) => {
+	const plate = page.getByRole('button', { name: /open plate/i }).first();
+	await plate.evaluate((element) => {
+		element.scrollIntoView({ block: 'end', behavior: 'instant' });
+	});
+	await holdFlights(page);
+
+	await plate.click();
+	expect(await cutFrames(page)).toEqual([]);
+	await expect(page.locator('dialog.gallery.is-open')).toBeVisible();
+
+	await page.keyboard.press('Escape');
+	expect(await cutFrames(page)).toEqual([]);
+	await expectClosed(page);
+});
+
+test('an arrow key centres the next plate at full strength on the next frame', async ({ page }) => {
+	await open(page);
+	await glideEnds(page);
+
+	await page.evaluate(() => {
+		const next = document.querySelector('.slide.is-current + .slide');
+		if (!next) throw new Error('There is no next plate');
+		window.__landing = new Promise((resolve) => {
+			const measure = () => {
+				const { left, width } = next.getBoundingClientRect();
+				resolve({
+					offCentre: Math.abs(left + width / 2 - document.documentElement.clientWidth / 2),
+					opacity: getComputedStyle(next).opacity
+				});
+			};
+			document.addEventListener('keydown', () => requestAnimationFrame(measure), { once: true });
+		});
+	});
+	await page.keyboard.press('ArrowRight');
+
+	const { offCentre, opacity } = await page.evaluate(() => window.__landing);
+	expect(offCentre).toBeLessThan(2);
+	expect(opacity).toBe('1');
+});
+
+test('every quick arrow press counts, and the address ends on the plate shown', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+
+	await open(page);
+	await glideEnds(page);
+	await recordFlights(page);
+
+	const current = page.locator('.slide.is-current');
+	const startedOn = Number(await current.getAttribute('data-index'));
+	const address = page.url();
+
+	await page.evaluate(() => {
+		const track = document.querySelector('.track');
+		for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowRight']) {
+			track?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+		}
+	});
+	await expect(current).toHaveAttribute('data-index', String(startedOn + 3));
+	await expect(page).not.toHaveURL(address);
+	await glideEnds(page);
+	expect(await page.evaluate(() => window.__flights)).toBe(0);
+
+	await page.reload();
+	await expect(current).toHaveAttribute('data-index', String(startedOn + 3));
+	expect(errors).toEqual([]);
 });
