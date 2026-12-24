@@ -161,7 +161,7 @@ export const programmersOfTheUniverse = defineEssay({
 			id: 's16',
 			title: 'The Contraction',
 			summary:
-				"Finite experience as deliberate limitation, Isaac Luria's tzimtzum, foreknowledge against free will, and Athanasius on God becoming what we are."
+				"Finite experience as deliberate limitation, Isaac Luria's tzimtzum, the lonely Self of the Brihadaranyaka Upanishad, foreknowledge against free will, and Athanasius on God becoming what we are."
 		},
 		{
 			id: 's17',
