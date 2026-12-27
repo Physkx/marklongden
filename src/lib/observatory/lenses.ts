@@ -1,0 +1,171 @@
+import { createInk } from '#lib/aeon/ink.js';
+import { scene } from '#lib/aeon/scene.js';
+import { createSimulation } from '#lib/aeon/simulation.js';
+import { createView } from '#lib/aeon/view.js';
+import { createGrid, renderLayers } from '#lib/ascii.js';
+import { mulberry32, stepConway } from '#lib/life.js';
+import { createGlSurface } from '#lib/shaders/native-surface.js';
+import { advanceSoup, createSoup, inkSoup } from '#lib/soup.js';
+import { observeActive } from '#lib/viewport-gate.js';
+
+export type Piece = 'singularity' | 'aeon' | 'life';
+type Lens = { canvas: HTMLCanvasElement; fps: number; draw: (seconds: number) => void };
+
+async function aeon(signal: AbortSignal): Promise<Lens> {
+	const simulation = await createSimulation(signal);
+	const view = createView(simulation);
+	const stage = await createGlSurface(
+		{ powerPreference: 'low-power', alpha: false },
+		(context) => scene(context, simulation, view),
+		signal
+	).catch(() => {
+		signal.throwIfAborted();
+		return createInk(simulation, view);
+	});
+	signal.addEventListener('abort', stage.dispose, { once: true });
+	view.resize(stage.canvas, 420, 420);
+	stage.fit();
+	return {
+		canvas: stage.canvas,
+		fps: 24,
+		draw(dt) {
+			if (dt) simulation.advance(dt);
+			stage.draw(false);
+		}
+	};
+}
+
+function plate(size: number) {
+	const canvas = document.createElement('canvas');
+	canvas.width = canvas.height = size;
+	const ctx = canvas.getContext('2d', { alpha: false });
+	if (!ctx) throw new Error('Canvas unavailable');
+	return ctx;
+}
+
+function singularity(): Lens {
+	const cols = 100;
+	const rows = 64;
+	const grid = createGrid(cols, rows, cols / rows);
+	const soup = createSoup(cols, rows, grid.dead);
+	advanceSoup(soup, 0.1);
+	const size = 800;
+	const ctx = plate(size);
+	const ink = ['#88572f', '#d89845', '#ffce78', '#fff2c6'];
+	ctx.font = 'bold 14px monospace';
+	ctx.scale(size / cols / ctx.measureText('0').width, 1);
+	ctx.textBaseline = 'middle';
+	const width = cols * ctx.measureText('0').width;
+	let time = 8;
+	return {
+		canvas: ctx.canvas,
+		fps: 12,
+		draw(dt) {
+			time += dt * 2;
+			ctx.fillStyle = '#060504';
+			ctx.fillRect(0, 0, width, size);
+			advanceSoup(soup, dt);
+			const layers = renderLayers(grid, time, inkSoup(soup), 0.68);
+			for (let i = 0; i < layers.length; i++) {
+				ctx.fillStyle = ink[i];
+				const lines = layers[i].split('\n');
+				for (let y = 0; y < rows; y++) {
+					if (lines[y]) ctx.fillText(lines[y], 0, (y + 0.5) * size / rows);
+				}
+			}
+		}
+	};
+}
+
+function life(): Lens {
+	const count = 65;
+	const mid = (count - 1) / 2;
+	const cell = 10;
+	const ctx = plate(count * cell);
+	let cells = new Uint8Array(count * count);
+	let next = cells.slice();
+	const trails = cells.slice();
+	const colours = ['#221a11', '#301e0f', '#513115', '#784517', '#ae641e', '#e2993a', '#ffca6e', '#ffedb6'];
+	let age = 0;
+
+	function seed() {
+		const random = mulberry32(3819);
+		for (let y = 0; y <= mid; y++) {
+			for (let x = y; x <= mid; x++) {
+				const alive = Number(Math.hypot(x, y) < mid - 1 && random() < 0.36);
+				for (const dx of [-x, x]) {
+					for (const dy of [-y, y]) {
+						cells[(mid + dx) * count + mid + dy] = cells[(mid + dy) * count + mid + dx] = alive;
+					}
+				}
+			}
+		}
+		age = 0;
+		for (let i = 0; i < 8; i++) step();
+	}
+
+	function step() {
+		stepConway(cells, next, count, count);
+		[cells, next] = [next, cells];
+		for (let i = 0; i < cells.length; i++) {
+			trails[i] = cells[i] ? 7 : Math.max(0, trails[i] - 1);
+		}
+		age++;
+	}
+
+	seed();
+	return {
+		canvas: ctx.canvas,
+		fps: 5,
+		draw(dt) {
+			if (age >= 120) seed();
+			else if (dt) step();
+			ctx.fillStyle = '#070504';
+			ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+			for (let i = 0; i < cells.length; i++) {
+				const tone = trails[i];
+				ctx.fillStyle = colours[tone];
+				const inset = tone > 5 ? 0.6 : tone === 0 ? 3.8 : 1.8;
+				ctx.fillRect(i % count * cell + inset, Math.floor(i / count) * cell + inset, cell - 2 * inset, cell - 2 * inset);
+			}
+		}
+	};
+}
+
+export async function createLens(host: HTMLElement, piece: Piece, signal: AbortSignal) {
+	signal.throwIfAborted();
+	const lens = piece === 'aeon' ? await aeon(signal) : piece === 'life' ? life() : singularity();
+	signal.throwIfAborted();
+	lens.draw(0);
+	host.append(lens.canvas);
+	let frame = 0;
+	let previous = 0;
+	let playing = false;
+
+	function tick(now: number) {
+		if (!previous || now - previous >= 1000 / lens.fps - 1) {
+			lens.draw(previous ? Math.min((now - previous) / 1000, 0.12) : 0);
+			previous = now;
+		}
+		frame = requestAnimationFrame(tick);
+	}
+
+	function update() {
+		cancelAnimationFrame(frame);
+		previous = 0;
+		if (playing && visibility.isActive() && lens.canvas.isConnected) frame = requestAnimationFrame(tick);
+	}
+
+	const visibility = observeActive(host, update);
+	const dispose = () => {
+		visibility.dispose();
+		cancelAnimationFrame(frame);
+		lens.canvas.remove();
+	};
+	signal.addEventListener('abort', dispose, { once: true });
+	lens.canvas.addEventListener('webglcontextlost', dispose, { once: true, signal });
+	return (run: boolean) => {
+		playing = run;
+		update();
+	};
+}

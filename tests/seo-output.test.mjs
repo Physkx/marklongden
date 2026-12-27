@@ -58,12 +58,31 @@ const pages = [
 		schemaTypes: ['Person', 'WebSite', 'WebPage', 'BlogPosting']
 	},
 	{
+		route: '/observatory',
+		file: 'observatory.html',
+		url: `${siteUrl}/observatory`,
+		title: 'The Observatory | Mark Longden',
+		og: 'home',
+		schemaTypes: ['Person', 'WebSite', 'WebPage']
+	},
+	{
+		route: '/aeon',
+		file: 'aeon.html',
+		url: `${siteUrl}/aeon`,
+		title: 'The Aeon Crossing | Mark Longden',
+		og: 'programmers-of-the-universe',
+		noindex: true,
+		linkedFrom: ['observatory.html', 'blog/programmers-of-the-universe.html'],
+		schemaTypes: ['Person', 'WebSite', 'WebPage']
+	},
+	{
 		route: '/singularity',
 		file: 'singularity.html',
 		url: `${siteUrl}/singularity`,
 		title: 'Singularity: ASCII Black Hole &amp; Game of Life Field',
 		og: 'home',
-		unlisted: true,
+		noindex: true,
+		linkedFrom: ['observatory.html'],
 		schemaTypes: ['Person', 'WebSite', 'WebPage']
 	},
 	{
@@ -77,7 +96,7 @@ const pages = [
 	...benchmarkPages()
 ];
 
-const listedPages = pages.filter((page) => !page.unlisted);
+const listedPages = pages.filter((page) => !page.noindex);
 
 function readBuiltFile(path) {
 	const file = join(outputRoot, path);
@@ -123,7 +142,7 @@ test('built pages expose required SEO metadata and JSON-LD', () => {
 			html.includes(`<link rel="canonical" href="${page.url}"`),
 			`${page.route} canonical`
 		);
-		const robots = page.unlisted ? 'noindex"' : 'index,follow,';
+		const robots = page.noindex ? 'noindex"' : 'index,follow,';
 		assert.ok(html.includes(`<meta name="robots" content="${robots}`), `${page.route} robots`);
 		assert.ok(html.includes(`<meta property="og:url" content="${page.url}"`), `${page.route} Open Graph URL`);
 		assert.ok(html.includes('<html lang="en-NZ"'), `${page.route} html lang`);
@@ -457,10 +476,17 @@ test('article dates are visible, semantic, and match BlogPosting schema', () => 
 	);
 });
 
-test('nothing links to an unlisted page', () => {
-	for (const { route } of pages.filter((page) => page.unlisted)) {
+test('noindex experiments have links only in their intended reading contexts', () => {
+	for (const { route, linkedFrom } of pages.filter((page) => page.noindex)) {
 		for (const file of [...listedPages.map((page) => page.file), 'llms.txt', 'sitemap.xml', 'rss.xml']) {
-			assert.ok(!readBuiltFile(file).includes(route), `${file} mentions ${route}`);
+			const html = readBuiltFile(file);
+			if (linkedFrom.includes(file)) {
+				const links = [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)];
+				const base = new URL(file, siteUrl);
+				assert.ok(links.some(([, href]) => new URL(href, base).pathname === route), `${file} links to ${route}`);
+			} else {
+				assert.ok(!html.includes(route), `${file} mentions ${route}`);
+			}
 		}
 	}
 });

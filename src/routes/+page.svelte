@@ -37,7 +37,7 @@
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import { agentBrowsersCopy } from '#lib/content/benchmarks/agent-browsers-copy.js';
 	import { essays } from '#lib/content/essays.js';
-	import { essaySlug } from '#lib/content/site-index.js';
+	import { essaySlug, observatoryLink } from '#lib/content/site-index.js';
 	import { homeSeo, site } from '#lib/seo.js';
 	import { currentTheme, observeTheme } from '#lib/theme.js';
 
@@ -373,6 +373,7 @@
 		<nav class="footer-links" aria-label="Footer">
 			<div class="footer-group" role="group" aria-labelledby="footer-experiments">
 				<span class="footer-label" id="footer-experiments">Experiments</span>
+				<a class="middle" href={resolve(observatoryLink.href)}>{observatoryLink.title}</a>
 				<a class="middle" href={resolve('/game-of-life')}>The Game of Life</a>
 			</div>
 			<div class="footer-group" role="group" aria-labelledby="footer-blog">

@@ -221,6 +221,15 @@ export const programmersOfTheUniverseSeo = defineEssaySeo({
 	}))
 });
 
+export const observatorySeo = definePage({
+	path: '/observatory',
+	label: 'The Observatory',
+	title: 'The Observatory | Mark Longden',
+	description: 'Interactive explorations of black holes, cosmic cycles and cellular automata from The Programmers of the Universe.',
+	image: homeImage,
+	lastModified: '2026-12-28'
+});
+
 export const aeonSeo = definePage({
 	path: '/aeon',
 	label: 'The Aeon Crossing',
@@ -344,6 +353,7 @@ export const agentBrowsersSeoByPath: ReadonlyMap<string, SeoEntry> = new Map(
 export const seoEntries: SeoEntry[] = [
 	homeSeo,
 	programmersOfTheUniverseSeo,
+	observatorySeo,
 	gameOfLifeSeo,
 	...agentBrowsersRouteSeos
 ];

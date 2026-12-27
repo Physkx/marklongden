@@ -19,7 +19,7 @@ export type SpineEntry = {
 
 export const homeLink = { title: site.name, href: '/' } as const satisfies IndexLink;
 
-const gameOfLife = { title: 'The Game of Life', href: '/game-of-life' } as const satisfies IndexLink;
+export const observatoryLink = { title: 'The Observatory', href: '/observatory' } as const satisfies IndexLink;
 
 export const essaySlug = (href: string): string => href.split('/').at(-1) ?? '';
 
@@ -37,7 +37,7 @@ export const indexSections: readonly IndexSection[] = [
 	},
 	{
 		label: 'Experiments',
-		items: [gameOfLife]
+		items: [observatoryLink]
 	},
 	{
 		label: 'Tools',

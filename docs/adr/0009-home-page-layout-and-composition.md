@@ -41,6 +41,8 @@ Both sections use the `.posts` row: plate, title, subtitle, blurb and "Read more
 
 ## Footer
 
+- The Experiments group opens [The Observatory](0087-the-observatory.md) and keeps the direct link to The Game of Life.
+
 - `.footer-links` uses `gap: 0` and `margin-block: -0.45rem`, and each link `padding-block: 0.45rem`, so the space between links is clickable and a 0.7rem line box is no longer a 20px target.
 - `.wordmark` is `calc((100cqw - var(--gutter) * 2) / 8)` because "MARK LONGDEN" is about eight times its font size wide. Wide screens set `--gutter: 0px` so it runs full measure, and `data-dock-clear` stows the site dock while it is visible.
 - `.wordmark` is `pointer-events: none`: at `line-height: 0.8` its hit box still reaches about 50px above the glyphs and, past 1840px, covers the last footer link. It is decorative (`aria-hidden`, `user-select: none`).
