@@ -76,6 +76,16 @@ const pages = [
 		schemaTypes: ['Person', 'WebSite', 'WebPage']
 	},
 	{
+		route: '/contraction',
+		file: 'contraction.html',
+		url: `${siteUrl}/contraction`,
+		title: 'The Contraction | Mark Longden',
+		og: 'programmers-of-the-universe',
+		noindex: true,
+		linkedFrom: ['observatory.html', 'blog/programmers-of-the-universe.html'],
+		schemaTypes: ['Person', 'WebSite', 'WebPage']
+	},
+	{
 		route: '/singularity',
 		file: 'singularity.html',
 		url: `${siteUrl}/singularity`,

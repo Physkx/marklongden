@@ -1,0 +1,1 @@
+Package { name: "contraction", ffi: Ffi { symbols: ["contraction_*"] } }

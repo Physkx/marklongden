@@ -89,7 +89,7 @@ test('fonts are self-hosted, with no third-party font requests', async ({ page }
 });
 
 async function expectLinkedFigures(page: Page) {
-	for (const route of ['/game-of-life', '/aeon']) {
+	for (const route of ['/game-of-life', '/aeon', '/contraction']) {
 		const figure = page.locator(`figure.fig-linked:has(a[href="${route}"])`);
 		await expect(figure.locator('.fig-plate')).toBeVisible();
 	}

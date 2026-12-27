@@ -3,6 +3,9 @@ import { scene } from '#lib/aeon/scene.js';
 import { createSimulation } from '#lib/aeon/simulation.js';
 import { createView } from '#lib/aeon/view.js';
 import { createGrid, renderLayers } from '#lib/ascii.js';
+import { PULSE_SLOTS, type ContractionPalette, type ContractionPulse } from '#lib/contraction/types.js';
+import { createContractionSim, loadContractionWasm, PLATE_HEIGHT, PLATE_WIDTH } from '#lib/contraction/wasm.js';
+import { createWebGl2ContractionRenderer } from '#lib/contraction/webgl2.js';
 import { mulberry32, stepConway } from '#lib/life.js';
 import { DOCK_ROWS, TICK, createStage, idleHand, loadMachine } from '#lib/oldest-machine.js';
 import { observePixelSize } from '#lib/pixel-size.js';
@@ -10,8 +13,92 @@ import { createGlSurface } from '#lib/shaders/native-surface.js';
 import { advanceSoup, createSoup, inkSoup } from '#lib/soup.js';
 import { observeActive } from '#lib/viewport-gate.js';
 
-export type Piece = 'singularity' | 'aeon' | 'machine' | 'life';
+export type Piece = 'singularity' | 'aeon' | 'contraction' | 'machine' | 'life';
 type Lens = { canvas: HTMLCanvasElement; fps: number; draw: (seconds: number) => void };
+
+const LENS_PALETTE: ContractionPalette = {
+	stops: [
+		[6, 5, 4],
+		[80, 63, 36],
+		[150, 118, 63],
+		[201, 168, 106],
+		[240, 220, 171]
+	],
+	highlight: [246, 240, 228],
+	inverted: false
+};
+
+const EMPTY_PULSES: readonly ContractionPulse[] = Array.from({ length: PULSE_SLOTS }, () => ({
+	x: 0,
+	y: 0,
+	age: -1,
+	strength: 0
+}));
+
+async function contraction(signal: AbortSignal): Promise<Lens> {
+	const count = 512;
+	const per = 4;
+	const module = await loadContractionWasm();
+	signal.throwIfAborted();
+	const sim = createContractionSim(module, count, per);
+	try {
+		sim.pour(count, 0);
+		sim.seed(count);
+		let elapsed = 0;
+		const idleHand = { x: PLATE_WIDTH * 0.5, y: PLATE_HEIGHT * 0.5, dx: 0, dy: 0, pull: 0 };
+		for (let i = 0; i < 12; i++) {
+			sim.step(count, idleHand, elapsed, 0.55, 0, 1.0);
+			sim.stepGrains(count, 0.55);
+			elapsed += 0.55 / 60;
+		}
+		const stage = await createGlSurface(
+			{ powerPreference: 'low-power', alpha: false },
+			(context) => createWebGl2ContractionRenderer(context, sim.gridWidth, sim.gridHeight, count * per, sim.grainStride),
+			signal
+		);
+		signal.addEventListener(
+			'abort',
+			() => {
+				stage.dispose();
+				sim.dispose();
+			},
+			{ once: true }
+		);
+		stage.resize(420, 420, 1, 'lens');
+		return {
+			canvas: stage.canvas,
+			fps: 24,
+			draw(dt) {
+				if (dt > 0) {
+					const stepDt = Math.min(0.7, dt * 33);
+					sim.step(count, idleHand, elapsed, stepDt, 0, 1.0);
+					sim.stepGrains(count, stepDt);
+					elapsed += stepDt / 60;
+				}
+				sim.rebuildSurface(count);
+				stage.draw({
+					surface: sim.surfaceView(),
+					grains: sim.grainsView(count),
+					grainCount: count * per,
+					retireStart: count * per,
+					retireEnd: count * per,
+					retireFade: 1,
+					time: elapsed,
+					mode: 0,
+					cohesion: 1.0,
+					pullStrength: 0,
+					pointerPlateX: PLATE_WIDTH * 0.5,
+					pointerPlateY: PLATE_HEIGHT * 0.5,
+					pulses: EMPTY_PULSES,
+					palette: LENS_PALETTE
+				});
+			}
+		};
+	} catch (error) {
+		sim.dispose();
+		throw error;
+	}
+}
 
 async function aeon(signal: AbortSignal): Promise<Lens> {
 	const simulation = await createSimulation(signal);
@@ -167,6 +254,7 @@ export async function createLens(host: HTMLElement, piece: Piece, signal: AbortS
 	const lens = await {
 		singularity,
 		aeon: () => aeon(signal),
+		contraction: () => contraction(signal),
 		machine: () => machine(host, signal),
 		life
 	}[piece]();

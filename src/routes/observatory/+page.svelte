@@ -8,6 +8,7 @@
 	const pieces = [
 		{ kind: 'singularity', title: 'The Singularity', href: '/singularity' },
 		{ kind: 'aeon', title: 'The Aeon Crossing', href: '/aeon' },
+		{ kind: 'contraction', title: 'The Contraction', href: '/contraction' },
 		{ kind: 'machine', title: 'The Oldest Machine', href: '/oldest-machine' },
 		{ kind: 'life', title: 'The Game of Life', href: '/game-of-life' }
 	] as const;
@@ -201,6 +202,7 @@
 
 	.singularity { background-image: url('/galaxy-ngc1300.webp'); }
 	.aeon { background-image: url('/plates/fig-aeons-dark.png'); }
+	.contraction { background-image: url('/plates/fig-tzimtzum-dark.png'); }
 	.machine { background-image: url('/plates/ouroboros-dark.png'); }
 	.life { background-image: url('/plates/fig-conway-dark.png'); }
 

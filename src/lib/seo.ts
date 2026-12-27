@@ -240,6 +240,16 @@ export const aeonSeo = definePage({
 	lastModified: '2026-12-27'
 });
 
+export const contractionSeo = definePage({
+	path: '/contraction',
+	label: 'The Contraction',
+	title: 'The Contraction | Mark Longden',
+	description: 'Interactive fluid simulation written in Blood and compiled to WebAssembly, withdrawing around a cleared centre with adjustable cohesion.',
+	robots: 'noindex',
+	image: programmersOfTheUniverseSeo.image,
+	lastModified: '2026-12-28'
+});
+
 export const singularitySeo = definePage({
 	path: '/singularity',
 	label: 'Singularity',

@@ -1,0 +1,59 @@
+namespace contraction
+
+test "struct layouts match GPU strides" {
+    assert particle_size() == 36
+    assert grain_size() == 32
+    assert grid_width() == 240
+    assert grid_height() == 135
+}
+
+test "all three regimes pour and step cleanly" {
+    for mode in 0u32..3u32 {
+        let drops = Vec.filled(512u64, Particle.default())
+        pour(mut drops.items.slice_mut(0, 512), mode)
+        for step_idx in 0u64..4u64 {
+            step(
+                mut drops.items.slice_mut(0, 512),
+                480.0, 270.0, 4.0, -2.0, 0.0,
+                step_idx.to_f32() * 0.016, 0.5, mode, 1.0,
+            )
+        }
+        for i in 0u64..512u64 {
+            let p = drops[i]
+            assert finite(p.x) && finite(p.y)
+            assert p.x >= 32.0 && p.x <= 928.0
+            assert p.y >= 32.0 && p.y <= 508.0
+        }
+    }
+}
+
+test "splash and collapse impart bounded momentum" {
+    let drops = Vec.filled(512u64, Particle.default())
+    pour(mut drops.items.slice_mut(0, 512), 0)
+    splash(mut drops.items.slice_mut(0, 512), 340.0, 270.0, 18.0)
+    collapse(mut drops.items.slice_mut(0, 512), 480.0, 270.0, 8.0)
+    let moved = false
+    for i in 0u64..512u64 {
+        let p = drops[i]
+        assert finite(p.vx) && finite(p.vy)
+        if std.f32.abs(p.vx) > 0.1 || std.f32.abs(p.vy) > 0.1 { moved = true }
+    }
+    assert moved
+}
+
+test "grains and surface populate non-empty coverage" {
+    let drops = Vec.filled(512u64, Particle.default())
+    pour(mut drops.items.slice_mut(0, 512), 0)
+    let grains = Vec.filled(1024u64, Grain.default())
+    let field = Vec.filled(3 * SIZE, 0.0f32)
+    let grid = Vec.filled(3 * SIZE, 0u32)
+    let rgba = Vec.filled(4 * SIZE, 0u8)
+    seed(drops.view_of(), mut grains.items.slice_mut(0, 1024), mut grid.items.slice_mut(0, 3 * SIZE))
+    carry(drops.view_of(), mut grains.items.slice_mut(0, 1024), mut grid.items.slice_mut(0, 3 * SIZE), 0.5)
+    surface(drops.view_of(), mut field.items.slice_mut(0, 3 * SIZE), mut rgba.items.slice_mut(0, 4 * SIZE))
+    let wet: u64 = 0
+    for i in 0u64..SIZE {
+        if rgba[4 * i + 3] > 20 { wet += 1 }
+    }
+    assert wet > 100
+}

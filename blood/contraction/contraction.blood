@@ -1,0 +1,587 @@
+namespace contraction
+
+const PLATE_W: f32 = 960.0
+const PLATE_H: f32 = 540.0
+const CENTER_X: f32 = 480.0
+const CENTER_Y: f32 = 270.0
+const SPRAY: u64 = 96
+const GRID_W: u64 = 80
+const GRID_H: u64 = 50
+const WIDTH: u64 = 240
+const HEIGHT: u64 = 135
+const SIZE: u64 = WIDTH * HEIGHT
+
+@derive(Copy, Default)
+@repr(C)
+pub struct Particle {
+    x: f32, y: f32, vx: f32, vy: f32,
+    pressure: f32, near: f32, ax: f32, ay: f32,
+    next: u32,
+}
+
+@derive(Copy, Default)
+struct Hand {
+    x: f32, y: f32, dx: f32, dy: f32, pull: f32,
+}
+
+@derive(Copy)
+struct Bead {
+    x: f32, y: f32, start: u64, end: u64,
+}
+
+@derive(Copy, Default)
+@repr(C)
+pub struct Grain {
+    x: f32, y: f32, density: f32, vx: f32, vy: f32,
+    u: f32, v: f32, next: u32,
+}
+
+fn wave(a: f32) -> f32 {
+    let t = a * 0.15915494 + 0.5
+    let p = t - std.f32.floor(t) - 0.5
+    let y = p * (8.0f32 - 16.0 * std.f32.abs(p))
+    y * (0.775f32 + 0.225 * std.f32.abs(y))
+}
+
+fn cos_wave(a: f32) -> f32 { wave(a + 1.5707963) }
+
+fn reach(count: u64) -> f32 {
+    std.f32.sqrt(360000.0f32 / count.to_f32())
+}
+
+fn finite(x: f32) -> bool { x - x == 0.0 }
+
+fn frame_step(dt: f32) -> bool { dt >= 0.0 && dt <= 1.0 }
+
+fn clamp_u64(v: f32, lo: u64, hi: u64) -> u64 {
+    let low = lo.to_f32()
+    let high = hi.to_f32()
+    if v <= low { lo } else if v >= high { hi } else { v.to_u64() }
+}
+
+fn bead(mut drops: [Particle], x: f32, y: f32, w: f32, h: f32, tilt: f32, spin: f32) {
+    let count = drops.len()
+    if count == 0 { return }
+    for i in 0..count {
+        let angle = i.to_f32() * 2.3999632
+        let r = std.f32.sqrt((i.to_f32() + 0.5) / count.to_f32())
+        let u = w * r * wave(angle)
+        let v = h * r * cos_wave(angle)
+        let px = std.f32.clamp(x + u, 36.0, PLATE_W - 36.0)
+        let py = std.f32.clamp(y + v + tilt * u, 36.0, PLATE_H - 36.0)
+        drops[i] = Particle {
+            x: px, y: py,
+            vx: -v * 0.009 * spin, vy: u * 0.009 * spin,
+            ..Particle.default()
+        }
+    }
+}
+
+fn halo_ring(mut drops: [Particle], inner_r: f32, outer_r: f32, stretch_x: f32, stretch_y: f32) {
+    let count = drops.len()
+    if count == 0 { return }
+    for i in 0..count {
+        let f = (i.to_f32() + 0.5) / count.to_f32()
+        let theta = i.to_f32() * 2.3999632
+        let r = std.f32.sqrt(inner_r * inner_r + f * (outer_r * outer_r - inner_r * inner_r))
+        let c = cos_wave(theta)
+        let s = wave(theta)
+        let px = std.f32.clamp(CENTER_X + r * c * stretch_x, 36.0, PLATE_W - 36.0)
+        let py = std.f32.clamp(CENTER_Y + r * s * stretch_y, 36.0, PLATE_H - 36.0)
+        drops[i] = Particle {
+            x: px, y: py,
+            vx: -s * 1.18, vy: c * 1.02,
+            ..Particle.default()
+        }
+    }
+}
+
+fn spiral_arm(mut drops: [Particle], offset: f32) {
+    let count = drops.len()
+    if count == 0 { return }
+    for i in 0..count {
+        let f = (i.to_f32() + 0.5) / count.to_f32()
+        let r = 64.0f32 + 168.0 * std.f32.sqrt(f)
+        let spread = (wave(i.to_f32() * 2.3999632) * 18.0f32) * (0.45f32 + 0.55 * f)
+        let theta = offset + f * 3.15f32 + wave(i.to_f32() * 4.71) * 0.14
+        let c = cos_wave(theta)
+        let s = wave(theta)
+        let px = std.f32.clamp(CENTER_X + (r + spread) * c, 36.0, PLATE_W - 36.0)
+        let py = std.f32.clamp(CENTER_Y + (r + spread) * s * 0.86, 36.0, PLATE_H - 36.0)
+        let speed = 1.6f32 / (0.45f32 + f)
+        drops[i] = Particle {
+            x: px, y: py,
+            vx: -s * speed, vy: c * speed * 0.86,
+            ..Particle.default()
+        }
+    }
+}
+
+fn satellite(j: u64, t: f32, mode: u32) -> Bead {
+    let k = j.to_f32()
+    let start = SPRAY * j * j / 144
+    let end = SPRAY * (j + 1) * (j + 1) / 144
+    if mode == 1 {
+        let phase = k * 2.0943951 + t * (0.24f32 + 0.07 * wave(k * 7.13))
+        let s = wave(phase)
+        let c = cos_wave(phase)
+        let denom = 1.0f32 + s * s
+        let span = 315.0f32 + 62.0 * wave(k * 3.85 + t * 0.43)
+        let lx = span * c / denom
+        let ly = span * s * c / denom * 1.38 + 38.0 * wave(phase * 0.5 + k)
+        return Bead { x: CENTER_X + lx, y: CENTER_Y + ly, start, end }
+    }
+    if mode == 2 {
+        let phase = k * 2.3999632 + t * (0.26f32 + 0.09 * wave(k * 6.7))
+        let rx = 278.0f32 + 86.0 * wave(k * 3.7 + t * 0.37)
+        let ry = 178.0f32 + 44.0 * wave(k * 2.1 + t * 0.49)
+        return Bead { x: CENTER_X + rx * cos_wave(phase), y: CENTER_Y + ry * wave(phase), start, end }
+    }
+    if j < 5 {
+        let phase = k * 1.2566371 + t * 0.72
+        let r = if j < 2 { 10.0f32 + 6.0 * wave(t * 0.85 + k * 2.1) } else { 42.0f32 + 12.0 * wave(t * 0.65 + k * 1.7) }
+        return Bead { x: CENTER_X + r * cos_wave(phase), y: CENTER_Y + r * wave(phase), start, end }
+    }
+    let phase = k * 2.4 + t * (0.26f32 + 0.08 * wave(k * 5.3))
+    let rx = 236.0f32 + 34.0 * wave(k * 3.1 + t * 0.42)
+    let ry = 212.0f32 + 28.0 * wave(k * 1.9 + t * 0.53)
+    Bead { x: CENTER_X + rx * cos_wave(phase), y: CENTER_Y + ry * wave(phase), start, end }
+}
+
+fn orbit(mut drops: [Particle], time: f32, mode: u32) {
+    let gain = if mode == 0 { 0.0056f32 } else { 0.0044f32 }
+    for j in 0..12u64 {
+        let b = satellite(j, time, mode)
+        for i in b.start..b.end {
+            drops[i].ax += (b.x - drops[i].x) * gain
+            drops[i].ay += (b.y - drops[i].y) * gain
+        }
+    }
+}
+
+fn shuffle_sheet(mut drops: [Particle]) {
+    let n = drops.len()
+    if n <= SPRAY + 1 { return }
+    for i in (SPRAY + 1)..n {
+        let j = SPRAY + std.rand.splitmix_word(733, i) % (i - SPRAY + 1)
+        let p = drops[j]
+        drops[j] = drops[i]
+        drops[i] = p
+    }
+}
+
+@export("contraction_particle_size")
+pub fn particle_size() -> u32 { std.mem.size_of<Particle>().to_u32() }
+
+@export("contraction_grain_size")
+pub fn grain_size() -> u32 { std.mem.size_of<Grain>().to_u32() }
+
+@export("contraction_grid_width")
+pub fn grid_width() -> u32 { WIDTH.to_u32() }
+
+@export("contraction_grid_height")
+pub fn grid_height() -> u32 { HEIGHT.to_u32() }
+
+@export("contraction_pour")
+pub fn pour(mut drops: [Particle], mode: u32) {
+    let n = drops.len()
+    if n < 512 || n > 2048 { return }
+    let r_base = reach(n) * 0.24
+    for j in 0..12u64 {
+        let b = satellite(j, 0.0, mode)
+        let r = std.f32.sqrt((b.end - b.start).to_f32()) * r_base
+        bead(mut drops[b.start..b.end], b.x, b.y, r, r, 0.0, 1.0)
+    }
+    let body = n - SPRAY
+    if mode == 1 {
+        let a = SPRAY + body * 37 / 100
+        let b = a + body * 37 / 100
+        let c = b + body * 16 / 100
+        let d = c + body * 5 / 100
+        bead(mut drops[SPRAY..a], 312.0, 270.0, 108.0, 98.0, -0.14, 1.0)
+        bead(mut drops[a..b], 648.0, 270.0, 108.0, 98.0, 0.14, -1.0)
+        bead(mut drops[b..c], 480.0, 270.0, 118.0, 34.0, 0.0, 0.4)
+        bead(mut drops[c..d], 480.0, 152.0, 26.0, 22.0, 0.0, 1.0)
+        bead(mut drops[d..], 480.0, 388.0, 26.0, 22.0, 0.0, -1.0)
+    } else if mode == 2 {
+        let arm = body * 44 / 100
+        spiral_arm(mut drops[SPRAY..SPRAY + arm], 0.0)
+        spiral_arm(mut drops[SPRAY + arm..SPRAY + arm * 2], 3.1415926)
+        halo_ring(mut drops[SPRAY + arm * 2..], 56.0, 96.0, 1.06, 0.92)
+    } else {
+        halo_ring(mut drops[SPRAY..], 122.0, 188.0, 1.02, 0.98)
+    }
+    shuffle_sheet(mut drops)
+}
+
+fn cell_of(p: Particle, radius: f32) -> u64 {
+    let cx = clamp_u64(p.x / radius, 0, GRID_W - 3)
+    let cy = clamp_u64(p.y / radius, 0, GRID_H - 3)
+    (GRID_W + 1) + cx + GRID_W * cy
+}
+
+fn index_cells(mut drops: [Particle], mut heads: [u32], radius: f32) {
+    for i in 0..drops.len() {
+        let at = cell_of(drops[i], radius)
+        drops[i].next = heads[at]
+        heads[at] = i.to_u32() + 1
+    }
+}
+
+fn neighbours(
+    drops: [Particle], heads: [u32], p: Particle, radius: f32,
+    visit: (Particle, f32, f32) -> (),
+) {
+    let start = cell_of(p, radius) - (GRID_W + 1)
+    let r2 = radius * radius
+    for row in 0..3u64 {
+        for col in 0..3u64 {
+            let slot = heads[start + GRID_W * row + col]
+            while slot != 0 {
+                let other = drops[slot.to_u64() - 1]
+                let dx = p.x - other.x
+                let dy = p.y - other.y
+                let d2 = dx * dx + dy * dy
+                if d2 < r2 && d2 > 0.00001 {
+                    let d = std.f32.sqrt(d2)
+                    visit(other, 1.0f32 - d / radius, d)
+                }
+                slot = other.next
+            }
+        }
+    }
+}
+
+fn pressure(mut drops: [Particle], heads: [u32], radius: f32, cohesion: f32) {
+    let rest = 2.68f32 * (0.52f32 + 0.48 * cohesion)
+    let stiff = 0.20f32 + 0.19 * cohesion
+    for i in 0..drops.len() {
+        let density = 0.0f32
+        let near = 0.0f32
+        neighbours(drops, heads, drops[i], radius) { _, q, _ =>
+            density += q * q
+            near += q * q * q
+        }
+        drops[i].pressure = (density - rest) * stiff
+        drops[i].near = near * 0.48
+    }
+}
+
+fn viscosity(mut drops: [Particle], heads: [u32], radius: f32, cohesion: f32) {
+    let visc = 0.16f32 * (0.55f32 + 0.45 * cohesion)
+    for i in 0..drops.len() {
+        let p = drops[i]
+        let ax = 0.0f32
+        let ay = 0.0f32
+        neighbours(drops, heads, p, radius) { other, q, d =>
+            let push = q * (p.pressure + other.pressure + q * (p.near + other.near)) / d
+            let mix = visc * q * q
+            ax += (p.x - other.x) * push + (other.vx - p.vx) * mix
+            ay += (p.y - other.y) * push + (other.vy - p.vy) * mix
+        }
+        drops[i].ax = ax
+        drops[i].ay = ay
+    }
+}
+
+fn share_momentum(mut drops: [Particle], radius: f32, cohesion: f32) {
+    let grid = [0u32; 4000]
+    index_cells(mut drops, mut grid, radius)
+    pressure(mut drops, grid, radius, cohesion)
+    viscosity(mut drops, grid, radius, cohesion)
+}
+
+fn drift(mut drops: [Particle], hand: Hand, t: f32, dt: f32, mode: u32) {
+    let lobe = 166.0f32 + 28.0 * wave(0.73f32 * t) + 16.0 * wave(0.31f32 * t)
+    let tilt = 34.0f32 * wave(0.51f32 * t - 0.9)
+    let center_x = CENTER_X + 26.0f32 * wave(0.41f32 * t)
+    let center_y = CENTER_Y + 14.0f32 * wave(0.57f32 * t)
+    let breathe = wave(0.68f32 * t)
+    let swirl_gate = 0.85f32 + 0.25 * wave(0.89f32 * t)
+    for idx in 0..drops.len() {
+        let p = drops[idx]
+        let is_spray = idx < SPRAY
+        let x = p.x - center_x
+        let y = p.y - center_y
+        let ax = p.ax
+        let ay = p.ay
+
+        if mode == 1 {
+            let side = x / std.f32.sqrt(x * x + 4200.0)
+            let u = x - lobe * side
+            let v = y - tilt * side
+            let pinch = 1.0f32 / (1.0f32 + x * x * 0.00016)
+            let circ = 0.00058f32 * swirl_gate * (-side)
+            ax += -u * 0.00028 - v * circ
+            ay += -v * (0.00044 + 0.00095 * pinch) + u * circ
+            ax -= x * x * x * 0.0000000014
+            ay -= y * y * y * 0.000000014
+        } else if mode == 2 {
+            let rx = p.x - CENTER_X
+            let ry = (p.y - CENTER_Y) * 1.14
+            let r = std.f32.sqrt(rx * rx + ry * ry + 1.0)
+            let inv_r = 1.0f32 / r
+            let nx = rx * inv_r
+            let ny = ry * inv_r
+            let eye = std.f32.clamp((64.0f32 - r) / 64.0, 0.0, 1.0)
+            let pull_in = (r - 138.0f32) * 0.00062
+            let arm_wave = wave(r * 0.036f32 - t * 1.15)
+            let cos2 = (nx * nx - ny * ny) * cos_wave(r * 0.030f32 - t * 0.85) + (2.0f32 * nx * ny) * wave(r * 0.030f32 - t * 0.85)
+            let radial = -pull_in + eye * eye * 0.52 + cos2 * 0.072 + arm_wave * 0.016
+            let tangent = 0.112f32 / (0.32f32 + r * 0.0044)
+            ax += nx * radial - ny * tangent
+            ay += ny * radial + nx * tangent * 0.88
+        } else if !is_spray {
+            let rx = (p.x - CENTER_X) * 0.98
+            let ry = (p.y - CENTER_Y) * 1.02
+            let r = std.f32.sqrt(rx * rx + ry * ry + 1.0)
+            let inv_r = 1.0f32 / r
+            let nx = rx * inv_r
+            let ny = ry * inv_r
+            let quad = (nx * nx - ny * ny) * wave(0.55f32 * t) + (2.0f32 * nx * ny) * cos_wave(0.41f32 * t)
+            let target_r = 156.0f32 + 15.0 * breathe + 14.0 * quad
+            let void_push = std.f32.clamp((114.0f32 - r) / 114.0, 0.0, 1.0)
+            let ring_pull = (target_r - r) * 0.00135
+            let radial = ring_pull + void_push * void_push * 0.62
+            let tangent = 0.074f32 * (1.0f32 - void_push * 0.45)
+            ax += nx * radial - ny * tangent
+            ay += ny * radial + nx * tangent
+        }
+
+        let tide = wave(0.016f32 * y + t * 1.12 + x * 0.006)
+        let eddy = wave(0.023f32 * x - t * 1.48 + y * 0.009)
+        ax += 0.028 * tide - 0.010 * eddy
+        ay += 0.030 * eddy - 0.011 * tide
+
+        let dx = hand.x - p.x
+        let dy = hand.y - p.y
+        let d2 = dx * dx + dy * dy
+        let wake = std.f32.clamp(1.0f32 - d2 / 29000.0, 0.0, 1.0)
+        let pull = hand.pull * 0.0085 / (1.0f32 + d2 / 38000.0)
+        let swirl = hand.pull * 0.0022 / (1.0f32 + d2 / 26000.0)
+        ax += dx * pull - dy * swirl
+        ay += dy * pull + dx * swirl
+
+        ax += (std.f32.clamp(p.x, 76.0, PLATE_W - 76.0) - p.x) * 0.024
+        ay += (std.f32.clamp(p.y, 64.0, PLATE_H - 64.0) - p.y) * 0.026
+
+        let flick = wake * wake * 0.095
+        let vx = p.vx + (ax - p.vx * 0.022) * dt + hand.dx * flick
+        let vy = p.vy + (ay - p.vy * 0.022) * dt + hand.dy * flick
+        let scale = 1.0f32 / std.f32.sqrt(1.0f32 + (vx * vx + vy * vy) * 0.0055 * dt)
+        drops[idx].vx = vx * scale
+        drops[idx].vy = vy * scale
+        drops[idx].x = std.f32.clamp(p.x + drops[idx].vx * dt, 32.0, PLATE_W - 32.0)
+        drops[idx].y = std.f32.clamp(p.y + drops[idx].vy * dt, 32.0, PLATE_H - 32.0)
+    }
+}
+
+fn move_contraction(
+    mut drops: [Particle],
+    hand: Hand,
+    time: f32,
+    dt: f32,
+    mode: u32,
+    cohesion: f32,
+) {
+    let radius = reach(drops.len())
+    let n = SPRAY
+    share_momentum(mut drops[..n], radius, cohesion)
+    share_momentum(mut drops[n..], radius, cohesion)
+    orbit(mut drops[..n], time, mode)
+    drift(mut drops, hand, time, dt, mode)
+}
+
+@export("contraction_step")
+pub fn step(
+    mut drops: [Particle],
+    x: f32, y: f32, dx: f32, dy: f32, pull: f32,
+    time: f32, dt: f32, mode: u32, cohesion: f32,
+) {
+    if drops.len() < 512 || drops.len() > 2048 || !frame_step(dt) { return }
+    if !finite(x) || !finite(y) || !finite(dx) || !finite(dy) || !finite(pull) || !finite(time) || !finite(cohesion) {
+        return
+    }
+    let tuned = std.f32.clamp(cohesion, 0.25, 1.60)
+    let hand = Hand {
+        x: std.f32.clamp(x, 72.0, PLATE_W - 72.0),
+        y: std.f32.clamp(y, 64.0, PLATE_H - 64.0),
+        dx, dy, pull,
+    }
+    move_contraction(mut drops, hand, time, dt, mode, tuned)
+}
+
+@export("contraction_splash")
+pub fn splash(mut drops: [Particle], x: f32, y: f32, force: f32) {
+    if !finite(x) || !finite(y) || !finite(force) { return }
+    for p in mut drops {
+        let dx = p.x - x
+        let dy = p.y - y
+        let d2 = dx * dx + dy * dy
+        let near = std.f32.clamp(1.0f32 - d2 / 29000.0, 0.0, 1.0)
+        let push = force * near * near / std.f32.sqrt(d2 + 120.0)
+        p.vx += dx * push
+        p.vy += dy * push
+    }
+}
+
+@export("contraction_collapse")
+pub fn collapse(mut drops: [Particle], x: f32, y: f32, strength: f32) {
+    if !finite(x) || !finite(y) || !finite(strength) { return }
+    for p in mut drops {
+        let dx = x - p.x
+        let dy = y - p.y
+        let d2 = dx * dx + dy * dy
+        let inv = 1.0f32 / std.f32.sqrt(d2 + 180.0)
+        p.vx += (dx * 0.92 - dy * 0.38) * strength * inv
+        p.vy += (dy * 0.92 + dx * 0.38) * strength * inv
+    }
+}
+
+@export("contraction_seed")
+pub fn seed(drops: [Particle], mut grains: [Grain], mut grid: [u32]) {
+    if drops.len() < 512 || drops.len() > 2048 { return }
+    let r = reach(drops.len()) * 0.16
+    for i in 0..grains.len() {
+        let angle = i.to_f32() * 2.3999632
+        grains[i] = Grain {
+            u: r * wave(angle),
+            v: r * cos_wave(angle),
+            ..Grain.default()
+        }
+    }
+    for _ in 0..6u64 { carry(drops, mut grains, mut grid, 0.7) }
+}
+
+@export("contraction_grains")
+pub fn carry(drops: [Particle], mut grains: [Grain], mut grid: [u32], dt: f32) {
+    let n = drops.len()
+    if n < 512 || n > 2048 || grains.len() < n || grains.len() % n != 0 { return }
+    let per = grains.len() / n
+    if per > 6 || !frame_step(dt) { return }
+    let radius = std.f32.sqrt(120000.0f32 / grains.len().to_f32())
+    let inv = 1.0f32 / (radius * radius)
+    let stride = 3 + (PLATE_W / radius).to_u64()
+    let cells = stride * (3 + (PLATE_H / radius).to_u64())
+    if cells > grid.len() { return }
+    for i in 0..cells { grid[i] = 0 }
+    for i in 0..grains.len() {
+        let p = drops[i / per]
+        let g = grains[i]
+        let x = std.f32.clamp(p.x + g.u, 0.0, PLATE_W)
+        let y = std.f32.clamp(p.y + g.v, 0.0, PLATE_H)
+        let cell = (x / radius).to_u64() + (y / radius).to_u64() * stride
+        let vx = -0.07f32 * g.u
+        let vy = -0.07f32 * g.v
+        let density = 1.0f32
+        for row in 0..3u64 {
+            for col in 0..3u64 {
+                let slot = grid[cell + stride * row + col]
+                while slot != 0 {
+                    let j = slot.to_u64() - 1
+                    let other = grains[j]
+                    let dx = x - other.x
+                    let dy = y - other.y
+                    let q = 1.0f32 - (dx * dx + dy * dy) * inv
+                    if q > 0.0 {
+                        let weight = q * q
+                        vx += dx * weight
+                        vy += dy * weight
+                        density += weight
+                        grains[j].vx -= dx * weight
+                        grains[j].vy -= dy * weight
+                        grains[j].density += weight
+                    }
+                    slot = other.next
+                }
+            }
+        }
+        let at = cell + stride + 1
+        grains[i] = Grain { x, y, density, vx, vy, u: g.u, v: g.v, next: grid[at] }
+        grid[at] = i.to_u32() + 1
+    }
+    for i in 0..grains.len() {
+        let p = drops[i / per]
+        let g = grains[i]
+        let scale = 0.52f32 / (g.density + 0.4)
+        let vx = g.vx * scale
+        let vy = g.vy * scale
+        let u = g.u + vx * dt
+        let v = g.v + vy * dt
+        grains[i] = Grain {
+            x: p.x + u, y: p.y + v, vx: p.vx + vx, vy: p.vy + vy, u, v,
+            density: g.density * inv * 0.95492966, next: 0,
+        }
+    }
+}
+
+fn deposit(drops: [Particle], mut mass: [f32]) {
+    for i in 0..SIZE { mass[i] = 0.0 }
+    let radius = reach(drops.len()) * 0.31
+    let inv = 1.0f32 / (radius * radius)
+    for p in drops {
+        let x = p.x * 0.25
+        let y = p.y * 0.25
+        let left = clamp_u64(x - radius, 1, WIDTH - 2)
+        let right = clamp_u64(x + radius, 1, WIDTH - 2)
+        let top = clamp_u64(y - radius, 1, HEIGHT - 2)
+        let bottom = clamp_u64(y + radius, 1, HEIGHT - 2)
+        for j in top..=bottom {
+            let row = 1.0f32 - (j.to_f32() - y) * (j.to_f32() - y) * inv
+            for i in left..=right {
+                let q = row - (i.to_f32() - x) * (i.to_f32() - x) * inv
+                if q > 0.0 { mass[j * WIDTH + i] += q * q * q }
+            }
+        }
+    }
+    for i in 0..SIZE { mass[i] = std.f32.clamp((mass[i] - 0.5) * 0.25, 0.0, 1.0) }
+}
+
+fn relax(mut field: [f32], src: u64, dst: u64, stride: u64) {
+    let quarter = std.simd.f32x4.splat(0.25)
+    let lift = std.simd.f32x4.splat((stride * stride).to_f32())
+    let dy = WIDTH * stride
+    let i = dy
+    while i + 4 <= SIZE - dy {
+        let here = src + i
+        let v = std.simd.f32x4.load_slice(field, here - dy) + std.simd.f32x4.load_slice(field, here + dy)
+        let h = std.simd.f32x4.load_slice(field, here - stride) + std.simd.f32x4.load_slice(field, here + stride)
+        let mass = std.simd.f32x4.load_slice(field, i)
+        std.simd.f32x4.store_slice(((h + v) * quarter + lift) * mass, mut field, dst + i)
+        i += 4
+    }
+}
+
+@export("contraction_surface")
+pub fn surface(drops: [Particle], mut field: [f32], mut rgba: [u8]) {
+    if drops.len() < 512 || drops.len() > 2048 || field.len() < 3 * SIZE || rgba.len() < 4 * SIZE { return }
+    deposit(drops, mut field)
+    for i in SIZE..(3 * SIZE) { field[i] = 0.0 }
+    for stride in [8u64, 8, 8, 8, 8, 6, 5, 4, 3, 3, 2, 2, 1, 1] {
+        relax(mut field, SIZE, SIZE * 2, stride)
+        relax(mut field, SIZE * 2, SIZE, stride)
+    }
+    for i in 0..WIDTH {
+        rgba[4 * i] = 128
+        rgba[4 * i + 1] = 128
+        rgba[4 * i + 2] = 127
+        rgba[4 * i + 3] = 0
+    }
+    for i in (SIZE - WIDTH)..SIZE {
+        rgba[4 * i] = 128
+        rgba[4 * i + 1] = 128
+        rgba[4 * i + 2] = 127
+        rgba[4 * i + 3] = 0
+    }
+    for i in WIDTH..(SIZE - WIDTH) {
+        let j = i + SIZE
+        let x = field[j - 1] - field[j + 1]
+        let y = field[j - WIDTH] - field[j + WIDTH]
+        let z = 4.0f32 * std.f32.sqrt(field[j])
+        let scale = 127.0f32 / std.f32.sqrt(x * x + y * y + z * z + 0.0001)
+        rgba[4 * i] = (128.0f32 + x * scale).to_u8()
+        rgba[4 * i + 1] = (128.0f32 + y * scale).to_u8()
+        rgba[4 * i + 2] = (z * scale).to_u8()
+        rgba[4 * i + 3] = (255.0f32 * field[i]).to_u8()
+    }
+}
