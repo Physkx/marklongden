@@ -4,6 +4,8 @@ const essay = '/blog/programmers-of-the-universe';
 
 const back = (page: Page) => page.getByRole('link', { name: 'Back', exact: true });
 const dock = (page: Page) => page.getByRole('navigation', { name: 'Site' });
+const observatory = (page: Page) =>
+	page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'The Observatory' });
 const indexToggle = (page: Page) => page.getByRole('button', { name: 'Menu', exact: true });
 const contents = (page: Page, hash: string) =>
 	page.getByRole('navigation', { name: 'Contents' }).locator(`a[href="#${hash}"]`);
@@ -59,12 +61,12 @@ test('the essay page dock offers the colour theme toggle', async ({ page }) => {
 	await expect(page.getByRole('button', { name: 'Toggle colour theme' })).toBeVisible();
 });
 
-test('Back from the Game of Life returns to home when that is where you came from', async ({
-	page
-}) => {
+test('Back from The Observatory returns home', async ({ page }) => {
 	await page.goto('/');
-	await page.getByRole('link', { name: 'The Game of Life', exact: true }).click();
-	await expect(page).toHaveURL('/game-of-life');
+	await expect(page.getByRole('navigation', { name: 'Footer' }).locator('a[href="/game-of-life"]')).toHaveCount(0);
+	await observatory(page).click();
+	await expect(page).toHaveURL('/observatory');
+	await expect(page.getByRole('link', { name: 'The Game of Life' })).toHaveAttribute('href', '/game-of-life');
 	await expect(back(page)).toBeVisible();
 	await back(page).click();
 	await expect(page).toHaveURL('/');
@@ -196,7 +198,7 @@ test('the closed dock changes size without animating layout', async ({ page }) =
 		{ change: () => scrollTo(1.1), settled: () => expect(top).toBeVisible() },
 		{ change: () => scrollTo(0), settled: () => expect(top).toHaveCount(0) },
 		{
-			change: () => page.getByRole('link', { name: 'The Game of Life', exact: true }).dispatchEvent('click'),
+			change: () => observatory(page).dispatchEvent('click'),
 			settled: () => expect(back(page)).toBeVisible()
 		},
 		{ change: () => back(page).click(), settled: () => expect(back(page)).toHaveCount(0) }

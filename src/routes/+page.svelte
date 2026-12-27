@@ -374,7 +374,6 @@
 			<div class="footer-group" role="group" aria-labelledby="footer-experiments">
 				<span class="footer-label" id="footer-experiments">Experiments</span>
 				<a class="middle" href={resolve(observatoryLink.href)}>{observatoryLink.title}</a>
-				<a class="middle" href={resolve('/game-of-life')}>The Game of Life</a>
 			</div>
 			<div class="footer-group" role="group" aria-labelledby="footer-blog">
 				<span class="footer-label" id="footer-blog">Blog</span>
