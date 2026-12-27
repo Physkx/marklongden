@@ -1,0 +1,216 @@
+namespace machine
+
+@derive(Copy, Default)
+@repr(C)
+pub struct Drop {
+    x: f32, y: f32, z: f32,
+    vx: f32, vy: f32, vz: f32,
+    ox: f32, oy: f32, oz: f32,
+    tx: f32, ty: f32, tz: f32,
+    u: f32, loose: f32, heat: f32,
+    density: f32, near: f32, behind: f32,
+    next: u32,
+}
+
+@derive(Copy, Default)
+@repr(C)
+pub struct Bond {
+    a: u32, b: u32,
+    q: f32, x: f32, y: f32, z: f32,
+}
+
+const ACROSS: u64 = 64
+const DEEP: u64 = 28
+const LAYER: u64 = 4096
+pub const CELLS: u64 = 114688
+
+const REST: f32 = 3.1
+const STIFF: f32 = 0.05
+const NEAR: f32 = 0.085
+const VISCOSITY: f32 = 0.05
+const SPEED: f32 = 0.8
+
+fn cell(p: Drop) -> u64 {
+    (p.x + 32.0).to_u64() + ACROSS * (p.y + 32.0).to_u64() + LAYER * (p.z + 14.0).to_u64()
+}
+
+fn bind(mut drops: [Drop], mut heads: [u32], mut bonds: [Bond]) -> u64 {
+    for head in mut heads { head = 0 }
+    let made: u64 = 0
+    for i in 0..drops.len() {
+        let p = drops[i]
+        let home = cell(p)
+        let density = 0.0f32
+        let near = 0.0f32
+        let behind = 0.0f32
+        for layer in 0..3u64 {
+            for row in 0..3u64 {
+                for col in 0..3u64 {
+                    let slot = heads[home + LAYER * layer + ACROSS * row + col - LAYER - ACROSS - 1]
+                    while slot != 0 {
+                        let j = slot.to_u64() - 1
+                        let dx = p.x - drops[j].x
+                        let dy = p.y - drops[j].y
+                        let dz = p.z - drops[j].z
+                        let d2 = dx * dx + dy * dy + dz * dz
+                        if d2 < 1.0 && d2 > 0.0000001 && made < bonds.len() {
+                            let d = std.f32.sqrt(d2)
+                            let q = 1.0f32 - d
+                            let q2 = q * q
+                            density += q2
+                            near += q2 * q
+                            drops[j].density += q2
+                            drops[j].near += q2 * q
+                            behind -= dz * q
+                            drops[j].behind += dz * q
+                            bonds[made] = Bond { a: i.to_u32(), b: slot - 1, q, x: dx / d, y: dy / d, z: dz / d }
+                            made += 1
+                        }
+                        slot = drops[j].next
+                    }
+                }
+            }
+        }
+        drops[i].density = density
+        drops[i].near = near
+        drops[i].behind = behind
+        drops[i].next = heads[home]
+        heads[home] = i.to_u32() + 1
+    }
+    made
+}
+
+fn relax(mut drops: [Drop], bonds: [Bond]) {
+    for bond in bonds {
+        let a = drops[bond.a.to_u64()]
+        let b = drops[bond.b.to_u64()]
+        let pressure = STIFF * (a.density + b.density - 2.0 * REST)
+        let near = NEAR * (a.near + b.near)
+        let push = 0.5f32 * bond.q * (pressure + near * bond.q)
+        let mx = bond.x * push
+        let my = bond.y * push
+        let mz = bond.z * push
+        drops[bond.a.to_u64()].x += mx
+        drops[bond.a.to_u64()].y += my
+        drops[bond.a.to_u64()].z += mz
+        drops[bond.b.to_u64()].x -= mx
+        drops[bond.b.to_u64()].y -= my
+        drops[bond.b.to_u64()].z -= mz
+    }
+}
+
+fn soften(mut drops: [Drop], bonds: [Bond], pull: f32) {
+    let thick = VISCOSITY * (1.0f32 + 1.6 * pull)
+    let thin = 0.85f32 * (1.0f32 - pull)
+    for bond in bonds {
+        let a = drops[bond.a.to_u64()]
+        let b = drops[bond.b.to_u64()]
+        let share = thick * bond.q * (1.0f32 - thin * std.f32.max(a.loose, b.loose))
+        let mx = (b.vx - a.vx) * share
+        let my = (b.vy - a.vy) * share
+        let mz = (b.vz - a.vz) * share
+        drops[bond.a.to_u64()].vx += mx
+        drops[bond.a.to_u64()].vy += my
+        drops[bond.a.to_u64()].vz += mz
+        drops[bond.b.to_u64()].vx -= mx
+        drops[bond.b.to_u64()].vy -= my
+        drops[bond.b.to_u64()].vz -= mz
+    }
+}
+
+@derive(Copy, Default)
+struct Hand { x: f32, y: f32, dx: f32, dy: f32, pull: f32, stir: f32 }
+
+fn steer(mut drops: [Drop], s: Score, t: f32, hand: Hand) {
+    for p in mut drops {
+        let aim = place(p.u, t, s)
+        let lead_x = std.f32.clamp(aim.x - p.tx, -0.4, 0.4)
+        let lead_y = std.f32.clamp(aim.y - p.ty, -0.4, 0.4)
+        let lead_z = std.f32.clamp(aim.z - p.tz, -0.4, 0.4)
+        p.tx = aim.x
+        p.ty = aim.y
+        p.tz = aim.z
+        let dx = aim.x - p.x
+        let dy = aim.y - p.y
+        let dz = aim.z - p.z
+        let d = std.f32.sqrt(dx * dx + dy * dy + dz * dz) + 0.0001
+        let held = 1.0f32 - p.loose
+        let over = std.f32.max(d - 0.72 * aim.slack, 0.0)
+        let pull = held * held * 0.014 * over / d + 0.0009 * held
+        let match_speed = 0.07f32 * held
+        let vx = p.vx + dx * pull + (lead_x - p.vx) * match_speed
+        let vy = p.vy + dy * pull + (lead_y - p.vy) * match_speed
+        let vz = p.vz + dz * pull + (lead_z - p.vz) * match_speed
+
+        let hx = hand.x - p.x
+        let hy = hand.y - p.y
+        let h2 = (hx * hx + hy * hy) / (s.size * s.size)
+        let wake = unit(1.0f32 - h2 / 12.0) * hand.stir
+        vx += hand.dx * wake * wake * 0.3
+        vy += hand.dy * wake * wake * 0.3
+        if hand.pull > 0.0 {
+            let grip = hand.pull * unit(1.0f32 - h2 / 90.0)
+            let h = std.f32.sqrt(h2 * s.size * s.size + p.z * p.z) + 1.2
+            vx += hx / h * grip * 0.035 - vx * grip * 0.07
+            vy += hy / h * grip * 0.035 - vy * grip * 0.07
+            vz -= p.z / h * grip * 0.035 + vz * grip * 0.07
+            p.loose = std.f32.max(p.loose, grip * 0.86)
+        }
+        p.loose = std.f32.max(p.loose * 0.986 - 0.0004, 0.0)
+
+        let speed = std.f32.sqrt(vx * vx + vy * vy + vz * vz)
+        let limit = if speed > SPEED { SPEED / speed } else { 1.0f32 }
+        p.vx = vx * limit
+        p.vy = vy * limit
+        p.vz = vz * limit
+        let rx = p.vx - lead_x
+        let ry = p.vy - lead_y
+        let rz = p.vz - lead_z
+        let rush = std.f32.max(unit(3.4f32 * std.f32.sqrt(rx * rx + ry * ry + rz * rz) - 0.25), signal(p.u, t))
+        p.heat += (rush - p.heat) * (if rush > p.heat { 0.3f32 } else { 0.05f32 })
+    }
+}
+
+fn travel(mut drops: [Drop]) {
+    for p in mut drops {
+        p.ox = p.x
+        p.oy = p.y
+        p.oz = p.z
+        p.x = std.f32.clamp(p.x + p.vx, -30.0, 30.0)
+        p.y = std.f32.clamp(p.y + p.vy, -30.0, 30.0)
+        p.z = std.f32.clamp(p.z + p.vz, -12.0, 12.0)
+    }
+}
+
+fn settle(mut drops: [Drop]) {
+    for p in mut drops {
+        p.x = std.f32.clamp(p.x, -30.0, 30.0)
+        p.y = std.f32.clamp(p.y, -30.0, 30.0)
+        p.z = std.f32.clamp(p.z, -12.0, 12.0)
+        p.vx = p.x - p.ox
+        p.vy = p.y - p.oy
+        p.vz = p.z - p.oz
+    }
+}
+
+fn chance(i: u64, salt: u64) -> f32 {
+    (std.rand.splitmix_word(salt, i) >> 40).to_f32() / 16777216.0
+}
+
+fn burst(mut drops: [Drop], at: Aim, reach: f32, force: f32, share: f32) {
+    for i in 0..drops.len() {
+        if chance(i, 71) > share { continue }
+        let dx = drops[i].x - at.x
+        let dy = drops[i].y - at.y
+        let dz = drops[i].z - at.z
+        let d = std.f32.sqrt(dx * dx + dy * dy + dz * dz) + 0.05
+        let near = unit(1.0f32 - d / reach)
+        if near <= 0.0 { continue }
+        let push = force * (0.35f32 + 0.65 * chance(i, 83)) * std.f32.sqrt(near) / d
+        drops[i].vx += dx * push
+        drops[i].vy += dy * push
+        drops[i].vz += dz * push * 0.6
+        drops[i].loose = 1.0
+        drops[i].heat = 1.0
+    }
+}

@@ -4,11 +4,13 @@ import { createSimulation } from '#lib/aeon/simulation.js';
 import { createView } from '#lib/aeon/view.js';
 import { createGrid, renderLayers } from '#lib/ascii.js';
 import { mulberry32, stepConway } from '#lib/life.js';
+import { DOCK_ROWS, TICK, createStage, idleHand, loadMachine } from '#lib/oldest-machine.js';
+import { observePixelSize } from '#lib/pixel-size.js';
 import { createGlSurface } from '#lib/shaders/native-surface.js';
 import { advanceSoup, createSoup, inkSoup } from '#lib/soup.js';
 import { observeActive } from '#lib/viewport-gate.js';
 
-export type Piece = 'singularity' | 'aeon' | 'life';
+export type Piece = 'singularity' | 'aeon' | 'machine' | 'life';
 type Lens = { canvas: HTMLCanvasElement; fps: number; draw: (seconds: number) => void };
 
 async function aeon(signal: AbortSignal): Promise<Lens> {
@@ -77,6 +79,34 @@ function singularity(): Lens {
 	};
 }
 
+async function machine(host: HTMLElement, signal: AbortSignal): Promise<Lens> {
+	const fluid = await loadMachine(1400, 6);
+	signal.throwIfAborted();
+	const canvas = document.createElement('canvas');
+	const stage = createStage(fluid, canvas, DOCK_ROWS);
+	fluid.dye([[6, 5, 4], [80, 63, 36], [150, 118, 63], [201, 168, 106], [240, 220, 171]], false);
+	const fit = () => {
+		const width = host.clientWidth;
+		const cell = Math.max(1, Math.round(width * devicePixelRatio / 120)) / devicePixelRatio;
+		const rim = Math.round(width * 0.08 / cell) * cell;
+		canvas.style.margin = `${rim}px`;
+		stage.fit(width - 2 * rim, width - 2 * rim, cell);
+	};
+	fit();
+	signal.addEventListener('abort', observePixelSize(host, fit), { once: true });
+	const hand = idleHand();
+	const settling = 0.5;
+	let owed = settling;
+	return {
+		canvas,
+		fps: 30,
+		draw(dt) {
+			for (owed += dt; owed >= TICK; owed -= TICK) fluid.step(hand);
+			stage.paint(1 - owed / TICK);
+		}
+	};
+}
+
 function life(): Lens {
 	const count = 65;
 	const mid = (count - 1) / 2;
@@ -134,7 +164,12 @@ function life(): Lens {
 
 export async function createLens(host: HTMLElement, piece: Piece, signal: AbortSignal) {
 	signal.throwIfAborted();
-	const lens = piece === 'aeon' ? await aeon(signal) : piece === 'life' ? life() : singularity();
+	const lens = await {
+		singularity,
+		aeon: () => aeon(signal),
+		machine: () => machine(host, signal),
+		life
+	}[piece]();
 	signal.throwIfAborted();
 	lens.draw(0);
 	host.append(lens.canvas);

@@ -252,6 +252,50 @@ async function expectGardenPainted(page: Page) {
 	expect(errors).toEqual([]);
 }
 
+test('the observatory runs a lens for every experiment and opens the oldest machine', async ({ page }) => {
+	const errors = collectErrors(page);
+
+	await page.goto('/observatory');
+	await expect(page.getByRole('heading', { level: 1, name: 'Experiments' })).toBeVisible();
+	const works = await page.locator('.work').count();
+	await expect(page.locator('.work .lens canvas')).toHaveCount(works, { timeout: 15_000 });
+
+	await page.getByRole('link', { name: 'The Oldest Machine' }).click();
+	await expect(page).toHaveURL(/\/oldest-machine$/);
+	await expect(page.getByRole('heading', { level: 1, name: 'The Oldest Machine' })).toBeAttached();
+	expect(errors).toEqual([]);
+});
+
+test('the oldest machine paints, comes to a held pointer and follows the theme', async ({ page }) => {
+	const errors = collectErrors(page);
+
+	await page.goto('/oldest-machine');
+	await expect(page.getByRole('heading', { level: 1, name: 'The Oldest Machine' })).toBeAttached();
+	await expectCells(page);
+
+	const canvas = page.locator('.field canvas');
+	const read = () =>
+		canvas.evaluate((el: HTMLCanvasElement) => {
+			const middle = { x: Math.round(el.width / 2) - 4, y: Math.round(el.height * 0.45) - 4 };
+			const ctx = el.getContext('2d')!;
+			const ground = ctx.getImageData(0, 0, 1, 1).data[0];
+			const { data } = ctx.getImageData(middle.x, middle.y, 8, 8);
+			return { ground, wet: data.filter((value, i) => i % 4 === 0 && value !== ground).length };
+		});
+	await expect.poll(async () => (await read()).wet, { timeout: 15_000 }).toBeLessThan(4);
+
+	const box = (await canvas.boundingBox())!;
+	await page.mouse.move(box.width / 2, box.height * 0.45);
+	await page.mouse.down();
+	await expect.poll(async () => (await read()).wet, { timeout: 10_000 }).toBeGreaterThan(40);
+	await page.mouse.up();
+
+	expect((await read()).ground).toBeLessThan(40);
+	await page.getByRole('button', { name: 'Toggle colour theme' }).click();
+	await expect.poll(async () => (await read()).ground).toBeGreaterThan(200);
+	expect(errors).toEqual([]);
+});
+
 test('the singularity page paints the galaxy and the soup', async ({ page }) => {
 	const errors = collectErrors(page);
 

@@ -61,7 +61,7 @@ const pages = [
 		route: '/observatory',
 		file: 'observatory.html',
 		url: `${siteUrl}/observatory`,
-		title: 'The Observatory | Mark Longden',
+		title: 'Experiments | Mark Longden',
 		og: 'home',
 		schemaTypes: ['Person', 'WebSite', 'WebPage']
 	},
@@ -80,6 +80,16 @@ const pages = [
 		file: 'singularity.html',
 		url: `${siteUrl}/singularity`,
 		title: 'Singularity: ASCII Black Hole &amp; Game of Life Field',
+		og: 'home',
+		noindex: true,
+		linkedFrom: ['observatory.html'],
+		schemaTypes: ['Person', 'WebSite', 'WebPage']
+	},
+	{
+		route: '/oldest-machine',
+		file: 'oldest-machine.html',
+		url: `${siteUrl}/oldest-machine`,
+		title: 'The Oldest Machine | Mark Longden',
 		og: 'home',
 		noindex: true,
 		linkedFrom: ['observatory.html'],

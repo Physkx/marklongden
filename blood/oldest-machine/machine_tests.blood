@@ -1,0 +1,95 @@
+namespace machine
+
+fn gap(a: Aim, b: Aim) -> f32 {
+    let dx = a.x - b.x
+    let dy = a.y - b.y
+    let dz = a.z - b.z
+    std.f32.sqrt(dx * dx + dy * dy + dz * dz)
+}
+
+test "the head meets the tail when the ring closes" {
+    let s = score(MEET + 0.6, 2400)
+    assert gap(place(0.0, MEET + 0.6, s), place(1.0, MEET + 0.6, s)) < 0.001
+    let open = score(MEET - 3.0, 2400)
+    assert gap(place(0.0, MEET - 3.0, open), place(1.0, MEET - 3.0, open)) > 2.0
+}
+
+test "every drop starts and ends the cycle at one point" {
+    for t in [0.0f32, PERIOD - 0.001] {
+        let s = score(t, 2400)
+        for i in 0..=8u64 {
+            assert gap(place(i.to_f32() / 8.0, t, s), Aim.default()) < 0.001
+        }
+    }
+}
+
+test "the path never jumps while the ring is closed" {
+    let widest = 0.0f32
+    for frame in 0..2100u64 {
+        let t = MEET + 0.6 + frame.to_f32() / 60.0
+        let now = score(t, 2400)
+        let next = score(t + TICK, 2400)
+        for i in 0..32u64 {
+            let u = (i.to_f32() + 0.5) / 32.0
+            widest = std.f32.max(widest, gap(place(u, t, now), place(u, t + TICK, next)))
+        }
+    }
+    assert widest < 0.4
+}
+
+test "pressure pushes neighbours apart without moving their centre" {
+    let drops = [Drop.default(); 64]
+    let heads = Vec.filled(CELLS, 0u32)
+    let bonds = [Bond.default(); 2048]
+    for i in 0..64u64 {
+        drops[i].x = 1.2f32 * chance(i, 3)
+        drops[i].y = 1.2f32 * chance(i, 5)
+        drops[i].z = 1.2f32 * chance(i, 7)
+    }
+    let before = 0.0f32
+    for p in drops { before += p.x + p.y + p.z }
+    let made = bind(mut drops, mut heads, mut bonds)
+    assert made > 64
+    relax(mut drops, bonds[..made])
+    let after = 0.0f32
+    for p in drops { after += p.x + p.y + p.z }
+    assert std.f32.abs(after - before) < 0.01
+}
+
+test "a splash drives drops away from the pointer" {
+    let drops = [Drop.default(); 1600]
+    begin(mut drops, 20.0)
+    let s = score(20.0, 1600)
+    let v = view(480, 300, 20.0, s)
+    let aim = place(0.5, 20.0, s)
+    splash(mut drops, 20.0, 480, 300, v.x + aim.x * v.scale, v.y + aim.y * v.scale, 0.6)
+    let moved: u64 = 0
+    for p in drops {
+        if p.vx == 0.0 && p.vy == 0.0 { continue }
+        moved += 1
+        assert (p.x - aim.x) * p.vx + (p.y - aim.y) * p.vy >= -0.0001
+    }
+    assert moved > 50
+}
+
+test "half the drops fill the same part of the screen" {
+    let drops = [Drop.default(); 1600]
+    begin(mut drops, 20.0)
+    let first = drops[0]
+    let full = view(480, 300, 20.0, score(20.0, 1600))
+    assert halve(mut drops) == 800
+    let half = view(480, 300, 20.0, score(20.0, 800))
+    assert std.f32.abs(first.x * full.scale - drops[0].x * half.scale) < 0.01
+    assert std.f32.abs(first.y * full.scale - drops[0].y * half.scale) < 0.01
+}
+
+test "the dither keeps to the five stops" {
+    for y in 0..8u64 {
+        for x in 0..8u64 {
+            assert stop(-3.0, x, y) == 0
+            assert stop(0.0, x, y) == 0
+            assert stop(1.0, x, y) == 4
+            assert stop(3.0, x, y) == 4
+        }
+    }
+}

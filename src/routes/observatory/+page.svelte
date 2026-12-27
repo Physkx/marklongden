@@ -8,6 +8,7 @@
 	const pieces = [
 		{ kind: 'singularity', title: 'The Singularity', href: '/singularity' },
 		{ kind: 'aeon', title: 'The Aeon Crossing', href: '/aeon' },
+		{ kind: 'machine', title: 'The Oldest Machine', href: '/oldest-machine' },
 		{ kind: 'life', title: 'The Game of Life', href: '/game-of-life' }
 	] as const;
 
@@ -38,7 +39,8 @@
 <main>
 	<canvas class="sky" aria-hidden="true" {@attach sky}></canvas>
 	<header>
-		<h1><em>The</em> Observatory</h1>
+		<p class="eyebrow">The Observatory</p>
+		<h1>Experiments</h1>
 		<svg class="phases" viewBox="-160 -14 320 28" aria-hidden="true">
 			{#each [-1, 1] as side (side)}
 				<g transform="scale({side} 1)">
@@ -50,7 +52,7 @@
 			<circle r="8.5" />
 		</svg>
 	</header>
-	<ul>
+	<ul style:--count={pieces.length} style:--half={Math.ceil(pieces.length / 2)}>
 		{#each pieces as piece (piece.kind)}
 			<li>
 				<a class="work" href={resolve(piece.href)}>
@@ -131,14 +133,17 @@
 		color: var(--fg-strong);
 	}
 
+	.eyebrow {
+		margin-bottom: clamp(.35rem, 1.3svh, .95rem);
+		padding-left: calc(.3em * var(--tracking-scale));
+		font: 400 clamp(.69rem, .86vw, .88rem)/1.4 var(--mono);
+		letter-spacing: calc(.3em * var(--tracking-scale));
+		text-transform: uppercase;
+	}
+
 	h1 {
 		font-size: clamp(3.7rem, min(7.25vw, 11.5svh), 7.6rem);
 		letter-spacing: -0.032em;
-	}
-
-	h1 em {
-		font-weight: 400;
-		color: var(--accent-strong);
 	}
 
 	.phases {
@@ -149,12 +154,19 @@
 	}
 
 	ul {
-		width: min(91%, 95rem);
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		--across: var(--count);
+		--size: min(82vw / var(--across), 46svh, 28rem);
+		--pitch: calc(var(--size) * 1.16);
+		width: calc(var(--pitch) * var(--across) + 1px);
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		row-gap: clamp(1.25rem, 3.6svh, 2.75rem);
 		margin-top: clamp(1.65rem, 6.2svh, 5.6rem);
 		list-style: none;
 	}
+
+	li { width: var(--pitch); }
 
 	a {
 		color: inherit;
@@ -173,7 +185,7 @@
 	.instrument {
 		position: relative;
 		display: block;
-		width: min(27vw, max(40svh, 20vw), 28rem);
+		width: var(--size);
 		aspect-ratio: 1;
 	}
 
@@ -189,6 +201,7 @@
 
 	.singularity { background-image: url('/galaxy-ngc1300.webp'); }
 	.aeon { background-image: url('/plates/fig-aeons-dark.png'); }
+	.machine { background-image: url('/plates/ouroboros-dark.png'); }
 	.life { background-image: url('/plates/fig-conway-dark.png'); }
 
 	.lens :global(canvas) {
@@ -196,6 +209,9 @@
 		width: 100%;
 		height: 100%;
 	}
+
+	.machine:has(:global(canvas)) { background: #060504; }
+	.machine :global(canvas) { image-rendering: pixelated; }
 
 	.lens::after {
 		content: '';
@@ -222,8 +238,8 @@
 	h2 {
 		position: relative;
 		letter-spacing: -.021em;
-		font-size: clamp(1.65rem, 2.65vw, 2.9rem);
-		text-wrap: balance;
+		font-size: min(var(--size) * .112, 2.9rem);
+		white-space: nowrap;
 	}
 
 	h2 svg {
@@ -277,52 +293,44 @@
 		.playback:hover { color: var(--fg-strong); }
 	}
 
-	@media (max-width: 759px) and (min-height: 561px), (max-width: 559px) {
-		main { padding: 3.6rem 0 6.5rem; }
+	@media (max-aspect-ratio: 5/4) {
+		main { padding: max(2.25rem, 4svh) 0 6.5rem; }
+		h1 { font-size: clamp(3.4rem, min(9vw, 9svh), 6.4rem); }
 
-		h1 { font-size: clamp(2.55rem, 12.3vw, 4.6rem); }
+		ul {
+			--across: var(--half);
+			--size: min(84vw / var(--across), 31svh - 2.75rem, 25rem);
+			margin-top: clamp(1.4rem, 3.6svh, 3.25rem);
+		}
 
+		.work { gap: clamp(.55rem, 1.3svh, 1rem); }
+	}
+
+	@media (max-width: 559px) {
+		main { padding: 2.5rem 0 6.5rem; }
+		h1 { font-size: clamp(2.8rem, 14.2vw, 4.6rem); }
 		.phases { width: min(48vw, 15rem); }
-
 		.playback { top: .1rem; right: .4rem; }
 
 		ul {
-			width: min(94%, 33rem);
-			margin-top: clamp(1.5rem, 5svh, 3rem);
-			grid-template-columns: 1fr;
-			gap: clamp(.85rem, 3.5svh, 2.6rem);
-			--size: min(41vw, clamp(6.5rem, 19svh, 14rem));
+			--across: 2;
+			--size: clamp(33vw, (100svh - 20.5rem) / var(--half) - 2.75rem, 41vw);
+			--pitch: 46vw;
+			row-gap: 1.5rem;
 		}
 
-		.work {
-			width: 100%;
-			flex-direction: row;
-			gap: 4vw;
-			padding-right: min(3.85vw, 1.15rem);
-			text-align: left;
-		}
-
-		.instrument { flex: none; width: var(--size); }
-		h2 { font-size: clamp(1.2rem, 6vw, 2.38rem); line-height: 1.06; }
+		h2 { font-size: 4.7vw; }
 	}
 
-	@media (max-width: 759px) and (max-height: 740px) {
-		main { padding: 2.5rem 0 5.4rem; }
-		ul { margin-top: 1rem; gap: 1rem; }
-		.phases { margin-top: .65rem; }
-	}
-
-	@media (min-width: 760px) and (max-height: 670px), (min-width: 560px) and (max-height: 560px) {
+	@media (min-aspect-ratio: 5/4) and (max-height: 670px) {
 		main { padding: 3svh 0 4.7rem; }
 		h1 { font-size: 10.5svh; }
-		ul { width: min(94%, 175svh); margin-top: 3.5svh; gap: 0; }
-		.instrument { width: min(26vw, 39svh); }
+		ul { --size: min(82vw / var(--across), 39svh); margin-top: 3.5svh; }
 		.work { gap: 2svh; }
-		h2 { font-size: min(3.25vw, 6.4svh); }
 		.playback { top: .5rem; }
 	}
 
-	@media (min-width: 560px) and (max-height: 560px) {
+	@media (min-aspect-ratio: 5/4) and (max-height: 560px) {
 		.phases { display: none; }
 	}
 

@@ -1,0 +1,133 @@
+namespace machine
+
+@export("machine_drop_size")
+pub fn drop_size() -> u32 { std.mem.size_of<Drop>().to_u32() }
+
+@export("machine_bond_size")
+pub fn bond_size() -> u32 { std.mem.size_of<Bond>().to_u32() }
+
+@export("machine_cells")
+pub fn cell_count() -> u32 { CELLS.to_u32() }
+
+@export("machine_period")
+pub fn period() -> f32 { PERIOD }
+
+fn finite(x: f32) -> bool { x - x == 0.0 }
+
+@export("machine_begin")
+pub fn begin(mut drops: [Drop], clock: f32) {
+    let n = drops.len()
+    if n == 0 || !finite(clock) { return }
+    let t = beat(clock)
+    let s = score(t, n)
+    for i in 0..n {
+        let u = (i.to_f32() + 0.5) / n.to_f32()
+        let aim = place(u, t, s)
+        let k = i.to_f32() * 0.6180340
+        let turn = TAU * (k - std.f32.floor(k))
+        let h = i.to_f32() * 0.7548777
+        let lift = 2.0f32 * (h - std.f32.floor(h)) - 1.0
+        let g = i.to_f32() * 0.5698403
+        let r = 0.8f32 * aim.slack * std.f32.exp(std.f32.log2(g - std.f32.floor(g) + 0.0001) * 0.2310491)
+        let flat = std.f32.sqrt(1.0f32 - lift * lift)
+        let x = aim.x + r * flat * std.f32.cos(turn)
+        let y = aim.y + r * flat * std.f32.sin(turn)
+        let z = aim.z + r * lift
+        drops[i] = Drop { x, y, z, tx: aim.x, ty: aim.y, tz: aim.z, u, ..Drop.default() }
+    }
+}
+
+const TICK: f32 = 0.016666667
+
+fn beat(clock: f32) -> f32 { if clock >= PERIOD { clock - PERIOD } else { clock } }
+
+@export("machine_step")
+pub fn step(
+    mut drops: [Drop], mut heads: [u32], mut bonds: [Bond], clock: f32,
+    width: u32, height: u32, x: f32, y: f32, dx: f32, dy: f32, pull: f32,
+) -> u32 {
+    if drops.len() == 0 || heads.len() != CELLS || !finite(clock) { return 0 }
+    if !finite(x) || !finite(y) || !finite(dx) || !finite(dy) || !finite(pull) { return 0 }
+    let t = beat(clock)
+    let s = score(t, drops.len())
+    let v = view(width.to_u64(), height.to_u64(), clock, s)
+    let hand = Hand {
+        x: (x - v.x) / v.scale * v.flip,
+        y: (y - v.y) / v.scale,
+        dx: dx / v.scale * v.flip,
+        dy: dy / v.scale,
+        pull,
+        stir: if s.zoom > 0.4 { 1.0f32 } else { 0.0f32 },
+    }
+    steer(mut drops, s, t, hand)
+    if t < MEET && t + TICK >= MEET { burst(mut drops, place(1.0, t, s), 3.6 * s.size, 0.95, 0.26) }
+    if t < TOUCH && t + TICK >= TOUCH { burst(mut drops, turned(Aim.default(), s), 5.0 * s.size, 1.1, 0.2) }
+    travel(mut drops)
+    let made = bind(mut drops, mut heads, mut bonds)
+    relax(mut drops, bonds[..made])
+    settle(mut drops)
+    soften(mut drops, bonds[..made], unit(pull))
+    made.to_u32()
+}
+
+@export("machine_splash")
+pub fn splash(mut drops: [Drop], clock: f32, width: u32, height: u32, x: f32, y: f32, force: f32) {
+    if !finite(clock) || !finite(x) || !finite(y) || !finite(force) { return }
+    let s = score(beat(clock), drops.len())
+    if s.zoom < 0.4 { return }
+    let v = view(width.to_u64(), height.to_u64(), clock, s)
+    let hx = (x - v.x) / v.scale * v.flip
+    let hy = (y - v.y) / v.scale
+    for p in mut drops {
+        let dx = p.x - hx
+        let dy = p.y - hy
+        let d2 = dx * dx + dy * dy
+        let near = unit(1.0f32 - d2 / (16.0 * s.size * s.size))
+        let push = force * near * near / std.f32.sqrt(d2 + 0.6)
+        p.vx += dx * push
+        p.vy += dy * push
+        p.vz += (p.u * 97.0 - std.f32.floor(p.u * 97.0) - 0.35) * force * near * near
+        p.loose = std.f32.max(p.loose, std.f32.min(near * 2.2, 1.0))
+    }
+}
+
+@export("machine_halve")
+pub fn halve(mut drops: [Drop]) -> u32 {
+    let kept = drops.len() / 2
+    let shrink = cube_root(0.5)
+    for i in 0..kept {
+        let p = drops[2 * i]
+        drops[i] = Drop {
+            x: p.x * shrink, y: p.y * shrink, z: p.z * shrink,
+            vx: p.vx * shrink, vy: p.vy * shrink, vz: p.vz * shrink,
+            tx: p.tx * shrink, ty: p.ty * shrink, tz: p.tz * shrink,
+            u: (i.to_f32() + 0.5) / kept.to_f32(),
+            ..p
+        }
+    }
+    kept.to_u32()
+}
+
+@export("machine_draw")
+pub fn draw(
+    drops: [Drop], mut sum: [f32], mut tone: [f32], mut cover: [f32], mut cells: [u32], ramp: [u32],
+    width: u32, height: u32, stride: u32, clock: f32, lag: f32, paper: u32,
+) {
+    let sheet = Sheet { width: width.to_u64(), stride: stride.to_u64(), height: height.to_u64() }
+    let n = sheet.stride * sheet.height
+    if sheet.width < 8 || sheet.height < 8 || sheet.stride < sheet.width + 4 || sheet.stride % 4 != 0 || ramp.len() != 5 { return }
+    if sum.len() != n || tone.len() != n || cover.len() != n || cells.len() != n || !finite(clock) || !finite(lag) { return }
+    for x in mut sum { x = 0.0 }
+    for x in mut tone { x = 0.0 }
+    for x in mut cover { x = 0.0 }
+    for x in mut cells { x = ramp[0] }
+    let t = beat(clock)
+    let s = score(t, drops.len())
+    let v = view(sheet.width, sheet.height, clock, s)
+    let ember = 1.0f32 - ease(s.zoom, 0.03, 0.34)
+    let heart = place(1.0, t, s)
+    stars(v, sheet, t, clock, ramp, mut cells)
+    if ember > 0.0 { spark(v, sheet, heart.x, heart.y, ember, ramp, mut cells) }
+    pour(drops, v, lag, sheet, mut sum, mut tone, mut cover)
+    shade(v, sheet, sum, tone, cover, ramp, paper != 0, ember, mut cells)
+}

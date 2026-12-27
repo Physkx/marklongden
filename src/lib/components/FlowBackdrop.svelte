@@ -21,6 +21,7 @@
 	const excluded = $derived(
 		page.url.pathname === '/observatory' ||
 		page.url.pathname === '/aeon' ||
+		page.url.pathname === '/oldest-machine' ||
 		page.url.pathname.startsWith('/singularity') ||
 		page.url.pathname.startsWith('/game-of-life')
 	);

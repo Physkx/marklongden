@@ -1,0 +1,169 @@
+namespace machine
+
+const TAU: f32 = 6.2831853
+const HALF_PI: f32 = 1.5707963
+
+pub const PERIOD: f32 = 54.0
+
+const RING: f32 = 9.0
+const LOBE: f32 = 4.2
+const NOSE: f32 = 0.07
+const TAIL: f32 = 0.38
+const TIP: f32 = 0.08
+const CREST_AT: f32 = 0.58
+const DENSITY: f32 = 5.2
+
+const STIR: f32 = 1.3
+const LAY: f32 = 3.5
+const MEET: f32 = 9.4
+const FOLD: f32 = 18.0
+const FUSE: f32 = 29.5
+const SPLIT: f32 = 32.0
+const GATHER: f32 = 39.0
+const TOUCH: f32 = 45.35
+const MERGE: f32 = 46.6
+const FADE: f32 = 48.6
+
+fn unit(x: f32) -> f32 { std.f32.clamp(x, 0.0, 1.0) }
+
+fn mix(a: f32, b: f32, t: f32) -> f32 { a + (b - a) * t }
+
+fn ease(t: f32, from: f32, to: f32) -> f32 {
+    let x = unit((t - from) / (to - from))
+    x * x * (3.0f32 - 2.0 * x)
+}
+
+fn glide(t: f32, from: f32, to: f32) -> f32 {
+    if t <= from { return 0.0 }
+    let span = to - from
+    if t >= to { return t - from - 0.5 * span }
+    0.5f32 * (t - from) * (t - from) / span
+}
+
+fn swell(t: f32, from: f32, peak: f32, to: f32) -> f32 {
+    ease(t, from, peak) * (1.0f32 - ease(t, peak, to))
+}
+
+@derive(Default)
+struct Score {
+    spiral: f32, laid: f32, body: f32, crawl: f32, seam: f32,
+    roll: f32, twist: f32, depth: f32,
+    part: f32, gather: f32, apart: f32, turn: f32, tumble: f32,
+    pitch_cos: f32, pitch_sin: f32, yaw_cos: f32, yaw_sin: f32,
+    zoom: f32, wide: f32, size: f32, bulk: f32,
+}
+
+fn crawl_at(t: f32) -> f32 {
+    0.2f32 + 0.5 * glide(t, 6.0, 11.0)
+}
+
+fn score(t: f32, count: u64) -> Score {
+    let laid = ease(t, LAY - 1.6, MEET + 0.5)
+    let pitch = 0.95f32 * swell(t, MEET + 0.6, MEET + 4.4, FOLD + 2.0)
+    let yaw = 0.42f32 * std.f32.sin((t - MEET) * 0.42) * ease(t, MEET, MEET + 3.0) * (1.0f32 - ease(t, GATHER, MERGE))
+    Score {
+        spiral: ease(t, STIR, LAY + 0.7) * mix(0.72, 1.0, laid),
+        laid,
+        body: ease(t, MEET - 2.8, MEET + 1.0),
+        crawl: 2.4f32 * ease(t, STIR, LAY + 1.5) - 2.4 + crawl_at(t),
+        seam: crawl_at(SPLIT),
+        roll: HALF_PI * ease(t, FOLD, FOLD + 5.5),
+        twist: 0.5f32 * TAU * ease(t, FOLD, FOLD + 6.0),
+        depth: 1.0f32 - 0.62 * ease(t, FOLD, FOLD + 6.0) - 0.38 * ease(t, FUSE, SPLIT),
+        part: ease(t, SPLIT, SPLIT + 3.4),
+        gather: ease(t, GATHER, GATHER + 4.0),
+        apart: 1.0f32 - unit((t - GATHER - 3.0) / (MERGE - GATHER - 3.0)) * ease(t, GATHER + 3.0, MERGE),
+        turn: 0.16f32 * glide(t, SPLIT, SPLIT + 1.0) + 1.5 * glide(t, GATHER - 1.0, MERGE - 1.0),
+        tumble: 1.05f32 * std.f32.sin(0.8f32 * glide(t, SPLIT + 1.0, SPLIT + 3.0)),
+        pitch_cos: std.f32.cos(pitch), pitch_sin: std.f32.sin(pitch),
+        yaw_cos: std.f32.cos(yaw), yaw_sin: std.f32.sin(yaw),
+        zoom: 0.022f32 + 0.978 * ease(t, STIR, LAY + 1.0) * (1.0f32 - ease(t, FADE, FADE + 4.0)),
+        wide: swell(t, FOLD + 1.0, FOLD + 6.0, FADE + 3.0),
+        size: cube_root(count.to_f32() / 2400.0),
+        bulk: count.to_f32() / DENSITY,
+    }
+}
+
+@derive(Copy, Default)
+struct Aim { x: f32, y: f32, z: f32, slack: f32 }
+
+fn signal(u: f32, t: f32) -> f32 {
+    if t < MEET || t > GATHER + 1.0 { return 0.0 }
+    let since = (t - MEET) / 4.6
+    let lap = since - std.f32.floor(since)
+    let gap = std.f32.abs(rest_at(u) + 1.12 * lap - 1.06)
+    let near = unit(1.0f32 - gap * 11.0)
+    near * near * (3.0f32 - 2.0 * near) * (1.0f32 - ease(t, GATHER - 1.0, GATHER + 1.0))
+}
+
+fn rest_at(u: f32) -> f32 {
+    let body = std.f32.min(u / (1.0f32 - NOSE), 1.0)
+    (std.f32.sqrt(TAIL * TAIL + (1.0f32 - TAIL * TAIL) * body) - TAIL) / (1.0f32 - TAIL)
+}
+
+fn horn_at(u: f32) -> f32 {
+    if u < CREST_AT { return std.f32.sqrt(CREST_AT * u) }
+    1.0f32 - std.f32.sqrt((1.0f32 - CREST_AT) * (1.0f32 - u))
+}
+
+fn cube_root(x: f32) -> f32 { std.f32.exp(std.f32.log2(x) * 0.2310491) }
+
+fn drop_radius(volume: f32) -> f32 { cube_root(volume * 0.2387324) }
+
+fn place(u: f32, t: f32, s: Score) -> Aim {
+    let horn = horn_at(u)
+    let rest = mix(horn, rest_at(u), s.body)
+    let along = rest * s.laid
+    let even = s.bulk / (0.5f32 * TAU * TAU * RING * s.size * std.f32.max(s.laid, 0.001))
+    let crescent = 2.0f32 * std.f32.min(horn / CREST_AT, (1.0f32 - horn) / (1.0f32 - CREST_AT))
+    let snake = (1.0f32 - NOSE) * 2.0 * (TAIL + (1.0f32 - TAIL) * rest) / (1.0f32 + TAIL)
+    let tip = mix(0.25, 1.0, ease(rest, 0.0, TIP))
+    let slack = tip * std.f32.min(std.f32.sqrt(even * mix(crescent, snake, s.body)), drop_radius(s.bulk))
+
+    let angle = s.crawl + TAU * along
+    let ripple = 1.0f32 + 0.035 * std.f32.sin(3.0f32 * angle - 1.9 * t)
+    let reach = RING * s.size * s.spiral * ripple
+    if s.part <= 0.0 {
+        let c = std.f32.cos(angle)
+        let n = std.f32.sin(angle)
+        let fold = s.roll + 0.5 * s.twist * c
+        return turned(Aim {
+            x: reach * c,
+            y: reach * n * std.f32.cos(fold),
+            z: reach * n * std.f32.sin(fold) * s.depth,
+            slack,
+        }, s)
+    }
+
+    let side = if std.f32.cos(s.seam + TAU * along) < 0.0 { -1.0f32 } else { 1.0f32 }
+    let whole = 2.0f32 * angle
+    let bend = whole - TAU * std.f32.floor(whole / TAU + 0.5)
+    let half = 0.5f32 * bend
+    let hc = std.f32.cos(half)
+    let ex = reach * hc
+    let ey = -reach * std.f32.sin(half) * std.f32.sin(HALF_PI * hc)
+    let loop_radius = LOBE * s.size * (1.0f32 - s.gather)
+    let lean = s.tumble
+    let rx = loop_radius * std.f32.cos(bend)
+    let ry = -loop_radius * std.f32.sin(bend)
+    let hub = (LOBE + 1.5) * s.size * s.apart
+    let cx = hub * std.f32.cos(s.turn)
+    let cy = hub * std.f32.sin(s.turn) * 0.55
+    let cz = hub * std.f32.sin(s.turn) * 0.83
+    let qx = cx + rx
+    let qy = cy + ry * std.f32.cos(lean)
+    let qz = cz + ry * std.f32.sin(lean)
+    let drop = drop_radius(s.bulk * mix(1.0, 0.5, unit(s.apart * 3.0)))
+    turned(Aim {
+        x: side * mix(ex, qx, s.part),
+        y: mix(ey, side * (qy - ry * std.f32.cos(lean)) + ry * std.f32.cos(lean), s.part),
+        z: side * qz * s.part,
+        slack: mix(slack, drop, s.gather),
+    }, s)
+}
+
+fn turned(a: Aim, s: Score) -> Aim {
+    let y = a.y * s.pitch_cos - a.z * s.pitch_sin
+    let z = a.y * s.pitch_sin + a.z * s.pitch_cos
+    Aim { x: a.x * s.yaw_cos + z * s.yaw_sin, y, z: z * s.yaw_cos - a.x * s.yaw_sin, slack: a.slack }
+}

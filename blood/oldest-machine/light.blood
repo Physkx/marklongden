@@ -1,0 +1,231 @@
+namespace machine
+
+const BAYER: [f32; 64] = [
+    0.0, 0.5, 0.125, 0.625, 0.03125, 0.53125, 0.15625, 0.65625,
+    0.75, 0.25, 0.875, 0.375, 0.78125, 0.28125, 0.90625, 0.40625,
+    0.1875, 0.6875, 0.0625, 0.5625, 0.21875, 0.71875, 0.09375, 0.59375,
+    0.9375, 0.4375, 0.8125, 0.3125, 0.96875, 0.46875, 0.84375, 0.34375,
+    0.046875, 0.546875, 0.171875, 0.671875, 0.015625, 0.515625, 0.140625, 0.640625,
+    0.796875, 0.296875, 0.921875, 0.421875, 0.765625, 0.265625, 0.890625, 0.390625,
+    0.234375, 0.734375, 0.109375, 0.609375, 0.203125, 0.703125, 0.078125, 0.578125,
+    0.984375, 0.484375, 0.859375, 0.359375, 0.953125, 0.453125, 0.828125, 0.328125,
+]
+
+const DOCK: f32 = 24.0
+const RING_SPAN: f32 = 26.0
+const EIGHT_WIDTH: f32 = 25.5
+const EIGHT_HEIGHT: f32 = 19.0
+const REACH: f32 = 1.15
+const CREST: f32 = 1.8
+const LENS: f32 = 0.018
+const SHORE: f32 = 0.12
+const HIDDEN: f32 = 0.5
+const GOLD_PULSE: f32 = 0.42
+const BLOOD_PULSE: f32 = 0.75
+
+@inline(always) fn all(x: f32) -> simd<f32, 4> { std.simd.f32x4.splat(x) }
+
+@inline(always) fn smooth(v: simd<f32, 4>, from: f32, scale: f32) -> simd<f32, 4> {
+    let x = std.simd.f32x4.clamp((v - all(from)) * all(scale), 0.0, 1.0)
+    x * x * (all(3.0) - x - x)
+}
+
+@inline(always) fn lit(v: simd<f32, 4>) -> simd<f32, 4> { std.simd.f32x4.max(v, all(0.0)) }
+
+@derive(Copy)
+struct View { x: f32, y: f32, scale: f32, flip: f32 }
+
+fn view(width: u64, height: u64, clock: f32, s: Score) -> View {
+    let w = width.to_f32()
+    let h = std.f32.max(height.to_f32() - DOCK, 8.0)
+    let ring = std.f32.min(w, h) / RING_SPAN
+    let eight = std.f32.min(w / EIGHT_WIDTH, h / EIGHT_HEIGHT)
+    View {
+        x: 0.5f32 * w,
+        y: 0.5f32 * h,
+        scale: mix(ring, eight, s.wide) * s.zoom / s.size,
+        flip: if clock >= PERIOD { -1.0f32 } else { 1.0f32 },
+    }
+}
+
+@derive(Copy)
+struct Sheet { width: u64, stride: u64, height: u64 }
+
+fn pour(drops: [Drop], v: View, lag: f32, sheet: Sheet, mut sum: [f32], mut tone: [f32], mut cover: [f32]) {
+    let ramp = std.simd.f32x4.from_array([0.0, 1.0, 2.0, 3.0])
+    let four = all(4.0)
+    let right = sheet.width.to_f32() - 2.0
+    let floor = sheet.height.to_f32() - 2.0
+    for p in drops {
+        if p.behind > HIDDEN { continue }
+        let z = p.z - p.vz * lag
+        let near = 1.0f32 / (1.0f32 - LENS * z)
+        let cx = v.x + v.flip * v.scale * near * (p.x - p.vx * lag)
+        let cy = v.y + v.scale * near * (p.y - p.vy * lag)
+        let grown = mix(0.46f32 + 0.4 * chance((p.u * 65536.0).to_u64(), 97), 1.0, unit(p.density * 0.7))
+        let r = std.f32.max(REACH * v.scale * near * grown, 1.3)
+        if cx + r < 1.0 || cy + r < 1.0 || cx - r > right || cy - r > floor { continue }
+        let inv = 1.0f32 / (r * r)
+        let weight = std.f32.exp(CREST * z)
+        let ws = all(weight)
+        let ts = all(weight * (1.0f32 + 0.035 * z + 0.45 * p.heat))
+        let ivs = all(-inv)
+        let top = std.f32.max(cy - r + 1.0, 1.0).to_u64()
+        let bottom = std.f32.min(cy + r, floor).to_u64()
+        for row in top..=bottom {
+            let dy = row.to_f32() - cy
+            let left = 1.0f32 - dy * dy * inv
+            if left <= 0.0 { continue }
+            let half = std.f32.sqrt(left) * r
+            let from = std.f32.max(cx - half + 1.0, 1.0).to_u64()
+            let end = row * sheet.stride + std.f32.min(cx + half, right).to_u64()
+            let lefts = all(left)
+            let dx = ramp + all(from.to_f32() - cx)
+            let at = row * sheet.stride + from
+            while at <= end {
+                let q = lit(dx * dx * ivs + lefts)
+                let w = q * q
+                (w * ws + std.simd.f32x4.load_slice(sum, at)).store_slice(mut sum, at)
+                (w * ts + std.simd.f32x4.load_slice(tone, at)).store_slice(mut tone, at)
+                (w + std.simd.f32x4.load_slice(cover, at)).store_slice(mut cover, at)
+                dx = dx + four
+                at += 4
+            }
+        }
+    }
+}
+
+@inline(always) fn gold(nx: simd<f32, 4>, ny: simd<f32, 4>, nz: simd<f32, 4>) -> simd<f32, 4> {
+    let two = nz + nz
+    let rx = two * nx
+    let ry = two * ny
+    let rz = two * nz - all(1.0)
+    let moon = smooth(nz * all(0.42) - nx * all(0.42) - ny * all(0.8), -0.2, 0.8333)
+    let key = rz * all(0.557) - rx * all(0.48) - ry * all(0.615)
+    let across = std.simd.f32x4.abs(rx * all(0.79) - ry * all(0.61))
+    let window = smooth(key, 0.74, 5.263) * smooth(-across, -0.6, 4.0)
+    let bounce = lit(rx * all(0.623) + ry * all(0.779) - rz * all(0.104))
+    let b2 = bounce * bounce
+    let rim = all(1.0) - nz
+    let r2 = rim * rim
+    moon * all(0.56) + window * all(0.7) + b2 * b2 * all(0.3) + r2 * r2 * all(0.3) - all(0.03)
+}
+
+@inline(always) fn blood(nx: simd<f32, 4>, ny: simd<f32, 4>, nz: simd<f32, 4>) -> simd<f32, 4> {
+    let two = nz + nz
+    let rx = two * nx
+    let ry = two * ny
+    let rz = two * nz - all(1.0)
+    let key = lit(rz * all(0.54) - rx * all(0.52) - ry * all(0.66))
+    let k2 = key * key
+    let k4 = k2 * k2
+    let k8 = k4 * k4
+    let fill = lit(rx * all(0.71) + ry * all(0.67) + rz * all(0.21))
+    let f2 = fill * fill
+    let rim = all(1.0) - nz
+    k4 * key * all(0.38) + k8 * k8 * k4 * all(1.05) + f2 * f2 * f2 * all(0.36)
+        + rim * rim * rim * lit(all(0.6) - ny * all(0.5)) * all(0.3) - all(0.03)
+}
+
+fn shade(v: View, sheet: Sheet, sum: [f32], tone: [f32], cover: [f32], ramp: [u32], paper: bool, ember: f32, mut cells: [u32]) {
+    let slope = all(0.5f32 * v.scale / CREST)
+    let cast = std.f32.max(1.1f32 * v.scale, 1.0).to_u64()
+    let back = cast * sheet.stride + cast
+    let shore = all(SHORE)
+    let one = all(1.0)
+    let kindle = all(ember)
+    let pulse = all(if paper { BLOOD_PULSE } else { GOLD_PULSE })
+    for row in 1..sheet.height - 1 {
+        let line = row * sheet.stride
+        let grain = 8 * (row & 7)
+        let left = std.simd.f32x4.load_slice(BAYER, grain)
+        let right = std.simd.f32x4.load_slice(BAYER, grain + 4)
+        let col: u64 = 0
+        while col + 4 < sheet.stride {
+            let at = line + col
+            let c = std.simd.f32x4.load_slice(cover, at)
+            let wet = c > shore
+            if wet.any() {
+                let s = std.simd.f32x4.load_slice(sum, at)
+                let inv = one / std.simd.f32x4.max(s, all(0.000000000000001))
+                let gx = (std.simd.f32x4.load_slice(sum, at + 1) - std.simd.f32x4.load_slice(sum, at - 1)) * slope * inv
+                let gy = (std.simd.f32x4.load_slice(sum, at + sheet.stride) - std.simd.f32x4.load_slice(sum, at - sheet.stride)) * slope * inv
+                let nz = one / std.simd.f32x4.sqrt(one + gx * gx + gy * gy)
+                let nx = -gx * nz
+                let ny = -gy * nz
+                let shaded = one
+                if at > back {
+                    let above = std.simd.f32x4.load_slice(sum, at - back) * inv
+                    shaded = one - smooth(above, 8.0, 0.012) * all(0.52)
+                }
+                let glow = std.simd.f32x4.load_slice(tone, at) * inv * shaded
+                let light = if paper { blood(nx, ny, nz) } else { gold(nx, ny, nz) }
+                let shown = std.simd.f32x4.clamp(light * glow + lit(glow - all(1.08)) * pulse, 0.0, 1.0)
+                let ink = if paper { one - shown } else { shown }
+                let warm = ink + (one - ink) * kindle
+                let edge = std.simd.f32x4.clamp((c - shore) * all(5.0), 0.0, 1.0)
+                let level = warm * edge * all(4.0) + (if col & 4 == 0 { left } else { right })
+                let stops = std.simd.f32x4.to_u32(std.simd.f32x4.clamp(level, 0.0, 4.0)).to_array()
+                let marks = wet.to_array()
+                for k in 0..4u64 {
+                    if marks[k] { cells[at + k] = ramp[stops[k].to_u64()] }
+                }
+            }
+            col += 4
+        }
+    }
+}
+
+fn stop(ink: f32, x: u64, y: u64) -> u64 {
+    std.f32.clamp(4.0f32 * ink + BAYER[8 * (y & 7) + (x & 7)], 0.0, 4.0).to_u64()
+}
+
+fn stars(v: View, sheet: Sheet, t: f32, clock: f32, ramp: [u32], mut cells: [u32]) {
+    let w = sheet.width.to_f32()
+    let h = sheet.height.to_f32()
+    let count = 40 + sheet.width * sheet.height / 900
+    for i in 0..count {
+        let a = chance(i, 11) - 0.5
+        let b = chance(i, 23) - 0.5
+        let bright = chance(i, 37)
+        let far = std.f32.sqrt(a * a + b * b) * 1.414
+        let born = STIR + 0.9 + 5.0 * far
+        let gone = FADE + 3.6 - 4.6 * far
+        let life = ease(t, born, born + 0.7) * (1.0f32 - ease(t, gone, gone + 0.6))
+        if life <= 0.0 { continue }
+        let flicker = 0.78f32 + 0.22 * std.f32.sin(clock * (0.7f32 + 2.1 * chance(i, 41)) + 40.0 * bright)
+        let shine = life * flicker * (0.3f32 + 0.72 * bright * bright)
+        let x = ((a * v.flip + 0.5) * w).to_u64()
+        let y = ((b + 0.5) * h).to_u64()
+        if x < 1 || y < 1 || x + 2 > sheet.width || y + 2 > sheet.height { continue }
+        let at = y * sheet.stride + x
+        let level = (4.0f32 * shine + 0.5).to_u64()
+        cells[at] = ramp[level]
+        if bright > 0.9 && level > 2 {
+            let ray = ramp[level - 2]
+            cells[at - 1] = ray
+            cells[at + 1] = ray
+            cells[at - sheet.stride] = ray
+            cells[at + sheet.stride] = ray
+        }
+    }
+}
+
+fn spark(v: View, sheet: Sheet, x: f32, y: f32, ember: f32, ramp: [u32], mut cells: [u32]) {
+    let r = 15.0f32
+    let cx = v.x + v.flip * v.scale * x
+    let cy = v.y + v.scale * y
+    let top = std.f32.max(cy - r, 0.0).to_u64()
+    let left = std.f32.max(cx - r, 0.0).to_u64()
+    let bottom = std.f32.min(cy + r, sheet.height.to_f32() - 1.0).to_u64()
+    let right = std.f32.min(cx + r, sheet.width.to_f32() - 1.0).to_u64()
+    for row in top..=bottom {
+        for col in left..=right {
+            let dx = col.to_f32() - cx
+            let dy = row.to_f32() - cy
+            let near = unit(1.0f32 - std.f32.sqrt(dx * dx + dy * dy) / r)
+            let level = stop(0.62f32 * near * near * near * ember, col, row)
+            if level > 0 { cells[row * sheet.stride + col] = ramp[level] }
+        }
+    }
+}

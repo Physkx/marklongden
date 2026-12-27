@@ -224,8 +224,8 @@ export const programmersOfTheUniverseSeo = defineEssaySeo({
 export const observatorySeo = definePage({
 	path: '/observatory',
 	label: 'The Observatory',
-	title: 'The Observatory | Mark Longden',
-	description: 'Interactive explorations of black holes, cosmic cycles and cellular automata from The Programmers of the Universe.',
+	title: 'Experiments | Mark Longden',
+	description: 'Interactive explorations of black holes, cosmic cycles, fluids and cellular automata from The Programmers of the Universe.',
 	image: homeImage,
 	lastModified: '2026-12-28'
 });
@@ -249,6 +249,17 @@ export const singularitySeo = definePage({
 	robots: 'noindex',
 	image: homeImage,
 	lastModified: '2026-09-02'
+});
+
+export const oldestMachineSeo = definePage({
+	path: '/oldest-machine',
+	label: 'The Oldest Machine',
+	title: 'The Oldest Machine | Mark Longden',
+	description:
+		'A point swells into a drop, runs round until it meets itself, folds into two rings and falls back to a point. A fluid simulation written in Blood.',
+	robots: 'noindex',
+	image: homeImage,
+	lastModified: '2026-12-28'
 });
 
 export const gameOfLifeSeo = definePage({

@@ -5,6 +5,7 @@ build/
 .dev.vars
 .DS_Store
 .playwright-mcp/
+.blood/
 
 .firecrawl/
 /art/
