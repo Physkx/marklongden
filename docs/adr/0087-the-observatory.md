@@ -1,6 +1,6 @@
 # The Observatory
 
-The menu and home footer link to `/observatory`. Each lens and its title form a single link to the interactive piece. The book link beside it opens the corresponding section of *The Programmers of the Universe*. The section IDs come from the essay outline, which also supplies the numerals and titles.
+The menu and home footer link to `/observatory`. Each lens and its title form a single link to the interactive piece. The essay keeps its own links to The Game of Life and The Aeon Crossing.
 
 The previews share the original renderers and rules. [The Singularity](0059-source-comment-and-html-injection.md) draws the ASCII galaxy layers. [The Aeon Crossing](0086-aeon-crossing.md) runs the Blood module with a square camera. The Game of Life runs `stepConway` on a symmetric 65 by 65 seed. The previews leave pointer and touch controls to the full pages.
 

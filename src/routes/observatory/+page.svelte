@@ -1,15 +1,14 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import SeoHead from '#lib/components/SeoHead.svelte';
-	import { programmersOfTheUniverse as essay } from '#lib/content/essays.js';
 	import type { Piece } from '#lib/observatory/lenses.js';
 	import { sky } from '#lib/observatory/sky.js';
 	import { observatorySeo } from '#lib/seo.js';
 
 	const pieces = [
-		{ kind: 'singularity', title: 'The Singularity', href: '/singularity', chapter: 's6' },
-		{ kind: 'aeon', title: 'The Aeon Crossing', href: '/aeon', chapter: 's10' },
-		{ kind: 'life', title: 'The Game of Life', href: '/game-of-life', chapter: 's4' }
+		{ kind: 'singularity', title: 'The Singularity', href: '/singularity' },
+		{ kind: 'aeon', title: 'The Aeon Crossing', href: '/aeon' },
+		{ kind: 'life', title: 'The Game of Life', href: '/game-of-life' }
 	] as const;
 
 	let playing = $state(true);
@@ -53,7 +52,6 @@
 	</header>
 	<ul>
 		{#each pieces as piece (piece.kind)}
-			{@const section = essay.sections.find(({ id }) => id === piece.chapter)!}
 			<li>
 				<a class="work" href={resolve(piece.href)}>
 					<span class="instrument" aria-hidden="true">
@@ -79,17 +77,6 @@
 							<path d="M2 14 14 2M3 2h11v11" />
 						</svg>
 					</h2>
-				</a>
-				<a
-					class="reading"
-					href={resolve(essay.href) + '#' + section.id}
-					aria-label="Read section {section.numeral} of {essay.title}, {section.title}"
-					title="{essay.title} · {section.title}"
-				>
-					<svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
-						<path d="M12 5Q8 1.5 1.5 3v13Q8 14.5 12 18q4-3.5 10.5-2V3Q16 1.5 12 5v13" />
-					</svg>
-					<span>Read section {section.numeral}</span>
 				</a>
 			</li>
 		{/each}
@@ -248,19 +235,6 @@
 		transition: transform 200ms var(--ease-out);
 	}
 
-	.reading {
-		display: inline-flex;
-		gap: .72em;
-		align-items: center;
-		min-height: 44px;
-		margin-top: .35rem;
-		font: 400 clamp(.67rem, .83vw, .81rem)/1.4 var(--mono);
-		text-transform: uppercase;
-		letter-spacing: calc(.13em * var(--tracking-scale));
-	}
-
-	.reading svg { width: 1.35em; }
-
 	main:not(:has(.lens canvas)) .playback { display: none; }
 
 	.playback {
@@ -284,7 +258,7 @@
 		border-radius: 50%;
 	}
 
-	h2, .reading, .playback {
+	h2, .playback {
 		transition: color 200ms var(--ease-out);
 	}
 
@@ -300,7 +274,7 @@
 		.work:hover .lens { transform: scale(1.018); }
 		.work:hover h2 svg { transform: translate(12%, -12%); }
 		.work:hover h2 { color: var(--accent-strong); }
-		.reading:hover, .playback:hover { color: var(--fg-strong); }
+		.playback:hover { color: var(--fg-strong); }
 	}
 
 	@media (max-width: 759px) and (min-height: 561px), (max-width: 559px) {
@@ -320,21 +294,16 @@
 			--size: min(41vw, clamp(6.5rem, 19svh, 14rem));
 		}
 
-		li {
-			position: relative;
-			min-height: var(--size);
-			display: flex;
-			flex-direction: column;
-			justify-content: center;
-			align-items: flex-start;
+		.work {
+			width: 100%;
+			flex-direction: row;
+			gap: 4vw;
+			padding-right: min(3.85vw, 1.15rem);
 			text-align: left;
-			padding-left: calc(var(--size) + 4vw);
 		}
 
-		.work { margin: 0; padding-right: min(3.85vw, 1.15rem); }
-		.instrument { position: absolute; left: 0; top: 0; width: var(--size); }
+		.instrument { flex: none; width: var(--size); }
 		h2 { font-size: clamp(1.2rem, 6vw, 2.38rem); line-height: 1.06; }
-		.reading { margin: .22rem 0 -.7rem; font-size: clamp(.61rem, 2.6vw, .72rem); }
 	}
 
 	@media (max-width: 759px) and (max-height: 740px) {
@@ -350,7 +319,6 @@
 		.instrument { width: min(26vw, 39svh); }
 		.work { gap: 2svh; }
 		h2 { font-size: min(3.25vw, 6.4svh); }
-		.reading { margin: 0 0 -.35rem; font-size: clamp(.59rem, 1.5vw, .71rem); }
 		.playback { top: .5rem; }
 	}
 
