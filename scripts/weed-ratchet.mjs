@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'svelte/compiler';
-import ts from 'typescript';
+import * as ts from 'typescript/ast';
+import { API } from 'typescript/sync';
 import { listFiles } from './lint-comments.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -13,9 +14,12 @@ const ADVICE = {
 	oversize: `Remove dead code or extract a coherent module to stay within ${MAX_LINES} lines.`
 };
 
+using api = new API();
+
 function countScriptTypes(file, text, add) {
-	const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest);
-	const isAssertion = (node) => ts.isAsExpression(node) || ts.isTypeAssertionExpression(node);
+	using retained = api.createSourceFile(file, text);
+	const source = retained.sourceFile;
+	const isAssertion = (node) => ts.isAsExpression(node) || ts.isTypeAssertion(node);
 	function visit(node) {
 		if (node.kind === ts.SyntaxKind.AnyKeyword) add('any');
 		if (isAssertion(node)) {
@@ -27,7 +31,7 @@ function countScriptTypes(file, text, add) {
 				if (type.kind === ts.SyntaxKind.UnknownKeyword) add('unknown-cast');
 			}
 		}
-		ts.forEachChild(node, visit);
+		node.forEachChild(visit);
 	}
 	visit(source);
 }

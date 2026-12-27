@@ -2,8 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { parse } from 'svelte/compiler';
-import ts from 'typescript';
+import * as ts from 'typescript/ast';
+import { API } from 'typescript/sync';
 
+using api = new API();
 const ROOT = join(import.meta.dirname, '..');
 const BASELINE = join(import.meta.dirname, 'comment-baseline.json');
 const LANGUAGES = {
@@ -77,7 +79,8 @@ function shaderComments(text, source, node) {
 }
 
 function scriptComments(text, from, to, scriptKind) {
-	const source = ts.createSourceFile('file', text.slice(from, to), ts.ScriptTarget.Latest, false, scriptKind);
+	using retained = api.createSourceFile('file', text.slice(from, to), { scriptKind });
+	const source = retained.sourceFile;
 	const body = source.text;
 	const found = new Map();
 	const add = (start, end, kind) => {
@@ -91,7 +94,7 @@ function scriptComments(text, from, to, scriptKind) {
 		if (ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateExpression(node)) {
 			for (const comment of shaderComments(body, source, node)) found.set(comment.start, comment);
 		}
-		node.getChildren(source).forEach(visit);
+		ts.getChildren(node, source).forEach(visit);
 	};
 	visit(source);
 	return [...found.values()].map((comment) => ({
@@ -149,8 +152,8 @@ function hashComments(text) {
 
 function jsoncComments(text) {
 	const found = [];
-	const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, text);
-	for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
+	const scanner = ts.createScanner(false, undefined, text);
+	for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFile; token = scanner.scan()) {
 		const line = token === ts.SyntaxKind.SingleLineCommentTrivia;
 		if (line || token === ts.SyntaxKind.MultiLineCommentTrivia) {
 			found.push({ start: scanner.getTokenStart(), end: scanner.getTokenEnd(), kind: line ? 'line' : 'block' });
