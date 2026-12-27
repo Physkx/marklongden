@@ -1,11 +1,11 @@
 import type { GlContext } from './native-surface.js';
 import vertex from './hero.vert.glsl?raw';
 
-function linkProgram({ gl, cleanup }: GlContext, fragment: string) {
+function linkProgram({ gl, cleanup }: GlContext, fragment: string, vertexSource = vertex) {
 	const program = gl.createProgram();
 	if (!program) throw new Error('WebGL2 program unavailable');
 	cleanup(() => gl.deleteProgram(program));
-	const shaders = ([[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const).map(([type, source]) => {
+	const shaders = ([[gl.VERTEX_SHADER, vertexSource], [gl.FRAGMENT_SHADER, fragment]] as const).map(([type, source]) => {
 		const shader = gl.createShader(type);
 		if (!shader) throw new Error('WebGL2 shader unavailable');
 		cleanup(() => gl.deleteShader(shader));
@@ -24,8 +24,8 @@ function verifyProgram(gl: WebGL2RenderingContext, { program, shaders }: ReturnT
 	throw new Error((broken ? gl.getShaderInfoLog(broken) : gl.getProgramInfoLog(program)) ?? 'Program link failed');
 }
 
-export function createProgram(ctx: GlContext, fragment: string): WebGLProgram {
-	return verifyProgram(ctx.gl, linkProgram(ctx, fragment));
+export function createProgram(ctx: GlContext, fragment: string, vertexSource = vertex): WebGLProgram {
+	return verifyProgram(ctx.gl, linkProgram(ctx, fragment, vertexSource));
 }
 
 export async function createPrograms(ctx: GlContext, fragments: string[], signal: AbortSignal): Promise<WebGLProgram[]> {

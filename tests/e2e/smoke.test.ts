@@ -88,11 +88,18 @@ test('fonts are self-hosted, with no third-party font requests', async ({ page }
 	expect(loaded).toContain('JetBrains Mono');
 });
 
+async function expectLinkedFigures(page: Page) {
+	for (const route of ['/game-of-life', '/aeon']) {
+		const figure = page.locator(`figure.fig-linked:has(a[href="${route}"])`);
+		await expect(figure.locator('.fig-plate')).toBeVisible();
+	}
+}
+
 test('the essay page renders', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto('/blog/programmers-of-the-universe');
 	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-	await expect(page.locator('figure.fig-linked .fig-plate')).toBeVisible();
+	await expectLinkedFigures(page);
 	await expect(page.getByRole('link', { name: 'Play Game of Life' })).toHaveAttribute(
 		'href',
 		'/game-of-life'
@@ -177,7 +184,7 @@ test('reaching for the theme toggle fetches the other theme of the plates in vie
 test('the essay page hides its backdrop on a phone', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/blog/programmers-of-the-universe');
-	await expect(page.locator('figure.fig-linked .fig-plate')).toBeVisible();
+	await expectLinkedFigures(page);
 	await expect(page.locator('.backdrop.shown')).toHaveCount(0);
 });
 

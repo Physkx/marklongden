@@ -19,7 +19,9 @@
 	});
 
 	const excluded = $derived(
-		page.url.pathname.startsWith('/singularity') || page.url.pathname.startsWith('/game-of-life')
+		page.url.pathname === '/aeon' ||
+		page.url.pathname.startsWith('/singularity') ||
+		page.url.pathname.startsWith('/game-of-life')
 	);
 
 	const isHome = $derived(page.url.pathname === '/');

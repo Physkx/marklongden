@@ -1,0 +1,128 @@
+namespace aeon
+
+priv const TAU: f32 = 6.2831853
+priv const STRIDE: u64 = 4
+
+@derive(Copy)
+priv struct Hand {
+    x: f32
+    y: f32
+    pull: f32
+    burst: f32
+}
+
+priv fn unit(x: f32) -> f32 { std.num.clamp(x, 0.0f32, 1.0f32) }
+priv fn sq(x: f32) -> f32 { x * x }
+priv fn wave(x: f32) -> f32 { 0.5f32 + 0.5f32 * std.f32.sin(x) }
+
+priv fn orbit(mut curve: [f32], mut flow: [f32], time: f32, dt: f32, hand: Hand) {
+    let count = curve.len() / STRIDE
+    for i in 0..count {
+        let k = STRIDE * i
+        let a = TAU * i.to_f32() / count.to_f32() + time * 0.32f32
+        let s = std.f32.sin(a)
+        let c = std.f32.cos(a)
+        let tide = std.f32.sin(3.0f32 * a - time * 0.83f32)
+        let x = s * (0.85f32 + 0.15f32 * s * s) + 0.043f32 * tide
+        let y = 0.735f32 * s * c + 0.042f32 * std.f32.cos(4.0f32 * a - time * 0.56f32) + 0.037f32 * tide
+        let z = 0.24f32 * c + 0.12f32 * std.f32.sin(2.0f32 * a + time * 0.42f32)
+        let dx = hand.x - x - flow[k]
+        let dy = hand.y - y - flow[k + 1]
+        let reach = 1.0f32 / (0.066f32 + sq(dx) + sq(dy))
+        let force = (hand.pull * 22.0f32 * dt - hand.burst * 1.52f32) * reach
+        let l = if i == 0 { curve.len() - STRIDE } else { k - STRIDE }
+        let r = if i + 1 == count { 0 } else { k + STRIDE }
+        let tension = 680.0f32
+        for axis in 0..2 {
+            let j = k + axis
+            let bend = flow[l + axis] + flow[r + axis] - 2.0f32 * flow[j]
+            let acceleration = tension * bend - 27.0f32 * flow[j] - 5.5f32 * flow[j + 2]
+            flow[j + 2] += acceleration * dt + force * (if axis == 0 { dx } else { dy })
+        }
+        let swell = wave(3.0f32 * a - time * 1.63f32 + 0.7f32)
+        let pulse = wave(5.0f32 * a - time * 2.14f32 + 1.65f32)
+        let width = 0.022f32 + 0.055f32 * sq(swell) + 0.041f32 * sq(pulse) + 0.018f32 * wave(9.0f32 * a - time * 3.1f32)
+        curve[k] = x
+        curve[k + 1] = y
+        curve[k + 2] = z
+        curve[k + 3] = width
+    }
+    for i in 0..count {
+        let k = i * STRIDE
+        flow[k] += flow[k + 2] * dt
+        flow[k + 1] += flow[k + 3] * dt
+        curve[k] += flow[k]
+        curve[k + 1] += flow[k + 1]
+        let speed = sq(flow[k + 2]) + sq(flow[k + 3])
+        curve[k + 3] /= 1.0f32 + speed * 0.1f32
+    }
+}
+
+@overflow(wrap)
+priv fn random(seed: u32) -> f32 {
+    let h = (seed ^ (seed >> 16)) * 0x7feb352du32
+    h = (h ^ (h >> 15)) * 0x846ca68bu32
+    ((h ^ (h >> 16)) >> 8).to_f32() / 16777216.0f32
+}
+
+priv fn ring_index(orbit: f32, count: u64) -> f32 {
+    let index = (orbit - std.f32.floor(orbit)) * count.to_f32()
+    if index >= count.to_f32() { 0.0f32 } else { index }
+}
+
+test "a particle just behind the seam stays on the closed curve" {
+    assert ring_index(-0.000000014901161f32, 512) < 512.0f32
+    assert ring_index(-0.125f32, 512) == 448.0f32
+    assert ring_index(1.0f32, 512) == 0.0f32
+}
+
+priv fn scatter(mut drops: [f32], curve: [f32], time: f32, dt: f32, hand: Hand) {
+    let count = curve.len() / STRIDE
+    for i in 0..(drops.len() / 8) {
+        let j = i * 8
+        let seed = i.to_u32() * 5 + 1
+        let band = random(seed)
+        let phase = random(seed + 1)
+        let grain = random(seed + 2)
+        let angle = TAU * random(seed + 3) + time * (0.3f32 + phase)
+        let orbit = phase + time * (grain - 0.32f32) * 0.033f32
+        let index = ring_index(orbit, count)
+        let k = index.to_u64() * STRIDE
+        let next = if k + STRIDE == curve.len() { 0 } else { k + STRIDE }
+        let f = index - std.f32.floor(index)
+        let radius = curve[k + 3] * 0.86f32 + 0.013f32 + sq(sq(band)) * (0.12f32 + 0.30f32 * grain)
+        let x = curve[k] + (curve[next] - curve[k]) * f + radius * std.f32.cos(angle)
+        let y = curve[k + 1] + (curve[next + 1] - curve[k + 1]) * f + radius * std.f32.sin(angle)
+        let z = curve[k + 2] + radius * std.f32.sin(3.0f32 * angle)
+        if dt == 0.0f32 {
+            drops[j] = x
+            drops[j + 1] = y
+            drops[j + 4] = 0.0f32
+            drops[j + 5] = 0.0f32
+            drops[j + 6] = random(seed + 4)
+        }
+        let dx = hand.x - drops[j]
+        let dy = hand.y - drops[j + 1]
+        let reach = 1.0f32 / (0.048f32 + sq(dx) + sq(dy))
+        let flick = hand.burst * (0.6f32 + 2.7f32 * grain)
+        let force = reach * (hand.pull * 28.0f32 * dt - flick)
+        let spring = 12.0f32 + 35.0f32 * (1.0f32 - band)
+        let friction = 1.0f32 - (3.4f32 + 6.0f32 * (1.0f32 - band)) * dt
+        let vx = drops[j + 4] * friction + (x - drops[j]) * spring * dt + dx * force
+        let vy = drops[j + 5] * friction + (y - drops[j + 1]) * spring * dt + dy * force
+        drops[j] += vx * dt
+        drops[j + 1] += vy * dt
+        drops[j + 2] = z
+        drops[j + 3] = if i % 22 == 0 { 0.003f32 + 0.023f32 * sq(sq(sq(grain))) } else { 0.0006f32 + 0.0024f32 * sq(grain) }
+        drops[j + 4] = vx
+        drops[j + 5] = vy
+        drops[j + 7] = unit(0.1f32 * (sq(vx) + sq(vy)))
+    }
+}
+
+@export("step")
+pub fn step(mut curve: [f32], mut flow: [f32], mut drops: [f32], time: f32, dt: f32, x: f32, y: f32, pull: f32, burst: f32) {
+    let hand = Hand { x, y, pull, burst }
+    orbit(mut curve, mut flow, time, dt, hand)
+    scatter(mut drops, curve, time, dt, hand)
+}

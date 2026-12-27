@@ -221,6 +221,16 @@ export const programmersOfTheUniverseSeo = defineEssaySeo({
 	}))
 });
 
+export const aeonSeo = definePage({
+	path: '/aeon',
+	label: 'The Aeon Crossing',
+	title: 'The Aeon Crossing | Mark Longden',
+	description: 'Shape a current of liquid gold as it crosses from one universe into the next.',
+	robots: 'noindex',
+	image: programmersOfTheUniverseSeo.image,
+	lastModified: '2026-12-27'
+});
+
 export const singularitySeo = definePage({
 	path: '/singularity',
 	label: 'Singularity',
