@@ -35,6 +35,16 @@ test('the Blood shader writes the same text as the TypeScript shader', () => {
 	}
 });
 
+test('text still matches after the sine reduction runs out of precision', () => {
+	const render = createWasmLayers(new WebAssembly.Instance(module));
+	const grid = createGrid(99, 57);
+	const overlay = new Float32Array(99 * 57).fill(1);
+	const scale = 0.0791643314225746;
+	for (const time of [2 ** 24, 100_000_000.125]) {
+		assertSameLayers(render(grid, time, overlay, scale), renderLayers(grid, time, overlay, scale), `${time}s`);
+	}
+});
+
 test('a shader that traps hands the frame to TypeScript and is not called again', () => {
 	const { exports } = new WebAssembly.Instance(module);
 	let calls = 0;

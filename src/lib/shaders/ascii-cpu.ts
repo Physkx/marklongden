@@ -29,6 +29,7 @@ type Cells = {
 const ALIGNMENT = 16;
 const PLANE_COUNT = 7;
 const OVERLAY_PLANE = 6;
+const EXACT_TURN_SECONDS = 2 ** 24;
 
 const TUNING = Float64Array.of(
 	SHADING.FIELD_SIZE,
@@ -81,6 +82,7 @@ export function createWasmLayers(instance: WebAssembly.Instance): RenderLayers {
 	};
 
 	const render: RenderLayers = (grid, time, overlay = null, overlayScale = 1) => {
+		if (time > EXACT_TURN_SECONDS) return renderLayers(grid, time, overlay, overlayScale);
 		if (cells?.grid !== grid) cells = bind(grid);
 		const { planes, glyphs } = cells;
 		if (overlay) cells.overlay.set(overlay);
@@ -112,6 +114,7 @@ async function loadWasmLayers(signal: AbortSignal): Promise<RenderLayers> {
 	const response = await fetch(new URL('./ascii.wasm?no-inline', import.meta.url), { signal });
 	if (!response.ok) throw new Error(`ascii.wasm: ${response.status}`);
 	const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
+	signal.throwIfAborted();
 	return createWasmLayers(instance);
 }
 
