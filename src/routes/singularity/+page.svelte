@@ -4,6 +4,7 @@
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import { singularitySeo } from '#lib/seo.js';
 	import type { AsciiCompute, AsciiRaster } from '#lib/shaders/ascii-compute.js';
+	import { createCpuLayers } from '#lib/shaders/ascii-cpu.js';
 	import { advanceSoup, createSoup, inkSoup, scatterSoup, type Soup } from '#lib/soup.js';
 	import { observeActive } from '#lib/viewport-gate.js';
 
@@ -30,6 +31,7 @@
 		let soup: Soup | null = null;
 		let compute: AsciiCompute | null = null;
 		let raster: AsciiRaster | null = null;
+		let shadeOnCpu = renderLayers;
 		let drawn = { time: 0, overlayScale: 0 };
 		let cell = { width: 0, height: 0 };
 		let pointer: { col: number; row: number } | null = null;
@@ -48,7 +50,11 @@
 
 		const presentFromCpu = () => {
 			if (!grid || !soup) return;
-			present(renderLayers(grid, drawn.time, soup.ink, drawn.overlayScale), 'cpu');
+			present(shadeOnCpu(grid, drawn.time, soup.ink, drawn.overlayScale), 'cpu');
+		};
+
+		const loadCpuShader = () => {
+			if (shadeOnCpu === renderLayers) shadeOnCpu = createCpuLayers(signal);
 		};
 
 		const detachRaster = () => {
@@ -60,6 +66,7 @@
 			detachRaster();
 			compute?.dispose();
 			compute = null;
+			loadCpuShader();
 			presentFromCpu();
 		};
 
@@ -189,7 +196,11 @@
 			const { createAsciiCompute } = await import('#lib/shaders/ascii-compute.js');
 			if (signal.aborted) return;
 			const built = await createAsciiCompute(signal);
-			if (!built || signal.aborted || built.lost.aborted) return built?.dispose();
+			if (signal.aborted) return built?.dispose();
+			if (!built || built.lost.aborted) {
+				built?.dispose();
+				return loadCpuShader();
+			}
 			compute = built;
 			built.lost.addEventListener('abort', useCpu, { once: true, signal });
 			attachRaster();
@@ -197,8 +208,12 @@
 
 		if (navigator.gpu && !new URLSearchParams(location.search).has('webgl')) {
 			void enableCompute().catch((error) => {
-				if (import.meta.env.DEV && !signal.aborted) console.warn('Character compute unavailable', error);
+				if (signal.aborted) return;
+				if (import.meta.env.DEV) console.warn('Character compute unavailable', error);
+				loadCpuShader();
 			});
+		} else {
+			loadCpuShader();
 		}
 
 		container.addEventListener('pointermove', onPointer, { passive: true });

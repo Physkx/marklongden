@@ -1,0 +1,146 @@
+namespace ascii
+
+priv const RECHECK: u8 = 0x80
+priv const DOUBT: f64 = 0.000000001
+priv const QUADRANTS_PER_RADIAN: f64 = 0.6366197723675814
+priv const QUADRANT_HIGH: f64 = 1.570796325802803
+priv const QUADRANT_LOW: f64 = 0.0000000009920935796805404
+
+@derive(Copy)
+priv struct Shaping {
+    side: u64
+    chars: f64
+    buckets: f64
+    floor: f64
+    gamma: f64
+    exposure: f64
+    shimmer: f64
+    shimmer_speed: f64
+}
+
+priv fn shaping(values: [f64]) -> Shaping {
+    Shaping {
+        side: values[0].to_u64()
+        chars: values[1]
+        buckets: values[2]
+        floor: values[3]
+        gamma: values[4]
+        exposure: values[5]
+        shimmer: values[6]
+        shimmer_speed: values[7]
+    }
+}
+
+@derive(Copy)
+priv struct Turn {
+    cosine: f64
+    sine: f64
+}
+
+priv fn turn(angle: f64) -> Turn {
+    let quadrant = std.f64.floor(angle * QUADRANTS_PER_RADIAN + 0.5)
+    let rest = (angle - quadrant * QUADRANT_HIGH) - quadrant * QUADRANT_LOW
+    let square = rest * rest
+    let sine = rest + rest * square * (-0.16666666666666632 + square * (0.00833333333332249 + square * (-0.0001984126982985795
+        + square * (0.0000027557313707070068 + square * (-0.000000025050760253406863 + square * 0.0000000001589690995211550)))))
+    let cosine = 1.0 - 0.5 * square + square * square * (0.0416666666666666 + square * (-0.001388888888887411 + square * (0.00002480158728947673
+        + square * (-0.0000002755731435139066 + square * (0.000000002087572321298175 - square * 0.00000000001135964755778820)))))
+    let side = quadrant.to_i64() & 3
+    if side == 0 { Turn { cosine, sine } }
+    else if side == 1 { Turn { cosine: -sine, sine: cosine } }
+    else if side == 2 { Turn { cosine: -cosine, sine: -sine } }
+    else { Turn { cosine: sine, sine: -cosine } }
+}
+
+priv fn near(x: f64, edge: f64) -> bool { std.f64.abs(x - edge) < DOUBT }
+
+priv fn field_at(field: [f32], side: u64, u: f64, v: f64) -> f64 {
+    if u < 0.0 || u > 1.0 || v < 0.0 || v > 1.0 { return 0.0 }
+    let last = side - 1
+    let fx = u * last.to_f64()
+    let fy = v * last.to_f64()
+    let x0 = fx.to_u64()
+    let y0 = fy.to_u64()
+    let x1 = if x0 < last { x0 + 1 } else { x0 }
+    let y1 = if y0 < last { y0 + 1 } else { y0 }
+    let tx = fx - x0.to_f64()
+    let ty = fy - y0.to_f64()
+    let top = field[y0 * side + x0].to_f64() * (1.0 - tx) + field[y0 * side + x1].to_f64() * tx
+    let bottom = field[y1 * side + x0].to_f64() * (1.0 - tx) + field[y1 * side + x1].to_f64() * tx
+    top * (1.0 - ty) + bottom * ty
+}
+
+priv fn pack(light: f64, tune: Shaping) -> u8 {
+    let char = light * tune.chars + 0.5
+    let bucket = light * tune.buckets + 0.5
+    let glyph = char.to_u8() | (bucket.to_u8() << 4)
+    let past = std.num.min(char - std.f64.floor(char), bucket - std.f64.floor(bucket))
+    let short = std.num.max(char - std.f64.floor(char), bucket - std.f64.floor(bucket))
+    if past < DOUBT || short > 1.0 - DOUBT { glyph | RECHECK } else { glyph }
+}
+
+@export("shade")
+pub fn shade(planes: [f32], field: [f32], offsets: [f64], values: [f64], mut glyphs: [u8], cols: u32, time: f64, overlay_scale: f64) {
+    let tune = shaping(values)
+    let count = glyphs.len()
+    let width = cols.to_u64()
+    let x = 0u64
+    let y = 0u64
+    for i in 0..count {
+        let radius = planes[i].to_f64()
+        if radius < 0.0 {
+            glyphs[i] = 0
+        } else {
+            let gain = planes[3 * count + i].to_f64()
+            let soup = planes[6 * count + i].to_f64() * planes[5 * count + i].to_f64() * overlay_scale
+            let light = soup + offsets[(y & 7) * 8 + (x & 7)]
+            let on_edge = false
+            if gain > 0.0 {
+                let theta = planes[count + i].to_f64() - planes[2 * count + i].to_f64() * time
+                let reach = radius + tune.shimmer * turn(theta * 5.0 + radius * 9.0 + time * tune.shimmer_speed).sine
+                let heading = turn(theta)
+                let u = 0.5 + reach * heading.cosine * 0.5
+                let v = 0.5 + reach * heading.sine * 0.5
+                let lifted = (field_at(field, tune.side, u, v) - tune.floor) / (1.0 - tune.floor)
+                let galaxy = if lifted > 0.0 { std.f64.pow(lifted, tune.gamma) * tune.exposure } else { 0.0 }
+                light += (galaxy + planes[4 * count + i].to_f64()) * gain
+                on_edge = near(u, 0.0) || near(u, 1.0) || near(v, 0.0) || near(v, 1.0)
+            }
+            let glyph = pack(std.num.clamp(light, 0.0f64, 1.0f64), tune)
+            glyphs[i] = if on_edge { glyph | RECHECK } else { glyph }
+        }
+        x += 1
+        if x == width {
+            x = 0
+            y += 1
+        }
+    }
+}
+
+priv const TEST_TUNING: [f64; 8] = [2.0, 9.0, 4.0, 0.26, 1.4, 1.5, 0.014, 1.6]
+
+test "only light beside a rounding threshold asks for a recheck" {
+    let tune = shaping(TEST_TUNING)
+    assert pack(0.0, tune) == 0
+    assert pack(1.0, tune) == 0x49
+    assert pack(0.3, tune) == 0x13
+    assert pack(0.5, tune) == (0x25 | RECHECK)
+    assert pack(0.125, tune) & RECHECK == RECHECK
+    assert pack(0.1250001, tune) == 0x11
+}
+
+test "sampling stops outside the field" {
+    let field: [f32; 4] = [0.0, 1.0, 0.0, 1.0]
+    assert field_at(field, 2, 0.25, 0.5) == 0.25
+    assert field_at(field, 2, 1.0, 1.0) == 1.0
+    assert field_at(field, 2, 1.0001, 0.5) == 0.0
+}
+
+test "turns match the library sine and cosine in every quadrant" {
+    for i in 0..4000 {
+        let angle = (i.to_f64() - 2000.0) * 0.377
+        let heading = turn(angle)
+        assert near(heading.cosine, std.f64.cos(angle))
+        assert near(heading.sine, std.f64.sin(angle))
+    }
+}

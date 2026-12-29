@@ -1,0 +1,1 @@
+Package { name: "ascii", ffi: Ffi { symbols: ["shade"] } }

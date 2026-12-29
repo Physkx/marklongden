@@ -1,6 +1,6 @@
 # /singularity text layers, measurement and loop
 
-`src/routes/singularity/+page.svelte` renders the field directly as four stacked `<div>` layers, one per non-background stop, updated by the route component while mounted. `src/lib/shaders/ascii-compute.ts` shades the cells with WebGPU compute when a hardware device is available, and `src/lib/ascii.ts` shades them on the CPU otherwise. Both give the same text. The prerendered HTML carries a `160x72` frame (`SSR_COLS`, `SSR_ROWS`), so the art is real text in the source before the component re-measures.
+`src/routes/singularity/+page.svelte` renders the field directly as four stacked `<div>` layers, one per non-background stop, updated by the route component while mounted. `src/lib/shaders/ascii-compute.ts` shades the cells with WebGPU compute when a hardware device is available. Otherwise the CPU shades them with a Blood module through `src/lib/shaders/ascii-cpu.ts`, or with `src/lib/ascii.ts` until that module loads. All three give the same text. The prerendered HTML carries a `160x72` frame (`SSR_COLS`, `SSR_ROWS`), so the art is real text in the source before the component re-measures.
 
 ## Considered options
 
@@ -39,3 +39,11 @@
 - A new grid is drawn on the CPU in the same task as the resize, so the text never disagrees with the measured stack, then the GPU redraws the same frame. Results from a replaced grid or an unmounted page are dropped. A readback that resolves in a hidden tab still lands, because it is the last frame drawn.
 - Device loss redraws the last requested frame on the CPU and stays there until the page reloads. `?webgl` skips WebGPU.
 - `data-backend` on the stack is `webgpu` or `cpu`, set with each frame to name what shaded it. It is absent from the prerendered HTML.
+
+## CPU shading in Blood
+
+- `blood/ascii/ascii.blood` ports `shadeCell` to `src/lib/shaders/ascii.wasm`. One call shades the whole grid into the packed bytes the GPU returns, and `resolveLayers` turns them into text. TypeScript keeps the grid, the soup and the string assembly.
+- `ascii.ts` stays the reference and the only source of the shaping constants, field and Bayer offsets, which are copied into the module's memory once. It also renders the prerendered frame, the source comment, the first frames, and every frame when WebAssembly is missing, fails to load or traps.
+- Sine and cosine come from one quadrant reduction instead of the library calls, and cells outside the vignette skip the field. Results can differ from JavaScript in the last few bits, so a cell within 1e-9 of a rounding threshold or the edge of the field sets the recheck bit and TypeScript decides it. `tests/ascii-wasm.test.mjs` compares the text of both across grids, times and soup strengths.
+- The page fetches the module only when it shades on the CPU: without WebGPU, with `?webgl`, or after WebGPU fails. The Observatory lens always uses it.
+- To rebuild, put Blood 0.0.25 on `PATH`, point `BLOOD_CC` and `BLOOD_WASM_LD` at a Clang and `wasm-ld` with the wasm32 target, and run `blood/ascii/build.sh`. Then run `pnpm test:unit`.

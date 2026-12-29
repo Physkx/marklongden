@@ -1,5 +1,5 @@
-import { FIELD, FIELD_ALPHABET, FIELD_SIZE } from '#lib/content/galaxy-field.js';
-import { LEVELS } from '#lib/dither.js';
+import { FIELD, FIELD_ALPHABET, FIELD_SIZE } from './content/galaxy-field.ts';
+import { LEVELS } from './dither.ts';
 
 const RAMP = ' .:-=+*#%@';
 const CHAR_STEPS = RAMP.length - 1;
@@ -80,7 +80,7 @@ function sampleField(u: number, v: number): number {
 	return top * (1 - ty) + bot * ty;
 }
 
-const BAYER_OFFSET = Float64Array.from(buildBayer(), (rank) => (rank - 0.5) / BUCKET_STEPS);
+export const GLYPH_OFFSETS = Float64Array.from(buildBayer(), (rank) => (rank - 0.5) / BUCKET_STEPS);
 
 function buildBayer(): Float32Array {
 	const out = new Float32Array(64);
@@ -237,7 +237,7 @@ function shadeCell(grid: Grid, i: number, x: number, y: number, frame: AsciiFram
 
 	if (overlay) lum += overlay[i] * grid.soupGain[i] * overlayScale;
 
-	lum = Math.min(1, Math.max(0, lum + BAYER_OFFSET[((y & 7) << 3) | (x & 7)]));
+	lum = Math.min(1, Math.max(0, lum + GLYPH_OFFSETS[((y & 7) << 3) | (x & 7)]));
 
 	grid.chars[i] = Math.round(lum * CHAR_STEPS);
 	grid.buckets[i] = Math.round(lum * BUCKET_STEPS);

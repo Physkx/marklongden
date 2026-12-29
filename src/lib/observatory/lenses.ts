@@ -2,13 +2,14 @@ import { createInk } from '#lib/aeon/ink.js';
 import { scene } from '#lib/aeon/scene.js';
 import { createSimulation } from '#lib/aeon/simulation.js';
 import { createView } from '#lib/aeon/view.js';
-import { createGrid, renderLayers } from '#lib/ascii.js';
+import { createGrid } from '#lib/ascii.js';
 import { PULSE_SLOTS, type ContractionPalette, type ContractionPulse } from '#lib/contraction/types.js';
 import { createContractionSim, loadContractionWasm, PLATE_HEIGHT, PLATE_WIDTH } from '#lib/contraction/wasm.js';
 import { createWebGl2ContractionRenderer } from '#lib/contraction/webgl2.js';
 import { mulberry32, stepConway } from '#lib/life.js';
 import { DOCK_ROWS, TICK, createStage, idleHand, loadMachine } from '#lib/oldest-machine.js';
 import { observePixelSize } from '#lib/pixel-size.js';
+import { createCpuLayers } from '#lib/shaders/ascii-cpu.js';
 import { createGlSurface } from '#lib/shaders/native-surface.js';
 import { advanceSoup, createSoup, inkSoup } from '#lib/soup.js';
 import { observeActive } from '#lib/viewport-gate.js';
@@ -132,11 +133,12 @@ function plate(size: number) {
 	return ctx;
 }
 
-function singularity(): Lens {
+function singularity(signal: AbortSignal): Lens {
 	const cols = 100;
 	const rows = 64;
 	const grid = createGrid(cols, rows, cols / rows);
 	const soup = createSoup(cols, rows, grid.dead);
+	const renderLayers = createCpuLayers(signal);
 	advanceSoup(soup, 0.1);
 	const size = 800;
 	const ctx = plate(size);
@@ -252,7 +254,7 @@ function life(): Lens {
 export async function createLens(host: HTMLElement, piece: Piece, signal: AbortSignal) {
 	signal.throwIfAborted();
 	const lens = await {
-		singularity,
+		singularity: () => singularity(signal),
 		aeon: () => aeon(signal),
 		contraction: () => contraction(signal),
 		machine: () => machine(host, signal),
