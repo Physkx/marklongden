@@ -11,14 +11,20 @@ Personal writing site, prerendered with SvelteKit and served by Cloudflare Worke
 
 ## Shared checkout
 
-1. Check `git status --short --branch`. Work on `main` and preserve other writers' changes.
-2. Claim exact files with `agent-workflow --json claim <path> [<path>...]`. If queued, check `agent-workflow --json status` and wait to edit those files. Inspect stale takeovers before editing.
+For Mark's agents, read home-hub/skills/duo/publishing.md before editing.
+For shared repos, start in the approved private task worktree from current
+`origin/main`. Commit locally there. Use `duo-publish` for authorised work.
+It updates `main` without a PR when open. When closed, stage and report
+pending. Only the Duo worktree and staging branch have a standing exception.
+
+1. Check `git status --short --branch`. Preserve other writers' changes.
+2. In a private task worktree skip shared claims. If you must edit shared files, use `agent-workflow --json claim <path> [<path>...]` first. If queued, check `agent-workflow --json status` and wait. Inspect stale takeovers. Isolate your diff in the private worktree and release with `agent-workflow --json release <claim-id>` when you stop editing the shared paths.
 3. Run `pnpm check` and the checks routed below for the change. Use `pnpm verify` for a broader local check. Report unrelated failures separately.
-4. Review the diff and confirm the index is empty. `agent-workflow --json commit -m "Message" -- <path> [<path>...]` stages those paths, commits, pushes `main` and releases ownership. If stopping without committing, run `agent-workflow --json release <claim-id>`.
+4. In the private worktree confirm an empty index, stage only your paths and review the staged diff. Commit locally. Skip the helper's `commit` command because it also pushes. Publish through Duo and verify the build and live result if published.
 
 ## Hygiene
 
-- Keep source free of explanatory comments. Put meaning in names, types and checks. Find a module's existing ADRs with `rg -l -F '<filename>' docs/adr` and record durable decisions in the owning ADR. Use the [delete-comment procedure](.claude/skills/delete-comment/SKILL.md) for a cleanup.
+- Keep source free of explanatory comments. Put meaning in names, types and checks. Find a module's existing ADRs with `rg -l -F '<filename>' docs/adr` and record durable decisions in the owning ADR. For cleanup, see [ADR 0059](docs/adr/0059-source-comment-and-html-injection.md) and read `.claude/skills/delete-comment/SKILL.md` in the primary `marklongden` checkout. Git ignores that local skill, so a task worktree omits it.
 - `pnpm check` runs both ratchets. Use `pnpm lint:comments --prune` after removing grandfathered comments and `pnpm weeds:update` when weed counts fall. Raising either baseline requires Mark's approval. [Ratchet scope](docs/adr/0077-source-hygiene-ratchets.md)
 
 ## Task router
