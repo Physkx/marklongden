@@ -2,10 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { parse } from 'svelte/compiler';
-import * as ts from 'typescript/ast';
-import { API } from 'typescript/sync';
+import { scanComments } from './comment-scanner/index.mjs';
 
-using api = new API();
 const ROOT = join(import.meta.dirname, '..');
 const BASELINE = join(import.meta.dirname, 'comment-baseline.json');
 const LANGUAGES = {
@@ -66,62 +64,50 @@ function cssComments(text, from, to) {
 	return found;
 }
 
-function shaderComments(text, source, node) {
-	if (!GLSL.test(text.slice(node.getStart(source), node.end))) return [];
-	const pieces = ts.isTemplateExpression(node)
-		? [node.head, ...node.templateSpans.map((span) => span.literal)]
-		: [node];
-	return pieces.flatMap((piece) =>
-		scanPattern(text, piece.getStart(source) + 1, piece.end - 1, /\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (raw) =>
-			raw.startsWith('//') ? 'line' : 'block'
-		)
-	);
+function scanWrapped(before, text, after, scan) {
+	return scan(before + text + after).map(({ start, end, kind }) => ({
+		start: start - before.length,
+		end: end - before.length,
+		kind
+	}));
 }
 
-function scriptComments(text, from, to, scriptKind) {
-	using retained = api.createSourceFile('file', text.slice(from, to), { scriptKind });
-	const source = retained.sourceFile;
-	const body = source.text;
-	const found = new Map();
-	const add = (start, end, kind) => {
-		if (found.has(start)) return;
-		found.set(start, { start, end, kind: kind === ts.SyntaxKind.SingleLineCommentTrivia ? 'line' : 'block' });
-	};
-	const visit = (node) => {
-		if (node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode) return;
-		ts.forEachLeadingCommentRange(body, node.pos, add);
-		ts.forEachTrailingCommentRange(body, node.end, add);
-		if (ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateExpression(node)) {
-			for (const comment of shaderComments(body, source, node)) found.set(comment.start, comment);
-		}
-		ts.getChildren(node, source).forEach(visit);
-	};
-	visit(source);
-	return [...found.values()].map((comment) => ({
-		...comment,
-		start: comment.start + from,
-		end: comment.end + from
-	}));
+function nodesOfType(root, type) {
+	const found = [];
+	JSON.stringify(root, (_key, value) => {
+		if (value?.type === type) found.push(value);
+		return typeof value === 'bigint' ? null : value;
+	});
+	return found;
+}
+
+function shaderComments(text, scripts) {
+	return nodesOfType(scripts, 'TemplateLiteral')
+		.filter(({ start, end }) => GLSL.test(text.slice(start, end)))
+		.flatMap(({ quasis }) => quasis)
+		.flatMap(({ start, end }) =>
+			scanPattern(text, start, end, /\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (raw) =>
+				raw.startsWith('//') ? 'line' : 'block'
+			)
+		);
 }
 
 function svelteComments(text) {
 	const ast = parse(text, { modern: true });
-	const scripts = [ast.instance, ast.module].filter(Boolean).map((script) => script.content);
-	const found = scripts.flatMap((content) =>
-		scriptComments(text, content.start, content.end, ts.ScriptKind.TS)
-	);
-	const inScript = (start) => scripts.some((content) => start >= content.start && start < content.end);
-	for (const comment of ast.comments ?? []) {
-		if (!inScript(comment.start)) {
-			found.push({ start: comment.start, end: comment.end, kind: comment.type === 'Line' ? 'line' : 'block' });
-		}
-	}
+	const found = ast.comments.map(({ start, end, type }) => ({ start, end, kind: type === 'Line' ? 'line' : 'block' }));
+	found.push(...shaderComments(text, [ast.instance, ast.module]));
 	if (ast.css) found.push(...cssComments(text, ast.css.content.start, ast.css.content.end));
-	JSON.stringify(ast.fragment, (_key, value) => {
-		if (value?.type === 'Comment') found.push({ start: value.start, end: value.end, kind: 'html' });
-		return value;
-	});
+	for (const { start, end } of nodesOfType(ast.fragment, 'Comment')) found.push({ start, end, kind: 'html' });
 	return found;
+}
+
+function scriptComments(file, text) {
+	if (GLSL.test(text)) return scanWrapped('<script lang="ts">', text, '<\/script>', svelteComments);
+	return scanComments(file, text).map(({ start, end }) => ({
+		start,
+		end,
+		kind: text.startsWith('/*', start) ? 'block' : 'line'
+	}));
 }
 
 function hashComments(text) {
@@ -150,18 +136,6 @@ function hashComments(text) {
 	return found;
 }
 
-function jsoncComments(text) {
-	const found = [];
-	const scanner = ts.createScanner(false, undefined, text);
-	for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFile; token = scanner.scan()) {
-		const line = token === ts.SyntaxKind.SingleLineCommentTrivia;
-		if (line || token === ts.SyntaxKind.MultiLineCommentTrivia) {
-			found.push({ start: scanner.getTokenStart(), end: scanner.getTokenEnd(), kind: line ? 'line' : 'block' });
-		}
-	}
-	return found;
-}
-
 function rawComments(file, text) {
 	switch (languageOf(file)) {
 		case 'svelte':
@@ -171,11 +145,11 @@ function rawComments(file, text) {
 		case 'hash':
 			return hashComments(text);
 		case 'jsonc':
-			return jsoncComments(text);
+			return scanWrapped('(', text, '\n)', (wrapped) => scriptComments(`${file}.ts`, wrapped));
 		case 'markup':
 			return scanPattern(text, 0, text.length, /<!--[\s\S]*?-->/g, () => 'html');
 		default:
-			return scriptComments(text, 0, text.length, file.endsWith('.ts') ? ts.ScriptKind.TS : ts.ScriptKind.JS);
+			return scriptComments(file, text);
 	}
 }
 
@@ -268,7 +242,13 @@ export function strip(text, comments) {
 }
 
 function inventory() {
-	return listFiles().flatMap((file) => extract(file, readFileSync(join(ROOT, file), 'utf8')));
+	return listFiles().flatMap((file) => {
+		try {
+			return extract(file, readFileSync(join(ROOT, file), 'utf8'));
+		} catch (cause) {
+			throw new Error(`Cannot read the comments in ${file}`, { cause });
+		}
+	});
 }
 
 function normalise(text) {

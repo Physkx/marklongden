@@ -20,8 +20,17 @@ removes its entry.
 
 The [comment baseline](../../scripts/comment-baseline.json) preserves exact
 text and occurrence counts for the two prerender placeholders in
-[ADR 0059](0059-source-comment-and-html-injection.md) and the `/* glsl */` hints in
-the shader sources.
+[ADR 0059](0059-source-comment-and-html-injection.md).
 Type and lint suppression comments are subject to the same rule. Run
 `pnpm lint:comments --prune` to lock in removals. The router governs approval
 for increases. Generated assets under `static/` are outside both scans.
+
+The lint finds comments in JavaScript, TypeScript and JSONC with
+[scripts/comment-scanner](../../scripts/comment-scanner/README.md), a copy of the
+scanner home-hub shares between repositories. It replaced the TypeScript server,
+which took about a quarter of the lint's run time. Svelte's parser reads
+components. It also reads any module that looks like it holds GLSL, because the
+rule covers comments inside shader templates and the scanner returns no syntax
+tree. A file that does not parse fails the lint, which names it. In a module that
+looks like GLSL, `using`, `import defer`, a hashbang and a literal `</script>`
+also fail, because Svelte's parser rejects them.
